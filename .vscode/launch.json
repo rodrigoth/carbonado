@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Carbonado GUI (Desktop)",
+      "cwd": "carbonado_gui",
+      "program": "lib/main.dart",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "Carbonado CLI (REPL)",
+      "cwd": "carbonado_cli",
+      "program": "bin/carbonado_cli.dart",
+      "request": "launch",
+      "type": "dart"
+    }
+  ]
+}

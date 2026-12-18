@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: carbonado
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test domain
+        working-directory: packages/carbonado_domain
+        run: dart test
+
+      - name: Test CLI
+        working-directory: carbonado_cli
+        run: dart test

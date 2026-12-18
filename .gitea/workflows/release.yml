@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  wake-windows:
+    runs-on: carbonado
+    steps:
+      - name: Start Windows VM
+        env:
+          PVE_AUTH: "Authorization: PVEAPIToken=${{ secrets.PVE_TOKEN }}"
+          PVE_VM_URL: ${{ vars.PVE_VM_URL }}
+        run: |
+          vm_status() {
+            curl -k -fsS -H "$PVE_AUTH" "$PVE_VM_URL/status/current" | grep -o '"status":"[a-z]*"'
+          }
+          running='"status":"running"'
+          if [ "$(vm_status)" != "$running" ]; then
+            curl -k -fsS -X POST -H "$PVE_AUTH" "$PVE_VM_URL/status/start"
+          fi
+          for attempt in $(seq 1 30); do
+            if [ "$(vm_status)" = "$running" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The Windows VM did not start."
+          exit 1
+
+  build:
+    needs: wake-windows
+    runs-on: windows
+    steps:
+      - name: Cancel pending shutdown
+        shell: cmd
+        run: shutdown /a 2>nul & exit /b 0
+
+      - name: Checkout
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:${{ gitea.token }}"))
+          git init -q .
+          git -c http.extraHeader="Authorization: Basic $auth" fetch -q --depth 1 "${{ gitea.server_url }}/${{ gitea.repository }}.git" ${{ gitea.sha }}
+          git checkout -q FETCH_HEAD
+
+      - name: Read version
+        shell: pwsh
+        run: |
+          $source = Get-Content -LiteralPath packages/carbonado_platform/lib/config/app_version.dart -Raw
+          $version = [regex]::Match($source, "current = '([0-9.]+)'").Groups[1].Value
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Check tag
+        if: gitea.event_name == 'release'
+        shell: pwsh
+        run: |
+          $tag = '${{ gitea.ref_name }}'
+          if ($tag -ne "v$env:APP_VERSION") {
+            throw "The tag $tag does not match the app version v$env:APP_VERSION."
+          }
+
+      - name: Get dependencies
+        shell: pwsh
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build signed MSIX
+        shell: pwsh
+        env:
+          MSIX_CERT_PFX: ${{ secrets.MSIX_CERT_PFX }}
+          MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
+        run: |
+          $certificate = Join-Path $env:RUNNER_TEMP 'carbonado-msix.pfx'
+          [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:MSIX_CERT_PFX))
+          try {
+            ./tool/build-msix.ps1 $certificate
+          } finally {
+            Remove-Item -LiteralPath $certificate -Force
+          }
+
+      - name: Attach MSIX to the release
+        if: gitea.event_name == 'release'
+        shell: pwsh
+        run: |
+          $name = "carbonado-$env:APP_VERSION.msix"
+          $url = '${{ gitea.server_url }}/api/v1/repos/${{ gitea.repository }}/releases/${{ gitea.event.release.id }}/assets'
+          Invoke-RestMethod -Method Post -Uri "${url}?name=$name" `
+            -Headers @{ Authorization = 'token ${{ gitea.token }}' } `
+            -Form @{ attachment = Get-Item -LiteralPath "dist/$name" }
+
+      - name: Schedule shutdown
+        if: always()
+        shell: cmd
+        run: shutdown /s /t 600

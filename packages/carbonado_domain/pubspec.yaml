@@ -1,0 +1,22 @@
+name: carbonado_domain
+description: Core domain logic
+version: 0.0.1
+publish_to: "none"
+
+environment:
+  sdk: ^3.12.2
+  
+
+resolution: workspace
+
+dependencies:
+  crypto: ^3.0.7
+  intl: ^0.20.2
+
+  carbonado_platform: any
+  sqlite3: ^3.9.1
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0

@@ -1,0 +1,202 @@
+import 'dart:typed_data';
+
+import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/category_service.dart';
+import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/import_preview.dart';
+import 'package:carbonado_domain/dto/import_profile.dart';
+import 'package:carbonado_domain/dto/staged_transaction.dart';
+import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/entities/transaction.dart';
+import 'package:carbonado_ui/controller/page_nav_controller.dart';
+
+class ImportController extends ChangeNotifier {
+  ImportController({required this.pageId, required this.pageNavController});
+
+  // ---------------------------------------------------------------------------
+  // Dependencies
+  // ---------------------------------------------------------------------------
+
+  final String pageId;
+  final PageNavController pageNavController;
+  final AccountService _accountService = GetIt.instance<AccountService>();
+  final CategoryService _categoryService = GetIt.instance<CategoryService>();
+  final ImportService _importService = GetIt.instance<ImportService>();
+
+  // ---------------------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------------------
+
+  List<Account> _accounts = const [];
+  List<Category> _categories = const [];
+  List<StagedLine> _lines = const [];
+  ImportProfile? _profile;
+  Uint8List? _lastFile;
+  String? _selectedAccountId;
+  bool _disposed = false;
+
+  // ---------------------------------------------------------------------------
+  // Basic getters
+  // ---------------------------------------------------------------------------
+
+  List<Account> get onBudgetAccounts => [
+    for (final account in _accounts)
+      if (account.onBudget) account,
+  ];
+
+  Account? get selectedAccount => _accountById(_selectedAccountId);
+
+  ImportProfile? get profile => _profile;
+
+  Uint8List? get lastFile => _lastFile;
+
+  List<StagedLine> get lines => _lines;
+
+  int get duplicateCount => _lines.where((line) => line.match != null).length;
+
+  List<Category> get categoriesByType => [..._categories]..sort(Category.compareByTypeThenName);
+
+  List<Account> get transferChoices => [
+    for (final account in _accounts)
+      if (account.id != _selectedAccountId) account,
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Lifecycle
+  // ---------------------------------------------------------------------------
+
+  void init() {
+    reload();
+    pageNavController.pageId.addListener(_onPageShow);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    pageNavController.pageId.removeListener(_onPageShow);
+    super.dispose();
+  }
+
+  void reload() {
+    if (_disposed) return;
+
+    _accounts = _accountService.list()..sort((a, b) => _compareNames(a.name, b.name));
+    _categories = _categoryService.listUserCategories()..sort((a, b) => _compareNames(a.name, b.name));
+    if (selectedAccount?.onBudget != true) {
+      final choices = onBudgetAccounts;
+      _selectedAccountId = choices.isEmpty ? null : choices.first.id;
+    }
+    final accountId = _selectedAccountId;
+    _profile = accountId == null ? null : _importService.profile(accountId);
+    _lines = accountId == null ? const [] : _importService.list(accountId: accountId);
+    notifyListeners();
+  }
+
+  void _onPageShow() {
+    if (pageNavController.pageId.value != pageId) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => reload());
+  }
+
+  // ---------------------------------------------------------------------------
+  // Actions
+  // ---------------------------------------------------------------------------
+
+  void selectAccount(Account account) {
+    _selectedAccountId = account.id;
+    _lastFile = null;
+    reload();
+  }
+
+  void useFile(Uint8List bytes) {
+    _lastFile = bytes;
+  }
+
+  ImportFileFormat detectFormat(Uint8List bytes) => _importService.detectFormat(bytes);
+
+  OpResult<List<List<String>>> sample(Uint8List bytes, {required String delimiter, required ImportEncoding encoding}) =>
+      _importService.sample(bytes, delimiter: delimiter, encoding: encoding.name);
+
+  OpResult<ImportProfile> saveProfile(
+    Account account, {
+    required String delimiter,
+    required ImportEncoding encoding,
+    required int skipLines,
+    required int dateColumn,
+    required String dateFormat,
+    required int amountColumn,
+    required String decimalSeparator,
+    required bool invertSign,
+    required List<int> payeeColumns,
+    required List<int> notesColumns,
+  }) => _reloadAfter(
+    _importService.saveProfile(
+      accountId: account.id,
+      delimiter: delimiter,
+      encoding: encoding.name,
+      skipLines: skipLines,
+      dateColumn: dateColumn,
+      dateFormat: dateFormat,
+      amountColumn: amountColumn,
+      decimalSeparator: decimalSeparator,
+      invertSign: invertSign,
+      payeeColumns: payeeColumns,
+      notesColumns: notesColumns,
+    ),
+  );
+
+  OpResult<ImportStageResult> stage(Account account, Uint8List bytes) =>
+      _reloadAfter(_importService.stage(account.id, bytes));
+
+  String defaultBudgetMonth(StagedLine line) =>
+      BudgetMonth.forDate(line.row.dateMs, closingDay: _accountById(line.row.accountId)?.closingDay).toString();
+
+  OpResult<Transaction> post(
+    StagedLine line, {
+    required Category? category,
+    required Account? transfer,
+    required String notes,
+    required String budgetMonth,
+  }) => _reloadAfter(
+    _importService.post(
+      line.row.id,
+      categoryId: category?.id,
+      transferAccountId: transfer?.id,
+      notes: notes,
+      budgetMonth: budgetMonth.isEmpty ? null : budgetMonth,
+    ),
+  );
+
+  OpResult<Transaction> link(StagedLine line) => _reloadAfter(_importService.link(line.row.id));
+
+  OpResult<void> discard(StagedLine line) => _reloadAfter(_importService.discard(line.row.id));
+
+  OpResult<int> discardAll() => _reloadAfter(_importService.discardAll(accountId: _selectedAccountId));
+
+  OpResult<int> discardDuplicates() => _reloadAfter(_importService.discardDuplicates(accountId: _selectedAccountId));
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  Account? _accountById(String? id) {
+    for (final account in _accounts) {
+      if (account.id == id) return account;
+    }
+
+    return null;
+  }
+
+  int _compareNames(String a, String b) => a.toLowerCase().compareTo(b.toLowerCase());
+
+  OpResult<T> _reloadAfter<T>(OpResult<T> result) {
+    if (result.ok) reload();
+
+    return result;
+  }
+}

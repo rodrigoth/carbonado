@@ -1,0 +1,152 @@
+import 'package:carbonado_domain/api/settings_service.dart';
+import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/form_fields.dart';
+import 'package:carbonado_ui/view/common/op_result_feedback.dart';
+import 'package:carbonado_ui/view/common/page_header_bar.dart';
+import 'package:carbonado_ui/view/common/page_icons.dart';
+import 'package:carbonado_ui/view/common/tile_section.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
+import 'package:carbonado_ui/widgets/app_panel_bar.dart';
+import 'package:carbonado_ui/widgets/outlined_button.dart';
+
+// ---------------------------------------------------------------------------
+// Settings page
+// ---------------------------------------------------------------------------
+
+class SettingsView extends StatefulWidget {
+  static const double fieldWidth = 360;
+
+  const SettingsView({super.key});
+
+  @override
+  State<SettingsView> createState() => _SettingsViewState();
+}
+
+class _SettingsViewState extends State<SettingsView> {
+  static const int autoLogoffDigits = 3;
+
+  final SettingsService _settings = GetIt.instance<SettingsService>();
+  late final TextEditingController _autoLogoffController = TextEditingController(
+    text: '${_settings.autoLogoffMinutes}',
+  );
+
+  // ---------------------------------------------------------------------------
+  // Lifecycle
+  // ---------------------------------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_onSettingsChanged);
+  }
+
+  @override
+  void dispose() {
+    _settings.removeListener(_onSettingsChanged);
+    _autoLogoffController.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final cardColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+
+    return Padding(
+      padding: const EdgeInsets.all(ViewSettings.pagePadding),
+      child: Column(
+        children: [
+          PageHeaderBar(icon: PageIcons.settings, title: loc.nav_settings, actions: (_) => const []),
+          const SizedBox(height: ViewSettings.sectionSpacing),
+          Expanded(
+            child: AppPanelBar(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: ViewSettings.categorySectionGap,
+                children: [
+                  SectionCard(
+                    icon: Icons.timer_outlined,
+                    color: cardColor,
+                    title: loc.settings_autoLogoff,
+                    trailing: '',
+                    child: _SettingField(
+                      hint: loc.settings_autoLogoffHint,
+                      field: Row(
+                        spacing: ViewSettings.toolbarSpacing,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FormIntegerField(
+                            label: loc.settings_autoLogoffMinutes,
+                            controller: _autoLogoffController,
+                            maxDigits: autoLogoffDigits,
+                          ),
+                          ButtonWidget(
+                            icon: Icons.save_outlined,
+                            label: loc.common_save,
+                            onPressed: _onAutoLogoffSaved,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _onAutoLogoffSaved() {
+    final loc = AppLocalizations.of(context)!;
+    showOpResult(
+      context,
+      _settings.setAutoLogoff(_autoLogoffController.text),
+      successMessage: loc.settings_autoLogoffSaved,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Setting field with its hint
+// ---------------------------------------------------------------------------
+
+class _SettingField extends StatelessWidget {
+  final String hint;
+  final Widget field;
+
+  const _SettingField({required this.hint, required this.field});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: ViewSettings.titleGap,
+      children: [
+        SizedBox(width: SettingsView.fieldWidth, child: field),
+        Text(
+          hint,
+          style: TextStyle(
+            fontSize: ViewSettings.labelFontSize,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}

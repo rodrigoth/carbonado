@@ -1,0 +1,66 @@
+import 'package:carbonado_cli/strings/strings.dart';
+import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/category_service.dart';
+import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/command/command_output.dart';
+import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/strings/strings.dart';
+
+// ---------------------------------------------------------------------------
+// Name lookup
+// ---------------------------------------------------------------------------
+
+final class BudgetLookup {
+  final AccountService accounts;
+  final CategoryService categories;
+
+  const BudgetLookup({required this.accounts, required this.categories});
+
+  List<String> accountNames() => [for (final account in accounts.list()) account.name];
+
+  List<String> categoryNames() => [for (final category in categories.listUserCategories()) category.name];
+
+  Map<String, String> accountNamesById() => {for (final account in accounts.list()) account.id: account.name};
+
+  Map<String, String> categoryNamesById() => {for (final category in categories.list()) category.id: category.name};
+
+  OpResult<Account> account(String name) => _single(
+    accounts.list().where((account) => account.name == name).toList(),
+    CliStrings.accountNotFound(name),
+    CliStrings.accountAmbiguous(name),
+  );
+
+  OpResult<Category> category(String name) => _single(
+    categories.list().where((category) => category.name == name).toList(),
+    CliStrings.categoryNotFound(name),
+    CliStrings.categoryAmbiguous(name),
+  );
+
+  OpResult<T> _single<T>(List<T> matches, String notFound, String ambiguous) => switch (matches) {
+    [final match] => OpResult.okData(match),
+    [] => OpResult.fail(code: OpErrorCode.notFound, message: notFound),
+    _ => OpResult.fail(code: OpErrorCode.invalidValue, message: ambiguous),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Result helpers
+// ---------------------------------------------------------------------------
+
+OpResult<CommandOutput> failureOf(OpResult<Object?> result) => OpResult.fail(
+  code: result.code ?? OpErrorCode.serviceFailure,
+  message: result.message ?? CliStrings.commandFailed,
+);
+
+OpResult<CommandOutput> dataResult<T>(OpResult<T> result, String Function(T data) message) {
+  final data = result.data;
+  if (!result.ok || data == null) {
+    return failureOf(result);
+  }
+  final warning = result.warning;
+  return OpResult.okData(MessageOutput(warning == null ? message(data) : '${message(data)} $warning'));
+}
+
+OpResult<CommandOutput> invalidAmount(String value) =>
+    OpResult.fail(code: OpErrorCode.invalidValue, message: MoneyStrings.invalidAmount(value));

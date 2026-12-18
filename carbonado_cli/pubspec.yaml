@@ -1,0 +1,19 @@
+name: carbonado_cli
+description: Command line interface for Carbonado
+publish_to: "none"
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  args: ^2.7.0
+  get_it: ^9.2.0
+
+  carbonado_domain: any
+  carbonado_platform: any
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0

@@ -1,0 +1,60 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  wake-windows:
+    runs-on: carbonado
+    steps:
+      - name: Start Windows VM
+        env:
+          PVE_AUTH: "Authorization: PVEAPIToken=${{ secrets.PVE_TOKEN }}"
+          PVE_VM_URL: ${{ vars.PVE_VM_URL }}
+        run: |
+          vm_status() {
+            curl -k -fsS -H "$PVE_AUTH" "$PVE_VM_URL/status/current" | grep -o '"status":"[a-z]*"'
+          }
+          running='"status":"running"'
+          if [ "$(vm_status)" != "$running" ]; then
+            curl -k -fsS -X POST -H "$PVE_AUTH" "$PVE_VM_URL/status/start"
+          fi
+          for attempt in $(seq 1 30); do
+            if [ "$(vm_status)" = "$running" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The Windows VM did not start."
+          exit 1
+
+  build:
+    needs: wake-windows
+    runs-on: windows
+    steps:
+      - name: Cancel pending shutdown
+        shell: cmd
+        run: shutdown /a 2>nul & exit /b 0
+
+      - name: Checkout
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:${{ gitea.token }}"))
+          git init -q .
+          git -c http.extraHeader="Authorization: Basic $auth" fetch -q --depth 1 "${{ gitea.server_url }}/${{ gitea.repository }}.git" ${{ gitea.sha }}
+          git checkout -q FETCH_HEAD
+
+      - name: Get dependencies
+        shell: pwsh
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Windows app
+        shell: pwsh
+        working-directory: carbonado_gui
+        run: flutter build windows --release
+
+      - name: Schedule shutdown
+        if: always()
+        shell: cmd
+        run: shutdown /s /t 600

@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "test all",
+      "type": "shell",
+      "command": "dart",
+      "args": [
+        "run",
+        "tool/test_all.dart"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,838 @@
+{
+  "@@locale": "en",
+  "statusBar_version": "Version",
+  "nav_settings": "Settings",
+  "nav_groupApp": "App",
+  "settings_autoLogoff": "Auto log off",
+  "settings_autoLogoffHint": "Minutes without use before the app logs off. Used on this device only.",
+  "settings_autoLogoffMinutes": "Minutes",
+  "settings_autoLogoffSaved": "Auto log off saved.",
+  "changePassword_title": "Change password",
+  "changePassword_current": "Current password",
+  "changePassword_done": "Password changed.",
+  "history_tableBudgetSettings": "Setting",
+  "appbar_dialog_logout_title": "Confirm Logout",
+  "@appbar_dialog_logout_title": {
+    "description": "Logout confirmation dialog title"
+  },
+  "appbar_dialog_logout_message": "Are you sure you want to logout?",
+  "@appbar_dialog_logout_message": {
+    "description": "Logout confirmation message"
+  },
+  "appbar_dialog_logout": "Logout",
+  "@appbar_dialog_logout": {
+    "description": "Logout button label"
+  },
+  "login_close": "Close",
+  "@login_close": {
+    "description": "Close window button tooltip"
+  },
+  "login_title": "Carbonado",
+  "@login_title": {
+    "description": "Title of login screen"
+  },
+  "login_button_loggingIn": "Unlocking...",
+  "@login_button_loggingIn": {
+    "description": "Shown during login process"
+  },
+  "login_button_login": "Unlock",
+  "@login_button_login": {
+    "description": "Login button label"
+  },
+  "login_footer_copyright": "© {year} Carbonado",
+  "@login_footer_copyright": {
+    "description": "Footer copyright text",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "common_cancel": "Cancel",
+  "@common_cancel": {
+    "description": "Generic cancel button label."
+  },
+  "common_close": "Close",
+  "@common_close": {
+    "description": "Generic close button label."
+  },
+  "nav_groupBudget": "Budget",
+  "nav_groupManage": "Manage",
+  "nav_groupData": "Data",
+  "nav_dashboard": "Dashboard",
+  "nav_budget": "Monthly budget",
+  "nav_transactions": "Transactions",
+  "nav_accounts": "Accounts",
+  "nav_categories": "Categories",
+  "nav_history": "History",
+  "common_save": "Save",
+  "common_edit": "Edit",
+  "common_delete": "Delete",
+  "common_yes": "Yes",
+  "common_no": "No",
+  "common_actionFailed": "The action failed. See the log for details.",
+  "categoryType_income": "Income",
+  "categoryType_debt": "Debt",
+  "categoryType_expense": "Expense",
+  "categoryType_saving": "Saving",
+  "field_name": "Name",
+  "field_type": "Type",
+  "field_recurrent": "Copy the plan to the next month",
+  "field_initialBalance": "Initial balance",
+  "field_startDate": "Start date",
+  "field_onBudget": "Part of the monthly budget",
+  "field_closingDay": "Closing day",
+  "field_closingDayHint": "1 to 31, optional",
+  "field_statementBalance": "Statement balance",
+  "field_statementDate": "Statement date",
+  "field_amount": "Amount",
+  "field_amountHint": "Negative is money out, like -12.50",
+  "field_transferAmountHint": "Positive amount, like 100.00",
+  "field_date": "Date",
+  "field_category": "Category",
+  "field_note": "Note",
+  "field_icon": "Icon",
+  "field_color": "Color",
+  "field_payee": "Payee",
+  "field_notes": "Notes",
+  "field_budgetMonth": "Budget month",
+  "field_budgetMonthHint": "From the date",
+  "field_budgetMonthPick": "Pick a month",
+  "field_budgetMonthClear": "Use the date",
+  "monthPicker_previousYear": "Previous year",
+  "monthPicker_nextYear": "Next year",
+  "field_from": "From account",
+  "field_to": "To account",
+  "column_recurrent": "Recurrent",
+  "column_category": "Category",
+  "column_planned": "Planned",
+  "column_real": "Real",
+  "column_remaining": "Remaining",
+  "column_over": "Over",
+  "column_progress": "Progress",
+  "column_when": "When",
+  "column_who": "Who",
+  "column_what": "What",
+  "budget_previousMonth": "Previous month",
+  "budget_nextMonth": "Next month",
+  "budget_copyPlans": "Copy plans from last month",
+  "budget_plansCopied": "Plans copied: {count}.",
+  "@budget_plansCopied": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "budget_carryIn": "Carry in",
+  "budget_startingBalances": "Starting balances",
+  "budget_income": "Income",
+  "budget_debt": "Debt",
+  "budget_expenses": "Expenses",
+  "budget_savings": "Savings",
+  "budget_adjustments": "Adjustments",
+  "budget_leftover": "Leftover",
+  "budget_leftoverFormula": "Carry in + starting balances + income − debt − expenses − savings + adjustments",
+  "budget_noCategories": "No categories of this type.",
+  "budget_sectionTitle": "{type} ({count})",
+  "@budget_sectionTitle": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "budget_sectionTotals": "Planned {planned} · Real {real} · Remaining {remaining}",
+  "@budget_sectionTotals": {
+    "placeholders": {
+      "planned": {"type": "String"},
+      "real": {"type": "String"},
+      "remaining": {"type": "String"}
+    }
+  },
+  "budget_percent": "{percent} %",
+  "@budget_percent": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "transactions_add": "Add transaction",
+  "transactions_addTo": "Add transaction to {account}",
+  "@transactions_addTo": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "transactions_addTransfer": "Add transfer",
+  "transactions_edit": "Edit transaction",
+  "transactions_delete": "Delete transaction",
+  "transactions_deleteConfirm": "Delete this transaction?",
+  "transactions_deleteTransferConfirm": "Delete this transfer? Both sides are deleted.",
+  "transactions_created": "Transaction created.",
+  "transactions_transferCreated": "Transfer created.",
+  "transactions_updated": "Transaction updated.",
+  "transactions_deleted": "Transaction deleted.",
+  "transactions_unlock": "Unlock",
+  "transactions_unlocked": "Transaction unlocked.",
+  "transactions_locked": "Reconciled. Unlock it to change the amount or date, or to delete it.",
+  "transactions_lockedNotice": "This transaction is reconciled. The amount and date are locked.",
+  "transactions_noAccount": "Create an account first.",
+  "transactions_empty": "No transactions.",
+  "transactions_noMatch": "No transactions match the filters.",
+  "transactions_search": "Search transactions",
+  "transactions_allYears": "All years",
+  "transactions_allMonths": "All months",
+  "transactions_allAccounts": "All accounts",
+  "transactions_allCategories": "All categories",
+  "transactions_balance": "Balance",
+  "transactions_unreconciled": "{count, plural, =0{All reconciled} =1{1 unreconciled} other{{count} unreconciled}}",
+  "@transactions_unreconciled": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "transactions_reconciledThrough": "Reconciled through {date}",
+  "@transactions_reconciledThrough": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "transactions_transferTo": "Transfer to {account}",
+  "@transactions_transferTo": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "transactions_transferFrom": "Transfer from {account}",
+  "@transactions_transferFrom": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "transactions_budgetMonth": "Budget {month}",
+  "@transactions_budgetMonth": {
+    "placeholders": {
+      "month": {"type": "String"}
+    }
+  },
+  "accounts_add": "Add account",
+  "accounts_edit": "Edit account",
+  "accounts_delete": "Delete account",
+  "accounts_deleteConfirm": "Delete account \"{name}\"?",
+  "@accounts_deleteConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "accounts_created": "Account created.",
+  "accounts_updated": "Account updated.",
+  "accounts_deleted": "Account deleted.",
+  "accounts_reconcile": "Reconcile",
+  "accounts_reconcileTitle": "Reconcile {name}",
+  "@accounts_reconcileTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "accounts_reconcileMismatch": "The balances do not match. Statement {statement}, account {account}, difference {difference}. Fix the transactions or add an adjustment.",
+  "@accounts_reconcileMismatch": {
+    "placeholders": {
+      "statement": {"type": "String"},
+      "account": {"type": "String"},
+      "difference": {"type": "String"}
+    }
+  },
+  "accounts_addAdjustment": "Add adjustment",
+  "accounts_reconciled": "{name} reconciled. Transactions locked: {count}.",
+  "@accounts_reconciled": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "accounts_reconciledAdjusted": "{name} reconciled. Transactions locked: {count}. Adjustment added: {amount}.",
+  "@accounts_reconciledAdjusted": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
+  "accounts_onBudgetSection": "On budget",
+  "accounts_offBudgetSection": "Off budget",
+  "accounts_sectionTitle": "{group} ({count})",
+  "@accounts_sectionTitle": {
+    "placeholders": {
+      "group": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "accounts_total": "{amount} total",
+  "@accounts_total": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "accounts_search": "Search accounts",
+  "accounts_sortName": "Sort by name",
+  "accounts_sortBalance": "Sort by balance",
+  "accounts_sortLastUsed": "Sort by last used",
+  "accounts_reconciledThroughLabel": "Reconciled through",
+  "accounts_unreconciledLabel": "Unreconciled",
+  "accounts_closesOn": "Closes on day {day}",
+  "@accounts_closesOn": {
+    "placeholders": {
+      "day": {"type": "int"}
+    }
+  },
+  "accounts_transactions": "{count, plural, =0{No transactions} =1{1 transaction} other{{count} transactions}}",
+  "@accounts_transactions": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "accounts_lastUsed": "{days, plural, =0{used today} =1{used yesterday} other{used {days} days ago}}",
+  "@accounts_lastUsed": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "accounts_usage": "{transactions} · {lastUsed}",
+  "@accounts_usage": {
+    "placeholders": {
+      "transactions": {"type": "String"},
+      "lastUsed": {"type": "String"}
+    }
+  },
+  "categories_add": "Add category",
+  "categories_edit": "Edit category",
+  "categories_delete": "Delete category",
+  "categories_deleteConfirm": "Delete category \"{name}\"?",
+  "@categories_deleteConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "categories_sectionTitle": "{type} ({count})",
+  "@categories_sectionTitle": {
+    "placeholders": {
+      "type": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "categories_search": "Search categories",
+  "categories_sortName": "Sort by name",
+  "categories_sortAverage": "Sort by average",
+  "categories_sortLastUsed": "Sort by last used",
+  "categories_monthlyAverageLabel": "Avg / month",
+  "categories_yearToDateLabel": "This year",
+  "categories_transactions": "{count, plural, =0{No transactions} =1{1 transaction} other{{count} transactions}}",
+  "@categories_transactions": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "categories_lastUsed": "{days, plural, =0{used today} =1{used yesterday} other{used {days} days ago}}",
+  "@categories_lastUsed": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "categories_usage": "{transactions} · {lastUsed}",
+  "@categories_usage": {
+    "placeholders": {
+      "transactions": {"type": "String"},
+      "lastUsed": {"type": "String"}
+    }
+  },
+  "categories_yearToDate": "{amount} this year",
+  "@categories_yearToDate": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "categories_created": "Category created.",
+  "categories_updated": "Category updated.",
+  "categories_deleted": "Category deleted.",
+  "history_allSources": "Everyone",
+  "history_allItems": "Everything",
+  "history_today": "Today",
+  "history_yesterday": "Yesterday",
+  "history_when": "{day} {time}",
+  "@history_when": {
+    "placeholders": {
+      "day": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "history_sourceUser": "You",
+  "history_sourceAgent": "Agent",
+  "history_tableAccounts": "Account",
+  "history_tableImportProfiles": "Import profile",
+  "history_tableCategories": "Category",
+  "history_tablePlans": "Plan",
+  "history_tableTransactions": "Transaction",
+  "history_empty": "No changes yet.",
+  "history_itemTitle": "Changes of {item}",
+  "@history_itemTitle": {
+    "placeholders": {
+      "item": {"type": "String"}
+    }
+  },
+  "login_hint": "Welcome back, {name}.",
+  "@login_hint": {
+    "description": "Greeting on the unlock card",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "agentTokens_title": "Agent tokens",
+  "@agentTokens_title": {
+    "description": "Title of the agent tokens dialog and its menu item"
+  },
+  "agentTokens_intro": "Agents use a token to run carbonado-cli. Their changes are recorded as agent. On another device, sync both devices before using a new token or after revoking one.",
+  "@agentTokens_intro": {
+    "description": "Explanation at the top of the agent tokens dialog"
+  },
+  "agentTokens_nameHint": "Agent name",
+  "@agentTokens_nameHint": {
+    "description": "Hint of the agent name field in the agent tokens dialog"
+  },
+  "agentTokens_create": "Create",
+  "@agentTokens_create": {
+    "description": "Button that creates an agent token"
+  },
+  "agentTokens_empty": "No agent tokens yet.",
+  "@agentTokens_empty": {
+    "description": "Shown when there are no agent tokens"
+  },
+  "agentTokens_copyNow": "Copy the token now. It is not shown again.",
+  "@agentTokens_copyNow": {
+    "description": "Notice above a newly created token"
+  },
+  "agentTokens_copy": "Copy token",
+  "@agentTokens_copy": {
+    "description": "Tooltip of the copy token button"
+  },
+  "agentTokens_copied": "Token copied.",
+  "@agentTokens_copied": {
+    "description": "Shown after the token is copied"
+  },
+  "agentTokens_created": "Created {created}",
+  "@agentTokens_created": {
+    "description": "Creation time of an agent token",
+    "placeholders": {
+      "created": {
+        "type": "String"
+      }
+    }
+  },
+  "agentTokens_revoke": "Revoke",
+  "@agentTokens_revoke": {
+    "description": "Button and tooltip that revokes an agent token"
+  },
+  "agentTokens_revokeTitle": "Revoke token?",
+  "@agentTokens_revokeTitle": {
+    "description": "Title of the revoke confirmation"
+  },
+  "agentTokens_revokeMessage": "{name} can no longer use carbonado-cli.",
+  "@agentTokens_revokeMessage": {
+    "description": "Message of the revoke confirmation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nav_import": "Import file",
+  "field_delimiter": "Delimiter",
+  "field_encoding": "Encoding",
+  "field_skipLines": "Header lines to skip",
+  "field_dateColumn": "Date column",
+  "field_dateFormat": "Date format",
+  "field_dateFormatHint": "Like dd/MM/yyyy",
+  "field_amountColumn": "Amount column",
+  "field_amountColumnHint": "Negative is money out",
+  "field_decimalSeparator": "Decimal separator",
+  "field_invertSign": "Invert amounts",
+  "field_payeeColumns": "Payee columns",
+  "field_notesColumns": "Notes columns",
+  "field_columnsHint": "Like 2,3",
+  "field_transferAccount": "Transfer account",
+  "column_date": "Date",
+  "column_payee": "Description",
+  "column_notes": "Notes",
+  "column_amount": "Amount",
+  "column_duplicates": "Duplicates",
+  "import_selectAccount": "Select account",
+  "import_profile": "Column mapping",
+  "import_profileTitle": "Column mapping of {account}",
+  "@import_profileTitle": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "import_profileSaved": "Column mapping saved.",
+  "import_stage": "Import CSV",
+  "import_noAccount": "Create an account first.",
+  "import_empty": "No staged rows. Import a CSV file.",
+  "import_rowCount": "{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}",
+  "@import_rowCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_staged": "{count, plural, =0{No new rows.} =1{1 new row staged.} other{{count} new rows staged.}}",
+  "@import_staged": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_alreadyImportedCount": "{count} already imported, marked in the list.",
+  "@import_alreadyImportedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_refreshedCount": "{count} already in the list were updated.",
+  "@import_refreshedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_linesSkipped": "{count, plural, =1{1 line could not be read.} other{{count} lines could not be read.}}",
+  "@import_linesSkipped": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_link": "Link to the existing transaction",
+  "import_linked": "Row linked to the existing transaction.",
+  "import_discard": "Discard",
+  "import_discardConfirm": "Remove this row from the list? Importing the file again brings it back.",
+  "import_discarded": "Row discarded.",
+  "import_discardDuplicates": "Discard duplicates ({count})",
+  "@import_discardDuplicates": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_noCategory": "No category",
+  "import_noTransfer": "Not a transfer",
+  "import_noSample": "Import a file to see its first lines here.",
+  "import_dateColumnRequired": "Enter the date column.",
+  "import_encodingUtf8": "UTF-8",
+  "import_encodingLatin1": "Latin-1",
+  "import_csvFiles": "CSV files",
+  "import_allFiles": "All files",
+  "import_saveAndImport": "Save and import",
+  "import_discardAll": "Discard all",
+  "import_discardAllConfirm": "Remove all {count} rows of {account} from the list? Importing the file again brings them back.",
+  "@import_discardAllConfirm": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "account": {"type": "String"}
+    }
+  },
+  "import_discardedAll": "Discarded {count} rows.",
+  "@import_discardedAll": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_sectionFile": "File",
+  "import_sectionColumns": "Columns",
+  "import_amountColumnRequired": "Enter the amount column.",
+  "import_possibleDuplicate": "Possible duplicate",
+  "import_duplicateOf": "{date} {payee}",
+  "@import_duplicateOf": {
+    "placeholders": {
+      "date": {"type": "String"},
+      "payee": {"type": "String"}
+    }
+  },
+  "import_post": "Post",
+  "import_postTitle": "Post transaction",
+  "import_posted": "Transaction posted.",
+  "dashboard_year": "Year",
+  "dashboard_yearTotals": "Year totals",
+  "dashboard_planned": "Planned {amount}",
+  "@dashboard_planned": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "dashboard_monthlyTrend": "Monthly trend",
+  "dashboard_trendLegend": "Lighter bars are planned months",
+  "dashboard_savingsRate": "Savings rate",
+  "dashboard_noIncome": "No income yet",
+  "dashboard_expenseCategories": "Top expense categories",
+  "dashboard_noExpenses": "No expenses this year.",
+  "dashboard_overBudget": "Over budget",
+  "dashboard_noOverBudget": "No category is over budget.",
+  "dashboard_netWorth": "Net worth",
+  "dashboard_netWorthLegend": "Total balance at the end of each month",
+  "dashboard_attention": "Needs attention",
+  "dashboard_stagedRows": "Staged import rows",
+  "dashboard_stagedCount": "{count, plural, =1{1 row to post} other{{count} rows to post}}",
+  "@dashboard_stagedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "login_password": "Password",
+  "@login_password": {
+    "description": "Password field label"
+  },
+  "login_confirmPassword": "Confirm password",
+  "@login_confirmPassword": {
+    "description": "Password confirmation field label"
+  },
+  "login_newPassword": "New password",
+  "@login_newPassword": {
+    "description": "New password field label"
+  },
+  "login_forgotPassword": "Forgot password?",
+  "@login_forgotPassword": {
+    "description": "Link to the recovery form"
+  },
+  "login_back": "Back",
+  "@login_back": {
+    "description": "Back to the unlock form"
+  },
+  "login_working": "Please wait...",
+  "@login_working": {
+    "description": "Shown while the key is derived"
+  },
+  "login_setup_hint": "Create a password to protect your data.",
+  "@login_setup_hint": {
+    "description": "Hint on the first run card"
+  },
+  "login_setup_name": "Your name",
+  "@login_setup_name": {
+    "description": "Name field on the first run card"
+  },
+  "login_setup_button": "Create password",
+  "@login_setup_button": {
+    "description": "Button that creates the password"
+  },
+  "login_setup_warning": "If you forget the password and lose the recovery code, your data cannot be recovered.",
+  "@login_setup_warning": {
+    "description": "Warning on the first run card"
+  },
+  "login_recover_hint": "Enter your recovery code and choose a new password.",
+  "@login_recover_hint": {
+    "description": "Hint on the recovery card"
+  },
+  "login_missingPassword_hint": "Your data is here, but its password file is missing. Enter your recovery code and choose a new password, or join your data from WebDAV.",
+  "@login_missingPassword_hint": {
+    "description": "Hint on the recovery card when the data exists but its password file is missing"
+  },
+  "login_recover_code": "Recovery code",
+  "@login_recover_code": {
+    "description": "Recovery code field label"
+  },
+  "login_recover_button": "Set new password",
+  "@login_recover_button": {
+    "description": "Button that sets the new password"
+  },
+  "login_code_title": "Your recovery code",
+  "@login_code_title": {
+    "description": "Title of the recovery code card"
+  },
+  "login_code_hint": "Save this code. It is the only way back in if you forget your password.",
+  "@login_code_hint": {
+    "description": "Hint on the recovery code card"
+  },
+  "login_code_copy": "Copy",
+  "@login_code_copy": {
+    "description": "Copy the recovery code"
+  },
+  "login_code_copied": "Recovery code copied.",
+  "@login_code_copied": {
+    "description": "Shown after the code is copied"
+  },
+  "login_code_save": "Save",
+  "@login_code_save": {
+    "description": "Save the recovery code to a file"
+  },
+  "login_code_saved": "Recovery code saved.",
+  "@login_code_saved": {
+    "description": "Shown after the code is saved"
+  },
+  "login_code_saveFailed": "The file could not be saved.",
+  "@login_code_saveFailed": {
+    "description": "Shown when the code file cannot be written"
+  },
+  "login_code_fileContent": "Carbonado recovery code: {code}",
+  "@login_code_fileContent": {
+    "description": "Content of the saved recovery code file",
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "login_code_confirm": "Type the last {count} characters of the code",
+  "@login_code_confirm": {
+    "description": "Field where the user types the end of the recovery code before continuing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryCode_title": "Recovery code",
+  "recoveryCode_made": "Your recovery code was made on {date}.",
+  "@recoveryCode_made": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryCode_hint": "A new code replaces the current one. The old code stops working here now, and on your other devices after their next sync.",
+  "recoveryCode_make": "Make a new code",
+  "recoveryCode_saveButton": "Save the new code",
+  "recoveryCode_done": "New recovery code saved.",
+  "login_code_continue": "Continue",
+  "@login_code_continue": {
+    "description": "Button that opens the app"
+  },
+  "nav_sync": "Sync",
+  "sync_now": "Sync now",
+  "sync_running": "Syncing...",
+  "sync_cancelling": "Cancelling...",
+  "@sync_cancelling": {
+    "description": "Cancel button while a sync stops"
+  },
+  "sync_finished": "Sync finished: {received} changes received, {sent} sent.",
+  "@sync_finished": {
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "int"
+      }
+    }
+  },
+  "sync_pending": "Changes to send",
+  "sync_devicesWithChanges": "Devices with changes",
+  "sync_device": "This device",
+  "sync_account": "WebDAV account",
+  "sync_accountHint": "A WebDAV folder that all your devices can reach, for example on Nextcloud or a NAS. Use an app password, not your main password.",
+  "sync_preset": "Provider",
+  "sync_address": "Server address",
+  "sync_user": "User name",
+  "sync_appPassword": "App password",
+  "sync_certificate": "Trusted certificate",
+  "sync_saveAccount": "Save account",
+  "sync_accountSaved": "WebDAV account saved.",
+  "sync_changeAccount": "Change",
+  "sync_removeAccount": "Remove",
+  "sync_removeAccountTitle": "Remove the WebDAV account?",
+  "sync_removeAccountMessage": "This device stops syncing. The data on the server and on this device stays.",
+  "sync_accountRemoved": "WebDAV account removed.",
+  "sync_otherKey": "Data of another password",
+  "sync_otherKeyWarning": "This server holds data locked with another password. Enter the password of your other device to join it. This device then uses that password. Its current password, recovery code and agent tokens stop working. Its data stays and is sent on the next sync.",
+  "sync_otherKeyPassword": "Password of your other device",
+  "sync_otherKeyButton": "Join this data",
+  "sync_otherKeyDone": "This device now uses the password of your other device.",
+  "sync_statusSynced": "Synced",
+  "sync_statusUnsynced": "Not synced",
+  "sync_statusOff": "Sync off",
+  "sync_statusRejected": "Login rejected",
+  "sync_statusRejectedDetails": "The server rejected the sync login. Open Sync to update the account.",
+  "sync_statusUnreachable": "Server unreachable",
+  "sync_statusUnreachableDetails": "The server did not answer. Checks are paused until a sync succeeds.",
+  "sync_statusDetails": "{pending} changes to send, {devices} devices with changes",
+  "@sync_statusDetails": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "devices": {
+        "type": "int"
+      }
+    }
+  },
+  "certificate_title": "Untrusted certificate",
+  "certificate_message": "This system does not trust the certificate of the server. Compare its SHA-256 fingerprint with the certificate on the server:\n\n{fingerprint}",
+  "@certificate_message": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "certificate_trust": "Trust",
+  "sync_preset_nextcloud": "Nextcloud",
+  "sync_preset_koofr": "Koofr",
+  "sync_preset_kdrive": "kDrive",
+  "sync_preset_pcloudEu": "pCloud (Europe)",
+  "sync_preset_pcloudUs": "pCloud (United States)",
+  "sync_preset_synology": "Synology NAS",
+  "login_join": "Join my existing data",
+  "login_join_hint": "Enter your WebDAV account and the password you use on your other device.",
+  "login_join_button": "Join",
+  "sync_server": "Server files",
+  "sync_serverHint": "Use these after moving to a new server, or when a device reports changes that could not be read. Repair storage uploads what this device has and the server is missing. Full check downloads everything and repairs damaged files.",
+  "sync_repair": "Repair storage",
+  "sync_check": "Full check",
+  "sync_repairFinished": "Repair finished: {checked} blocks checked, {uploaded} uploaded.",
+  "@sync_repairFinished": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "uploaded": {
+        "type": "int"
+      }
+    }
+  },
+  "sync_checkFinished": "Full check finished: {checked} blocks checked, {uploaded} uploaded again, {notRepaired} not repaired.",
+  "@sync_checkFinished": {
+    "placeholders": {
+      "checked": {
+        "type": "int"
+      },
+      "uploaded": {
+        "type": "int"
+      },
+      "notRepaired": {
+        "type": "int"
+      }
+    }
+  },
+  "sync_stepKeys": "Checking the keys",
+  "sync_stepHeads": "Reading the server",
+  "sync_stepDownload": "Downloading blocks",
+  "sync_stepUpload": "Uploading blocks",
+  "sync_stepRepair": "Checking blocks on the server",
+  "sync_stepCheck": "Checking all blocks",
+  "sync_progressCount": "{step}: {done} of {total}",
+  "@sync_progressCount": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sync_local": "Local database",
+  "sync_localHint": "Rebuilds the local database of this device from the stored changes. Use it if the data on this device looks wrong.",
+  "sync_rebuild": "Rebuild local database",
+  "sync_rebuildNone": "The local database matches the stored changes. There is nothing to rebuild.",
+  "sync_rebuildTitle": "Replace the local database?",
+  "sync_rebuildMessage": "{count, plural, =1{1 value in the local database differs from the stored changes.} other{{count} values in the local database differ from the stored changes.}} Replacing sets them to the values of the changes.",
+  "@sync_rebuildMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sync_rebuildConfirm": "Replace",
+  "sync_rebuildDone": "Local database rebuilt."
+}
