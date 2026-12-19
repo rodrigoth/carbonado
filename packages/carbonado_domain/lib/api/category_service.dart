@@ -158,17 +158,26 @@ class CategoryService {
       return _systemLocked(id);
     }
     final usedByTransactions = _store.transactions.query('deleted = 0 AND category_id = ? LIMIT 1', [id]);
-    final usedByPeriods = _store.categoryPeriods.query('deleted = 0 AND category_id = ? LIMIT 1', [id]);
+    final usedByPeriods = _store.categoryPeriods.query(
+      'deleted = 0 AND category_id = ? AND planned_cents <> 0 LIMIT 1',
+      [id],
+    );
     if (usedByTransactions.isNotEmpty || usedByPeriods.isNotEmpty) {
       return failWithLog(
         _log,
         code: OpErrorCode.objectInUse,
         message: CategoryStrings.inUse,
-        detail: 'Category delete $id rejected: referenced by transactions or periods',
+        detail: 'Category delete $id rejected: referenced by transactions or non-zero periods',
       );
     }
-    return runWrite(_log, 'Category delete $id', () {
-      _store.categories.softDelete(id);
+    final zeroPeriods = _store.categoryPeriods.query('deleted = 0 AND category_id = ?', [id]);
+    return runWrite(_log, 'Category delete $id with ${zeroPeriods.length} zero periods', () {
+      _store.database.transaction(() {
+        for (final period in zeroPeriods) {
+          _store.categoryPeriods.softDelete(period.id);
+        }
+        _store.categories.softDelete(id);
+      });
     });
   }
 

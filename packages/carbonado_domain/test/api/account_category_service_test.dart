@@ -191,6 +191,16 @@ void main() {
       expect(categories.delete(categoryId).code, OpErrorCode.objectInUse);
     });
 
+    test('deletes a category whose only plan is zero and removes that plan', () {
+      final categoryId = categories.create(name: 'Old saving', type: 'saving').data!.id;
+      store.categoryPeriods.save(
+        CategoryPeriod(id: 'per_1', categoryId: categoryId, month: 1, year: 2027, plannedCents: 0),
+      );
+
+      expect(categories.delete(categoryId).ok, isTrue);
+      expect(store.categoryPeriods.getById('per_1')!.deleted, isTrue);
+    });
+
     test('renames and deletes an unused category', () {
       final id = categories.create(name: 'Fun', type: 'expense').data!.id;
 
