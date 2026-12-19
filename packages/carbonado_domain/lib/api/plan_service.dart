@@ -29,15 +29,16 @@ class PlanService {
       return _invalid(PlanStrings.amountNegative, 'Plan rejected: negative amount $amountCents');
     }
     final category = _store.categories.getById(categoryId);
-    if (category == null || category.deleted) {
+    final isCategory = category != null && !category.deleted;
+    if (!isCategory && !_isSavingAccount(categoryId)) {
       return failWithLog(
         _log,
         code: OpErrorCode.notFound,
-        message: CategoryStrings.notFound,
-        detail: 'Plan rejected: category $categoryId not found or deleted',
+        message: PlanStrings.lineNotFound,
+        detail: 'Plan rejected: $categoryId is no active category or off-budget account',
       );
     }
-    if (category.isSystem) {
+    if (category?.isSystem ?? false) {
       return failWithLog(
         _log,
         code: OpErrorCode.notAllowed,
@@ -62,11 +63,16 @@ class PlanService {
       return _invalid(DateStrings.invalidBudgetMonth(to), 'Plan copy rejected: bad month "$to"');
     }
 
-    final recurrent = _store.categories.getAll().where((category) => category.isRecurrent && !category.isSystem);
+    final recurrentIds = [
+      for (final category in _store.categories.getAll())
+        if (category.isRecurrent && !category.isSystem) category.id,
+      for (final account in _store.accounts.getAll())
+        if (!account.onBudget && account.showInBudget) account.id,
+    ];
     final copies = [
-      for (final category in recurrent)
-        if (_activePeriod(category.id, source) case final plan? when _activePeriod(category.id, target) == null)
-          _period(category.id, target, plan.plannedCents),
+      for (final id in recurrentIds)
+        if (_activePeriod(id, source) case final plan? when _activePeriod(id, target) == null)
+          _period(id, target, plan.plannedCents),
     ];
     return runWrite(
       _log,
@@ -83,6 +89,11 @@ class PlanService {
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
+
+  bool _isSavingAccount(String id) {
+    final account = _store.accounts.getById(id);
+    return account != null && !account.deleted && !account.onBudget && account.showInBudget;
+  }
 
   CategoryPeriod _period(String categoryId, BudgetMonth month, int amountCents) {
     final id = periodId(categoryId, month);

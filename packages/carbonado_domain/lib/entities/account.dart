@@ -14,6 +14,7 @@ class Account {
   final int colorValue;
   final String note;
   final bool onBudget;
+  final bool showInBudget;
   final int initialBalanceCents;
   final int startDate;
   final int? closingDay;
@@ -27,6 +28,7 @@ class Account {
     this.colorValue = defaultColorValue,
     this.note = '',
     this.onBudget = true,
+    this.showInBudget = true,
     this.initialBalanceCents = 0,
     required this.startDate,
     this.closingDay,
@@ -47,6 +49,7 @@ class Account {
     'color_value': colorValue,
     'note': note,
     'on_budget': onBudget ? 1 : 0,
+    'show_in_budget': showInBudget ? 1 : 0,
     'initial_balance_cents': initialBalanceCents,
     'start_date': startDate,
     'closing_day': closingDay,
@@ -61,6 +64,7 @@ class Account {
     colorValue: (json['color_value'] as num?)?.toInt() ?? defaultColorValue,
     note: json['note'] as String? ?? '',
     onBudget: ((json['on_budget'] as num?)?.toInt() ?? 1) == 1,
+    showInBudget: ((json['show_in_budget'] as num?)?.toInt() ?? 1) == 1,
     initialBalanceCents: (json['initial_balance_cents'] as num?)?.toInt() ?? 0,
     startDate: (json['start_date'] as num).toInt(),
     closingDay: (json['closing_day'] as num?)?.toInt(),
@@ -75,6 +79,7 @@ class Account {
     int? colorValue,
     String? note,
     bool? onBudget,
+    bool? showInBudget,
     int? initialBalanceCents,
     int? startDate,
     int? closingDay,
@@ -87,6 +92,7 @@ class Account {
     colorValue: colorValue ?? this.colorValue,
     note: note ?? this.note,
     onBudget: onBudget ?? this.onBudget,
+    showInBudget: showInBudget ?? this.showInBudget,
     initialBalanceCents: initialBalanceCents ?? this.initialBalanceCents,
     startDate: startDate ?? this.startDate,
     closingDay: closingDay ?? this.closingDay,

@@ -116,8 +116,8 @@ Les paramètres facultatifs sont indiqués `[entre crochets]`. Passez-les par po
 | Commande                                                                  | Ce qu'elle fait                                                        |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `accounts/list`                                                           | Liste les comptes avec le solde, la note, les transactions, la dernière utilisation et les transactions non rapprochées. |
-| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note]` | Crée un compte. `on-budget` vaut `true` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
-| `accounts/update <account> [--name] [--balance] [--note]`                 | Change le nom, le solde initial ou la note.                            |
+| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note] [--show-in-budget]` | Crée un compte. `on-budget` et `--show-in-budget` valent `true` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
+| `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget]` | Change le nom, le solde initial, la note ou l'affichage dans le budget. |
 | `accounts/set-closing-day <account> [closing-day]`                        | Définit le jour de clôture d'une carte de crédit. Sans jour, il est effacé. |
 | `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compare le compte avec un relevé. Voir Rapprochement.                  |
 | `accounts/delete <account>`                                               | Supprime un compte. Un compte avec des transactions ne peut pas être supprimé. |
@@ -139,6 +139,8 @@ Checking  on      1 000,00 €       1 000,00 €  2026-10-01        0          
 Visa      on      0,00 €           0,00 €      2026-10-01        0                        0             23
 Savings   off     500,00 €         500,00 €    2026-10-01        0                        0
 ```
+
+Chaque compte hors budget est une ligne d'épargne du budget. `--show-in-budget false` la masque.
 
 ### Catégories
 
@@ -175,7 +177,7 @@ Category Emergency updated.
 | `transactions/delete <id>`                                                             | Supprime une transaction. Les deux côtés d'un virement sont supprimés. |
 
 - Les transactions dans le budget ont besoin d'une catégorie. Les transactions hors budget n'en ont pas.
-- Un virement entre un compte dans le budget et un compte hors budget a besoin d'une catégorie. Les autres virements n'en ont pas.
+- Un virement entre un compte dans le budget et un compte hors budget compte sur sa catégorie, ou sinon sur la ligne du compte hors budget. Les autres virements n'ont pas de catégorie.
 - Le mois du budget vient de la date et du jour de clôture du compte. Passez `--month` pour le choisir.
 - Les transactions rapprochées ne peuvent changer ni de montant ni de date, et ne peuvent pas être supprimées. Déverrouillez-les d'abord.
 
@@ -222,8 +224,8 @@ Account Savings reconciled through 2026-11-30. Transactions locked: 2. Adjustmen
 
 | Commande                                  | Ce qu'elle fait                                                                     |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie pour un mois.                              |
-| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes vers un autre mois. Les prévisions existantes restent. |
+| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un compte hors budget pour un mois.   |
+| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des comptes hors budget vers un autre mois. Les prévisions existantes restent. |
 
 ```text
 carbonado> plans/set Groceries 2026-11 300
@@ -249,6 +251,7 @@ Category       Type     Planned   Real        Remaining
 Salary         income   0,00 €    2 500,00 €  -2 500,00 €
 Groceries      expense  300,00 €  12,50 €     287,50 €
 Emergency      saving   0,00 €    200,00 €    -200,00 €
+Savings        saving   0,00 €    0,00 €      0,00 €
 Total income            0,00 €    2 500,00 €  -2 500,00 €
 Total debt              0,00 €    0,00 €      0,00 €
 Total expense           300,00 €  12,50 €     287,50 €

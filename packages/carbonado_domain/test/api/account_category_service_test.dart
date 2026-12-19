@@ -55,6 +55,16 @@ void main() {
       expect(accounts.setClosingDay(id, null).data!.closingDay, isNull);
     });
 
+    test('keeps show in budget across updates and closing day changes', () {
+      final id = accounts.create(name: 'PEA', startDate: '2026-10-01', onBudget: false).data!.id;
+      expect(store.accounts.getById(id)!.showInBudget, isTrue);
+
+      expect(accounts.update(id, showInBudget: false).data!.showInBudget, isFalse);
+      expect(accounts.update(id, name: 'PEA Bourse').data!.showInBudget, isFalse);
+      expect(accounts.setClosingDay(id, 15).data!.showInBudget, isFalse);
+      expect(store.accounts.getById(id)!.showInBudget, isFalse);
+    });
+
     test('refuses to delete an account with transactions', () {
       final id = accounts.create(name: 'Savings', startDate: '2026-10-01', onBudget: false).data!.id;
       transactions.create(accountId: id, amountCents: 500, date: '2026-10-05');

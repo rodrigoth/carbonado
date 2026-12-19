@@ -35,6 +35,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
   );
   final TextEditingController _startDateController = TextEditingController(text: todayDate());
   late bool _onBudget = widget.initialOnBudget;
+  late bool _showInBudget = widget.account?.showInBudget ?? true;
   late IconData _icon = _initialIcon;
   late Color _color = _initialColor;
 
@@ -69,6 +70,12 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
             onChanged: (value) => setState(() => _onBudget = value),
           ),
         ],
+        if (!_isOnBudget)
+          FormToggleField(
+            label: loc.field_showInBudget,
+            value: _showInBudget,
+            onChanged: (value) => setState(() => _showInBudget = value),
+          ),
         FormIntegerField(
           label: loc.field_closingDay,
           controller: _closingDayController,
@@ -102,6 +109,8 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
     return account == null ? AccountAppearance.icons.first : AccountAppearance.iconOf(account.iconCode);
   }
 
+  bool get _isOnBudget => widget.account?.onBudget ?? _onBudget;
+
   Color get _initialColor {
     final account = widget.account;
 
@@ -126,6 +135,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
         icon: _icon,
         color: _color,
         note: _noteController.text,
+        showInBudget: _showInBudget,
       );
     }
 
@@ -133,6 +143,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
       name: _nameController.text,
       startDate: _startDateController.text,
       onBudget: _onBudget,
+      showInBudget: _showInBudget,
       initialBalanceCents: balanceCents,
       closingDay: closingDay,
       icon: _icon,

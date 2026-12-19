@@ -103,6 +103,9 @@ class DomainStringsFr implements DomainStrings {
   @override
   String get planSystemEnvelope => 'La catégorie « System Envelope » ne peut pas avoir de prévision.';
 
+  @override
+  String get planLineNotFound => 'La catégorie ou le compte hors budget n’existe pas.';
+
   // ---------------------------------------------------------------------------
   // Date
   // ---------------------------------------------------------------------------
@@ -421,6 +424,7 @@ class DomainStringsFr implements DomainStrings {
   Map<String, String> get historyFieldLabels => const {
     'name': 'nom',
     'on_budget': 'inclus dans le budget',
+    'show_in_budget': 'afficher dans le budget',
     'initial_balance_cents': 'solde initial',
     'start_date': 'date de début',
     'closing_day': 'jour de clôture',

@@ -149,6 +149,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get field_onBudget => 'Inclus dans le budget mensuel';
 
   @override
+  String get field_showInBudget => 'Afficher dans le budget';
+
+  @override
   String get field_closingDay => 'Jour de clôture';
 
   @override

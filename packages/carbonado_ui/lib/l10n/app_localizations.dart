@@ -368,6 +368,12 @@ abstract class AppLocalizations {
   /// **'Part of the monthly budget'**
   String get field_onBudget;
 
+  /// No description provided for @field_showInBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in budget'**
+  String get field_showInBudget;
+
   /// No description provided for @field_closingDay.
   ///
   /// In en, this message translates to:

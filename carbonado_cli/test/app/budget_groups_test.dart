@@ -131,6 +131,14 @@ void main() {
       expect((await rows('/accounts/list')).single.take(3), ['Main', CliStrings.onBudgetLabel, '50,00\u00A0€']);
     });
 
+    test('create and update set show in budget', () async {
+      await message('/accounts/create PEA 2026-10-01 --on-budget false --show-in-budget false');
+      expect(store.accounts.getAll().single.showInBudget, isFalse);
+
+      expect(await message('/accounts/update PEA --show-in-budget true'), CliStrings.accountUpdated('PEA'));
+      expect(store.accounts.getAll().single.showInBudget, isTrue);
+    });
+
     test('set-closing-day sets and clears the day', () async {
       await message('/accounts/create Visa 2026-10-01');
 
@@ -448,6 +456,16 @@ void main() {
       await expectFailure('/plans/set Groceries 2026-11 -5', CommandRunStatus.failed, PlanStrings.amountNegative);
     });
 
+    test('set plans an off-budget account and its transfers fill the line', () async {
+      await message('/transactions/transfer Checking Savings 200 2026-11-10');
+
+      expect(await message('/plans/set Savings 2026-11 300'), CliStrings.planSet('Savings', '2026-11'));
+      expect(
+        await rows('/budget/categories 2026-11'),
+        contains(equals(['Savings', 'saving', '300,00\u00A0€', '200,00\u00A0€', '100,00\u00A0€'])),
+      );
+    });
+
     test('copy copies only recurrent categories', () async {
       await message('/plans/set Groceries 2026-11 300');
       await message('/plans/set Salary 2026-11 2500');
@@ -477,6 +495,7 @@ void main() {
         ['Loan', 'debt', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         ['Groceries', 'expense', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
         ['Emergency', 'saving', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
+        ['Savings', 'saving', '0,00\u00A0€', '0,00\u00A0€', '0,00\u00A0€'],
         [CliStrings.totalLabel('income'), '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '-2\u202F500,00\u00A0€'],
         [CliStrings.totalLabel('debt'), '', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         [CliStrings.totalLabel('expense'), '', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],

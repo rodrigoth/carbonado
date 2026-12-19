@@ -31,6 +31,7 @@ abstract class DomainStrings {
   String get reconciliationAdjustmentPayee;
   String get planAmountNegative;
   String get planSystemEnvelope;
+  String get planLineNotFound;
   String dateInvalid(String value);
   String dateInvalidBudgetMonth(String value);
   String dateInvalidYear(String value);

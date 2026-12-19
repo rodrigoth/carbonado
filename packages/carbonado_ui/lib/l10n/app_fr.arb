@@ -46,6 +46,7 @@
   "field_initialBalance": "Solde initial",
   "field_startDate": "Date de début",
   "field_onBudget": "Inclus dans le budget mensuel",
+  "field_showInBudget": "Afficher dans le budget",
   "field_closingDay": "Jour de clôture",
   "field_closingDayHint": "De 1 à 31, facultatif",
   "field_statementBalance": "Solde du relevé",

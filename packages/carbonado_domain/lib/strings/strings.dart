@@ -89,6 +89,7 @@ class ReconciliationStrings {
 class PlanStrings {
   static String get amountNegative => DomainStrings.current.planAmountNegative;
   static String get systemEnvelope => DomainStrings.current.planSystemEnvelope;
+  static String get lineNotFound => DomainStrings.current.planLineNotFound;
 }
 
 // ---------------------------------------------------------------------------

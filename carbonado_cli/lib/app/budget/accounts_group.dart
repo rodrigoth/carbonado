@@ -19,6 +19,12 @@ import 'package:carbonado_domain/util/money.dart';
 // ---------------------------------------------------------------------------
 
 const _noteParam = CommandParam.text(name: 'note', description: CliStrings.paramAccountNote, isRequired: false);
+const _showInBudgetName = 'show-in-budget';
+const _showInBudgetParam = CommandParam.boolean(
+  name: _showInBudgetName,
+  description: CliStrings.paramShowInBudget,
+  isRequired: false,
+);
 
 CommandGroup buildAccountsGroup({
   required AccountService accounts,
@@ -76,6 +82,7 @@ CommandGroup buildAccountsGroup({
           CommandParam.boolean(name: 'on-budget', description: CliStrings.paramOnBudget, isRequired: false),
           CommandParam.integer(name: 'closing-day', description: CliStrings.paramClosingDay, isRequired: false),
           _noteParam,
+          _showInBudgetParam,
         ],
         handler: (args, context) async {
           final balance = args.optionalText('balance');
@@ -90,6 +97,7 @@ CommandGroup buildAccountsGroup({
             initialBalanceCents: balanceCents,
             closingDay: args.optionalInteger('closing-day'),
             note: args.optionalText('note') ?? '',
+            showInBudget: args.optionalBoolean(_showInBudgetName) ?? true,
           );
           return dataResult(result, (account) => CliStrings.accountCreated(account.name));
         },
@@ -102,6 +110,7 @@ CommandGroup buildAccountsGroup({
           const CommandParam.text(name: 'name', description: CliStrings.paramAccount, isRequired: false),
           const CommandParam.text(name: 'balance', description: CliStrings.paramInitialBalance, isRequired: false),
           _noteParam,
+          _showInBudgetParam,
         ],
         handler: (args, context) async {
           final found = lookup.account(args.text('account'));
@@ -119,6 +128,7 @@ CommandGroup buildAccountsGroup({
             name: args.optionalText('name'),
             initialBalanceCents: balanceCents,
             note: args.optionalText('note'),
+            showInBudget: args.optionalBoolean(_showInBudgetName),
           );
           return dataResult(result, (updated) => CliStrings.accountUpdated(updated.name));
         },

@@ -8,6 +8,7 @@ import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/dto/month_summary.dart';
 import 'package:carbonado_domain/dto/year_overview.dart';
 import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
@@ -72,6 +73,39 @@ void main() {
 
   YearCategoryLine yearLine(YearOverview overview, String categoryId) =>
       overview.lines.singleWhere((line) => line.categoryId == categoryId);
+
+  void hideSavings() => AccountService(store, log).update(savings, showInBudget: false);
+
+  void transferToSavings({required int amountCents, required int month}) {
+    const year = 2026;
+    const day = 15;
+    final date = DateTime.utc(year, month, day).millisecondsSinceEpoch;
+    store.transactions
+      ..save(
+        Transaction(
+          id: 'out_$month',
+          accountId: checking,
+          transferAccountId: savings,
+          transferTransactionId: 'in_$month',
+          amountCents: -amountCents,
+          dateOccurred: date,
+          budgetMonth: month,
+          budgetYear: year,
+        ),
+      )
+      ..save(
+        Transaction(
+          id: 'in_$month',
+          accountId: savings,
+          transferAccountId: checking,
+          transferTransactionId: 'out_$month',
+          amountCents: amountCents,
+          dateOccurred: date,
+          budgetMonth: month,
+          budgetYear: year,
+        ),
+      );
+  }
 
   group('month', () {
     test('shows planned, real, and remaining per category', () {
@@ -162,9 +196,54 @@ void main() {
       expect(line(budget.month('2026-10').data!, groceries).realCents, 20000);
     });
 
-    test('lines are ordered by type then name', () {
+    test('lines are ordered by type then name, off-budget accounts last', () {
       final names = budget.month('2026-10').data!.lines.map((line) => line.name);
-      expect(names, ['Salary', 'Groceries', 'Rent', 'Emergency fund']);
+      expect(names, ['Salary', 'Groceries', 'Rent', 'Emergency fund', 'Savings']);
+    });
+
+    test('an uncategorised transfer to an off-budget account counts on its line', () {
+      transferToSavings(amountCents: 20000, month: 11);
+
+      final november = budget.month('2026-11').data!;
+      final savingsLine = line(november, savings);
+
+      expect(savingsLine.isAccount, isTrue);
+      expect(savingsLine.type, CategoryType.saving);
+      expect(savingsLine.realCents, 20000);
+      expect(november.saving.realCents, 20000);
+    });
+
+    test('the carry-over includes uncategorised transfers to off-budget accounts', () {
+      transferToSavings(amountCents: 20000, month: 10);
+
+      expect(budget.month('2026-10').data!.leftoverCents, 240000);
+      expect(budget.month('2026-11').data!.carryInCents, 240000);
+    });
+
+    test('a hidden off-budget account has no line and cannot be planned', () {
+      hideSavings();
+
+      final ids = budget.month('2026-11').data!.lines.map((line) => line.categoryId);
+
+      expect(ids, isNot(contains(savings)));
+      expect(
+        PlanService(store, log).setPlanned(categoryId: savings, month: '2026-11', amountCents: 1).code,
+        OpErrorCode.notFound,
+      );
+    });
+
+    test('a hidden off-budget account shows its uncategorised transfers with its stored plan', () {
+      PlanService(store, log).setPlanned(categoryId: savings, month: '2026-10', amountCents: 25000);
+      hideSavings();
+      transferToSavings(amountCents: 20000, month: 10);
+
+      final october = budget.month('2026-10').data!;
+      final savingsLine = line(october, savings);
+
+      expect(savingsLine.plannedCents, 25000);
+      expect(savingsLine.realCents, 20000);
+      expect(october.leftoverCents, 240000);
+      expect(budget.month('2026-11').data!.carryInCents, october.leftoverCents);
     });
 
     test('rejects a bad month', () {
@@ -173,6 +252,18 @@ void main() {
   });
 
   group('year', () {
+    test('shows the plan and the transfers of an off-budget account', () {
+      PlanService(store, log).setPlanned(categoryId: savings, month: '2026-11', amountCents: 25000);
+      transferToSavings(amountCents: 20000, month: 11);
+
+      final savingsLine = yearLine(budget.year('2026').data!, savings);
+
+      expect(savingsLine.isAccount, isTrue);
+      expect(savingsLine.monthAmount(11).plannedCents, 25000);
+      expect(savingsLine.monthAmount(11).realCents, 20000);
+      expect(line(budget.month('2026-11').data!, savings).plannedCents, 25000);
+    });
+
     test('shows planned and real per category and month', () {
       final overview = budget.year('2026').data!;
       final groceriesLine = yearLine(overview, groceries);

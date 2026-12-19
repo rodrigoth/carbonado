@@ -102,6 +102,9 @@ class DomainStringsEn implements DomainStrings {
   @override
   String get planSystemEnvelope => 'The System Envelope cannot be planned.';
 
+  @override
+  String get planLineNotFound => 'The category or off-budget account does not exist.';
+
   // ---------------------------------------------------------------------------
   // Date
   // ---------------------------------------------------------------------------
@@ -416,6 +419,7 @@ class DomainStringsEn implements DomainStrings {
   Map<String, String> get historyFieldLabels => const {
     'name': 'name',
     'on_budget': 'on budget',
+    'show_in_budget': 'show in budget',
     'initial_balance_cents': 'starting balance',
     'start_date': 'start date',
     'closing_day': 'closing day',

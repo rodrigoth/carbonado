@@ -21,6 +21,12 @@ final class BudgetLookup {
 
   List<String> categoryNames() => [for (final category in categories.listUserCategories()) category.name];
 
+  List<String> planLineNames() => [
+    ...categoryNames(),
+    for (final account in accounts.list())
+      if (!account.onBudget && account.showInBudget) account.name,
+  ];
+
   Map<String, String> accountNamesById() => {for (final account in accounts.list()) account.id: account.name};
 
   Map<String, String> categoryNamesById() => {for (final category in categories.list()) category.id: category.name};
@@ -35,6 +41,17 @@ final class BudgetLookup {
     categories.list().where((category) => category.name == name).toList(),
     CliStrings.categoryNotFound(name),
     CliStrings.categoryAmbiguous(name),
+  );
+
+  OpResult<String> planLineId(String name) => _single(
+    [
+      for (final category in categories.list())
+        if (category.name == name) category.id,
+      for (final account in accounts.list())
+        if (!account.onBudget && account.showInBudget && account.name == name) account.id,
+    ],
+    CliStrings.planLineNotFound(name),
+    CliStrings.planLineAmbiguous(name),
   );
 
   OpResult<T> _single<T>(List<T> matches, String notFound, String ambiguous) => switch (matches) {

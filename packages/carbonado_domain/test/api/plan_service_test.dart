@@ -3,6 +3,7 @@ import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
@@ -15,6 +16,9 @@ void main() {
   const log = NullLogService();
   const november = BudgetMonth(year: 2026, month: 11);
   const december = BudgetMonth(year: 2026, month: 12);
+  const startDate = 1731700000000;
+  const checking = Account(id: 'acc_checking', name: 'Checking', startDate: startDate);
+  const savings = Account(id: 'acc_savings', name: 'Savings', onBudget: false, startDate: startDate);
   late LocalStore store;
   late PlanService plans;
   late String rent;
@@ -28,6 +32,9 @@ void main() {
     rent = categories.create(name: 'Rent', type: 'expense', isRecurrent: true).data!.id;
     groceries = categories.create(name: 'Groceries', type: 'expense', isRecurrent: true).data!.id;
     gifts = categories.create(name: 'Gifts', type: 'expense').data!.id;
+    store.accounts
+      ..save(checking)
+      ..save(savings);
   });
 
   tearDown(() => store.close());
@@ -68,6 +75,18 @@ void main() {
         OpErrorCode.notAllowed,
       );
     });
+
+    test('plans an off-budget account', () {
+      plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 20000);
+
+      final month = plans.listMonth(november);
+      expect(month.single.categoryId, savings.id);
+      expect(month.single.plannedCents, 20000);
+    });
+
+    test('rejects an on-budget account', () {
+      expect(plans.setPlanned(categoryId: checking.id, month: '2026-11', amountCents: 1).code, OpErrorCode.notFound);
+    });
   });
 
   group('copyRecurrent', () {
@@ -91,6 +110,23 @@ void main() {
         ..copyRecurrent(from: '2026-11', to: '2026-12');
 
       expect(plans.copyRecurrent(from: '2026-11', to: '2026-12').data, isEmpty);
+    });
+
+    test('copies off-budget account plans', () {
+      plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 20000);
+
+      final copied = plans.copyRecurrent(from: '2026-11', to: '2026-12').data!;
+
+      expect(copied.map((plan) => plan.categoryId), [savings.id]);
+      expect(plans.listMonth(december).single.plannedCents, 20000);
+    });
+
+    test('skips off-budget accounts hidden from the budget', () {
+      plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 20000);
+      store.accounts.save(savings.copyWith(showInBudget: false));
+
+      expect(plans.copyRecurrent(from: '2026-11', to: '2026-12').data, isEmpty);
+      expect(plans.listMonth(december), isEmpty);
     });
 
     test('rejects bad months', () {

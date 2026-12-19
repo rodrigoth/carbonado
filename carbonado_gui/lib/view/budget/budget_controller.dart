@@ -1,11 +1,13 @@
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/month_summary.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/entities/category_period.dart';
 import 'package:carbonado_domain/strings/strings.dart';
@@ -27,6 +29,7 @@ class BudgetController extends ChangeNotifier {
   final BudgetService _budgetService = GetIt.instance<BudgetService>();
   final PlanService _planService = GetIt.instance<PlanService>();
   final CategoryService _categoryService = GetIt.instance<CategoryService>();
+  final AccountService _accountService = GetIt.instance<AccountService>();
   final ScrollController scrollController = ScrollController();
 
   // ---------------------------------------------------------------------------
@@ -36,6 +39,7 @@ class BudgetController extends ChangeNotifier {
   BudgetMonth _month = _currentMonth();
   MonthSummary? _summary;
   Map<String, Category> _categories = const {};
+  Map<String, Account> _accounts = const {};
   bool _disposed = false;
 
   // ---------------------------------------------------------------------------
@@ -50,6 +54,8 @@ class BudgetController extends ChangeNotifier {
       _summary?.lines.where((line) => line.type == type).toList() ?? const [];
 
   Category? categoryOf(CategoryLine line) => _categories[line.categoryId];
+
+  Account? accountOf(CategoryLine line) => line.isAccount ? _accounts[line.categoryId] : null;
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -73,6 +79,7 @@ class BudgetController extends ChangeNotifier {
 
     _summary = _budgetService.month(_month.toString()).data;
     _categories = {for (final category in _categoryService.listUserCategories()) category.id: category};
+    _accounts = {for (final account in _accountService.list()) account.id: account};
     notifyListeners();
   }
 
@@ -96,8 +103,11 @@ class BudgetController extends ChangeNotifier {
     reload();
   }
 
-  void openTransactions(CategoryLine line) =>
-      transactionsNavigator.open(TransactionsFilter(categoryId: line.categoryId, month: _month));
+  void openTransactions(CategoryLine line) => transactionsNavigator.open(
+    line.isAccount
+        ? TransactionsFilter(accountId: line.categoryId, month: _month)
+        : TransactionsFilter(categoryId: line.categoryId, month: _month),
+  );
 
   OpResult<Object?> setPlanned(CategoryLine line, String amount) {
     final amountCents = Money.parseToCents(amount);

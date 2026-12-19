@@ -17,6 +17,10 @@ class TransactionRepository extends SyncedRepository<Transaction> {
   static const String _budgetedRows =
       'FROM ${Tables.transactions} t JOIN ${Tables.accounts} a ON a.id = t.account_id '
       'WHERE t.deleted = 0 AND a.on_budget = 1 AND t.category_id IS NOT NULL';
+  static const String _savedRows =
+      'FROM ${Tables.transactions} t JOIN ${Tables.accounts} a ON a.id = t.account_id '
+      'JOIN ${Tables.accounts} s ON s.id = t.transfer_account_id '
+      'WHERE t.deleted = 0 AND a.on_budget = 1 AND s.on_budget = 0 AND t.category_id IS NULL';
   static const String _budgetSortKey = 't.budget_year * ${BudgetMonth.monthsInYear} + t.budget_month';
 
   TransactionRepository({required super.database, required super.blockWriter})
@@ -40,6 +44,30 @@ class TransactionRepository extends SyncedRepository<Transaction> {
       .map(
         (row) => CategoryMonthAmount(
           categoryId: row['category_id'] as String,
+          month: row['month'] as int,
+          amountCents: row['total'] as int,
+        ),
+      )
+      .toList();
+
+  List<AccountAmount> sumBySavingAccount(BudgetMonth month) => database.db
+      .select(
+        'SELECT t.transfer_account_id AS account_id, SUM(t.amount_cents) AS total $_savedRows '
+        'AND t.budget_year = ? AND t.budget_month = ? GROUP BY t.transfer_account_id',
+        [month.year, month.month],
+      )
+      .map((row) => AccountAmount(accountId: row['account_id'] as String, amountCents: row['total'] as int))
+      .toList();
+
+  List<AccountMonthAmount> sumBySavingAccountAndMonth(int year) => database.db
+      .select(
+        'SELECT t.transfer_account_id AS account_id, t.budget_month AS month, SUM(t.amount_cents) AS total '
+        '$_savedRows AND t.budget_year = ? GROUP BY t.transfer_account_id, t.budget_month',
+        [year],
+      )
+      .map(
+        (row) => AccountMonthAmount(
+          accountId: row['account_id'] as String,
           month: row['month'] as int,
           amountCents: row['total'] as int,
         ),
@@ -90,12 +118,7 @@ class TransactionRepository extends SyncedRepository<Transaction> {
       )
       .toList();
 
-  int sumBefore(BudgetMonth month) {
-    final row = database.db
-        .select('SELECT SUM(t.amount_cents) AS total $_budgetedRows AND $_budgetSortKey < ?', [month.sortKey])
-        .first;
-    return row['total'] as int? ?? 0;
-  }
+  int sumBefore(BudgetMonth month) => _sumBefore(_budgetedRows, month) + _sumBefore(_savedRows, month);
 
   int sumByAccount(String accountId) {
     final row = database.db
@@ -159,6 +182,13 @@ class TransactionRepository extends SyncedRepository<Transaction> {
       [accountId, amountCents, dateMs - windowMs, dateMs + windowMs, dateMs],
     );
     return matches.isEmpty ? null : matches.first;
+  }
+
+  int _sumBefore(String rows, BudgetMonth month) {
+    final row = database.db
+        .select('SELECT SUM(t.amount_cents) AS total $rows AND $_budgetSortKey < ?', [month.sortKey])
+        .first;
+    return row['total'] as int? ?? 0;
   }
 
   static Map<String, dynamic> _toJson(Transaction transaction) => transaction.toJson();

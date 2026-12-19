@@ -11,6 +11,7 @@ class CategoryLine {
   final CategoryType type;
   final int plannedCents;
   final int realCents;
+  final bool isAccount;
 
   const CategoryLine({
     required this.categoryId,
@@ -18,6 +19,7 @@ class CategoryLine {
     required this.type,
     required this.plannedCents,
     required this.realCents,
+    this.isAccount = false,
   });
 
   int get remainingCents => plannedCents - realCents;

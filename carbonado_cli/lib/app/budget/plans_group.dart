@@ -21,16 +21,17 @@ CommandGroup buildPlansGroup({required PlanService plans, required BudgetLookup 
         params: [
           CommandParam.choice(
             name: 'category',
-            description: CliStrings.paramCategory,
-            valuesProvider: lookup.categoryNames,
+            description: CliStrings.paramPlanLine,
+            valuesProvider: lookup.planLineNames,
           ),
           const CommandParam.text(name: 'month', description: CliStrings.paramMonth),
           const CommandParam.text(name: 'amount', description: CliStrings.paramPlannedAmount),
         ],
         handler: (args, context) async {
-          final found = lookup.category(args.text('category'));
-          final category = found.data;
-          if (category == null) {
+          final name = args.text('category');
+          final found = lookup.planLineId(name);
+          final lineId = found.data;
+          if (lineId == null) {
             return failureOf(found);
           }
           final amount = args.text('amount');
@@ -39,8 +40,8 @@ CommandGroup buildPlansGroup({required PlanService plans, required BudgetLookup 
             return invalidAmount(amount);
           }
           final month = args.text('month');
-          final result = plans.setPlanned(categoryId: category.id, month: month, amountCents: amountCents);
-          return dataResult(result, (_) => CliStrings.planSet(category.name, month));
+          final result = plans.setPlanned(categoryId: lineId, month: month, amountCents: amountCents);
+          return dataResult(result, (_) => CliStrings.planSet(name, month));
         },
       ),
       CommandDescriptor(

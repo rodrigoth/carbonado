@@ -140,3 +140,9 @@ final List<String> schemaV1 = [
   )
   ''',
 ];
+
+// ---------------------------------------------------------------------------
+// Schema version 2
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV2 = ['ALTER TABLE ${Tables.accounts} ADD COLUMN show_in_budget INTEGER NOT NULL DEFAULT 1'];

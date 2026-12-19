@@ -128,13 +128,11 @@ void main() {
       expect(to.categoryId, isNull);
     });
 
-    test('on-budget to off-budget needs a category on the on-budget side only', () {
-      expect(
-        service
-            .createTransfer(fromAccountId: checking, toAccountId: savings, amountCents: 5000, date: '2026-10-10')
-            .code,
-        OpErrorCode.invalidValue,
-      );
+    test('on-budget to off-budget takes an optional category on the on-budget side only', () {
+      final uncategorised = service
+          .createTransfer(fromAccountId: checking, toAccountId: savings, amountCents: 5000, date: '2026-10-10')
+          .data!;
+      expect(uncategorised.map((row) => row.categoryId), [null, null]);
 
       final rows = service
           .createTransfer(

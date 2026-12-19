@@ -76,12 +76,12 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
         ),
         FormDateField(label: loc.field_date, controller: _dateController),
         if (_allowsCategory)
-          FormDropdownField<Category>(
+          FormDropdownField<Category?>(
             label: loc.field_category,
             value: _category,
-            items: widget.controller.categoryChoices(null),
-            labelOf: (category) => category.name,
-            groupOf: (category) => categoryTypeLabel(loc, category.type),
+            items: [null, ...widget.controller.categoryChoices(null)],
+            labelOf: (category) => category?.name ?? loc.import_noCategory,
+            groupOf: (category) => category == null ? null : categoryTypeLabel(loc, category.type),
             onChanged: (category) => setState(() => _category = category),
             icon: Icons.category_outlined,
           ),

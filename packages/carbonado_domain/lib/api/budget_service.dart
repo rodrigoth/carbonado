@@ -36,6 +36,9 @@ class BudgetService {
     final real = {
       for (final total in _store.transactions.sumByCategory(budgetMonth)) total.categoryId: total.amountCents,
     };
+    final saved = {
+      for (final total in _store.transactions.sumBySavingAccount(budgetMonth)) total.accountId: total.amountCents,
+    };
 
     final lines = [
       for (final category in _userCategories())
@@ -46,6 +49,16 @@ class BudgetService {
           plannedCents: planned[category.id] ?? 0,
           realCents: _realFor(category.type, real[category.id] ?? 0),
         ),
+      for (final account in _savingAccounts())
+        if (account.showInBudget || saved.containsKey(account.id))
+          CategoryLine(
+            categoryId: account.id,
+            name: account.name,
+            type: CategoryType.saving,
+            plannedCents: planned[account.id] ?? 0,
+            realCents: _realFor(CategoryType.saving, saved[account.id] ?? 0),
+            isAccount: true,
+          ),
     ];
 
     return OpResult.okData(
@@ -82,6 +95,9 @@ class BudgetService {
     for (final total in _store.transactions.sumByCategoryAndMonth(budgetYear)) {
       (real[total.categoryId] ??= {})[total.month] = total.amountCents;
     }
+    for (final total in _store.transactions.sumBySavingAccountAndMonth(budgetYear)) {
+      (real[total.accountId] ??= {})[total.month] = total.amountCents;
+    }
 
     final lines = [
       for (final category in _userCategories())
@@ -98,6 +114,22 @@ class BudgetService {
               ),
           ],
         ),
+      for (final account in _savingAccounts())
+        if (account.showInBudget || real.containsKey(account.id))
+          YearCategoryLine(
+            categoryId: account.id,
+            name: account.name,
+            type: CategoryType.saving,
+            months: [
+              for (var month = 1; month <= BudgetMonth.monthsInYear; month++)
+                MonthAmount(
+                  month: month,
+                  plannedCents: planned[account.id]?[month] ?? 0,
+                  realCents: _realFor(CategoryType.saving, real[account.id]?[month] ?? 0),
+                ),
+            ],
+            isAccount: true,
+          ),
     ];
 
     return OpResult.okData(YearOverview(year: budgetYear, lines: lines));
@@ -115,6 +147,10 @@ class BudgetService {
 
   List<Category> _userCategories() =>
       _store.categories.getAll().where((category) => !category.isSystem).toList()..sort(Category.compareByTypeThenName);
+
+  List<Account> _savingAccounts() =>
+      _store.accounts.getAll().where((account) => !account.onBudget).toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   int _realFor(CategoryType type, int signedCents) => type == CategoryType.income ? signedCents : -signedCents;
 

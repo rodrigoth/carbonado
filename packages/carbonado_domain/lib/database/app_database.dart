@@ -36,7 +36,7 @@ class OldDatabaseException implements Exception {
 
 class AppDatabase {
   static const String fileName = 'app.db';
-  static final List<List<String>> _migrations = [schemaV1];
+  static final List<List<String>> _migrations = [schemaV1, schemaV2];
   static final int schemaVersion = _migrations.length;
   static const String _savepoint = 'carbonado_write';
 

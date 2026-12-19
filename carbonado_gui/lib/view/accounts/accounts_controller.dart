@@ -103,6 +103,7 @@ class AccountsController extends ChangeNotifier {
     required String name,
     required String startDate,
     required bool onBudget,
+    required bool showInBudget,
     required int initialBalanceCents,
     required int? closingDay,
     required IconData icon,
@@ -113,6 +114,7 @@ class AccountsController extends ChangeNotifier {
       name: name,
       startDate: startDate,
       onBudget: onBudget,
+      showInBudget: showInBudget,
       initialBalanceCents: initialBalanceCents,
       closingDay: closingDay,
       iconCode: icon.codePoint,
@@ -129,6 +131,7 @@ class AccountsController extends ChangeNotifier {
     required IconData icon,
     required Color color,
     required String note,
+    required bool showInBudget,
   }) {
     final updated = _accountService.update(
       account.id,
@@ -137,6 +140,7 @@ class AccountsController extends ChangeNotifier {
       iconCode: icon.codePoint,
       colorValue: color.toARGB32(),
       note: note,
+      showInBudget: showInBudget,
     );
     if (!updated.ok || closingDay == account.closingDay) return _reloadAfter(updated);
 

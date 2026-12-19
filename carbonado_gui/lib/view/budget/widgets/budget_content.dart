@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:carbonado_domain/dto/month_summary.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/util/money.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/account_appearance.dart';
 import 'package:carbonado_gui/view/budget/budget_controller.dart';
 import 'package:carbonado_ui/view/common/budget_widgets.dart';
 import 'package:carbonado_ui/view/common/flex_table.dart';
@@ -215,7 +217,9 @@ class _TypeSection extends StatelessWidget {
         rows: [
           for (final line in lines)
             FlexTableRow([
-              CategoryCell(category: controller.categoryOf(line), name: line.name),
+              line.isAccount
+                  ? _AccountCell(account: controller.accountOf(line), name: line.name)
+                  : CategoryCell(category: controller.categoryOf(line), name: line.name),
               UsageBar(
                 realCents: line.realCents,
                 plannedCents: line.plannedCents,
@@ -237,6 +241,30 @@ class _TypeSection extends StatelessWidget {
     CategoryType.expense => Icons.north_east,
     CategoryType.saving => Icons.savings_outlined,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Account cell
+// ---------------------------------------------------------------------------
+
+class _AccountCell extends StatelessWidget {
+  final Account? account;
+  final String name;
+
+  const _AccountCell({required this.account, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final account = this.account;
+
+    return Row(
+      children: [
+        if (account != null) AccountBadge(account),
+        const SizedBox(width: ViewSettings.summaryIconGap),
+        Expanded(child: TableText(name)),
+      ],
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

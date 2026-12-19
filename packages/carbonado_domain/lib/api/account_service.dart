@@ -84,6 +84,7 @@ class AccountService {
     required String name,
     required String startDate,
     bool onBudget = true,
+    bool showInBudget = true,
     int initialBalanceCents = 0,
     int? closingDay,
     int iconCode = Account.defaultIconCode,
@@ -115,6 +116,7 @@ class AccountService {
       colorValue: colorValue,
       note: trimmedNote,
       onBudget: onBudget,
+      showInBudget: showInBudget,
       initialBalanceCents: initialBalanceCents,
       startDate: startMs,
       closingDay: closingDay,
@@ -129,6 +131,7 @@ class AccountService {
     int? iconCode,
     int? colorValue,
     String? note,
+    bool? showInBudget,
   }) {
     final account = _active(id);
     if (account == null) {
@@ -155,6 +158,7 @@ class AccountService {
           iconCode: iconCode,
           colorValue: colorValue,
           note: trimmedNote,
+          showInBudget: showInBudget,
         ),
       ),
     );
@@ -175,6 +179,7 @@ class AccountService {
       colorValue: account.colorValue,
       note: account.note,
       onBudget: account.onBudget,
+      showInBudget: account.showInBudget,
       initialBalanceCents: account.initialBalanceCents,
       startDate: account.startDate,
       closingDay: closingDay,

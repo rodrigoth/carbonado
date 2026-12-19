@@ -81,6 +81,7 @@
   "field_initialBalance": "Initial balance",
   "field_startDate": "Start date",
   "field_onBudget": "Part of the monthly budget",
+  "field_showInBudget": "Show in budget",
   "field_closingDay": "Closing day",
   "field_closingDayHint": "1 to 31, optional",
   "field_statementBalance": "Statement balance",

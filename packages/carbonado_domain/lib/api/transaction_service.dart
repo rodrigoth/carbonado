@@ -52,7 +52,11 @@ class TransactionService {
     if (budgetMonth != null && override == null) {
       return _invalidBudgetMonth(budgetMonth);
     }
-    final categoryFailure = _checkCategory<Transaction>(allowed: account.onBudget, categoryId: categoryId);
+    final categoryFailure = _checkCategory<Transaction>(
+      allowed: account.onBudget,
+      mandatory: account.onBudget,
+      categoryId: categoryId,
+    );
     if (categoryFailure != null) {
       return categoryFailure;
     }
@@ -113,6 +117,7 @@ class TransactionService {
     }
     final categoryFailure = _checkCategory<List<Transaction>>(
       allowed: from.onBudget != to.onBudget,
+      mandatory: false,
       categoryId: categoryId,
     );
     if (categoryFailure != null) {
@@ -188,7 +193,7 @@ class TransactionService {
     final pairAccount = pair == null ? null : _store.accounts.getById(pair.accountId)!;
     if (categoryId != null) {
       final allowed = pairAccount == null ? account.onBudget : account.onBudget != pairAccount.onBudget;
-      final categoryFailure = _checkCategory<Transaction>(allowed: allowed, categoryId: categoryId);
+      final categoryFailure = _checkCategory<Transaction>(allowed: allowed, mandatory: false, categoryId: categoryId);
       if (categoryFailure != null) {
         return categoryFailure;
       }
@@ -248,11 +253,11 @@ class TransactionService {
   // Validation helpers
   // ---------------------------------------------------------------------------
 
-  OpResult<T>? _checkCategory<T>({required bool allowed, required String? categoryId}) {
+  OpResult<T>? _checkCategory<T>({required bool allowed, required bool mandatory, required String? categoryId}) {
     if (!allowed && categoryId != null) {
       return _invalid(TransactionStrings.categoryNotAllowed, 'Rejected: category $categoryId not allowed');
     }
-    if (allowed && categoryId == null) {
+    if (mandatory && categoryId == null) {
       return _invalid(TransactionStrings.categoryRequired, 'Rejected: category missing');
     }
     if (categoryId != null) {

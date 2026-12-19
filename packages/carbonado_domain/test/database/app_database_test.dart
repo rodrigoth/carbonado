@@ -83,4 +83,22 @@ void main() {
 
     expect(() => AppDatabase.open(key: Uint8List(testKey.length), path: path), throwsA(isA<SqliteException>()));
   });
+
+  test('a version 1 database is upgraded and its accounts are shown in the budget', () {
+    const schemaVersion1 = 1;
+    AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN show_in_budget')
+      ..db.execute(
+        'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
+        "color_value, on_budget) VALUES ('acc_1', 'PEA', '', 0, 0, 0, 0, 0, 0)",
+      )
+      ..db.userVersion = schemaVersion1
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(database.db.select('SELECT show_in_budget FROM ${Tables.accounts}').single['show_in_budget'], 1);
+  });
 }

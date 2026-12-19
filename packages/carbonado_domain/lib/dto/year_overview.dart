@@ -22,8 +22,15 @@ class YearCategoryLine {
   final String name;
   final CategoryType type;
   final List<MonthAmount> months;
+  final bool isAccount;
 
-  const YearCategoryLine({required this.categoryId, required this.name, required this.type, required this.months});
+  const YearCategoryLine({
+    required this.categoryId,
+    required this.name,
+    required this.type,
+    required this.months,
+    this.isAccount = false,
+  });
 
   int get plannedCents => months.fold(0, (sum, amount) => sum + amount.plannedCents);
 

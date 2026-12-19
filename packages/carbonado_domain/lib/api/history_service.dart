@@ -21,7 +21,15 @@ class HistoryService {
   static const String _centsSuffix = '_cents';
   static const Set<String> _dateColumns = {'date_occurred', 'start_date', 'reconciled_through'};
   static const Set<String> _idColumns = {_accountColumn, _transferAccountColumn, _categoryColumn};
-  static const Set<String> _flagColumns = {'on_budget', 'is_recurrent', 'is_reconciled', 'is_system', 'invert_sign', 'deleted'};
+  static const Set<String> _flagColumns = {
+    'on_budget',
+    'show_in_budget',
+    'is_recurrent',
+    'is_reconciled',
+    'is_system',
+    'invert_sign',
+    'deleted',
+  };
   static const Set<String> _hidden = {
     _deletedColumn,
     'is_system',
@@ -215,9 +223,12 @@ class HistoryService {
     if (period == null) {
       return HistoryStrings.unknownItem;
     }
-    final category = _store.categories.getById(period.categoryId)?.name ?? HistoryStrings.unknownItem;
+    final line =
+        _store.categories.getById(period.categoryId)?.name ??
+        _store.accounts.getById(period.categoryId)?.name ??
+        HistoryStrings.unknownItem;
     final month = '${period.year}$_monthSeparator${period.month.toString().padLeft(_timeWidth, '0')}';
-    return HistoryStrings.plan(category, month);
+    return HistoryStrings.plan(line, month);
   }
 
   String _transactionName(String rowId) {
