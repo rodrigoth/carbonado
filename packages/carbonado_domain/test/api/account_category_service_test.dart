@@ -81,6 +81,54 @@ void main() {
     });
   });
 
+  group('AccountService duplicate names', () {
+    test('rejects a second active account with the same name and onBudget', () {
+      expect(accounts.create(name: 'Livrea A', startDate: '2026-10-01').ok, isTrue);
+
+      final result = accounts.create(name: 'Livrea A', startDate: '2026-10-01');
+
+      expect(result.ok, isFalse);
+      expect(result.code, OpErrorCode.invalidValue);
+    });
+
+    test('rejects a second active account with the same name in different case', () {
+      expect(accounts.create(name: 'Livret A', startDate: '2026-10-01').ok, isTrue);
+
+      final result = accounts.create(name: 'livret a', startDate: '2026-10-01');
+
+      expect(result.ok, isFalse);
+      expect(result.code, OpErrorCode.invalidValue);
+    });
+
+    test('allows the same name in different onBudget groups', () {
+      expect(accounts.create(name: 'Livrea A', startDate: '2026-10-01').ok, isTrue);
+
+      final result = accounts.create(name: 'Livrea A', startDate: '2026-10-01', onBudget: false);
+
+      expect(result.ok, isTrue);
+    });
+
+    test('allows reusing a name when the previous account is soft-deleted', () {
+      final id = accounts.create(name: 'Livrea A', startDate: '2026-10-01').data!.id;
+      expect(accounts.delete(id).ok, isTrue);
+
+      final result = accounts.create(name: 'Livrea A', startDate: '2026-10-01');
+
+      expect(result.ok, isTrue);
+    });
+
+    test('rejects renaming to duplicate an active account name within the same type', () {
+      accounts.create(name: 'Livrea A', startDate: '2026-10-01');
+      final id = accounts.create(name: 'Livrea B', startDate: '2026-10-01').data!.id;
+
+      final result = accounts.update(id, name: 'Livrea A');
+
+      expect(result.ok, isFalse);
+      expect(result.code, OpErrorCode.invalidValue);
+      expect(store.accounts.getById(id)!.name, 'Livrea B');
+    });
+  });
+
   group('net worth', () {
     setUp(() {
       final checking = accounts.create(name: 'Checking', startDate: '2026-03-01', initialBalanceCents: 100000).data!.id;

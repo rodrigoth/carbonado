@@ -17,6 +17,7 @@ abstract class DomainStrings {
   String get accountNameEmpty;
   String get accountNotFound;
   String get accountInUse;
+  String get accountNameDuplicate;
   String accountClosingDayInvalid(int min, int max);
   String accountNameTooLong(int maxLength);
   String accountNoteTooLong(int maxLength);

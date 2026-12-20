@@ -47,6 +47,9 @@ class DomainStringsEn implements DomainStrings {
   String get accountInUse => 'The account has transactions and cannot be deleted.';
 
   @override
+  String get accountNameDuplicate => 'An active account with this name already exists in this account type.';
+
+  @override
   String accountClosingDayInvalid(int min, int max) => 'The closing day must be between $min and $max.';
 
   @override

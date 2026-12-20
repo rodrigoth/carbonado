@@ -98,6 +98,9 @@ class AccountService {
     if (trimmed.length > Account.nameMaxLength) {
       return _nameTooLong('Account create rejected: name has ${trimmed.length} chars');
     }
+    if (_isNameTaken(trimmed, onBudget)) {
+      return _invalid(AccountStrings.nameDuplicate, 'Account create rejected: duplicate name "$trimmed"');
+    }
     final trimmedNote = note.trim();
     if (trimmedNote.length > Account.noteMaxLength) {
       return _noteTooLong('Account create rejected: note has ${trimmedNote.length} chars');
@@ -143,6 +146,9 @@ class AccountService {
     }
     if (trimmed != null && trimmed.length > Account.nameMaxLength) {
       return _nameTooLong('Account update $id rejected: name has ${trimmed.length} chars');
+    }
+    if (trimmed != null && trimmed != account.name && _isNameTaken(trimmed, account.onBudget, excludeId: id)) {
+      return _invalid(AccountStrings.nameDuplicate, 'Account update $id rejected: duplicate name "$trimmed"');
     }
     final trimmedNote = note?.trim();
     if (trimmedNote != null && trimmedNote.length > Account.noteMaxLength) {
@@ -217,6 +223,14 @@ class AccountService {
   Account? _active(String id) {
     final account = _store.accounts.getById(id);
     return account == null || account.deleted ? null : account;
+  }
+
+  bool _isNameTaken(String name, bool onBudget, {String? excludeId}) {
+    final normalized = name.toLowerCase();
+    return list().any(
+      (account) =>
+          account.name.toLowerCase() == normalized && account.onBudget == onBudget && account.id != excludeId,
+    );
   }
 
   bool _isValidClosingDay(int day) => day >= closingDayMin && day <= closingDayMax;

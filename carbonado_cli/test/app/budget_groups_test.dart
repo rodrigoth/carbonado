@@ -10,6 +10,7 @@ import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_gates.dart';
 import 'package:carbonado_domain/command/command_output.dart';
 import 'package:carbonado_domain/command/command_path.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
@@ -156,8 +157,8 @@ void main() {
     });
 
     test('a duplicated name is refused instead of guessed', () async {
-      await message('/accounts/create Cash 2026-10-01');
-      await message('/accounts/create Cash 2026-10-01');
+      store.accounts.save(const Account(id: 'cash_1', name: 'Cash', startDate: 0));
+      store.accounts.save(const Account(id: 'cash_2', name: 'Cash', startDate: 0));
 
       await expectFailure(
         '/accounts/update Cash --name Wallet',
