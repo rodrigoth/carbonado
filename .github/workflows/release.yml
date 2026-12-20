@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Read version
+        shell: pwsh
+        run: |
+          $source = Get-Content -LiteralPath packages/carbonado_platform/lib/config/app_version.dart -Raw
+          $version = [regex]::Match($source, "current = '([0-9.]+)'").Groups[1].Value
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Check tag
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'
+          if ($tag -ne "v$env:APP_VERSION") {
+            throw "The tag $tag does not match the app version v$env:APP_VERSION."
+          }
+
+      - name: Get dependencies
+        shell: pwsh
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build signed MSIX
+        shell: pwsh
+        env:
+          MSIX_CERT_PFX: ${{ secrets.MSIX_CERT_PFX }}
+          MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
+        run: |
+          $certificate = Join-Path $env:RUNNER_TEMP 'carbonado-msix.pfx'
+          [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:MSIX_CERT_PFX))
+          try {
+            ./tool/build-msix.ps1 $certificate
+          } finally {
+            Remove-Item -LiteralPath $certificate -Force
+          }
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          gh release create $tag "dist/carbonado-$env:APP_VERSION.msix" --verify-tag --title $tag --generate-notes
