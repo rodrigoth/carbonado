@@ -3,7 +3,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -30,7 +29,6 @@ jobs:
           "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Check tag
-        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $tag = '${{ github.ref_name }}'
@@ -41,6 +39,20 @@ jobs:
       - name: Get dependencies
         shell: pwsh
         run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        shell: pwsh
+        run: dart analyze --fatal-infos
+
+      - name: Test domain
+        shell: pwsh
+        working-directory: packages/carbonado_domain
+        run: dart test
+
+      - name: Test CLI
+        shell: pwsh
+        working-directory: carbonado_cli
+        run: dart test
 
       - name: Build signed MSIX
         shell: pwsh
@@ -56,15 +68,7 @@ jobs:
             Remove-Item -LiteralPath $certificate -Force
           }
 
-      - name: Upload MSIX
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: carbonado-${{ env.APP_VERSION }}-msix
-          path: dist/carbonado-${{ env.APP_VERSION }}.msix
-
       - name: Publish release
-        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
