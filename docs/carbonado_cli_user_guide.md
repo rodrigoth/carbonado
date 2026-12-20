@@ -121,7 +121,7 @@ Les paramètres facultatifs sont indiqués `[entre crochets]`. Passez-les par po
 | `accounts/set-closing-day <account> [closing-day]`                        | Définit le jour de clôture d'une carte de crédit. Sans jour, il est effacé. |
 | `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compare le compte avec un relevé. Voir Rapprochement.                  |
 | `accounts/delete <account>`                                               | Supprime un compte. Un compte avec des transactions ne peut pas être supprimé. |
-| `accounts/net-worth`                                                      | Affiche le patrimoine actuel, dans et hors budget.                     |
+| `accounts/net-worth`                                                      | Affiche le patrimoine actuel des comptes courants et des placements.                     |
 | `accounts/net-worth-year <year>`                                          | Affiche le patrimoine à la fin de chaque mois d'une année.             |
 
 ```text
@@ -140,7 +140,7 @@ Visa      on      0,00 €           0,00 €      2026-10-01        0          
 Savings   off     500,00 €         500,00 €    2026-10-01        0                        0
 ```
 
-Chaque compte hors budget est une ligne d'épargne du budget. `--show-in-budget false` la masque.
+Chaque placement est une ligne d'épargne du budget. `--show-in-budget false` la masque.
 
 ### Catégories
 
@@ -176,8 +176,8 @@ Category Emergency updated.
 | `transactions/unlock <id>`                                                             | Déverrouille une transaction rapprochée. Les deux côtés d'un virement sont déverrouillés. |
 | `transactions/delete <id>`                                                             | Supprime une transaction. Les deux côtés d'un virement sont supprimés. |
 
-- Les transactions dans le budget ont besoin d'une catégorie. Les transactions hors budget n'en ont pas.
-- Un virement entre un compte dans le budget et un compte hors budget compte sur sa catégorie, ou sinon sur la ligne du compte hors budget. Les autres virements n'ont pas de catégorie.
+- Les transactions des comptes courants ont besoin d'une catégorie. Les transactions des placements n'en ont pas.
+- Un virement entre un compte courant et un placement compte sur sa catégorie, ou sinon sur la ligne du placement. Les autres virements n'ont pas de catégorie.
 - Le mois du budget vient de la date et du jour de clôture du compte. Passez `--month` pour le choisir.
 - Les transactions rapprochées ne peuvent changer ni de montant ni de date, et ne peuvent pas être supprimées. Déverrouillez-les d'abord.
 
@@ -208,7 +208,7 @@ Le rapprochement vérifie un compte par rapport à votre relevé bancaire. Il ut
 - Le solde du compte est le solde initial plus toutes les transactions jusqu'à la date du relevé.
 - Si les soldes correspondent, toutes les transactions jusqu'à cette date sont verrouillées.
 - S'ils diffèrent, rien n'est verrouillé et la commande échoue avec le code de sortie 4. Corrigez les transactions, ou passez `--adjust true`.
-- `--adjust true` ajoute un `Reconciliation Adjustment` verrouillé pour la différence, daté du jour du relevé. Les comptes dans le budget utilisent la catégorie System Envelope.
+- `--adjust true` ajoute un `Reconciliation Adjustment` verrouillé pour la différence, daté du jour du relevé. Les comptes courants utilisent la catégorie System Envelope.
 - Ajouter une transaction, ou en déplacer une, à une date antérieure ou égale à la date du dernier relevé affiche un avertissement.
 
 ```text
@@ -224,8 +224,8 @@ Account Savings reconciled through 2026-11-30. Transactions locked: 2. Adjustmen
 
 | Commande                                  | Ce qu'elle fait                                                                     |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un compte hors budget pour un mois.   |
-| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des comptes hors budget vers un autre mois. Les prévisions existantes restent. |
+| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un placement pour un mois.   |
+| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des placements vers un autre mois. Les prévisions existantes restent. |
 
 ```text
 carbonado> plans/set Groceries 2026-11 300

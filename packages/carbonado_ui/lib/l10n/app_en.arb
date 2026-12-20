@@ -80,7 +80,7 @@
   "field_recurrent": "Copy the plan to the next month",
   "field_initialBalance": "Initial balance",
   "field_startDate": "Start date",
-  "field_onBudget": "Part of the monthly budget",
+  "field_onBudget": "Current account",
   "field_showInBudget": "Show in budget",
   "field_closingDay": "Closing day",
   "field_closingDayHint": "1 to 31, optional",
@@ -256,8 +256,8 @@
       "amount": {"type": "String"}
     }
   },
-  "accounts_onBudgetSection": "On budget",
-  "accounts_offBudgetSection": "Off budget",
+  "accounts_onBudgetSection": "Current accounts",
+  "accounts_offBudgetSection": "Investments",
   "accounts_sectionTitle": "{group} ({count})",
   "@accounts_sectionTitle": {
     "placeholders": {

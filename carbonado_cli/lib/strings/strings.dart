@@ -69,8 +69,8 @@ class CliStrings {
   static const columnLine = 'Line';
   static const columnError = 'Error';
   static const columnMatch = 'Match';
-  static const columnOnBudget = 'On budget';
-  static const columnOffBudget = 'Off budget';
+  static const columnOnBudget = 'Current accounts';
+  static const columnOffBudget = 'Investments';
   static const columnTotal = 'Total';
   static const onBudgetLabel = 'on';
   static const offBudgetLabel = 'off';
@@ -101,8 +101,8 @@ class CliStrings {
   static String categoryDeleted(String name) => 'Category $name deleted.';
   static String categoryNotFound(String name) => 'No category named $name.';
   static String categoryAmbiguous(String name) => 'More than one category is named $name.';
-  static String planLineNotFound(String name) => 'No category or off-budget account named $name.';
-  static String planLineAmbiguous(String name) => 'More than one category or off-budget account is named $name.';
+  static String planLineNotFound(String name) => 'No category or investment account named $name.';
+  static String planLineAmbiguous(String name) => 'More than one category or investment account is named $name.';
   static const importDiscarded = 'Row discarded.';
   static String importDiscardedAll(int count) => 'Discarded $count rows.';
   static String importProfileSaved(String account) => 'Column mapping of $account saved.';
@@ -206,7 +206,7 @@ class CliStrings {
   static const accountsClosingDayDescription = 'Set or clear the closing day of an account';
   static const accountsReconcileDescription = 'Compare an account with a statement and lock its transactions';
   static const accountsDeleteDescription = 'Delete an account';
-  static const accountsNetWorthDescription = 'Show the current net worth, on and off budget';
+  static const accountsNetWorthDescription = 'Show the current net worth, current accounts and investments';
   static const accountsNetWorthYearDescription = 'Show the net worth at the end of each month of a year';
   static const categoriesGroupDescription = 'Budget categories';
   static const categoriesListDescription = 'List categories';
@@ -222,7 +222,7 @@ class CliStrings {
   static const transactionsUnlockDescription = 'Unlock a reconciled transaction';
   static const transactionsDeleteDescription = 'Delete a transaction';
   static const plansGroupDescription = 'Planned amounts per category and month';
-  static const plansSetDescription = 'Set the planned amount of a category or off-budget account for a month';
+  static const plansSetDescription = 'Set the planned amount of a category or investment account for a month';
   static const plansCopyDescription = 'Copy the plans of recurrent categories to another month';
   static const budgetGroupDescription = 'Monthly budget';
   static const budgetCategoriesDescription = 'Show planned and real amounts per category for a month';
@@ -278,14 +278,14 @@ class CliStrings {
   static const paramStartDate = 'Start date, YYYY-MM-DD';
   static const paramInitialBalance = 'Initial balance, like 1200.50';
   static const paramOnBudget = 'Part of the monthly budget. Default true';
-  static const paramShowInBudget = 'Show an off-budget account as a saving line in the budget. Default true';
+  static const paramShowInBudget = 'Show an investment account as a saving line in the budget. Default true';
   static const paramClosingDay = 'Closing day of the month, 1 to 31';
   static const paramClosingDayClear = 'Closing day of the month, 1 to 31. Omit to clear it';
   static const paramStatementBalance = 'Statement balance, like 1898.60';
   static const paramStatementDate = 'Statement date, YYYY-MM-DD';
   static const paramAdjust = 'Add an adjustment for any difference. Default false';
   static const paramCategory = 'Category name';
-  static const paramPlanLine = 'Category or off-budget account name';
+  static const paramPlanLine = 'Category or investment account name';
   static const paramCategoryType = 'Category type';
   static const paramRecurrent = 'Copy its plan to the next month. Default false';
   static const paramCategoryNote = 'Short note, up to 30 characters';

@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @field_onBudget.
   ///
   /// In en, this message translates to:
-  /// **'Part of the monthly budget'**
+  /// **'Current account'**
   String get field_onBudget;
 
   /// No description provided for @field_showInBudget.
@@ -923,13 +923,13 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_onBudgetSection.
   ///
   /// In en, this message translates to:
-  /// **'On budget'**
+  /// **'Current accounts'**
   String get accounts_onBudgetSection;
 
   /// No description provided for @accounts_offBudgetSection.
   ///
   /// In en, this message translates to:
-  /// **'Off budget'**
+  /// **'Investments'**
   String get accounts_offBudgetSection;
 
   /// No description provided for @accounts_sectionTitle.

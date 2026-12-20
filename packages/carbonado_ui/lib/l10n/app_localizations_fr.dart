@@ -146,7 +146,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get field_startDate => 'Date de début';
 
   @override
-  String get field_onBudget => 'Inclus dans le budget mensuel';
+  String get field_onBudget => 'Compte courant';
 
   @override
   String get field_showInBudget => 'Afficher dans le budget';
@@ -462,10 +462,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get accounts_onBudgetSection => 'Dans le budget';
+  String get accounts_onBudgetSection => 'Comptes courants';
 
   @override
-  String get accounts_offBudgetSection => 'Hors budget';
+  String get accounts_offBudgetSection => 'Placements';
 
   @override
   String accounts_sectionTitle(String group, int count) {

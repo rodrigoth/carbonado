@@ -24,11 +24,11 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 
 ## Fonctionnement
 
-1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes marqués comme inclus au budget comptent dans votre budget. Les comptes hors budget, comme les placements, sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un compte hors budget peut avoir une catégorie, et compte alors dans le budget.
+1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les placements sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un placement peut avoir une catégorie, et compte alors dans le budget.
 2. **Définissez un jour de clôture si besoin.** Tout compte peut avoir un jour de clôture. Les transactions datées après le jour de clôture comptent pour le mois suivant. Utilisez-le pour les cartes de crédit.
 3. **Créez des catégories.** Chaque catégorie est de l'un des quatre types : revenu, dette (comme les remboursements de prêt), dépense ou épargne.
 4. **Planifiez chaque mois.** Définissez un montant prévu pour chaque catégorie. Les prévisions sont seulement des objectifs et ne déplacent pas d'argent.
-5. **Enregistrez les transactions.** Saisissez-les à la main ou importez un fichier CSV de votre banque. Les paramètres d'import sont enregistrés par compte. Les transactions sans catégorie, comme les virements entre comptes inclus au budget, ne modifient pas le budget.
+5. **Enregistrez les transactions.** Saisissez-les à la main ou importez un fichier CSV de votre banque. Les paramètres d'import sont enregistrés par compte. Les transactions sans catégorie, comme les virements entre comptes courants, ne modifient pas le budget.
 6. **Comparez prévu et réel.** Pour chaque catégorie, Carbonado affiche le montant prévu, le montant réel et ce qui reste. Une vue annuelle présente les mêmes chiffres mois par mois.
 7. **Reportez le reste.** Le reste est ce qui demeure du mois après les revenus et les dépenses réels :
 
@@ -37,8 +37,8 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
    ```
 
    - **Report :** le reste du mois précédent.
-   - **Soldes initiaux :** les soldes initiaux des comptes inclus au budget ouverts ce mois-ci.
-   - **Ajustements :** les corrections que vous choisissez d'ajouter lorsqu'un compte inclus au budget ne correspond pas au relevé bancaire lors du rapprochement.
+   - **Soldes initiaux :** les soldes initiaux des comptes courants ouverts ce mois-ci.
+   - **Ajustements :** les corrections que vous choisissez d'ajouter lorsqu'un compte courant ne correspond pas au relevé bancaire lors du rapprochement.
 
    Le reste devient le report du mois suivant. Un reste négatif est reporté comme un solde négatif.
 
