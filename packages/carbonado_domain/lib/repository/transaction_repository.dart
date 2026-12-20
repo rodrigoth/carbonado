@@ -104,6 +104,7 @@ class TransactionRepository extends SyncedRepository<Transaction> {
   List<AccountUsage> usageByAccount() => database.db
       .select(
         'SELECT account_id, COUNT(*) AS count, MAX(date_occurred) AS last_used, '
+        'MAX(CASE WHEN import_fingerprint IS NOT NULL THEN date_occurred END) AS last_imported, '
         'SUM(CASE WHEN is_reconciled = 0 THEN 1 ELSE 0 END) AS unreconciled, SUM(amount_cents) AS total '
         'FROM ${Tables.transactions} WHERE deleted = 0 GROUP BY account_id',
       )
@@ -112,6 +113,7 @@ class TransactionRepository extends SyncedRepository<Transaction> {
           accountId: row['account_id'] as String,
           transactionCount: row['count'] as int,
           lastUsedMs: row['last_used'] as int,
+          lastImportedMs: row['last_imported'] as int?,
           unreconciledCount: row['unreconciled'] as int,
           totalCents: row['total'] as int,
         ),

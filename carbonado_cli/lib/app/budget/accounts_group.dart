@@ -57,6 +57,7 @@ CommandGroup buildAccountsGroup({
                 CliStrings.columnNote,
                 CliStrings.columnTransactions,
                 CliStrings.columnLastUsed,
+                CliStrings.columnLastImported,
                 CliStrings.columnUnreconciled,
                 CliStrings.columnClosingDay,
               ],
@@ -266,6 +267,7 @@ CommandGroup buildAccountsGroup({
 
 CommandTableRow _accountRow(Account account, AccountStats stats) {
   final lastUsed = stats.lastUsedMs;
+  final lastImported = stats.lastImportedMs;
   return CommandTableRow([
     account.name,
     account.onBudget ? CliStrings.onBudgetLabel : CliStrings.offBudgetLabel,
@@ -275,6 +277,7 @@ CommandTableRow _accountRow(Account account, AccountStats stats) {
     account.note,
     stats.transactionCount.toString(),
     lastUsed == null ? '' : DayDate.format(lastUsed),
+    lastImported == null ? '' : DayDate.format(lastImported),
     stats.unreconciledCount.toString(),
     account.closingDay?.toString() ?? '',
   ]);

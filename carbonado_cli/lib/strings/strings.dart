@@ -61,6 +61,7 @@ class CliStrings {
   static const columnRemaining = 'Remaining';
   static const columnTransactions = 'Transactions';
   static const columnLastUsed = 'Last used';
+  static const columnLastImported = 'Last imported';
   static const columnUnreconciled = 'Unreconciled';
   static const columnMonthlyAverage = 'Avg / month';
   static const columnYearToDate = 'Year to date';

@@ -7,6 +7,7 @@ class AccountStats {
   final int balanceCents;
   final int transactionCount;
   final int? lastUsedMs;
+  final int? lastImportedMs;
   final int unreconciledCount;
 
   const AccountStats({
@@ -14,6 +15,7 @@ class AccountStats {
     required this.balanceCents,
     this.transactionCount = 0,
     this.lastUsedMs,
+    this.lastImportedMs,
     this.unreconciledCount = 0,
   });
 }

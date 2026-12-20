@@ -173,6 +173,7 @@ class _AccountTileState extends State<_AccountTile> {
     final loc = AppLocalizations.of(context)!;
     final stats = context.read<AccountsController>().statsOf(widget.account);
     final lastUsed = stats.lastUsedMs;
+    final lastImported = stats.lastImportedMs;
     final reconciledThrough = widget.account.reconciledThrough;
     final usage = lastUsed == null
         ? loc.accounts_transactions(stats.transactionCount)
@@ -191,6 +192,10 @@ class _AccountTileState extends State<_AccountTile> {
         ),
         const SizedBox(height: ViewSettings.categoryTileTextGap),
         _buildStatRow(context, loc.accounts_unreconciledLabel, stats.unreconciledCount.toString()),
+        if (lastImported != null) ...[
+          const SizedBox(height: ViewSettings.categoryTileTextGap),
+          _buildStatRow(context, loc.accounts_lastImportedLabel, DayDate.formatFr(lastImported)),
+        ],
         const SizedBox(height: ViewSettings.categoryTileTextGap),
         TableText(
           usage,

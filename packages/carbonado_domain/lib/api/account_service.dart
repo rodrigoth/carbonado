@@ -38,6 +38,7 @@ class AccountService {
             balanceCents: account.initialBalanceCents + row.totalCents,
             transactionCount: row.transactionCount,
             lastUsedMs: row.lastUsedMs,
+            lastImportedMs: row.lastImportedMs,
             unreconciledCount: row.unreconciledCount,
           ),
         },

@@ -148,6 +148,7 @@
   "accounts_sortLastUsed": "Trier par dernière utilisation",
   "accounts_reconciledThroughLabel": "Rapproché jusqu’au",
   "accounts_unreconciledLabel": "À rapprocher",
+  "accounts_lastImportedLabel": "Dernier import",
   "accounts_closesOn": "Clôture le {day} du mois",
   "accounts_transactions": "{count, plural, =0{Aucune opération} =1{1 opération} other{{count} opérations}}",
   "accounts_lastUsed": "{days, plural, =0{utilisé aujourd’hui} =1{utilisé hier} other{utilisé il y a {days} jours}}",

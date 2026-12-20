@@ -103,9 +103,41 @@ void main() {
       await message('/accounts/create Visa 2026-10-01 --closing-day 23');
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '1\u202F200,50\u00A0€', '1\u202F200,50\u00A0€', '2026-10-01', '', '0', '', '0', ''],
-        ['Savings', CliStrings.offBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '0', ''],
-        ['Visa', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '0', '23'],
+        ['Checking', CliStrings.onBudgetLabel, '1\u202F200,50\u00A0€', '1\u202F200,50\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Savings', CliStrings.offBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Visa', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', '23'],
+      ]);
+    });
+
+    test('list shows the last imported date only from imported transactions', () async {
+      await message('/accounts/create Checking 2026-10-01');
+      await message('/accounts/create Savings 2026-10-01');
+      final checking = store.accounts.getAll().firstWhere((account) => account.name == 'Checking');
+      store.transactions.save(
+        Transaction(
+          id: 'imported',
+          accountId: checking.id,
+          amountCents: -1000,
+          dateOccurred: DateTime.utc(2026, 10, 15).millisecondsSinceEpoch,
+          budgetMonth: 10,
+          budgetYear: 2026,
+          importFingerprint: 'fp-1',
+        ),
+      );
+      store.transactions.save(
+        Transaction(
+          id: 'manual',
+          accountId: checking.id,
+          amountCents: -500,
+          dateOccurred: DateTime.utc(2026, 10, 20).millisecondsSinceEpoch,
+          budgetMonth: 10,
+          budgetYear: 2026,
+        ),
+      );
+
+      expect(await rows('/accounts/list'), [
+        ['Checking', CliStrings.onBudgetLabel, '0,00\u00A0€', '-15,00\u00A0€', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', ''],
+        ['Savings', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
       ]);
     });
 

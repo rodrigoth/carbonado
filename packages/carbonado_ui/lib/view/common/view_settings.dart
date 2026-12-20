@@ -107,7 +107,7 @@ class ViewSettings {
   static const double categoryTileTextGap = 2;
   static const double categoryTileSectionGap = 12;
   static const double accountTileWidth = 230;
-  static const double accountTileHeight = 232;
+  static const double accountTileHeight = 254;
   static const double accountBalanceGap = 6;
   static const double pickerItemSize = 32;
   static const double pickerIconSize = 18;

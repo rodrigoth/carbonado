@@ -980,6 +980,12 @@ abstract class AppLocalizations {
   /// **'Unreconciled'**
   String get accounts_unreconciledLabel;
 
+  /// No description provided for @accounts_lastImportedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last import'**
+  String get accounts_lastImportedLabel;
+
   /// No description provided for @accounts_closesOn.
   ///
   /// In en, this message translates to:

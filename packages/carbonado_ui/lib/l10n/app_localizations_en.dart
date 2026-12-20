@@ -496,6 +496,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_unreconciledLabel => 'Unreconciled';
 
   @override
+  String get accounts_lastImportedLabel => 'Last import';
+
+  @override
   String accounts_closesOn(int day) {
     return 'Closes on day $day';
   }

@@ -277,6 +277,7 @@
   "accounts_sortLastUsed": "Sort by last used",
   "accounts_reconciledThroughLabel": "Reconciled through",
   "accounts_unreconciledLabel": "Unreconciled",
+  "accounts_lastImportedLabel": "Last import",
   "accounts_closesOn": "Closes on day {day}",
   "@accounts_closesOn": {
     "placeholders": {
