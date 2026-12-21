@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.2] - 2026-12-21
+
+- Correction des tests sous Windows. L’application ne change pas.
+
 ## [1.2.1] - 2026-12-21
 
 - La base de données est refermée quand son ouverture échoue.
