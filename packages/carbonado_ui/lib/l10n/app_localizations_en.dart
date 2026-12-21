@@ -1066,6 +1066,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get disclaimer_title => 'Disclaimer';
+
+  @override
+  String get disclaimer_open => 'Read the disclaimer';
+
+  @override
+  String get disclaimer_purpose => 'Carbonado is a personal budget tool. It does not give financial, accounting or tax advice.';
+
+  @override
+  String get disclaimer_balances => 'The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.';
+
+  @override
+  String get disclaimer_responsibility => 'You are responsible for your data, your backups and the decisions you make from the app.';
+
+  @override
+  String get disclaimer_agents => 'You are responsible for the changes made by the AI agents and scripts you give a token to.';
+
+  @override
+  String get disclaimer_recovery => 'If you lose both your password and your recovery code, your data cannot be recovered. Nobody, including the authors, can decrypt it or reset the access. Keep the recovery code in a safe place.';
+
+  @override
+  String get disclaimer_warranty => 'Carbonado is provided \"as is\", without any warranty. To the extent permitted by law, the authors are not liable for losses or damages related to its use. See sections 15 and 16 of the GNU General Public License v3.0.';
+
+  @override
   String get recoveryCode_title => 'Recovery code';
 
   @override

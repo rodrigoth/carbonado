@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/page_header_bar.dart';
@@ -92,6 +95,20 @@ class _SettingsViewState extends State<SettingsView> {
                             onPressed: _onAutoLogoffSaved,
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                  SectionCard(
+                    icon: Icons.info_outline,
+                    color: cardColor,
+                    title: loc.disclaimer_title,
+                    trailing: '',
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ButtonWidget(
+                        icon: Icons.description_outlined,
+                        label: loc.disclaimer_open,
+                        onPressed: () => unawaited(showDisclaimerDialog(context)),
                       ),
                     ),
                   ),

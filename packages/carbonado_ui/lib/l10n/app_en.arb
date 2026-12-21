@@ -691,6 +691,38 @@
       }
     }
   },
+  "disclaimer_title": "Disclaimer",
+  "@disclaimer_title": {
+    "description": "Login screen link and dialog title"
+  },
+  "disclaimer_open": "Read the disclaimer",
+  "@disclaimer_open": {
+    "description": "Settings button that opens the disclaimer"
+  },
+  "disclaimer_purpose": "Carbonado is a personal budget tool. It does not give financial, accounting or tax advice.",
+  "@disclaimer_purpose": {
+    "description": "Disclaimer: what the app is"
+  },
+  "disclaimer_balances": "The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.",
+  "@disclaimer_balances": {
+    "description": "Disclaimer: check the balances"
+  },
+  "disclaimer_responsibility": "You are responsible for your data, your backups and the decisions you make from the app.",
+  "@disclaimer_responsibility": {
+    "description": "Disclaimer: user responsibility"
+  },
+  "disclaimer_agents": "You are responsible for the changes made by the AI agents and scripts you give a token to.",
+  "@disclaimer_agents": {
+    "description": "Disclaimer: agent changes"
+  },
+  "disclaimer_recovery": "If you lose both your password and your recovery code, your data cannot be recovered. Nobody, including the authors, can decrypt it or reset the access. Keep the recovery code in a safe place.",
+  "@disclaimer_recovery": {
+    "description": "Disclaimer: lost password and recovery code"
+  },
+  "disclaimer_warranty": "Carbonado is provided \"as is\", without any warranty. To the extent permitted by law, the authors are not liable for losses or damages related to its use. See sections 15 and 16 of the GNU General Public License v3.0.",
+  "@disclaimer_warranty": {
+    "description": "Disclaimer: no warranty"
+  },
   "recoveryCode_title": "Recovery code",
   "recoveryCode_made": "Your recovery code was made on {date}.",
   "@recoveryCode_made": {

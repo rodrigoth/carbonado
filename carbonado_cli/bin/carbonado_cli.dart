@@ -37,7 +37,9 @@ Future<void> main(List<String> args) async {
     exit(CliExitCode.ok.value);
   }
   if (options.version) {
-    stdout.writeln(_versionLine());
+    stdout
+      ..writeln(_versionLine())
+      ..writeln(CliStrings.disclaimer);
     exit(CliExitCode.ok.value);
   }
 

@@ -1892,6 +1892,54 @@ abstract class AppLocalizations {
   /// **'Type the last {count} characters of the code'**
   String login_code_confirm(int count);
 
+  /// Login screen link and dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get disclaimer_title;
+
+  /// Settings button that opens the disclaimer
+  ///
+  /// In en, this message translates to:
+  /// **'Read the disclaimer'**
+  String get disclaimer_open;
+
+  /// Disclaimer: what the app is
+  ///
+  /// In en, this message translates to:
+  /// **'Carbonado is a personal budget tool. It does not give financial, accounting or tax advice.'**
+  String get disclaimer_purpose;
+
+  /// Disclaimer: check the balances
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.'**
+  String get disclaimer_balances;
+
+  /// Disclaimer: user responsibility
+  ///
+  /// In en, this message translates to:
+  /// **'You are responsible for your data, your backups and the decisions you make from the app.'**
+  String get disclaimer_responsibility;
+
+  /// Disclaimer: agent changes
+  ///
+  /// In en, this message translates to:
+  /// **'You are responsible for the changes made by the AI agents and scripts you give a token to.'**
+  String get disclaimer_agents;
+
+  /// Disclaimer: lost password and recovery code
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose both your password and your recovery code, your data cannot be recovered. Nobody, including the authors, can decrypt it or reset the access. Keep the recovery code in a safe place.'**
+  String get disclaimer_recovery;
+
+  /// Disclaimer: no warranty
+  ///
+  /// In en, this message translates to:
+  /// **'Carbonado is provided \"as is\", without any warranty. To the extent permitted by law, the authors are not liable for losses or damages related to its use. See sections 15 and 16 of the GNU General Public License v3.0.'**
+  String get disclaimer_warranty;
+
   /// No description provided for @recoveryCode_title.
   ///
   /// In en, this message translates to:

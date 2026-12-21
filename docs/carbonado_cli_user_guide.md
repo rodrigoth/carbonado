@@ -27,7 +27,7 @@ Pour le lancer depuis le code source, utilisez `tool/run-cli.ps1` à la racine d
 
 La base de données est stockée dans le dossier de données de l'utilisateur. Utilisez `--data-dir <folder>` pour la stocker dans un autre dossier.
 
-Le programme affiche une bannière et demande votre mot de passe Carbonado.
+Le programme affiche une bannière avec l'avertissement et demande votre mot de passe Carbonado.
 
 Au premier lancement, il demande votre nom et un nouveau mot de passe, puis affiche une seule fois un code de récupération. Enregistrez le code de récupération, puis tapez ses 4 derniers caractères pour confirmer. C'est le seul moyen de revenir si vous oubliez le mot de passe. L'application de bureau utilise le même mot de passe.
 
@@ -48,7 +48,7 @@ Les agents se connectent avec un jeton. Voir [Lancer un agent](#lancer-un-agent)
 | `--join-user <user>`               | Nom d'utilisateur sur le serveur WebDAV, avec `--join`.                   |
 | `--join-certificate <fingerprint>` | Empreinte SHA-256 du certificat du serveur à approuver, avec `--join`.    |
 | `--debug`                          | Écrit les messages du journal sur la sortie d'erreur.                     |
-| `--version`                        | Affiche la version et quitte.                                             |
+| `--version`                        | Affiche la version et l'avertissement, puis quitte.                       |
 | `-h`, `--help`                     | Affiche l'aide et quitte.                                                 |
 
 ---

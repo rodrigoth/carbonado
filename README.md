@@ -183,6 +183,19 @@ Le projet n'accepte pas de pull requests ni d'autres contributions.
 
 ---
 
+## Avertissement
+
+Carbonado est un outil de suivi budgétaire personnel. Il ne fournit pas de conseils financiers, comptables ou fiscaux.
+
+- Les montants affichés peuvent contenir des erreurs. Vérifiez vos soldes et vos transactions avec les relevés officiels de votre banque.
+- Vous êtes responsable de vos données, de vos sauvegardes et des décisions que vous prenez à partir de l'application.
+- Vous êtes responsable des modifications faites par les agents IA et les scripts auxquels vous donnez un jeton.
+- **Si vous perdez à la fois votre mot de passe et votre code de récupération, vos données ne peuvent pas être récupérées.** Personne, y compris les auteurs, ne peut les déchiffrer ni réinitialiser l'accès. Conservez le code de récupération en lieu sûr.
+
+Carbonado est fourni « en l'état », sans aucune garantie. Dans les limites permises par la loi, les auteurs ne sont pas responsables des pertes ou dommages liés à son utilisation. Consultez les articles 15 et 16 de la [LICENSE](LICENSE).
+
+---
+
 ## Licence
 
 Carbonado est distribué sous la licence GNU General Public License v3.0 ou ultérieure (`GPL-3.0-or-later`). Consultez [LICENSE](LICENSE).

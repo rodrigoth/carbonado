@@ -1,4 +1,5 @@
 import 'package:carbonado_cli/console/shell_console.dart';
+import 'package:carbonado_cli/strings/strings.dart';
 
 // ---------------------------------------------------------------------------
 // Banner
@@ -12,5 +13,7 @@ const _logo = '''
 ''';
 
 void writeBanner(ShellConsole console) {
-  console.writeLine(_logo);
+  console
+    ..writeLine(_logo)
+    ..writeLine('${CliStrings.disclaimer}\n');
 }

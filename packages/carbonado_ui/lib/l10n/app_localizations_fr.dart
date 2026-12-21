@@ -1084,6 +1084,30 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get disclaimer_title => 'Avertissement';
+
+  @override
+  String get disclaimer_open => 'Lire l’avertissement';
+
+  @override
+  String get disclaimer_purpose => 'Carbonado est un outil de suivi budgétaire personnel. Il ne fournit pas de conseils financiers, comptables ou fiscaux.';
+
+  @override
+  String get disclaimer_balances => 'Les montants affichés peuvent contenir des erreurs. Vérifiez vos soldes et vos transactions avec les relevés officiels de votre banque.';
+
+  @override
+  String get disclaimer_responsibility => 'Vous êtes responsable de vos données, de vos sauvegardes et des décisions que vous prenez à partir de l’application.';
+
+  @override
+  String get disclaimer_agents => 'Vous êtes responsable des modifications faites par les agents IA et les scripts auxquels vous donnez un jeton.';
+
+  @override
+  String get disclaimer_recovery => 'Si vous perdez à la fois votre mot de passe et votre code de récupération, vos données ne peuvent pas être récupérées. Personne, y compris les auteurs, ne peut les déchiffrer ni réinitialiser l’accès. Conservez le code de récupération en lieu sûr.';
+
+  @override
+  String get disclaimer_warranty => 'Carbonado est fourni « en l’état », sans aucune garantie. Dans les limites permises par la loi, les auteurs ne sont pas responsables des pertes ou dommages liés à son utilisation. Consultez les articles 15 et 16 de la licence GNU General Public License v3.0.';
+
+  @override
   String get recoveryCode_title => 'Code de récupération';
 
   @override

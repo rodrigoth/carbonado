@@ -389,6 +389,8 @@ class CliStrings {
       'Your data is on this computer, but its password file is missing. Enter your recovery code and choose a new password, or start with --join to join your data from WebDAV.';
   static const recoveryCodePrompt = 'Recovery code: ';
   static String namePrompt(String defaultName) => defaultName.isEmpty ? 'Your name: ' : 'Your name [$defaultName]: ';
+  static const disclaimer =
+      'Check your balances against your bank statements. Carbonado is provided without any warranty.';
   static const usageLine = 'Usage: carbonado-cli [options]';
   static const optionHelp = 'Show this usage and exit.';
   static const optionVersion = 'Show the version and exit.';

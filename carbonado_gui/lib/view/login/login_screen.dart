@@ -9,6 +9,7 @@ import 'package:carbonado_gui/bootstrap/app_window.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/shell/app_shell_bar.dart';
 import 'package:carbonado_ui/view/common/certificate_dialog.dart';
+import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
 import 'package:carbonado_gui/view/login/widgets/login_join_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recover_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recovery_code_card.dart';
@@ -103,6 +104,10 @@ class _LoginPageState extends State<LoginPage> {
                           fontStyle: FontStyle.italic,
                         ),
                       ),
+                    ),
+                    TextButton(
+                      onPressed: () => unawaited(showDisclaimerDialog(context)),
+                      child: Text(loc.disclaimer_title),
                     ),
                   ],
                 ),
