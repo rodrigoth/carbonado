@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0] - 2026-12-21
+
+- Un chat IA facultatif répond aux questions sur le budget, dans la page **Chat IA** et avec `ai/ask`. Il utilise les modèles de Scaleway avec votre propre clé API, et ne peut pas modifier le budget.
+- Les données utiles à la réponse sont envoyées à Scaleway, sans vos notes. Sans clé API, rien n’est envoyé.
+- **Paramètres** et les commandes `ai/` règlent la clé API, le modèle et les limites d’une question.
+- Les sessions d’agent ne peuvent pas utiliser le chat ni modifier ses réglages.
+- L’avertissement s’affiche dans l’interface et le CLI.
+- Le CLI garde les retours à la ligne dans les tableaux et retire les caractères de contrôle.
+
 ## [1.2.2] - 2026-12-21
 
 - Correction des tests sous Windows. L’application ne change pas.
