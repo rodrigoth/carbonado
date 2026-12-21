@@ -1,7 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [1.2.0] - 2026-12-21
 
+- Une ligne importée peut être liée à une transaction choisie du même compte, dans l’interface et avec `import/link`.
+- Une ligne que la banque a modifiée est signalée comme doublon possible.
+- Une liaison prend la date de la ligne et remplit la description et les notes vides. Une transaction rapprochée ne change pas.
+- Changer la date d’un côté d’un virement ne change plus la date de l’autre côté.
+- La carte du compte et `accounts/list` affichent la date de la dernière transaction importée.
+- Deux comptes du même type ne peuvent plus avoir le même nom.
 - Les groupes de comptes sont renommés **Comptes courants** et **Placements** dans l’interface et le CLI.
 
 ## [1.1.1] - 2026-12-19
