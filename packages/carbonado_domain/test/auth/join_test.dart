@@ -270,7 +270,10 @@ void main() {
         'test/auth/hold_lock.dart',
         '${laptop.dir.path}/${AppDatabase.fileName}${LoginService.lockSuffix}',
       ]);
-      addTearDown(other.kill);
+      addTearDown(() async {
+        await other.stdin.close();
+        await other.exitCode;
+      });
       expect(await other.stdout.transform(utf8.decoder).transform(const LineSplitter()).first, lockedReply);
 
       final result = await join(laptop, testPassword);
