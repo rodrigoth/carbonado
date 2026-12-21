@@ -67,6 +67,20 @@ jobs:
         shell: pwsh
         run: flutter pub get --enforce-lockfile
 
+      - name: Analyze
+        shell: pwsh
+        run: dart analyze --fatal-infos
+
+      - name: Test domain
+        shell: pwsh
+        working-directory: packages/carbonado_domain
+        run: dart test
+
+      - name: Test CLI
+        shell: pwsh
+        working-directory: carbonado_cli
+        run: dart test
+
       - name: Build signed MSIX
         shell: pwsh
         env:

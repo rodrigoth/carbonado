@@ -44,10 +44,17 @@ void main() {
     return created;
   }
 
-  Future<Process> otherApp() => Process.start(Platform.resolvedExecutable, [
-    'test/auth/hold_lock.dart',
-    '${databasePath()}${LoginService.lockSuffix}',
-  ]);
+  Future<Process> otherApp() async {
+    final process = await Process.start(Platform.resolvedExecutable, [
+      'test/auth/hold_lock.dart',
+      '${databasePath()}${LoginService.lockSuffix}',
+    ]);
+    addTearDown(() async {
+      await process.stdin.close();
+      await process.exitCode;
+    });
+    return process;
+  }
 
   Future<String> replyOf(Process process) =>
       process.stdout.transform(utf8.decoder).transform(const LineSplitter()).first;
@@ -72,7 +79,6 @@ void main() {
     test('a confirm while another app has the data open writes no key file', () async {
       await createPassword();
       final other = await otherApp();
-      addTearDown(other.kill);
       expect(await replyOf(other), lockedReply);
 
       final result = login.confirmRecoveryCodeSaved();
@@ -163,7 +169,9 @@ void main() {
   group('password login', () {
     setUp(() async {
       await createPassword();
-      login.confirmRecoveryCodeSaved();
+      login
+        ..confirmRecoveryCodeSaved()
+        ..logout();
       login = newLogin();
     });
 
@@ -212,7 +220,6 @@ void main() {
 
     test('refuses a login while another app has the data open', () async {
       final other = await otherApp();
-      addTearDown(other.kill);
       expect(await replyOf(other), lockedReply);
 
       final result = await login.loginWithPassword(_password);
@@ -246,7 +253,6 @@ void main() {
       login.logout();
 
       final other = await otherApp();
-      addTearDown(other.kill);
 
       expect(await replyOf(other), lockedReply);
     });
@@ -257,7 +263,9 @@ void main() {
 
     setUp(() async {
       code = await createPassword();
-      login.confirmRecoveryCodeSaved();
+      login
+        ..confirmRecoveryCodeSaved()
+        ..logout();
       login = newLogin();
     });
 
@@ -267,7 +275,9 @@ void main() {
         newPassword: 'new password',
         confirmPassword: 'new password',
       );
-      login.confirmRecoveryCodeSaved();
+      login
+        ..confirmRecoveryCodeSaved()
+        ..logout();
 
       expect(result.ok, isTrue);
       expect(result.data, matches(_recoveryCodePattern));
@@ -429,6 +439,7 @@ void main() {
       expect(result.ok, isTrue);
       expect(opened.ok, isTrue);
       expect(login.store!.accounts.getById(_checking.id)?.name, _checking.name);
+      login.logout();
       final next = newLogin();
       expect(next.userName, 'Ada');
       expect((await next.loginWithPassword('new password')).ok, isTrue);
@@ -559,6 +570,7 @@ void main() {
 
     test('a token logs in as an agent and opens the data', () async {
       final token = (await tokens.create('assistant')).data!.token;
+      login.logout();
 
       final agent = newLogin();
       final result = await agent.loginWithToken(token);

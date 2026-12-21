@@ -45,7 +45,12 @@ class AppDatabase {
   int _depth = 0;
 
   AppDatabase._(this.db) {
-    _migrate();
+    try {
+      _migrate();
+    } catch (_) {
+      db.close();
+      rethrow;
+    }
   }
 
   static String get defaultPath => ApplicationPaths.filePath(fileName);
@@ -83,12 +88,10 @@ class AppDatabase {
   void _migrate() {
     final found = db.userVersion;
     if (found > schemaVersion) {
-      db.close();
       throw NewerDatabaseException(foundVersion: found, supportedVersion: schemaVersion);
     }
     if (found > 0 &&
         db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [Tables.blocks]).isEmpty) {
-      db.close();
       throw const OldDatabaseException();
     }
     for (var version = found; version < schemaVersion; version++) {
