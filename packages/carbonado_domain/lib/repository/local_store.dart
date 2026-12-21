@@ -67,6 +67,16 @@ class LocalStore {
 
   void close() => database.close();
 
+  String? meta(String key) {
+    final rows = database.db.select('SELECT value FROM ${Tables.localMeta} WHERE key = ?', [key]);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  void setMeta(String key, String value) =>
+      database.db.execute('INSERT OR REPLACE INTO ${Tables.localMeta} (key, value) VALUES (?, ?)', [key, value]);
+
+  void removeMeta(String key) => database.db.execute('DELETE FROM ${Tables.localMeta} WHERE key = ?', [key]);
+
   int moveToNewDevice() {
     final from = deviceId;
     final to = newId();

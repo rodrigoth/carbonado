@@ -30,6 +30,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_autoLogoffSaved => 'Auto log off saved.';
 
   @override
+  String get settings_ai => 'AI chat';
+
+  @override
+  String get settings_aiHint => 'Ask questions about your budget. Each question is billed by Scaleway on your key, and the budget data needed for the answer is sent to Scaleway. These settings are used on this device only.';
+
+  @override
+  String get settings_aiKey => 'Scaleway API key (secret key)';
+
+  @override
+  String get settings_aiKeyPresent => 'An API key is saved.';
+
+  @override
+  String get settings_aiKeySaved => 'API key saved.';
+
+  @override
+  String get settings_aiKeyRemove => 'Remove the key';
+
+  @override
+  String get settings_aiKeyRemoveTitle => 'Remove the API key';
+
+  @override
+  String get settings_aiKeyRemoveMessage => 'The chat will not work until you add a key again. The key itself stays active at Scaleway.';
+
+  @override
+  String get settings_aiKeyRemoved => 'API key removed.';
+
+  @override
+  String get settings_aiModel => 'Model';
+
+  @override
+  String settings_aiModelOption(String model, String input, String output) {
+    return '$model — input $input, output $output';
+  }
+
+  @override
+  String settings_aiModelPreview(String model) {
+    return '$model (preview)';
+  }
+
+  @override
+  String settings_aiModelPrices(String date) {
+    return 'Prices before tax per million tokens, from $date.';
+  }
+
+  @override
+  String get settings_aiModelsEmpty => 'Update the list to choose a model.';
+
+  @override
+  String get settings_aiModelsRefresh => 'Update the list';
+
+  @override
+  String get settings_aiModelsRefreshed => 'Model list updated.';
+
+  @override
+  String get settings_aiModelSaved => 'Model saved.';
+
+  @override
+  String settings_aiLimitRange(String label, int min, int max) {
+    return '$label ($min to $max)';
+  }
+
+  @override
+  String get settings_aiLimitTransactions => 'Transactions per lookup';
+
+  @override
+  String get settings_aiLimitLookups => 'Lookups per question';
+
+  @override
+  String get settings_aiLimitRounds => 'Rounds per question';
+
+  @override
+  String get settings_aiLimitSeconds => 'Seconds per question';
+
+  @override
+  String get settings_aiLimitsHint => 'To answer, the model looks up the budget, several times if needed. Higher limits can cost more.';
+
+  @override
+  String settings_aiLimitInvalid(String label) {
+    return 'Not a valid value: $label. No limit was changed.';
+  }
+
+  @override
+  String get settings_aiLimitsSaved => 'Limits saved.';
+
+  @override
+  String get nav_aiChat => 'AI chat';
+
+  @override
+  String get aiChat_new => 'New conversation';
+
+  @override
+  String get aiChat_empty => 'Ask a question about your budget, for example: “How much did I spend on groceries this month?”';
+
+  @override
+  String get aiChat_setup => 'To use the chat, add a Scaleway API key and choose a model in the settings.';
+
+  @override
+  String get aiChat_openSettings => 'Open the settings';
+
+  @override
+  String get aiChat_question => 'Your question';
+
+  @override
+  String get aiChat_send => 'Send';
+
+  @override
+  String get aiChat_waiting => 'The model is looking through your budget…';
+
+  @override
+  String get aiChat_usage => 'Usage of this answer';
+
+  @override
+  String aiChat_tokens(int input, int cached, int output) {
+    return 'Text sent: $input tokens, $cached of them reused from an earlier request\nText received: $output tokens\n\nA token is a small piece of text. Scaleway bills by token.';
+  }
+
+  @override
+  String get aiChat_notice => 'The budget data needed for the answer is sent to Scaleway. The model can only read your budget. Check its answers: it can be wrong.';
+
+  @override
   String get changePassword_title => 'Change password';
 
   @override
@@ -1076,6 +1196,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disclaimer_balances => 'The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.';
+
+  @override
+  String get disclaimer_aiChat => 'The answers of the AI chat can be wrong. Check them in the app.';
 
   @override
   String get disclaimer_responsibility => 'You are responsible for your data, your backups and the decisions you make from the app.';

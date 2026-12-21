@@ -29,7 +29,7 @@ root/
 
 ### carbonado_gui
 
-`lib/main.dart`. La connexion, la structure de navigation et une page par module : `dashboard`, `budget`, `transactions`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`.
+`lib/main.dart`. La connexion, la structure de navigation et une page par module : `dashboard`, `budget`, `transactions`, `ai_chat`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`.
 
 Chaque module se trouve dans `lib/view/<module>/` :
 
@@ -50,7 +50,8 @@ widgets/*_dialog.dart             Formulaires du module
 
 ### carbonado_domain
 
-- `api/` : services pour l'interface graphique et le CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`) et le type de résultat `OpResult`.
+- `ai/` : catalogue et client de chat de Scaleway, et recherches en lecture seule que le modèle peut demander (`AiLookups`).
+- `api/` : services pour l'interface graphique et le CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) et le type de résultat `OpResult`.
 - `auth/` : connexion avec un mot de passe ou un jeton d'agent (`LoginService`).
 - `vault/` : emplacements de clés qui verrouillent la clé maître, et le chiffrement par blocs.
 - `command/` : descripteurs typés de l'arborescence des commandes, liaison des arguments, contrôles d'accès et modèles de sortie. Utilisé par le CLI.

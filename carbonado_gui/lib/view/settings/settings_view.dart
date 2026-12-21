@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_gui/view/settings/widgets/ai_settings_section.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
@@ -31,6 +32,7 @@ class _SettingsViewState extends State<SettingsView> {
   static const int autoLogoffDigits = 3;
 
   final SettingsService _settings = GetIt.instance<SettingsService>();
+  final ScrollController _scrollController = ScrollController();
   late final TextEditingController _autoLogoffController = TextEditingController(
     text: '${_settings.autoLogoffMinutes}',
   );
@@ -49,6 +51,7 @@ class _SettingsViewState extends State<SettingsView> {
   void dispose() {
     _settings.removeListener(_onSettingsChanged);
     _autoLogoffController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -69,50 +72,58 @@ class _SettingsViewState extends State<SettingsView> {
           const SizedBox(height: ViewSettings.sectionSpacing),
           Expanded(
             child: AppPanelBar(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ViewSettings.categorySectionGap,
-                children: [
-                  SectionCard(
-                    icon: Icons.timer_outlined,
-                    color: cardColor,
-                    title: loc.settings_autoLogoff,
-                    trailing: '',
-                    child: _SettingField(
-                      hint: loc.settings_autoLogoffHint,
-                      field: Row(
-                        spacing: ViewSettings.toolbarSpacing,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FormIntegerField(
-                            label: loc.settings_autoLogoffMinutes,
-                            controller: _autoLogoffController,
-                            maxDigits: autoLogoffDigits,
+              child: Scrollbar(
+                controller: _scrollController,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ViewSettings.categorySectionGap,
+                    children: [
+                      SectionCard(
+                        icon: Icons.timer_outlined,
+                        color: cardColor,
+                        title: loc.settings_autoLogoff,
+                        trailing: '',
+                        child: _SettingField(
+                          hint: loc.settings_autoLogoffHint,
+                          field: Row(
+                            spacing: ViewSettings.toolbarSpacing,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              FormIntegerField(
+                                label: loc.settings_autoLogoffMinutes,
+                                controller: _autoLogoffController,
+                                maxDigits: autoLogoffDigits,
+                              ),
+                              ButtonWidget(
+                                icon: Icons.save_outlined,
+                                label: loc.common_save,
+                                onPressed: _onAutoLogoffSaved,
+                              ),
+                            ],
                           ),
-                          ButtonWidget(
-                            icon: Icons.save_outlined,
-                            label: loc.common_save,
-                            onPressed: _onAutoLogoffSaved,
+                        ),
+                      ),
+                      const AiSettingsSection(),
+                      SectionCard(
+                        icon: Icons.info_outline,
+                        color: cardColor,
+                        title: loc.disclaimer_title,
+                        trailing: '',
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ButtonWidget(
+                            icon: Icons.description_outlined,
+                            label: loc.disclaimer_open,
+                            onPressed: () => unawaited(showDisclaimerDialog(context)),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  SectionCard(
-                    icon: Icons.info_outline,
-                    color: cardColor,
-                    title: loc.disclaimer_title,
-                    trailing: '',
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: ButtonWidget(
-                        icon: Icons.description_outlined,
-                        label: loc.disclaimer_open,
-                        onPressed: () => unawaited(showDisclaimerDialog(context)),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

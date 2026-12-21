@@ -134,6 +134,222 @@ abstract class AppLocalizations {
   /// **'Auto log off saved.'**
   String get settings_autoLogoffSaved;
 
+  /// No description provided for @settings_ai.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chat'**
+  String get settings_ai;
+
+  /// No description provided for @settings_aiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask questions about your budget. Each question is billed by Scaleway on your key, and the budget data needed for the answer is sent to Scaleway. These settings are used on this device only.'**
+  String get settings_aiHint;
+
+  /// No description provided for @settings_aiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Scaleway API key (secret key)'**
+  String get settings_aiKey;
+
+  /// No description provided for @settings_aiKeyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'An API key is saved.'**
+  String get settings_aiKeyPresent;
+
+  /// No description provided for @settings_aiKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved.'**
+  String get settings_aiKeySaved;
+
+  /// No description provided for @settings_aiKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the key'**
+  String get settings_aiKeyRemove;
+
+  /// No description provided for @settings_aiKeyRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the API key'**
+  String get settings_aiKeyRemoveTitle;
+
+  /// No description provided for @settings_aiKeyRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat will not work until you add a key again. The key itself stays active at Scaleway.'**
+  String get settings_aiKeyRemoveMessage;
+
+  /// No description provided for @settings_aiKeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'API key removed.'**
+  String get settings_aiKeyRemoved;
+
+  /// No description provided for @settings_aiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get settings_aiModel;
+
+  /// No description provided for @settings_aiModelOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} — input {input}, output {output}'**
+  String settings_aiModelOption(String model, String input, String output);
+
+  /// No description provided for @settings_aiModelPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} (preview)'**
+  String settings_aiModelPreview(String model);
+
+  /// No description provided for @settings_aiModelPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices before tax per million tokens, from {date}.'**
+  String settings_aiModelPrices(String date);
+
+  /// No description provided for @settings_aiModelsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the list to choose a model.'**
+  String get settings_aiModelsEmpty;
+
+  /// No description provided for @settings_aiModelsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the list'**
+  String get settings_aiModelsRefresh;
+
+  /// No description provided for @settings_aiModelsRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model list updated.'**
+  String get settings_aiModelsRefreshed;
+
+  /// No description provided for @settings_aiModelSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model saved.'**
+  String get settings_aiModelSaved;
+
+  /// No description provided for @settings_aiLimitRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({min} to {max})'**
+  String settings_aiLimitRange(String label, int min, int max);
+
+  /// No description provided for @settings_aiLimitTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions per lookup'**
+  String get settings_aiLimitTransactions;
+
+  /// No description provided for @settings_aiLimitLookups.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookups per question'**
+  String get settings_aiLimitLookups;
+
+  /// No description provided for @settings_aiLimitRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds per question'**
+  String get settings_aiLimitRounds;
+
+  /// No description provided for @settings_aiLimitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds per question'**
+  String get settings_aiLimitSeconds;
+
+  /// No description provided for @settings_aiLimitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To answer, the model looks up the budget, several times if needed. Higher limits can cost more.'**
+  String get settings_aiLimitsHint;
+
+  /// No description provided for @settings_aiLimitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid value: {label}. No limit was changed.'**
+  String settings_aiLimitInvalid(String label);
+
+  /// No description provided for @settings_aiLimitsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits saved.'**
+  String get settings_aiLimitsSaved;
+
+  /// No description provided for @nav_aiChat.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chat'**
+  String get nav_aiChat;
+
+  /// No description provided for @aiChat_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get aiChat_new;
+
+  /// No description provided for @aiChat_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question about your budget, for example: “How much did I spend on groceries this month?”'**
+  String get aiChat_empty;
+
+  /// No description provided for @aiChat_setup.
+  ///
+  /// In en, this message translates to:
+  /// **'To use the chat, add a Scaleway API key and choose a model in the settings.'**
+  String get aiChat_setup;
+
+  /// No description provided for @aiChat_openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the settings'**
+  String get aiChat_openSettings;
+
+  /// No description provided for @aiChat_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get aiChat_question;
+
+  /// No description provided for @aiChat_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiChat_send;
+
+  /// No description provided for @aiChat_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is looking through your budget…'**
+  String get aiChat_waiting;
+
+  /// No description provided for @aiChat_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage of this answer'**
+  String get aiChat_usage;
+
+  /// No description provided for @aiChat_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. Scaleway bills by token.'**
+  String aiChat_tokens(int input, int cached, int output);
+
+  /// No description provided for @aiChat_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'The budget data needed for the answer is sent to Scaleway. The model can only read your budget. Check its answers: it can be wrong.'**
+  String get aiChat_notice;
+
   /// No description provided for @changePassword_title.
   ///
   /// In en, this message translates to:
@@ -1915,6 +2131,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.'**
   String get disclaimer_balances;
+
+  /// Disclaimer paragraph about the AI chat
+  ///
+  /// In en, this message translates to:
+  /// **'The answers of the AI chat can be wrong. Check them in the app.'**
+  String get disclaimer_aiChat;
 
   /// Disclaimer: user responsibility
   ///

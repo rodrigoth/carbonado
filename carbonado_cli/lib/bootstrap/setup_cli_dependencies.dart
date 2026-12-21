@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:get_it/get_it.dart';
+import 'package:carbonado_cli/app/ai/ai_group.dart';
 import 'package:carbonado_cli/app/budget/budget_groups.dart';
 import 'package:carbonado_cli/app/cli_command_access.dart';
 import 'package:carbonado_cli/app/cli_command_context.dart';
@@ -15,6 +16,9 @@ import 'package:carbonado_cli/console/shell_console.dart';
 import 'package:carbonado_cli/logger/cli_log_service.dart';
 import 'package:carbonado_cli/repl/shell_session.dart';
 import 'package:carbonado_domain/api/agent_token_service.dart';
+import 'package:carbonado_domain/api/ai_chat_service.dart';
+import 'package:carbonado_domain/api/ai_model_service.dart';
+import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/rebuild_service.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
@@ -67,12 +71,21 @@ ShellSession openShellSession(LocalStore store) {
   final login = getIt<LoginService>();
   final console = getIt<ShellConsole>();
   final settings = SettingsService(store, logService, language: SettingsService.english);
+  final aiModels = AiModelService(store, logService);
+  final aiSettings = AiSettingsService(store, aiModels, logService);
 
   final registry = CommandRegistry.build(
     core: buildCoreGroups(login: login, tokens: getIt<AgentTokenService>(), console: console),
     extra: [
       ...buildBudgetGroups(store: store, log: logService),
       buildSettingsGroup(settings: settings),
+      buildAiGroup(
+        models: aiModels,
+        settings: aiSettings,
+        chat: AiChatService(store, aiSettings, logService),
+        login: login,
+        console: console,
+      ),
       buildHistoryGroup(history: HistoryService(store, logService)),
       buildSyncGroup(
         sync: SyncService(store, getIt<VaultService>(), getIt<WebDavAccountService>(), logService),

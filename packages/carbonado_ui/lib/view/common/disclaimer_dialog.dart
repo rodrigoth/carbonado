@@ -33,6 +33,7 @@ class _DisclaimerDialog extends StatelessWidget {
             children: [
               Text(loc.disclaimer_purpose),
               Text(loc.disclaimer_balances),
+              Text(loc.disclaimer_aiChat),
               Text(loc.disclaimer_responsibility),
               Text(loc.disclaimer_agents),
               Text(loc.disclaimer_recovery, style: const TextStyle(fontWeight: FontWeight.w600)),

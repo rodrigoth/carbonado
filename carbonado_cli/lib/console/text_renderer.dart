@@ -15,6 +15,7 @@ const _headerUnderline = '-';
 const _blankLine = '';
 const _wordSeparator = ' ';
 const _minimumColumnWidth = 1;
+final _controlCharacters = RegExp(r'[\x00-\x08\x0B-\x1F\x7F-\x9F]');
 
 final class ListingEntry {
   final String name;
@@ -54,7 +55,10 @@ List<String> renderMessage(String message, {required int width}) =>
 List<String> _renderTable(List<String> columns, List<List<String>> rows, int width) =>
     [_blankLine, ..._renderGrid(columns, rows, width), _blankLine];
 
-List<String> _renderGrid(List<String> columns, List<List<String>> rows, int width) {
+List<String> _renderGrid(List<String> columns, List<List<String>> cells, int width) {
+  final rows = [
+    for (final row in cells) [for (final cell in row) cell.replaceAll(_controlCharacters, '')],
+  ];
   final widths = _fitWidths(columns, _columnWidths([columns, ...rows]), width);
   final cellLines = [
     for (final row in rows) [for (var index = 0; index < widths.length; index++) _wrap(row[index], widths[index])],
@@ -76,7 +80,7 @@ List<int> _columnWidths(List<List<String>> rows) {
   for (final row in rows) {
     for (var index = 0; index < row.length; index++) {
       if (index == widths.length) widths.add(0);
-      widths[index] = max(widths[index], row[index].length);
+      widths[index] = row[index].split(_lineBreak).map((line) => line.length).fold(widths[index], max);
     }
   }
   return widths;
@@ -105,7 +109,11 @@ List<int> _fitWidths(List<String> columns, List<int> natural, int width) {
 
 int _sum(List<int> values) => values.reduce((total, value) => total + value);
 
-List<String> _wrap(String text, int width) {
+List<String> _wrap(String text, int width) => [
+  for (final line in text.split(_lineBreak)) ..._wrapLine(line, width),
+];
+
+List<String> _wrapLine(String text, int width) {
   final lines = <String>[];
   var line = _blankLine;
   for (final word in text.split(_wordSeparator)) {

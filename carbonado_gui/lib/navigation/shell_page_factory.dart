@@ -2,6 +2,7 @@ import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/navigation/app_page.dart';
 import 'package:carbonado_gui/navigation/transactions_navigator.dart';
 import 'package:carbonado_gui/view/accounts/accounts_view.dart';
+import 'package:carbonado_gui/view/ai_chat/ai_chat_view.dart';
 import 'package:carbonado_gui/view/budget/budget_view.dart';
 import 'package:carbonado_gui/view/categories/categories_view.dart';
 import 'package:carbonado_ui/view/common/page_icons.dart';
@@ -21,6 +22,7 @@ class ShellPageFactory {
   static const String dashboardPageId = 'dashboard';
   static const String budgetPageId = 'budget';
   static const String transactionsPageId = 'transactions';
+  static const String aiChatPageId = 'ai-chat';
   static const String importPageId = 'import';
   static const String accountsPageId = 'accounts';
   static const String categoriesPageId = 'categories';
@@ -72,6 +74,14 @@ class ShellPageFactory {
           pageNavController: navController,
           transactionsNavigator: transactionsNavigator,
         ),
+      ),
+      AppPage(
+        id: aiChatPageId,
+        label: loc.nav_aiChat,
+        icon: PageIcons.aiChat,
+        order: 25,
+        category: loc.nav_groupBudget,
+        builder: (_) => AiChatView(pageId: aiChatPageId, pageNavController: navController),
       ),
       AppPage(
         id: importPageId,

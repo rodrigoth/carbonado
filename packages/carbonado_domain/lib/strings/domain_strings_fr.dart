@@ -423,6 +423,52 @@ class DomainStringsFr implements DomainStrings {
       'La déconnexion automatique « $value » n’est pas valide. Saisissez un nombre de minutes de $min à $max.';
 
   // ---------------------------------------------------------------------------
+  // AI
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get aiModelsDownloadFailed => 'La liste des modèles d’IA n’a pas pu être téléchargée. Vérifiez le réseau et réessayez.';
+
+  @override
+  String get aiApiKeyRequired => 'Saisissez la clé API Scaleway.';
+
+  @override
+  String aiModelNotFound(String id) =>
+      'Le modèle d’IA « $id » n’est pas dans la liste. Choisissez un modèle de la liste.';
+
+  @override
+  String get aiQuestionRequired => 'Saisissez une question.';
+
+  @override
+  String get aiApiKeyMissing => 'Aucune clé API Scaleway n’est enregistrée sur cet appareil. Ajoutez-en une d’abord.';
+
+  @override
+  String get aiModelMissing => 'Aucun modèle d’IA n’est choisi. Choisissez d’abord un modèle.';
+
+  @override
+  String get aiApiKeyRefused => 'Scaleway a refusé la clé API. Vérifiez la clé et ses autorisations.';
+
+  @override
+  String get aiChatFailed => 'Le modèle d’IA n’a pas répondu. Vérifiez le réseau et le modèle choisi, ou commencez une nouvelle conversation.';
+
+  @override
+  String get aiTooManyLookups => 'Le modèle d’IA a demandé trop de recherches. Posez une question plus précise ou augmentez les limites.';
+
+  @override
+  String get aiChatTimeout => 'Le modèle d’IA a mis trop de temps. Réessayez ou augmentez la limite de temps.';
+
+  @override
+  String get aiChatCancelled => 'Question annulée.';
+
+  @override
+  String aiLimitUnknown(String value, List<String> validValues) =>
+      'La limite « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
+  @override
+  String aiLimitRange(String value, int min, int max) =>
+      'La limite « $value » n’est pas valide. Saisissez un nombre de $min à $max.';
+
+  // ---------------------------------------------------------------------------
   // History labels
   // ---------------------------------------------------------------------------
 

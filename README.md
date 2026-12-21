@@ -19,6 +19,7 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 - Une base de données locale chiffrée, déverrouillée par un mot de passe. Un code de récupération permet de réinitialiser un mot de passe perdu.
 - Synchronisation facultative entre appareils via un serveur WebDAV : votre propre NAS ou un fournisseur en ligne. Les données sont chiffrées, le serveur ne peut pas les lire.
 - Une interface graphique de bureau et une interface en ligne de commande qui partagent les mêmes données.
+- Un chat IA facultatif, avec votre propre clé Scaleway, pour poser des questions sur votre budget. Il ne peut rien modifier.
 - Des jetons d'agent pour les agents IA et les scripts, dont les modifications sont signalées dans l'historique.
 - Fonctionne sous Windows, installé à partir d'un paquet MSIX.
 
@@ -70,6 +71,23 @@ Un appareil peut déjà avoir ses propres données, protégées par un autre mot
 - **Rejoindre à la première connexion :** `--join <address> --join-user <user>` configure un nouvel appareil depuis WebDAV. Il demande le mot de passe d'application WebDAV et votre mot de passe. Avec un jeton d'agent, le jeton remplace le mot de passe. Ajoutez `--join-certificate <fingerprint>` pour faire confiance à un certificat de serveur par son empreinte SHA-256.
 - **Dossier de données :** `--data-dir <folder>` utilise une base de données dans un autre dossier.
 
+## Chat IA
+
+Posez des questions sur votre budget, par exemple « Combien ai-je dépensé en courses ce mois-ci ? ». Le chat est facultatif et utilise les modèles de [Scaleway](https://www.scaleway.com) avec votre propre clé API.
+
+1. Créez une clé API dans la console Scaleway, avec accès aux Generative APIs.
+2. Dans **Paramètres**, enregistrez la clé secrète et choisissez un modèle.
+3. Posez vos questions dans **Chat IA**, ou avec `ai/ask` dans le CLI.
+
+- **Lecture seule :** le modèle ne peut pas modifier votre budget.
+- **Données envoyées à Scaleway :** vos questions, la conversation en cours et les données utiles à la réponse. Ce sont les noms et soldes des comptes, les catégories, les montants prévus et réels, le patrimoine, et les opérations avec leur date, leur mois budgétaire, leur montant et leur bénéficiaire.
+- **Données non envoyées :** vos notes, l'historique des modifications, les imports en attente et votre mot de passe.
+- **Conversation :** elle n'est pas enregistrée. Elle disparaît avec une nouvelle conversation, à la déconnexion ou à la fermeture de l'application.
+- **Clé API :** elle est enregistrée dans la base chiffrée de l'appareil et n'est pas synchronisée.
+- **Coût :** Scaleway facture chaque question sur votre clé. Les limites dans **Paramètres** réduisent le coût d'une question.
+
+Sans clé API, aucune donnée du budget n'est envoyée à Scaleway.
+
 ## Agents IA
 
 Les agents IA et les scripts peuvent travailler sur votre budget via le CLI.
@@ -77,7 +95,7 @@ Les agents IA et les scripts peuvent travailler sur votre budget via le CLI.
 - Créez un jeton d'agent dans l'interface graphique ou dans le CLI. Le jeton n'est affiché qu'une fois.
 - L'agent transmet le jeton avec `--token-file <file>` ou la variable d'environnement `CARBONADO_TOKEN`. Aucun mot de passe n'est nécessaire.
 - Les modifications faites avec un jeton sont enregistrées comme modifications d'agent dans l'historique, pour que vous puissiez voir ce qu'un agent a fait.
-- Les sessions d'agent ne peuvent pas changer le mot de passe, créer un code de récupération ni gérer les jetons.
+- Les sessions d'agent ne peuvent pas changer le mot de passe, créer un code de récupération, gérer les jetons, poser des questions au chat IA ni modifier sa clé, son modèle ou ses limites.
 - Vous pouvez révoquer un jeton à tout moment.
 - Les jetons atteignent vos autres appareils par la synchronisation. Synchronisez les deux appareils avant d'utiliser un nouveau jeton sur un autre appareil, et après en avoir révoqué un.
 
@@ -188,6 +206,7 @@ Le projet n'accepte pas de pull requests ni d'autres contributions.
 Carbonado est un outil de suivi budgétaire personnel. Il ne fournit pas de conseils financiers, comptables ou fiscaux.
 
 - Les montants affichés peuvent contenir des erreurs. Vérifiez vos soldes et vos transactions avec les relevés officiels de votre banque.
+- Les réponses du chat IA peuvent être fausses. Vérifiez-les dans l'application.
 - Vous êtes responsable de vos données, de vos sauvegardes et des décisions que vous prenez à partir de l'application.
 - Vous êtes responsable des modifications faites par les agents IA et les scripts auxquels vous donnez un jeton.
 - **Si vous perdez à la fois votre mot de passe et votre code de récupération, vos données ne peuvent pas être récupérées.** Personne, y compris les auteurs, ne peut les déchiffrer ni réinitialiser l'accès. Conservez le code de récupération en lieu sûr.

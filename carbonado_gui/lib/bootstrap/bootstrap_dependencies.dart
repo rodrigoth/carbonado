@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:get_it/get_it.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/agent_token_service.dart';
+import 'package:carbonado_domain/api/ai_chat_service.dart';
+import 'package:carbonado_domain/api/ai_model_service.dart';
+import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
@@ -44,7 +47,15 @@ SettingsService openSessionDependencies(LocalStore store) {
   final logService = getIt<LogService>();
   getIt.pushNewScope(scopeName: _sessionScope);
   final settings = getIt.registerSingleton<SettingsService>(SettingsService(store, logService));
+  final aiModels = AiModelService(store, logService);
+  final aiSettings = AiSettingsService(store, aiModels, logService);
   getIt
+    ..registerSingleton<AiModelService>(aiModels, dispose: (models) => models.close())
+    ..registerSingleton<AiSettingsService>(aiSettings)
+    ..registerSingleton<AiChatService>(
+      AiChatService(store, aiSettings, logService),
+      dispose: (chat) => chat.cancel(),
+    )
     ..registerSingleton<AccountService>(AccountService(store, logService))
     ..registerSingleton<CategoryService>(CategoryService(store, logService))
     ..registerSingleton<TransactionService>(TransactionService(store, logService))

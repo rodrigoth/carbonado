@@ -92,7 +92,7 @@ Les agents se connectent avec un jeton. Voir [Lancer un agent](#lancer-un-agent)
 | `tokens/list`           | Liste les jetons d'agent.                                                                |
 | `tokens/revoke <id>`    | Révoque un jeton d'agent.                                                                |
 
-Les sessions d'agent ne peuvent pas utiliser les commandes `tokens`, `session/password` ni `session/recovery-code`.
+Les sessions d'agent ne peuvent pas utiliser les commandes `tokens`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/key`, `ai/remove-key`, `ai/use` ni `ai/limit`.
 
 ---
 
@@ -322,6 +322,45 @@ Les montants sont toujours en euros, au format français. La déconnexion automa
 | `settings/auto-logoff <minutes>` | Définit le nombre de minutes sans activité avant la déconnexion. De 1 à 120. |
 
 Le shell interactif se déconnecte après ce délai sans commande. Par défaut, 10 minutes. Les sessions avec un jeton d'agent et les scripts ne se déconnectent pas.
+
+### Chat IA
+
+| Commande                    | Ce qu'elle fait                                                               |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `ai/ask "<question>"`       | Pose une question sur le budget.                                              |
+| `ai/new`                    | Commence une nouvelle conversation.                                           |
+| `ai/models`                 | Liste les modèles de Scaleway et leurs prix hors taxes par million de tokens. |
+| `ai/refresh`                | Télécharge de nouveau la liste.                                               |
+| `ai/key`                    | Demande la clé API Scaleway et l'enregistre.                                  |
+| `ai/remove-key`             | Supprime la clé API de l'appareil.                                            |
+| `ai/use <model>`            | Choisit le modèle du chat.                                                    |
+| `ai/limit <limit> <number>` | Change une limite du chat.                                                    |
+| `ai/status`                 | Affiche le modèle, les limites et indique si une clé est enregistrée.         |
+
+Le chat peut lire le budget, mais pas le modifier. Il faut d'abord une clé API et un modèle :
+
+```text
+ai/key
+ai/use <model>
+ai/ask "Combien ai-je dépensé en courses ce mois-ci ?"
+```
+
+Chaque question est facturée par Scaleway sur votre clé. Les données utiles à la réponse sont envoyées à Scaleway : noms et soldes des comptes, catégories, montants prévus et réels, patrimoine, et transactions avec leur date, leur mois budgétaire et leur bénéficiaire. Les notes ne sont pas envoyées. La conversation n'est pas enregistrée : elle se termine avec la session ou avec `ai/new`. Vérifiez les réponses, le modèle peut se tromper.
+
+Pour répondre, le modèle demande des recherches dans le budget. Il peut en demander plusieurs à chaque tour. `ai/limit` change les limites :
+
+| Limite         | Par défaut | Valeurs   | Ce qu'elle limite                                              |
+| -------------- | ---------- | --------- | -------------------------------------------------------------- |
+| `transactions` | 100        | 10 à 1000 | Transactions envoyées par recherche, les plus récentes d'abord |
+| `lookups`      | 20         | 1 à 100   | Recherches par question                                        |
+| `rounds`       | 8          | 1 à 20    | Tours de recherches par question                               |
+| `seconds`      | 120        | 10 à 600  | Durée totale d'une question, en secondes                       |
+
+Des limites plus hautes peuvent coûter plus cher. Si une question dépasse `lookups`, `rounds` ou `seconds`, elle s'arrête sans réponse. Le nombre et le total des transactions portent toujours sur toutes celles trouvées.
+
+La liste des modèles est enregistrée sur l'appareil et reste disponible hors ligne. `ai/models` la télécharge si elle est vide. `Prices from` est la date du téléchargement. `Cached input` est le prix des tokens d'entrée déjà en cache ; il est vide quand Scaleway n'en indique pas.
+
+La clé API, le modèle choisi et les limites sont enregistrés dans la base chiffrée de l'appareil. Ils ne sont pas synchronisés. La clé n'est jamais affichée.
 
 ---
 

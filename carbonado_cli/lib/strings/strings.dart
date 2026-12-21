@@ -130,6 +130,52 @@ class CliStrings {
   static String autoLoggedOff(int minutes) => 'Logged off after $minutes minutes without use.';
 
   // ---------------------------------------------------------------------------
+  // AI
+  // ---------------------------------------------------------------------------
+
+  static const columnModel = 'Model';
+  static const columnInputPrice = 'Input / 1M tokens';
+  static const columnCachedInputPrice = 'Cached input / 1M tokens';
+  static const columnOutputPrice = 'Output / 1M tokens';
+  static const columnPriceDate = 'Prices from';
+  static const columnStatus = 'Status';
+  static const aiModelPreview = 'preview';
+  static const aiGroupDescription = 'AI models for the budget chat';
+  static const aiModelsDescription = 'List the Scaleway models and their prices before tax';
+  static const aiRefreshDescription = 'Download the Scaleway models and prices again';
+  static const aiKeyDescription = 'Save the Scaleway API key on this device';
+  static const aiRemoveKeyDescription = 'Remove the Scaleway API key from this device';
+  static const aiUseDescription = 'Choose the model for the budget chat';
+  static const aiStatusDescription = 'Show the chosen model, the limits and whether an API key is saved';
+  static const paramModel = 'Model name from ai/models';
+  static const aiKeyPrompt = 'Scaleway API key: ';
+  static const aiKeySaved = 'API key saved.';
+  static const aiKeyRemoved = 'API key removed.';
+  static const aiSettingsAgentRefused = 'Agent sessions cannot change the AI model or its limits.';
+  static const aiKeyAgentRefused = 'Agent sessions cannot change the API key.';
+  static const aiAskDescription = 'Ask a question about the budget. Budget data is sent to Scaleway';
+  static const aiNewDescription = 'Start a new conversation';
+  static const paramQuestion = 'Question, in quotes';
+  static const aiAsking = 'Waiting for the model';
+  static const aiAskAgentRefused = 'Agent sessions cannot use the AI chat.';
+  static const aiNewStarted = 'New conversation started.';
+  static const aiAnswerLabel = 'Answer';
+  static const aiTokensLabel = 'Tokens';
+  static String aiTokens(int input, int cached, int output) => '$input input ($cached cached), $output output';
+  static const aiLimitDescription = 'Set how much the model can look up for one question';
+  static const paramAiLimit = 'transactions per lookup, or lookups, rounds or seconds per question';
+  static const paramAiLimitNumber = 'New limit';
+  static const aiTransactionLimitLabel = 'Transactions per lookup';
+  static const aiLookupLimitLabel = 'Lookups per question';
+  static const aiRoundLimitLabel = 'Rounds per question';
+  static const aiSecondLimitLabel = 'Seconds per question';
+  static String aiLimitSet(String limit, String number) => 'Limit $limit set to $number.';
+  static const aiKeyLabel = 'API key';
+  static const aiKeySet = 'saved';
+  static const aiNotSet = 'not set';
+  static String aiModelSet(String model) => 'Model set to $model.';
+
+  // ---------------------------------------------------------------------------
   // History
   // ---------------------------------------------------------------------------
 
@@ -390,7 +436,8 @@ class CliStrings {
   static const recoveryCodePrompt = 'Recovery code: ';
   static String namePrompt(String defaultName) => defaultName.isEmpty ? 'Your name: ' : 'Your name [$defaultName]: ';
   static const disclaimer =
-      'Check your balances against your bank statements. Carbonado is provided without any warranty.';
+      'Check your balances against your bank statements. The answers of the AI chat can be wrong. '
+      'Carbonado is provided without any warranty.';
   static const usageLine = 'Usage: carbonado-cli [options]';
   static const optionHelp = 'Show this usage and exit.';
   static const optionVersion = 'Show the version and exit.';

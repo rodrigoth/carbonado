@@ -30,6 +30,126 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_autoLogoffSaved => 'Déconnexion automatique enregistrée.';
 
   @override
+  String get settings_ai => 'Chat IA';
+
+  @override
+  String get settings_aiHint => 'Posez des questions sur votre budget. Chaque question est facturée par Scaleway sur votre clé, et les données du budget utiles à la réponse sont envoyées à Scaleway. Ces paramètres sont utilisés uniquement sur cet appareil.';
+
+  @override
+  String get settings_aiKey => 'Clé API Scaleway (clé secrète)';
+
+  @override
+  String get settings_aiKeyPresent => 'Une clé API est enregistrée.';
+
+  @override
+  String get settings_aiKeySaved => 'Clé API enregistrée.';
+
+  @override
+  String get settings_aiKeyRemove => 'Supprimer la clé';
+
+  @override
+  String get settings_aiKeyRemoveTitle => 'Supprimer la clé API';
+
+  @override
+  String get settings_aiKeyRemoveMessage => 'Le chat ne fonctionnera plus tant que vous n’ajouterez pas de clé. La clé reste active chez Scaleway.';
+
+  @override
+  String get settings_aiKeyRemoved => 'Clé API supprimée.';
+
+  @override
+  String get settings_aiModel => 'Modèle';
+
+  @override
+  String settings_aiModelOption(String model, String input, String output) {
+    return '$model — entrée $input, sortie $output';
+  }
+
+  @override
+  String settings_aiModelPreview(String model) {
+    return '$model (préversion)';
+  }
+
+  @override
+  String settings_aiModelPrices(String date) {
+    return 'Prix hors taxes par million de tokens, au $date.';
+  }
+
+  @override
+  String get settings_aiModelsEmpty => 'Actualisez la liste pour choisir un modèle.';
+
+  @override
+  String get settings_aiModelsRefresh => 'Actualiser la liste';
+
+  @override
+  String get settings_aiModelsRefreshed => 'Liste des modèles actualisée.';
+
+  @override
+  String get settings_aiModelSaved => 'Modèle enregistré.';
+
+  @override
+  String settings_aiLimitRange(String label, int min, int max) {
+    return '$label ($min à $max)';
+  }
+
+  @override
+  String get settings_aiLimitTransactions => 'Opérations par recherche';
+
+  @override
+  String get settings_aiLimitLookups => 'Recherches par question';
+
+  @override
+  String get settings_aiLimitRounds => 'Tours par question';
+
+  @override
+  String get settings_aiLimitSeconds => 'Secondes par question';
+
+  @override
+  String get settings_aiLimitsHint => 'Pour répondre, le modèle fait des recherches dans le budget, plusieurs fois si besoin. Des limites plus hautes peuvent coûter plus cher.';
+
+  @override
+  String settings_aiLimitInvalid(String label) {
+    return 'Valeur non valide : $label. Aucune limite n’a été modifiée.';
+  }
+
+  @override
+  String get settings_aiLimitsSaved => 'Limites enregistrées.';
+
+  @override
+  String get nav_aiChat => 'Chat IA';
+
+  @override
+  String get aiChat_new => 'Nouvelle conversation';
+
+  @override
+  String get aiChat_empty => 'Posez une question sur votre budget, par exemple : « Combien ai-je dépensé en courses ce mois-ci ? »';
+
+  @override
+  String get aiChat_setup => 'Pour utiliser le chat, ajoutez une clé API Scaleway et choisissez un modèle dans les paramètres.';
+
+  @override
+  String get aiChat_openSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get aiChat_question => 'Votre question';
+
+  @override
+  String get aiChat_send => 'Envoyer';
+
+  @override
+  String get aiChat_waiting => 'Le modèle cherche dans votre budget…';
+
+  @override
+  String get aiChat_usage => 'Utilisation pour cette réponse';
+
+  @override
+  String aiChat_tokens(int input, int cached, int output) {
+    return 'Texte envoyé : $input tokens, dont $cached réutilisés d’un envoi précédent\nTexte reçu : $output tokens\n\nUn token est un petit morceau de texte. Scaleway facture au token.';
+  }
+
+  @override
+  String get aiChat_notice => 'Les données du budget utiles à la réponse sont envoyées à Scaleway. Le modèle peut seulement lire votre budget. Vérifiez ses réponses : il peut se tromper.';
+
+  @override
   String get changePassword_title => 'Changer le mot de passe';
 
   @override
@@ -1094,6 +1214,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get disclaimer_balances => 'Les montants affichés peuvent contenir des erreurs. Vérifiez vos soldes et vos transactions avec les relevés officiels de votre banque.';
+
+  @override
+  String get disclaimer_aiChat => 'Les réponses du chat IA peuvent être fausses. Vérifiez-les dans l’application.';
 
   @override
   String get disclaimer_responsibility => 'Vous êtes responsable de vos données, de vos sauvegardes et des décisions que vous prenez à partir de l’application.';

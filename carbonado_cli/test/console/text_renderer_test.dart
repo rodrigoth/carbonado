@@ -60,6 +60,24 @@ void main() {
     ]);
   });
 
+  test('keeps the line breaks of a cell inside its own column', () {
+    final lines = renderOutput(
+      TableOutput(columns: const ['Name', 'Value'], rows: [CommandTableRow(const ['key', 'alpha\n\nbeta'])]),
+      width: 80,
+    );
+
+    expect(lines, ['', 'Name  Value', '----  -----', 'key   alpha', '', '      beta', '']);
+  });
+
+  test('removes the control characters of a cell', () {
+    final lines = renderOutput(
+      TableOutput(columns: const ['A'], rows: [CommandTableRow(const ['\x1B[2Jone\r\x07 two\x9B'])]),
+      width: 80,
+    );
+
+    expect(lines, ['', 'A', '-' * 10, '[2Jone two', '']);
+  });
+
   test('splits a word longer than its column', () {
     final lines = renderOutput(
       TableOutput(columns: const ['A', 'Value'], rows: [CommandTableRow(const ['x', 'abcdefghijklmnop'])]),
