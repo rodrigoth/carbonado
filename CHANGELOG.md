@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.1] - 2026-12-21
+
+- La base de données est refermée quand son ouverture échoue.
+
 ## [1.2.0] - 2026-12-21
 
 - Une ligne importée peut être liée à une transaction choisie du même compte, dans l’interface et avec `import/link`.
