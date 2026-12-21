@@ -368,6 +368,9 @@ class DomainStringsFr implements DomainStrings {
   String get importNoMatch => 'Cette ligne n’a aucune correspondance possible.';
 
   @override
+  String get importTransactionNotLinkable => 'Cette transaction ne peut pas être liée à cette ligne.';
+
+  @override
   String importEncodingInvalid(String value, List<String> validValues) =>
       'L’encodage « $value » ne fait pas partie de ${validValues.join(', ')}.';
 

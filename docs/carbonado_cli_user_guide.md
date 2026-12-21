@@ -172,7 +172,7 @@ Category Emergency updated.
 | `transactions/list <account>`                                                          | Liste les transactions d'un compte.                             |
 | `transactions/create <account> <amount> <date> [category] [payee] [notes] [month]`     | Crée une transaction.                                           |
 | `transactions/transfer <from> <to> <amount> <date> [category] [payee] [notes] [month]` | Déplace un montant positif d'un compte à un autre.              |
-| `transactions/update <id> [--amount] [--date] [--category] [--payee] [--notes] [--month]` | Modifie une transaction. Les deux côtés d'un virement changent ensemble. |
+| `transactions/update <id> [--amount] [--date] [--category] [--payee] [--notes] [--month]` | Modifie une transaction. Les deux côtés d'un virement changent ensemble, sauf la date : elle change seulement du côté modifié. |
 | `transactions/unlock <id>`                                                             | Déverrouille une transaction rapprochée. Les deux côtés d'un virement sont déverrouillés. |
 | `transactions/delete <id>`                                                             | Supprime une transaction. Les deux côtés d'un virement sont supprimés. |
 
@@ -283,7 +283,7 @@ Les fichiers CSV des banques et des cartes passent d'abord par une zone d'attent
 | `import/stage <account> <file>` | Ajoute les lignes du fichier à la zone d'attente. Les lignes déjà importées ou liées sont ajoutées et signalées. Les lignes déjà en attente sont relues avec le profil actuel. |
 | `import/list [account]` | Liste les lignes en attente avec leur catégorie et les doublons possibles. |
 | `import/post <id> [category] [--transfer] [--notes] [--month]` | Enregistre une ligne comme transaction avec sa catégorie, ou comme virement vers un autre compte. `--month` vaut par défaut le mois de la date. La ligne quitte la zone d'attente. |
-| `import/link <id>` | Lie une ligne à sa correspondance possible. La ligne quitte la zone d'attente. |
+| `import/link <id> [transaction]` | Lie une ligne à une transaction du même compte, par défaut sa correspondance possible. La transaction prend la date de la ligne, et sa description et ses notes si elles sont vides. Une transaction rapprochée ne change pas. La ligne quitte la zone d'attente. |
 | `import/discard <id>` | Retire une ligne de la zone d'attente. Importer à nouveau le fichier la ramène. |
 | `import/discard-all [account]` | Retire toutes les lignes en attente du compte, ou de tous les comptes. Importer à nouveau le fichier les ramène. |
 | `import/discard-duplicates [account]` | Retire les doublons possibles du compte, ou de tous les comptes. Importer à nouveau le fichier les ramène. |

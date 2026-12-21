@@ -180,7 +180,7 @@ void main() {
       );
     });
 
-    test('update mirrors amount and date to the pair', () {
+    test('update mirrors the amount to the pair and keeps its date', () {
       final rows = service
           .createTransfer(fromAccountId: checking, toAccountId: card, amountCents: 5000, date: '2026-10-10')
           .data!;
@@ -189,7 +189,7 @@ void main() {
       final to = store.transactions.getById(rows[1].id)!;
 
       expect(to.amountCents, 7000);
-      expect(to.dateOccurred, DateTime.utc(2026, 10, 26).millisecondsSinceEpoch);
+      expect(to.dateOccurred, DateTime.utc(2026, 10, 10).millisecondsSinceEpoch);
       expect(to.budgetMonth, 11);
     });
 

@@ -345,13 +345,13 @@ void main() {
       expect(service.list().single.match, isNull);
     });
 
-    test('a transaction imported from another line is not a match', () {
+    test('a transaction imported from another line is a match', () {
       saveProfile();
       service.stage(checking, file('05/11/2026;Market;-12,50;\n'));
       service.post(service.list().single.row.id, categoryId: groceries);
       service.stage(checking, file('06/11/2026;Other market;-12,50;\n'));
 
-      expect(service.list().single.match, isNull);
+      expect(service.list().single.match!.payee, 'Market');
     });
   });
 
@@ -464,6 +464,32 @@ void main() {
 
       expect(again.alreadyImportedCount, 1);
       expect(service.list().single.match!.id, linked.id);
+    });
+
+    test('takes the row date and fills the empty description and notes', () {
+      createExisting(amountCents: -1250, date: '2026-11-06', payee: '');
+      final linked = service.link(stageOne('05/11/2026;Market;-12,50;Card')).data!;
+
+      expect(linked.dateOccurred, DateTime.utc(2026, 11, 5).millisecondsSinceEpoch);
+      expect([linked.payee, linked.notes], ['Market', 'Card']);
+    });
+
+    test('keeps the description of the transaction', () {
+      createExisting(amountCents: -1250, date: '2026-11-06');
+      final linked = service.link(stageOne('05/11/2026;Market;-12,50;')).data!;
+
+      expect(linked.payee, 'Existing');
+    });
+
+    test('only marks a reconciled transaction as imported', () {
+      createExisting(amountCents: -1250, date: '2026-11-06', payee: '');
+      final existing = store.transactions.getAll().single;
+      store.transactions.save(existing.copyWith(isReconciled: true));
+      final linked = service.link(stageOne('05/11/2026;Market;-12,50;Card')).data!;
+
+      expect(linked.importFingerprint, isNotNull);
+      expect(linked.dateOccurred, existing.dateOccurred);
+      expect([linked.payee, linked.notes], ['', '']);
     });
 
     test('fails without a match', () {

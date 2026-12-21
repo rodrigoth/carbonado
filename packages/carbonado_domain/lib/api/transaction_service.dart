@@ -199,7 +199,7 @@ class TransactionService {
       }
     }
 
-    Transaction edit(Transaction row, Account rowAccount, int? amount) {
+    Transaction edit(Transaction row, Account rowAccount, int? amount, int? rowDateMs) {
       final month =
           override ??
           (changesDate
@@ -207,7 +207,7 @@ class TransactionService {
               : BudgetMonth(year: row.budgetYear, month: row.budgetMonth));
       return row.copyWith(
         amountCents: amount,
-        dateOccurred: dateMs,
+        dateOccurred: rowDateMs,
         categoryId: rowAccount.onBudget ? categoryId : null,
         payee: payee?.trim(),
         notes: notes?.trim(),
@@ -221,11 +221,11 @@ class TransactionService {
       'Transaction update $id',
       () => _store.database.transaction(() {
         if (pair != null) {
-          _store.transactions.save(edit(pair, pairAccount!, amountCents == null ? null : -amountCents));
+          _store.transactions.save(edit(pair, pairAccount!, amountCents == null ? null : -amountCents, null));
         }
-        return _store.transactions.save(edit(transaction, account, amountCents));
+        return _store.transactions.save(edit(transaction, account, amountCents, dateMs));
       }),
-    ).withWarning(changesDate ? _backdatedWarning([account, ?pairAccount], dateMs) : null);
+    ).withWarning(changesDate ? _backdatedWarning([account], dateMs) : null);
   }
 
   OpResult<void> delete(String id) {

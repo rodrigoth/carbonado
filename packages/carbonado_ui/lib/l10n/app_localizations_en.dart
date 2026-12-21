@@ -838,6 +838,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_linked => 'Row linked to the existing transaction.';
 
   @override
+  String get import_linkTitle => 'Link to a transaction';
+
+  @override
+  String get import_linkTransaction => 'Transaction';
+
+  @override
+  String get import_linkChoose => 'Choose a transaction.';
+
+  @override
+  String get import_linkHint => 'The transaction takes the date of this row, and its description and notes if empty. A reconciled transaction does not change.';
+
+  @override
+  String import_linkOption(String date, String payee, String amount) {
+    return '$date $payee $amount';
+  }
+
+  @override
   String get import_discard => 'Discard';
 
   @override

@@ -287,7 +287,7 @@ void main() {
       expect(transactions.update(transaction.id, date: '2026-11-15').warning, expected);
     });
 
-    test('moving one side of a transfer warns for the other account', () {
+    test('moving one side of a transfer does not warn for the other account', () {
       final pair = transactions
           .createTransfer(
             fromAccountId: savings,
@@ -298,7 +298,7 @@ void main() {
           )
           .data!;
 
-      expect(transactions.update(pair.first.id, date: statementDate).warning, expected);
+      expect(transactions.update(pair.first.id, date: statementDate).warning, isNull);
     });
 
     test('an edit that keeps the date does not warn', () {

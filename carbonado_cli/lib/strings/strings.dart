@@ -235,7 +235,7 @@ class CliStrings {
   static const importPreviewDescription = 'Show how a CSV file is read, without staging it';
   static const importStageDescription = 'Add the rows of a CSV file to the staging area';
   static const importListDescription = 'List staged rows with possible duplicates';
-  static const importLinkDescription = 'Link a staged row to its possible match';
+  static const importLinkDescription = 'Link a staged row to a transaction, by default its possible match. It takes the row date and fills empty fields';
   static const importDiscardDescription = 'Remove a staged row';
   static const importDiscardAllDescription = 'Remove every staged row of an account, or of all accounts';
   static const importDiscardDuplicatesDescription = 'Remove the possible duplicates of an account, or of all accounts';

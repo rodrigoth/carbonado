@@ -8,6 +8,7 @@ import 'package:carbonado_ui/view/common/form_dialog.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_gui/view/import/import_controller.dart';
+import 'package:carbonado_gui/view/import/widgets/link_dialog.dart';
 import 'package:carbonado_gui/view/import/widgets/post_dialog.dart';
 import 'package:carbonado_ui/widgets/app_panel_bar.dart';
 
@@ -72,6 +73,14 @@ void _showPostDialog(BuildContext context, StagedLine line) {
     context,
     dialog: PostDialog(controller: context.read<ImportController>(), line: line),
     successMessage: AppLocalizations.of(context)!.import_posted,
+  );
+}
+
+void _showLinkDialog(BuildContext context, StagedLine line) {
+  showFormDialog(
+    context,
+    dialog: LinkDialog(controller: context.read<ImportController>(), line: line),
+    successMessage: AppLocalizations.of(context)!.import_linked,
   );
 }
 
@@ -145,19 +154,9 @@ class _RowActions extends StatelessWidget {
 
     return RowActions([
       RowAction(icon: Icons.check, tooltip: loc.import_post, onPressed: () => _showPostDialog(context, line)),
-      RowAction(
-        icon: Icons.link,
-        tooltip: loc.import_link,
-        visible: line.match != null,
-        onPressed: () => _onLinkPressed(context),
-      ),
+      RowAction(icon: Icons.link, tooltip: loc.import_link, onPressed: () => _showLinkDialog(context, line)),
       RowAction(icon: Icons.block, tooltip: loc.import_discard, onPressed: () => _onDiscardPressed(context)),
     ]);
-  }
-
-  void _onLinkPressed(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    showOpResult(context, context.read<ImportController>().link(line), successMessage: loc.import_linked);
   }
 
   Future<void> _onDiscardPressed(BuildContext context) async {

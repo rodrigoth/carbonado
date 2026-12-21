@@ -230,17 +230,39 @@ class ImportService {
     }),
   );
 
-  OpResult<Transaction> link(String id) => _withRow(id, (row) {
-    final match = _matchOf(row);
+  OpResult<Transaction> link(String id, {String? transactionId}) => _withRow(id, (row) {
+    final match = transactionId == null ? _matchOf(row) : _store.transactions.getById(transactionId);
     if (match == null) {
-      return _invalid(ImportStrings.noMatch, 'Import link ${row.id} rejected: no match');
+      return transactionId == null
+          ? _invalid(ImportStrings.noMatch, 'Import link ${row.id} rejected: no match')
+          : failWithLog(
+              _log,
+              code: OpErrorCode.notFound,
+              message: TransactionStrings.notFound,
+              detail: 'Import link ${row.id} rejected: transaction $transactionId not found',
+            );
+    }
+    if (match.deleted || match.isSystem || match.accountId != row.accountId) {
+      return _invalid(
+        ImportStrings.transactionNotLinkable,
+        'Import link ${row.id} rejected: transaction ${match.id} is deleted, a system row or in another account',
+      );
     }
     return runWrite(
       _log,
       'Import link ${row.id} -> ${match.id}',
       () => _store.database.transaction(() {
         _store.stagedTransactions.delete(row.id);
-        return _store.transactions.save(match.copyWith(importFingerprint: row.fingerprint));
+        return _store.transactions.save(
+          match.isReconciled
+              ? match.copyWith(importFingerprint: row.fingerprint)
+              : match.copyWith(
+                  importFingerprint: row.fingerprint,
+                  payee: match.payee.isEmpty ? row.payee : null,
+                  notes: match.notes.isEmpty ? row.notes : null,
+                  dateOccurred: row.dateMs,
+                ),
+        );
       }),
     );
   });
@@ -344,7 +366,7 @@ class ImportService {
 
   Transaction? _matchOf(StagedTransaction row) =>
       _store.transactions.byFingerprint(row.fingerprint) ??
-      _store.transactions.closestUnimported(
+      _store.transactions.closest(
         accountId: row.accountId,
         amountCents: row.amountCents,
         dateMs: row.dateMs,

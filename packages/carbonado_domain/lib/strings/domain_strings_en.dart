@@ -365,6 +365,9 @@ class DomainStringsEn implements DomainStrings {
   String get importNoMatch => 'This row has no possible match.';
 
   @override
+  String get importTransactionNotLinkable => 'This transaction cannot be linked to this row.';
+
+  @override
   String importEncodingInvalid(String value, List<String> validValues) =>
       'Encoding "$value" is not one of ${validValues.join(', ')}.';
 

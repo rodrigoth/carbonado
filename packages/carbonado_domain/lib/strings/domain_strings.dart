@@ -104,6 +104,7 @@ abstract class DomainStrings {
   String get importFileUnreadable;
   String get importAmountZero;
   String get importNoMatch;
+  String get importTransactionNotLinkable;
   String importEncodingInvalid(String value, List<String> validValues);
   String importDecimalSeparatorInvalid(String value, List<String> validValues);
   String importDateFormatInvalid(String value);

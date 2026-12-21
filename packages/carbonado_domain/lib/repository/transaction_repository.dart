@@ -172,14 +172,14 @@ class TransactionRepository extends SyncedRepository<Transaction> {
     return matches.isEmpty ? null : matches.first;
   }
 
-  Transaction? closestUnimported({
+  Transaction? closest({
     required String accountId,
     required int amountCents,
     required int dateMs,
     required int windowMs,
   }) {
     final matches = query(
-      'deleted = 0 AND is_system = 0 AND import_fingerprint IS NULL AND account_id = ? AND amount_cents = ? '
+      'deleted = 0 AND is_system = 0 AND account_id = ? AND amount_cents = ? '
       'AND date_occurred BETWEEN ? AND ? ORDER BY ABS(date_occurred - ?) LIMIT 1',
       [accountId, amountCents, dateMs - windowMs, dateMs + windowMs, dateMs],
     );

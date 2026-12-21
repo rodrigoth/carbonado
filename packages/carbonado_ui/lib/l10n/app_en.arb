@@ -507,6 +507,18 @@
   },
   "import_link": "Link to the existing transaction",
   "import_linked": "Row linked to the existing transaction.",
+  "import_linkTitle": "Link to a transaction",
+  "import_linkTransaction": "Transaction",
+  "import_linkChoose": "Choose a transaction.",
+  "import_linkHint": "The transaction takes the date of this row, and its description and notes if empty. A reconciled transaction does not change.",
+  "import_linkOption": "{date} {payee} {amount}",
+  "@import_linkOption": {
+    "placeholders": {
+      "date": {"type": "String"},
+      "payee": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
   "import_discard": "Discard",
   "import_discardConfirm": "Remove this row from the list? Importing the file again brings it back.",
   "import_discarded": "Row discarded.",

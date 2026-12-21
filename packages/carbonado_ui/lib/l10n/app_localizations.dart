@@ -1484,6 +1484,36 @@ abstract class AppLocalizations {
   /// **'Row linked to the existing transaction.'**
   String get import_linked;
 
+  /// No description provided for @import_linkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to a transaction'**
+  String get import_linkTitle;
+
+  /// No description provided for @import_linkTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get import_linkTransaction;
+
+  /// No description provided for @import_linkChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a transaction.'**
+  String get import_linkChoose;
+
+  /// No description provided for @import_linkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The transaction takes the date of this row, and its description and notes if empty. A reconciled transaction does not change.'**
+  String get import_linkHint;
+
+  /// No description provided for @import_linkOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} {payee} {amount}'**
+  String import_linkOption(String date, String payee, String amount);
+
   /// No description provided for @import_discard.
   ///
   /// In en, this message translates to:

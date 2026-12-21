@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/import_preview.dart';
@@ -16,6 +17,8 @@ import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 
 class ImportController extends ChangeNotifier {
+  static const int linkCandidateLimit = 50;
+
   ImportController({required this.pageId, required this.pageNavController});
 
   // ---------------------------------------------------------------------------
@@ -27,6 +30,7 @@ class ImportController extends ChangeNotifier {
   final AccountService _accountService = GetIt.instance<AccountService>();
   final CategoryService _categoryService = GetIt.instance<CategoryService>();
   final ImportService _importService = GetIt.instance<ImportService>();
+  final TransactionService _transactionService = GetIt.instance<TransactionService>();
 
   // ---------------------------------------------------------------------------
   // State
@@ -172,7 +176,32 @@ class ImportController extends ChangeNotifier {
     ),
   );
 
-  OpResult<Transaction> link(StagedLine line) => _reloadAfter(_importService.link(line.row.id));
+  List<Transaction> linkCandidates(StagedLine line) {
+    final candidates = [
+      for (final transaction in _transactionService.listByAccount(line.row.accountId))
+        if (!transaction.isSystem) transaction,
+    ];
+    int distance(Transaction transaction) => (transaction.dateOccurred - line.row.dateMs).abs();
+    int rank(Transaction transaction) => transaction.id == line.match?.id ? 0 : 1;
+    candidates.sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : distance(a).compareTo(distance(b));
+    });
+    return candidates.take(linkCandidateLimit).toList();
+  }
+
+  String linkTitle(Transaction transaction) {
+    if (transaction.payee.isNotEmpty) return transaction.payee;
+
+    for (final category in _categories) {
+      if (category.id == transaction.categoryId) return category.name;
+    }
+
+    return '';
+  }
+
+  OpResult<Transaction> link(StagedLine line, Transaction transaction) =>
+      _reloadAfter(_importService.link(line.row.id, transactionId: transaction.id));
 
   OpResult<void> discard(StagedLine line) => _reloadAfter(_importService.discard(line.row.id));
 

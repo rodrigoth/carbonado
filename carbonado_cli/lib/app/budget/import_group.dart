@@ -22,6 +22,11 @@ import 'package:carbonado_domain/util/money.dart';
 // ---------------------------------------------------------------------------
 
 const _idParam = CommandParam.text(name: 'id', description: CliStrings.paramStagedId);
+const _transactionParam = CommandParam.text(
+  name: 'transaction',
+  description: CliStrings.paramTransactionId,
+  isRequired: false,
+);
 const _fileParam = CommandParam.inputFile(name: 'file', description: CliStrings.paramCsvFile);
 const _notesParam = CommandParam.text(name: 'notes', description: CliStrings.paramNotes, isRequired: false);
 const _monthParam = CommandParam.text(name: 'month', description: CliStrings.paramBudgetMonth, isRequired: false);
@@ -207,9 +212,11 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
       CommandDescriptor(
         id: 'link',
         description: CliStrings.importLinkDescription,
-        params: const [_idParam],
-        handler: (args, context) async =>
-            dataResult(imports.link(args.text('id')), (transaction) => CliStrings.importLinked(transaction.id)),
+        params: const [_idParam, _transactionParam],
+        handler: (args, context) async => dataResult(
+          imports.link(args.text('id'), transactionId: args.optionalText('transaction')),
+          (transaction) => CliStrings.importLinked(transaction.id),
+        ),
       ),
       CommandDescriptor(
         id: 'discard',

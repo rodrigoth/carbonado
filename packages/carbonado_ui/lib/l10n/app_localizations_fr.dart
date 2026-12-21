@@ -850,6 +850,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_linked => 'Ligne associée à l’opération existante.';
 
   @override
+  String get import_linkTitle => 'Associer à une opération';
+
+  @override
+  String get import_linkTransaction => 'Opération';
+
+  @override
+  String get import_linkChoose => 'Choisissez une opération.';
+
+  @override
+  String get import_linkHint => 'L’opération prend la date de cette ligne, et sa description et ses notes si elles sont vides. Une opération rapprochée ne change pas.';
+
+  @override
+  String import_linkOption(String date, String payee, String amount) {
+    return '$date $payee $amount';
+  }
+
+  @override
   String get import_discard => 'Écarter';
 
   @override

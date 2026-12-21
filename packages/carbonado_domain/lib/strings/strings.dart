@@ -240,6 +240,7 @@ class ImportStrings {
   static String get fileUnreadable => DomainStrings.current.importFileUnreadable;
   static String get amountZero => DomainStrings.current.importAmountZero;
   static String get noMatch => DomainStrings.current.importNoMatch;
+  static String get transactionNotLinkable => DomainStrings.current.importTransactionNotLinkable;
   static String encodingInvalid(String value, List<String> validValues) =>
       DomainStrings.current.importEncodingInvalid(value, validValues);
   static String decimalSeparatorInvalid(String value, List<String> validValues) =>
