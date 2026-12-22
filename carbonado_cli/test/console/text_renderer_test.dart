@@ -102,6 +102,21 @@ void main() {
     expect(lines, ['', 'A  B', '-  ---------', 'x  short', '', 'y  aaaa bbbb', '   cccc', '']);
   });
 
+  test('wraps the note of a table under its rows', () {
+    final lines = renderOutput(
+      TableOutput(
+        columns: const ['A', 'B'],
+        rows: [
+          CommandTableRow(const ['x', 'short']),
+        ],
+        note: 'one two three',
+      ),
+      width: 8,
+    );
+
+    expect(lines, ['', 'A  B', '-  -----', 'x  short', '', 'one two', 'three', '']);
+  });
+
   test('renders a message as a Result row in a Field and Value table', () {
     final lines = renderMessage('Cannot remove AMU.', width: 120);
 

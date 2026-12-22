@@ -45,7 +45,10 @@ List<String> renderOutput(CommandOutput output, {required int width}) {
     FieldsOutput(:final fields) => _renderTable(_resultColumns, [
       for (final field in fields) [field.label, field.value],
     ], width),
-    TableOutput(:final columns, :final rows) => _renderTable(columns, [for (final row in rows) row.cells], width),
+    TableOutput(:final columns, :final rows, :final note) => [
+      ..._renderTable(columns, [for (final row in rows) row.cells], width),
+      if (note != null) ...[..._wrap(note, width), _blankLine],
+    ],
   };
 }
 

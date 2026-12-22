@@ -8,9 +8,9 @@ import 'package:carbonado_cli/console/command_line_parser.dart';
 import 'package:carbonado_cli/console/command_line_tokenizer.dart';
 import 'package:carbonado_cli/console/shell_console.dart';
 import 'package:carbonado_cli/strings/strings.dart';
+import 'package:carbonado_domain/ai/ai_catalog.dart';
+import 'package:carbonado_domain/ai/ai_chat_client.dart';
 import 'package:carbonado_domain/ai/ai_lookups.dart';
-import 'package:carbonado_domain/ai/scaleway_catalog.dart';
-import 'package:carbonado_domain/ai/scaleway_chat_client.dart';
 import 'package:carbonado_domain/api/ai_chat_service.dart';
 import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
@@ -22,8 +22,8 @@ import 'package:carbonado_domain/command/command_output.dart';
 import 'package:carbonado_domain/command/command_path.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_message.dart';
-import 'package:carbonado_domain/dto/ai/ai_model.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/dto/ai/ai_reply.dart';
 import 'package:carbonado_domain/dto/ai/ai_usage.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -71,11 +71,12 @@ final class _Login implements LoginService {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _FakeClient extends ScalewayChatClient {
+class _FakeClient extends AiChatClient {
   final List<int> messageCounts = [];
 
   @override
   Future<AiReply> send({
+    required AiProvider provider,
     required String apiKey,
     required String model,
     required List<AiMessage> messages,
@@ -90,13 +91,13 @@ class _FakeClient extends ScalewayChatClient {
   }
 }
 
-class _FakeCatalog extends ScalewayCatalog {
+class _FakeCatalog extends AiCatalog {
   bool offline = false;
 
   @override
-  Future<List<AiModel>> download() async {
+  Future<List<String>> download(AiProvider provider, String? apiKey) async {
     if (offline) throw const SocketException('offline');
-    return const [AiModel(id: 'downloaded', isPreview: false, inputPrice: 1, outputPrice: 2)];
+    return const ['downloaded'];
   }
 }
 
@@ -152,25 +153,68 @@ void main() {
     for (final row in (result.output! as TableOutput).rows) row.cells,
   ];
 
-  test('models shows the saved prices, their date and the preview status', () async {
-    models.save(
-      AiModelList(
-        downloadedMs: DateTime(2026, 12, 21, 10).millisecondsSinceEpoch,
-        models: const [
-          AiModel(id: 'large', isPreview: true, inputPrice: 1.5, cachedInputPrice: 0.3, outputPrice: 7.5),
-          AiModel(id: 'small', isPreview: false, inputPrice: 0.15, outputPrice: 0.075),
-        ],
-      ),
-    );
+  test('models shows the list of the chosen provider, its date and the link to the prices', () async {
+    final downloadedMs = DateTime(2026, 12, 21, 10).millisecondsSinceEpoch;
+    models
+      ..save(AiProvider.scaleway, AiModelList(downloadedMs: downloadedMs, models: const ['large', 'small']))
+      ..save(AiProvider.mistral, AiModelList(downloadedMs: downloadedMs, models: const ['other']));
 
-    expect(rowsOf(await run('/ai/models')), [
-      ['large', '1,50\u00A0€', '0,30\u00A0€', '7,50\u00A0€', '2026-12-21', 'preview'],
-      ['small', '0,15\u00A0€', '', '0,075\u00A0€', '2026-12-21', ''],
+    final result = await run('/ai/models');
+
+    expect(rowsOf(result), [
+      ['large'],
+      ['small'],
     ]);
+    expect(
+      (result.output! as TableOutput).note,
+      CliStrings.aiModelsNote('2026-12-21', AiProvider.scaleway.pricesUrl),
+    );
+  });
+
+  test('providers shows the retention, the policy and the chosen provider', () async {
+    settings.setProvider('ovhcloud');
+
+    final result = await run('/ai/providers');
+
+    expect([for (final row in rowsOf(result)) row.take(3).toList()], [
+      ['scaleway', CliStrings.aiZeroRetentionByDefault, ''],
+      ['ovhcloud', CliStrings.aiZeroRetentionByDefault, CliStrings.aiProviderChosen],
+      ['mistral', CliStrings.aiZeroRetentionOnRequest, ''],
+    ]);
+    expect(rowsOf(result).last.skip(3), [AiProvider.mistral.policyCheckedOn, AiProvider.mistral.policyUrl]);
+    expect((result.output! as TableOutput).note, CliStrings.aiRetentionWarning('Mistral'));
+  });
+
+  test('provider changes the provider, with a warning when it keeps data', () async {
+    String textOf(CommandRunResult result) => (result.output! as MessageOutput).text;
+
+    final mistral = textOf(await run('/ai/provider mistral'));
+    expect(settings.provider, AiProvider.mistral);
+    expect(mistral, contains(CliStrings.aiRetentionWarning('Mistral')));
+
+    expect(textOf(await run('/ai/provider scaleway')), CliStrings.aiProviderSet('Scaleway'));
+    expect(settings.provider, AiProvider.scaleway);
+  });
+
+  test('provider refuses an unknown name', () async {
+    expect((await run('/ai/provider other')).status, isNot(CommandRunStatus.ok));
+    expect(settings.provider, AiProvider.scaleway);
+  });
+
+  test('key is saved for the chosen provider only', () async {
+    console.secret = 'secret';
+    await run('/ai/provider mistral');
+
+    final result = await run('/ai/key');
+
+    expect((result.output! as MessageOutput).text, CliStrings.aiKeySaved('Mistral'));
+    expect(settings.apiKey, 'secret');
+    settings.setProvider('scaleway');
+    expect(settings.apiKey, isNull);
   });
 
   test('refresh shows the downloaded models', () async {
-    models.save(const AiModelList(downloadedMs: 0, models: []));
+    models.save(AiProvider.scaleway, const AiModelList(downloadedMs: 0, models: []));
 
     expect(rowsOf(await run('/ai/refresh')).single.first, 'downloaded');
   });
@@ -208,12 +252,13 @@ void main() {
     expect(settings.apiKey, 'secret');
   });
 
-  test('an agent session cannot change the model or the limits', () async {
+  test('an agent session cannot change the provider, the model or the limits', () async {
     login.isAgent = true;
 
-    for (final line in ['/ai/use downloaded', '/ai/limit rounds 5']) {
+    for (final line in ['/ai/provider mistral', '/ai/use downloaded', '/ai/limit rounds 5']) {
       expect((await run(line)).message, CliStrings.aiSettingsAgentRefused);
     }
+    expect(settings.provider, AiProvider.scaleway);
     expect(settings.modelId, isNull);
     expect(settings.limit(AiLimit.rounds), AiLimit.rounds.defaultValue);
   });
@@ -250,27 +295,44 @@ void main() {
   });
 
   test('ask without a key fails with a message', () async {
-    expect((await run('/ai/ask "Combien ?"')).message, AiStrings.apiKeyMissing);
+    expect((await run('/ai/ask "Combien ?"')).message, AiStrings.apiKeyMissing('Scaleway'));
   });
 
   test('key without input fails', () async {
     final result = await run('/ai/key');
 
     expect(result.status, isNot(CommandRunStatus.ok));
-    expect(result.message, AiStrings.apiKeyRequired);
+    expect(result.message, AiStrings.apiKeyRequired('Scaleway'));
   });
 
   test('status shows the chosen model and never the key', () async {
     List<String> valuesOf(CommandRunResult result) => [
       for (final field in (result.output! as FieldsOutput).fields) field.value,
     ];
-    expect(valuesOf(await run('/ai/status')), [CliStrings.aiNotSet, CliStrings.aiNotSet, '100', '20', '8', '120']);
+    const provider = ['Scaleway', CliStrings.aiZeroRetentionByDefault];
+    expect(valuesOf(await run('/ai/status')), [
+      ...provider,
+      CliStrings.aiNotSet,
+      CliStrings.aiNotSet,
+      '100',
+      '20',
+      '8',
+      '120',
+    ]);
 
     settings.setApiKey('secret');
     expect((await run('/ai/use downloaded')).status, CommandRunStatus.ok);
     expect((await run('/ai/limit lookups 30')).status, CommandRunStatus.ok);
 
-    expect(valuesOf(await run('/ai/status')), [CliStrings.aiKeySet, 'downloaded', '100', '30', '8', '120']);
+    expect(valuesOf(await run('/ai/status')), [
+      ...provider,
+      CliStrings.aiKeySet,
+      'downloaded',
+      '100',
+      '30',
+      '8',
+      '120',
+    ]);
   });
 
   test('limit refuses a number out of the range', () async {

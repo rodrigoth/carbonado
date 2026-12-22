@@ -33,10 +33,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_ai => 'Chat IA';
 
   @override
-  String get settings_aiHint => 'Posez des questions sur votre budget. Chaque question est facturée par Scaleway sur votre clé, et les données du budget utiles à la réponse sont envoyées à Scaleway. Ces paramètres sont utilisés uniquement sur cet appareil.';
+  String settings_aiHint(String provider) {
+    return 'Posez des questions sur votre budget. Chaque question est facturée par $provider sur votre clé, et les données du budget utiles à la réponse sont envoyées à $provider. Ces paramètres sont utilisés uniquement sur cet appareil.';
+  }
 
   @override
-  String get settings_aiKey => 'Clé API Scaleway (clé secrète)';
+  String get settings_aiProvider => 'Fournisseur';
+
+  @override
+  String settings_aiProviderOption(String provider, String retention) {
+    return '$provider — $retention';
+  }
+
+  @override
+  String get settings_aiProviderSaved => 'Fournisseur enregistré.';
+
+  @override
+  String get settings_aiZeroRetentionByDefault => 'aucune conservation des données par défaut';
+
+  @override
+  String get settings_aiZeroRetentionOnRequest => 'aucune conservation des données sur demande';
+
+  @override
+  String settings_aiRetentionWarning(String provider) {
+    return '$provider conserve vos questions et les données du budget pendant 30 jours, sauf s’il a accepté une demande de non-conservation pour votre compte. Il peut aussi les utiliser pour entraîner ses modèles, sauf si vous le refusez dans votre compte $provider.';
+  }
+
+  @override
+  String settings_aiPolicy(String date, String url) {
+    return 'Politique de données vérifiée le $date : $url';
+  }
+
+  @override
+  String settings_aiPrices(String url) {
+    return 'Prix : $url';
+  }
+
+  @override
+  String settings_aiKey(String provider) {
+    return 'Clé API $provider (clé secrète)';
+  }
 
   @override
   String get settings_aiKeyPresent => 'Une clé API est enregistrée.';
@@ -51,7 +87,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_aiKeyRemoveTitle => 'Supprimer la clé API';
 
   @override
-  String get settings_aiKeyRemoveMessage => 'Le chat ne fonctionnera plus tant que vous n’ajouterez pas de clé. La clé reste active chez Scaleway.';
+  String settings_aiKeyRemoveMessage(String provider) {
+    return 'Le chat ne fonctionnera plus avec $provider tant que vous n’ajouterez pas de clé. La clé reste active chez $provider.';
+  }
 
   @override
   String get settings_aiKeyRemoved => 'Clé API supprimée.';
@@ -60,18 +98,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_aiModel => 'Modèle';
 
   @override
-  String settings_aiModelOption(String model, String input, String output) {
-    return '$model — entrée $input, sortie $output';
-  }
-
-  @override
-  String settings_aiModelPreview(String model) {
-    return '$model (préversion)';
-  }
-
-  @override
-  String settings_aiModelPrices(String date) {
-    return 'Prix hors taxes par million de tokens, au $date.';
+  String settings_aiModelsDate(String date) {
+    return 'Liste téléchargée le $date.';
   }
 
   @override
@@ -124,7 +152,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiChat_empty => 'Posez une question sur votre budget, par exemple : « Combien ai-je dépensé en courses ce mois-ci ? »';
 
   @override
-  String get aiChat_setup => 'Pour utiliser le chat, ajoutez une clé API Scaleway et choisissez un modèle dans les paramètres.';
+  String aiChat_setup(String provider) {
+    return 'Pour utiliser le chat, ajoutez une clé API $provider et choisissez un modèle dans les paramètres.';
+  }
 
   @override
   String get aiChat_openSettings => 'Ouvrir les paramètres';
@@ -142,12 +172,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiChat_usage => 'Utilisation pour cette réponse';
 
   @override
-  String aiChat_tokens(int input, int cached, int output) {
-    return 'Texte envoyé : $input tokens, dont $cached réutilisés d’un envoi précédent\nTexte reçu : $output tokens\n\nUn token est un petit morceau de texte. Scaleway facture au token.';
+  String aiChat_tokens(String provider, int input, int cached, int output) {
+    return 'Texte envoyé : $input tokens, dont $cached réutilisés d’un envoi précédent\nTexte reçu : $output tokens\n\nUn token est un petit morceau de texte. $provider facture au token.';
   }
 
   @override
-  String get aiChat_notice => 'Les données du budget utiles à la réponse sont envoyées à Scaleway. Le modèle peut seulement lire votre budget. Vérifiez ses réponses : il peut se tromper.';
+  String aiChat_notice(String provider) {
+    return 'Les données du budget utiles à la réponse sont envoyées à $provider. Le modèle peut seulement lire votre budget. Vérifiez ses réponses : il peut se tromper.';
+  }
 
   @override
   String get changePassword_title => 'Changer le mot de passe';

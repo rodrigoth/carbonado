@@ -273,16 +273,18 @@ class SettingsStrings {
 
 class AiStrings {
   static String get modelsDownloadFailed => DomainStrings.current.aiModelsDownloadFailed;
-  static String get apiKeyRequired => DomainStrings.current.aiApiKeyRequired;
+  static String apiKeyRequired(String provider) => DomainStrings.current.aiApiKeyRequired(provider);
   static String modelNotFound(String id) => DomainStrings.current.aiModelNotFound(id);
   static String get questionRequired => DomainStrings.current.aiQuestionRequired;
-  static String get apiKeyMissing => DomainStrings.current.aiApiKeyMissing;
+  static String apiKeyMissing(String provider) => DomainStrings.current.aiApiKeyMissing(provider);
   static String get modelMissing => DomainStrings.current.aiModelMissing;
-  static String get apiKeyRefused => DomainStrings.current.aiApiKeyRefused;
+  static String apiKeyRefused(String provider) => DomainStrings.current.aiApiKeyRefused(provider);
   static String get chatFailed => DomainStrings.current.aiChatFailed;
   static String get tooManyLookups => DomainStrings.current.aiTooManyLookups;
   static String get chatTimeout => DomainStrings.current.aiChatTimeout;
   static String get chatCancelled => DomainStrings.current.aiChatCancelled;
+  static String providerUnknown(String value, List<String> validValues) =>
+      DomainStrings.current.aiProviderUnknown(value, validValues);
   static String limitUnknown(String value, List<String> validValues) =>
       DomainStrings.current.aiLimitUnknown(value, validValues);
   static String limitRange(String value, int min, int max) => DomainStrings.current.aiLimitRange(value, min, max);

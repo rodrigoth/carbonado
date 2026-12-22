@@ -4,6 +4,7 @@ import 'package:carbonado_domain/api/ai_chat_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_answer.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_gui/dto/ai_chat_entry.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 
@@ -25,6 +26,7 @@ class AiChatController extends ChangeNotifier {
   // State
   // ---------------------------------------------------------------------------
 
+  late AiProvider _provider = _settings.provider;
   final List<AiChatEntry> _entries = [];
   String? _pendingQuestion;
   bool _ready = false;
@@ -33,6 +35,8 @@ class AiChatController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // Basic getters
   // ---------------------------------------------------------------------------
+
+  AiProvider get provider => _provider;
 
   List<AiChatEntry> get entries => _entries;
 
@@ -65,6 +69,12 @@ class AiChatController extends ChangeNotifier {
   void reload() {
     if (_disposed) return;
 
+    if (_provider != _settings.provider) {
+      if (busy) _chat.cancel();
+      _chat.clear();
+      _entries.clear();
+      _provider = _settings.provider;
+    }
     _ready = _settings.apiKey != null && _settings.modelId != null;
     notifyListeners();
   }

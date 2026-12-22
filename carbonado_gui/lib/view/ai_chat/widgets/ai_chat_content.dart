@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_answer.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/dto/ai/ai_usage.dart';
 import 'package:carbonado_gui/dto/ai_chat_entry.dart';
 import 'package:carbonado_gui/navigation/shell_page_factory.dart';
 import 'package:carbonado_gui/view/ai_chat/ai_chat_controller.dart';
+import 'package:carbonado_gui/view/ai_chat/ai_provider_label.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
@@ -62,7 +64,7 @@ class _EmptyChat extends StatelessWidget {
         spacing: ViewSettings.fieldGap,
         children: [
           Text(
-            controller.ready ? loc.aiChat_empty : loc.aiChat_setup,
+            controller.ready ? loc.aiChat_empty : loc.aiChat_setup(controller.provider.label),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: ViewSettings.fieldFontSize,
@@ -95,7 +97,7 @@ class _Conversation extends StatelessWidget {
     final pending = controller.pendingQuestion;
     final messages = [
       if (pending != null) ...[const _Waiting(), _Question(pending)],
-      for (final entry in controller.entries.reversed) ...[_Answer(entry), _Question(entry.question)],
+      for (final entry in controller.entries.reversed) ...[_Answer(entry, controller.provider), _Question(entry.question)],
     ];
 
     return Scrollbar(
@@ -134,8 +136,9 @@ class _Question extends StatelessWidget {
 
 class _Answer extends StatelessWidget {
   final AiChatEntry entry;
+  final AiProvider provider;
 
-  const _Answer(this.entry);
+  const _Answer(this.entry, this.provider);
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +156,7 @@ class _Answer extends StatelessWidget {
               style: const TextStyle(fontSize: ViewSettings.fieldFontSize),
             ),
           ),
-          _UsageButton(entry.answer.usage),
+          _UsageButton(entry.answer.usage, provider),
         ],
       ),
     );
@@ -162,8 +165,9 @@ class _Answer extends StatelessWidget {
 
 class _UsageButton extends StatelessWidget {
   final AiUsage usage;
+  final AiProvider provider;
 
-  const _UsageButton(this.usage);
+  const _UsageButton(this.usage, this.provider);
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +180,12 @@ class _UsageButton extends StatelessWidget {
         PopupMenuItem<void>(
           enabled: false,
           child: Text(
-            loc.aiChat_tokens(usage.inputTokens, usage.cachedInputTokens, usage.outputTokens),
+            loc.aiChat_tokens(
+              provider.label,
+              usage.inputTokens,
+              usage.cachedInputTokens,
+              usage.outputTokens,
+            ),
             style: TextStyle(fontSize: ViewSettings.labelFontSize, color: cs.onSurface),
           ),
         ),
@@ -282,7 +291,7 @@ class _QuestionForm extends StatelessWidget {
           ],
         ),
         Text(
-          loc.aiChat_notice,
+          '${aiProviderLabel(loc, controller.provider)}. ${loc.aiChat_notice(controller.provider.label)}',
           style: TextStyle(
             fontSize: ViewSettings.labelFontSize,
             color: Theme.of(context).colorScheme.onSurfaceVariant,

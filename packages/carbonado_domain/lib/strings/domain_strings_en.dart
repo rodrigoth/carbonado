@@ -425,7 +425,7 @@ class DomainStringsEn implements DomainStrings {
   String get aiModelsDownloadFailed => 'The list of AI models could not be downloaded. Check the network and try again.';
 
   @override
-  String get aiApiKeyRequired => 'Enter the Scaleway API key.';
+  String aiApiKeyRequired(String provider) => 'Enter the $provider API key.';
 
   @override
   String aiModelNotFound(String id) => 'The AI model "$id" is not in the list. Choose a model from the list.';
@@ -434,13 +434,13 @@ class DomainStringsEn implements DomainStrings {
   String get aiQuestionRequired => 'Enter a question.';
 
   @override
-  String get aiApiKeyMissing => 'No Scaleway API key is saved on this device. Add one first.';
+  String aiApiKeyMissing(String provider) => 'No $provider API key is saved on this device. Add one first.';
 
   @override
   String get aiModelMissing => 'No AI model is chosen. Choose a model first.';
 
   @override
-  String get aiApiKeyRefused => 'Scaleway refused the API key. Check the key and its permissions.';
+  String aiApiKeyRefused(String provider) => '$provider refused the API key. Check the key and its permissions.';
 
   @override
   String get aiChatFailed => 'The AI model did not answer. Check the network and the chosen model, or start a new conversation.';
@@ -453,6 +453,10 @@ class DomainStringsEn implements DomainStrings {
 
   @override
   String get aiChatCancelled => 'Question cancelled.';
+
+  @override
+  String aiProviderUnknown(String value, List<String> validValues) =>
+      'The AI provider "$value" is not one of ${validValues.join(', ')}.';
 
   @override
   String aiLimitUnknown(String value, List<String> validValues) =>

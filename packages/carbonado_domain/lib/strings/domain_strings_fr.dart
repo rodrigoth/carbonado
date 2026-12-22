@@ -430,7 +430,7 @@ class DomainStringsFr implements DomainStrings {
   String get aiModelsDownloadFailed => 'La liste des modèles d’IA n’a pas pu être téléchargée. Vérifiez le réseau et réessayez.';
 
   @override
-  String get aiApiKeyRequired => 'Saisissez la clé API Scaleway.';
+  String aiApiKeyRequired(String provider) => 'Saisissez la clé API $provider.';
 
   @override
   String aiModelNotFound(String id) =>
@@ -440,13 +440,13 @@ class DomainStringsFr implements DomainStrings {
   String get aiQuestionRequired => 'Saisissez une question.';
 
   @override
-  String get aiApiKeyMissing => 'Aucune clé API Scaleway n’est enregistrée sur cet appareil. Ajoutez-en une d’abord.';
+  String aiApiKeyMissing(String provider) => 'Aucune clé API $provider n’est enregistrée sur cet appareil. Ajoutez-en une d’abord.';
 
   @override
   String get aiModelMissing => 'Aucun modèle d’IA n’est choisi. Choisissez d’abord un modèle.';
 
   @override
-  String get aiApiKeyRefused => 'Scaleway a refusé la clé API. Vérifiez la clé et ses autorisations.';
+  String aiApiKeyRefused(String provider) => '$provider a refusé la clé API. Vérifiez la clé et ses autorisations.';
 
   @override
   String get aiChatFailed => 'Le modèle d’IA n’a pas répondu. Vérifiez le réseau et le modèle choisi, ou commencez une nouvelle conversation.';
@@ -459,6 +459,10 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get aiChatCancelled => 'Question annulée.';
+
+  @override
+  String aiProviderUnknown(String value, List<String> validValues) =>
+      'Le fournisseur d’IA « $value » ne fait pas partie de ${validValues.join(', ')}.';
 
   @override
   String aiLimitUnknown(String value, List<String> validValues) =>

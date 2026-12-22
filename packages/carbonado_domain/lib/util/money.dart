@@ -21,13 +21,6 @@ class Money {
     decimalDigits: _centsWidth,
   );
 
-  static const int _priceMaxDigits = 4;
-  static final NumberFormat _priceFormat = NumberFormat.currency(
-    locale: _locale,
-    symbol: _euroSymbol,
-    decimalDigits: _centsWidth,
-  )..maximumFractionDigits = _priceMaxDigits;
-
   static int? parseToCents(String value) {
     final match = _pattern.firstMatch(value.trim());
     if (match == null) {
@@ -47,6 +40,4 @@ class Money {
   }
 
   static String formatCurrency(int cents) => _currencyFormat.format(cents / centsPerUnit);
-
-  static String formatPrice(double euros) => _priceFormat.format(euros);
 }

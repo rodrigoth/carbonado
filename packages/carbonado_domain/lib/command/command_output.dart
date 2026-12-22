@@ -28,8 +28,9 @@ final class CommandField {
 final class TableOutput extends CommandOutput {
   final List<String> columns;
   final List<CommandTableRow> rows;
+  final String? note;
 
-  TableOutput({required List<String> columns, required List<CommandTableRow> rows})
+  TableOutput({required List<String> columns, required List<CommandTableRow> rows, this.note})
     : columns = List.unmodifiable(columns),
       rows = List.unmodifiable(rows);
 }

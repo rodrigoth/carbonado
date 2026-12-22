@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:carbonado_domain/ai/ai_chat_client.dart';
 import 'package:carbonado_domain/ai/ai_lookups.dart';
-import 'package:carbonado_domain/ai/scaleway_chat_client.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/ai_chat_service.dart';
 import 'package:carbonado_domain/api/ai_model_service.dart';
@@ -11,6 +11,9 @@ import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_answer.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
+import 'package:carbonado_domain/dto/ai/ai_message.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
+import 'package:carbonado_domain/dto/ai/ai_reply.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
@@ -24,10 +27,33 @@ final class _RecordingLog implements LogService {
   }
 }
 
-final class _Client extends ScalewayChatClient {
+final class _Client extends AiChatClient {
   int aborts = 0;
+  final List<AiProvider> providers = [];
+  void Function()? onSend;
 
   _Client({super.url});
+
+  @override
+  Future<AiReply> send({
+    required AiProvider provider,
+    required String apiKey,
+    required String model,
+    required List<AiMessage> messages,
+    required List<AiLookup> lookups,
+    required Duration timeout,
+  }) {
+    providers.add(provider);
+    onSend?.call();
+    return super.send(
+      provider: provider,
+      apiKey: apiKey,
+      model: model,
+      messages: messages,
+      lookups: lookups,
+      timeout: timeout,
+    );
+  }
 
   @override
   void abort() {
@@ -270,7 +296,7 @@ void main() {
     expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.modelMissing);
 
     settings.removeApiKey();
-    expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.apiKeyMissing);
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.apiKeyMissing('Scaleway'));
 
     expect(requests, isEmpty);
   });
@@ -278,7 +304,7 @@ void main() {
   test('reports a refused key, a server error and an unreadable reply', () async {
     replies = [_text('ignored')];
     status = HttpStatus.unauthorized;
-    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.apiKeyRefused);
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.apiKeyRefused('Scaleway'));
 
     status = HttpStatus.internalServerError;
     expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
@@ -286,6 +312,79 @@ void main() {
     status = HttpStatus.ok;
     replies = [const <String, Object>{}];
     expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
+  });
+
+  void useMistral() {
+    settings
+      ..setProvider(AiProvider.mistral.name)
+      ..setApiKey('mistral-secret');
+    store.setMeta('${AiSettingsService.modelKey}_${AiProvider.mistral.name}', 'medium');
+  }
+
+  test('starts a new conversation with the key and the model of the new provider', () async {
+    replies = [_text('Answer')];
+    await chat.ask('First?');
+    useMistral();
+
+    expect((await chat.ask('Second?')).ok, isTrue);
+
+    expect(client.providers, [AiProvider.scaleway, AiProvider.mistral]);
+    expect(rolesOf(1), ['system', 'user']);
+    expect(messagesOf(1).last['content'], 'Second?');
+    expect(requests[1]['model'], 'medium');
+    expect(authorizations, ['Bearer $apiKey', 'Bearer mistral-secret']);
+  });
+
+  test('finishes a question with its provider when the provider changes', () async {
+    replies = [_call('accounts'), _text('Answer'), _text('Other')];
+    client.onSend = () {
+      client.onSend = null;
+      useMistral();
+    };
+
+    expect((await chat.ask('First?')).ok, isTrue);
+    expect(client.providers, [AiProvider.scaleway, AiProvider.scaleway]);
+    expect(authorizations, ['Bearer $apiKey', 'Bearer $apiKey']);
+
+    await chat.ask('Second?');
+    expect(client.providers.last, AiProvider.mistral);
+    expect(rolesOf(2), ['system', 'user']);
+  });
+
+  test('keeps a late answer out of the conversation of the new provider', () async {
+    replies = [_text('Answer')];
+    late Future<OpResult<AiAnswer>> second;
+    client.onSend = () {
+      client.onSend = null;
+      useMistral();
+      second = chat.ask('Second?');
+    };
+
+    expect((await chat.ask('First?')).ok, isTrue);
+    expect((await second).ok, isTrue);
+    await chat.ask('Third?');
+
+    expect([for (final message in messagesOf(2)) message['content']].skip(1), ['Second?', 'Answer', 'Third?']);
+  });
+
+  test('reads the text of an answer sent in parts, without the reasoning', () async {
+    replies = [
+      _reply({
+        'role': 'assistant',
+        'content': [
+          {
+            'type': 'thinking',
+            'thinking': [
+              {'type': 'text', 'text': 'Hidden reasoning'},
+            ],
+          },
+          {'type': 'text', 'text': 'You spent '},
+          {'type': 'text', 'text': '45.30 euros.'},
+        ],
+      }),
+    ];
+
+    expect((await chat.ask('Hi?')).data!.text, 'You spent 45.30 euros.');
   });
 
   test('logs no question, answer, amount or key', () async {

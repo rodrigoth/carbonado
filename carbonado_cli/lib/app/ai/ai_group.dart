@@ -15,8 +15,8 @@ import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/command/command_results.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/util/day_date.dart';
-import 'package:carbonado_domain/util/money.dart';
 
 // ---------------------------------------------------------------------------
 // /ai
@@ -64,22 +64,40 @@ CommandGroup buildAiGroup({
         },
       ),
       CommandDescriptor(
+        id: 'providers',
+        description: CliStrings.aiProvidersDescription,
+        handler: (args, context) async => OpResult.okData(_providersTable(settings.provider)),
+      ),
+      CommandDescriptor(
+        id: 'provider',
+        description: CliStrings.aiProviderDescription,
+        params: [
+          CommandParam.choice(name: 'provider', description: CliStrings.paramAiProvider, choices: AiProvider.names),
+        ],
+        handler: (args, context) async {
+          if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
+          final result = settings.setProvider(args.text('provider'));
+          return messageResult(result, _providerSet(settings.provider));
+        },
+      ),
+      CommandDescriptor(
         id: 'models',
         description: CliStrings.aiModelsDescription,
-        handler: (args, context) async => _modelsResult(await models.load()),
+        handler: (args, context) async => _modelsResult(await models.load(settings.provider, settings.apiKey), settings.provider),
       ),
       CommandDescriptor(
         id: 'refresh',
         description: CliStrings.aiRefreshDescription,
-        handler: (args, context) async => _modelsResult(await models.refresh()),
+        handler: (args, context) async => _modelsResult(await models.refresh(settings.provider, settings.apiKey), settings.provider),
       ),
       CommandDescriptor(
         id: 'key',
         description: CliStrings.aiKeyDescription,
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiKeyAgentRefused);
-          final apiKey = await console.readSecret(CliStrings.aiKeyPrompt) ?? '';
-          return messageResult(settings.setApiKey(apiKey), CliStrings.aiKeySaved);
+          final provider = settings.provider.label;
+          final apiKey = await console.readSecret(CliStrings.aiKeyPrompt(provider)) ?? '';
+          return messageResult(settings.setApiKey(apiKey), CliStrings.aiKeySaved(provider));
         },
       ),
       CommandDescriptor(
@@ -88,7 +106,7 @@ CommandGroup buildAiGroup({
         destructiveWhen: (_) => true,
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiKeyAgentRefused);
-          return messageResult(settings.removeApiKey(), CliStrings.aiKeyRemoved);
+          return messageResult(settings.removeApiKey(), CliStrings.aiKeyRemoved(settings.provider.label));
         },
       ),
       CommandDescriptor(
@@ -120,6 +138,8 @@ CommandGroup buildAiGroup({
         description: CliStrings.aiStatusDescription,
         handler: (args, context) async => OpResult.okData(
           FieldsOutput([
+            CommandField(label: CliStrings.columnProvider, value: settings.provider.label),
+            CommandField(label: CliStrings.columnRetention, value: _retentionLabel(settings.provider)),
             CommandField(
               label: CliStrings.aiKeyLabel,
               value: settings.apiKey == null ? CliStrings.aiNotSet : CliStrings.aiKeySet,
@@ -141,34 +161,54 @@ String _limitLabel(AiLimit limit) => switch (limit) {
   AiLimit.seconds => CliStrings.aiSecondLimitLabel,
 };
 
+String _retentionLabel(AiProvider provider) => switch (provider.retention) {
+  AiRetention.zeroByDefault => CliStrings.aiZeroRetentionByDefault,
+  AiRetention.zeroOnRequest => CliStrings.aiZeroRetentionOnRequest,
+};
+
+String _providerSet(AiProvider provider) => [
+  CliStrings.aiProviderSet(provider.label),
+  if (provider.retention == AiRetention.zeroOnRequest) CliStrings.aiRetentionWarning(provider.label),
+].join('\n');
+
+TableOutput _providersTable(AiProvider chosen) => TableOutput(
+  columns: const [
+    CliStrings.columnProvider,
+    CliStrings.columnRetention,
+    CliStrings.columnStatus,
+    CliStrings.columnPolicyChecked,
+    CliStrings.columnPolicy,
+  ],
+  rows: [
+    for (final provider in AiProvider.values)
+      CommandTableRow([
+        provider.name,
+        _retentionLabel(provider),
+        provider == chosen ? CliStrings.aiProviderChosen : '',
+        provider.policyCheckedOn,
+        provider.policyUrl,
+      ]),
+  ],
+  note: [
+    for (final provider in AiProvider.values)
+      if (provider.retention == AiRetention.zeroOnRequest) CliStrings.aiRetentionWarning(provider.label),
+  ].join('\n'),
+);
+
 OpResult<CommandOutput> _agentRefused(String message) =>
     OpResult.fail(code: OpErrorCode.notAllowed, message: message);
 
-OpResult<CommandOutput> _modelsResult(OpResult<AiModelList> result) {
+OpResult<CommandOutput> _modelsResult(OpResult<AiModelList> result, AiProvider provider) {
   final list = result.data;
   if (list == null) return failureOf(result);
   final date = DayDate.format(HistoryService.dayOf(list.downloadedMs));
   return OpResult.okData(
     TableOutput(
-      columns: const [
-        CliStrings.columnModel,
-        CliStrings.columnInputPrice,
-        CliStrings.columnCachedInputPrice,
-        CliStrings.columnOutputPrice,
-        CliStrings.columnPriceDate,
-        CliStrings.columnStatus,
-      ],
+      columns: const [CliStrings.columnModel],
       rows: [
-        for (final model in list.models)
-          CommandTableRow([
-            model.id,
-            Money.formatPrice(model.inputPrice),
-            if (model.cachedInputPrice case final price?) Money.formatPrice(price) else '',
-            Money.formatPrice(model.outputPrice),
-            date,
-            model.isPreview ? CliStrings.aiModelPreview : '',
-          ]),
+        for (final model in list.models) CommandTableRow([model]),
       ],
+      note: CliStrings.aiModelsNote(date, provider.pricesUrl),
     ),
   );
 }

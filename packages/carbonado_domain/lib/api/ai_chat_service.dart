@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:carbonado_domain/ai/ai_chat_client.dart';
+import 'package:carbonado_domain/ai/ai_http.dart';
 import 'package:carbonado_domain/ai/ai_lookups.dart';
-import 'package:carbonado_domain/ai/scaleway_chat_client.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
@@ -10,6 +11,7 @@ import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_answer.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_message.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/dto/ai/ai_reply.dart';
 import 'package:carbonado_domain/dto/ai/ai_usage.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -48,13 +50,14 @@ class AiChatService {
   final AiSettingsService _settings;
   final LogService _log;
   final AiLookups _lookups;
-  final ScalewayChatClient _client;
+  final AiChatClient _client;
   final List<AiMessage> _conversation = [];
+  AiProvider? _conversationProvider;
   Completer<AiReply>? _cancellation;
 
-  AiChatService(LocalStore store, this._settings, this._log, {ScalewayChatClient? client})
+  AiChatService(LocalStore store, this._settings, this._log, {AiChatClient? client})
     : _lookups = AiLookups(store, _settings, _log),
-      _client = client ?? ScalewayChatClient();
+      _client = client ?? AiChatClient();
 
   void clear() => _conversation.clear();
 
@@ -66,16 +69,21 @@ class AiChatService {
 
   Future<OpResult<AiAnswer>> ask(String question) async {
     final text = question.trim();
+    final provider = _settings.provider;
     final apiKey = _settings.apiKey;
     final model = _settings.modelId;
     if (text.isEmpty) {
       return _rejected(OpErrorCode.invalidValue, AiStrings.questionRequired, 'the question is empty');
     }
-    if (apiKey == null) return _rejected(OpErrorCode.notFound, AiStrings.apiKeyMissing, 'no API key is saved');
+    if (apiKey == null) {
+      return _rejected(OpErrorCode.notFound, AiStrings.apiKeyMissing(provider.label), 'no API key is saved');
+    }
     if (model == null) return _rejected(OpErrorCode.notFound, AiStrings.modelMissing, 'no model is chosen');
 
+    if (provider != _conversationProvider) clear();
+    _conversationProvider = provider;
     try {
-      return await _answer(apiKey, model, AiMessage(role: AiRole.user, content: text));
+      return await _answer(provider, apiKey, model, AiMessage(role: AiRole.user, content: text));
     } on _CancelledException {
       return failWithLog(
         _log,
@@ -84,13 +92,13 @@ class AiChatService {
         detail: 'AI question cancelled',
       );
     } on AiKeyRefusedException catch (error) {
-      return _failed(AiStrings.apiKeyRefused, 'the server returned ${error.statusCode}');
+      return _failed(provider, AiStrings.apiKeyRefused(provider.label), 'the server returned ${error.statusCode}');
     } on IOException catch (error) {
-      return _failed(AiStrings.chatFailed, '$error');
+      return _failed(provider, AiStrings.chatFailed, '$error');
     } on TimeoutException {
-      return _failed(AiStrings.chatTimeout, 'no answer after ${_settings.limit(AiLimit.seconds)} seconds');
+      return _failed(provider, AiStrings.chatTimeout, 'no answer after ${_settings.limit(AiLimit.seconds)} seconds');
     } on FormatException {
-      return _failed(AiStrings.chatFailed, 'the request or the reply has an invalid format');
+      return _failed(provider, AiStrings.chatFailed, 'the request or the reply has an invalid format');
     } finally {
       _cancellation = null;
     }
@@ -100,7 +108,12 @@ class AiChatService {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  Future<OpResult<AiAnswer>> _answer(String apiKey, String model, AiMessage question) async {
+  Future<OpResult<AiAnswer>> _answer(
+    AiProvider provider,
+    String apiKey,
+    String model,
+    AiMessage question,
+  ) async {
     final today = DayDate.format(HistoryService.dayOf(DateTime.now().millisecondsSinceEpoch));
     final instructions = AiMessage(role: AiRole.system, content: 'Today is $today. $_instructions');
     final turn = [question];
@@ -116,6 +129,7 @@ class AiChatService {
       final reply = await Future.any([
         cancellation.future,
         _client.send(
+          provider: provider,
           apiKey: apiKey,
           model: model,
           messages: [instructions, ..._conversation, ...turn],
@@ -132,14 +146,17 @@ class AiChatService {
       turn.add(message);
       if (message.toolCalls.isEmpty) {
         if (message.content.trim().isEmpty) throw const FormatException('The reply is empty');
-        _conversation
-          ..add(question)
-          ..add(message);
+        if (provider == _conversationProvider) {
+          _conversation
+            ..add(question)
+            ..add(message);
+        }
         return OpResult.okData(AiAnswer(text: message.content.trim(), usage: usage));
       }
       lookups += message.toolCalls.length;
       if (round == maxRounds || lookups > maxLookups) {
         return _failed(
+          provider,
           AiStrings.tooManyLookups,
           'no answer after $round rounds, $lookups lookups requested, allowed: $maxRounds rounds and $maxLookups lookups',
         );
@@ -153,10 +170,10 @@ class AiChatService {
   OpResult<AiAnswer> _rejected(OpErrorCode code, String message, String reason) =>
       failWithLog(_log, code: code, message: message, detail: 'AI question rejected: $reason');
 
-  OpResult<AiAnswer> _failed(String message, String reason) => failWithLog(
+  OpResult<AiAnswer> _failed(AiProvider provider, String message, String reason) => failWithLog(
     _log,
     code: OpErrorCode.serviceFailure,
     message: message,
-    detail: 'AI question to ${_client.url} failed: $reason',
+    detail: 'AI question to ${provider.label} failed: $reason',
   );
 }

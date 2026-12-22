@@ -143,14 +143,62 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiHint.
   ///
   /// In en, this message translates to:
-  /// **'Ask questions about your budget. Each question is billed by Scaleway on your key, and the budget data needed for the answer is sent to Scaleway. These settings are used on this device only.'**
-  String get settings_aiHint;
+  /// **'Ask questions about your budget. Each question is billed by {provider} on your key, and the budget data needed for the answer is sent to {provider}. These settings are used on this device only.'**
+  String settings_aiHint(String provider);
+
+  /// No description provided for @settings_aiProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get settings_aiProvider;
+
+  /// No description provided for @settings_aiProviderOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} — {retention}'**
+  String settings_aiProviderOption(String provider, String retention);
+
+  /// No description provided for @settings_aiProviderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider saved.'**
+  String get settings_aiProviderSaved;
+
+  /// No description provided for @settings_aiZeroRetentionByDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'zero data retention by default'**
+  String get settings_aiZeroRetentionByDefault;
+
+  /// No description provided for @settings_aiZeroRetentionOnRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'zero data retention on request'**
+  String get settings_aiZeroRetentionOnRequest;
+
+  /// No description provided for @settings_aiRetentionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} keeps your questions and budget data for 30 days, unless it has accepted a zero retention request for your account. It can also train its models on them, unless you opt out in your {provider} account.'**
+  String settings_aiRetentionWarning(String provider);
+
+  /// No description provided for @settings_aiPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data policy checked on {date}: {url}'**
+  String settings_aiPolicy(String date, String url);
+
+  /// No description provided for @settings_aiPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices: {url}'**
+  String settings_aiPrices(String url);
 
   /// No description provided for @settings_aiKey.
   ///
   /// In en, this message translates to:
-  /// **'Scaleway API key (secret key)'**
-  String get settings_aiKey;
+  /// **'{provider} API key (secret key)'**
+  String settings_aiKey(String provider);
 
   /// No description provided for @settings_aiKeyPresent.
   ///
@@ -179,8 +227,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiKeyRemoveMessage.
   ///
   /// In en, this message translates to:
-  /// **'The chat will not work until you add a key again. The key itself stays active at Scaleway.'**
-  String get settings_aiKeyRemoveMessage;
+  /// **'The chat will not work with {provider} until you add a key again. The key itself stays active at {provider}.'**
+  String settings_aiKeyRemoveMessage(String provider);
 
   /// No description provided for @settings_aiKeyRemoved.
   ///
@@ -194,23 +242,11 @@ abstract class AppLocalizations {
   /// **'Model'**
   String get settings_aiModel;
 
-  /// No description provided for @settings_aiModelOption.
+  /// No description provided for @settings_aiModelsDate.
   ///
   /// In en, this message translates to:
-  /// **'{model} — input {input}, output {output}'**
-  String settings_aiModelOption(String model, String input, String output);
-
-  /// No description provided for @settings_aiModelPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'{model} (preview)'**
-  String settings_aiModelPreview(String model);
-
-  /// No description provided for @settings_aiModelPrices.
-  ///
-  /// In en, this message translates to:
-  /// **'Prices before tax per million tokens, from {date}.'**
-  String settings_aiModelPrices(String date);
+  /// **'List downloaded on {date}.'**
+  String settings_aiModelsDate(String date);
 
   /// No description provided for @settings_aiModelsEmpty.
   ///
@@ -305,8 +341,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiChat_setup.
   ///
   /// In en, this message translates to:
-  /// **'To use the chat, add a Scaleway API key and choose a model in the settings.'**
-  String get aiChat_setup;
+  /// **'To use the chat, add a {provider} API key and choose a model in the settings.'**
+  String aiChat_setup(String provider);
 
   /// No description provided for @aiChat_openSettings.
   ///
@@ -341,14 +377,14 @@ abstract class AppLocalizations {
   /// No description provided for @aiChat_tokens.
   ///
   /// In en, this message translates to:
-  /// **'Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. Scaleway bills by token.'**
-  String aiChat_tokens(int input, int cached, int output);
+  /// **'Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. {provider} bills by token.'**
+  String aiChat_tokens(String provider, int input, int cached, int output);
 
   /// No description provided for @aiChat_notice.
   ///
   /// In en, this message translates to:
-  /// **'The budget data needed for the answer is sent to Scaleway. The model can only read your budget. Check its answers: it can be wrong.'**
-  String get aiChat_notice;
+  /// **'The budget data needed for the answer is sent to {provider}. The model can only read your budget. Check its answers: it can be wrong.'**
+  String aiChat_notice(String provider);
 
   /// No description provided for @changePassword_title.
   ///

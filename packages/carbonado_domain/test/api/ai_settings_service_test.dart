@@ -3,8 +3,8 @@ import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
-import 'package:carbonado_domain/dto/ai/ai_model.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
@@ -21,12 +21,8 @@ void main() {
   setUp(() {
     store = LocalStore.inMemory();
     final models = AiModelService(store, log)
-      ..save(
-        const AiModelList(
-          downloadedMs: 0,
-          models: [AiModel(id: 'small', isPreview: false, inputPrice: 1, outputPrice: 2)],
-        ),
-      );
+      ..save(AiProvider.scaleway, const AiModelList(downloadedMs: 0, models: ['small']))
+      ..save(AiProvider.mistral, const AiModelList(downloadedMs: 0, models: ['foreign']));
     settings = AiSettingsService(store, models, log);
   });
 
@@ -51,7 +47,7 @@ void main() {
     final result = settings.setApiKey(' ');
 
     expect(result.code, OpErrorCode.invalidValue);
-    expect(result.message, AiStrings.apiKeyRequired);
+    expect(result.message, AiStrings.apiKeyRequired('Scaleway'));
     expect(settings.apiKey, 'secret');
   });
 
@@ -68,6 +64,53 @@ void main() {
     expect(result.code, OpErrorCode.notFound);
     expect(result.message, AiStrings.modelNotFound('other'));
     expect(settings.modelId, 'small');
+  });
+
+  test('refuses a model of another provider', () async {
+    expect((await settings.setModel('foreign')).code, OpErrorCode.notFound);
+    expect(settings.modelId, isNull);
+  });
+
+  test('uses the key and the model saved by version 1.3.0 for Scaleway', () {
+    store
+      ..setMeta('ai_api_key', 'old-key')
+      ..setMeta('ai_model', 'old-model');
+
+    expect(settings.provider, AiProvider.scaleway);
+    expect(settings.apiKey, 'old-key');
+    expect(settings.modelId, 'old-model');
+  });
+
+  test('keeps one key and one model per provider', () async {
+    settings.setApiKey('scaleway-key');
+    await settings.setModel('small');
+
+    expect(settings.setProvider(' mistral ').ok, isTrue);
+    expect(settings.provider, AiProvider.mistral);
+    expect(settings.apiKey, isNull);
+    expect(settings.modelId, isNull);
+    settings.setApiKey('mistral-key');
+    expect((await settings.setModel('foreign')).ok, isTrue);
+
+    settings.setProvider('scaleway');
+    expect(settings.apiKey, 'scaleway-key');
+    expect(settings.modelId, 'small');
+
+    settings
+      ..removeApiKey()
+      ..setProvider('mistral');
+    expect(settings.apiKey, 'mistral-key');
+    expect(settings.modelId, 'foreign');
+  });
+
+  test('refuses an unknown provider and keeps the saved one', () {
+    settings.setProvider('ovhcloud');
+
+    final result = settings.setProvider('other');
+
+    expect(result.code, OpErrorCode.invalidValue);
+    expect(result.message, AiStrings.providerUnknown('other', AiProvider.names));
+    expect(settings.provider, AiProvider.ovhcloud);
   });
 
   test('saves each limit in its range', () {

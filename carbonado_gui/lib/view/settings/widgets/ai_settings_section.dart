@@ -3,10 +3,10 @@ import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
-import 'package:carbonado_domain/dto/ai/ai_model.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/util/day_date.dart';
-import 'package:carbonado_domain/util/money.dart';
+import 'package:carbonado_gui/view/ai_chat/ai_provider_label.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
@@ -39,7 +39,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   late final Map<AiLimit, TextEditingController> _limitControllers = {
     for (final limit in AiLimit.values) limit: TextEditingController(text: '${_settings.limit(limit)}'),
   };
-  late AiModelList? _list = _models.saved();
+  late AiModelList? _list = _models.saved(_settings.provider);
   bool _refreshing = false;
 
   // ---------------------------------------------------------------------------
@@ -62,8 +62,9 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
+    final provider = _settings.provider;
     final list = _list;
-    final models = list?.models ?? const <AiModel>[];
+    final models = list?.models ?? const <String>[];
 
     return SectionCard(
       icon: PageIcons.aiChat,
@@ -74,14 +75,38 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: ViewSettings.fieldGap,
         children: [
-          Text(loc.settings_aiHint, style: const TextStyle(fontSize: ViewSettings.tableFontSize)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AiSettingsSection.fieldWidth),
+            child: FormDropdownField<AiProvider>(
+              label: loc.settings_aiProvider,
+              value: provider,
+              items: AiProvider.values,
+              labelOf: (item) => aiProviderLabel(loc, item),
+              onChanged: _onProviderChosen,
+            ),
+          ),
+          _HintText(
+            loc.settings_aiPolicy(
+              DayDate.formatFr(DayDate.parseToMs(provider.policyCheckedOn)!),
+              provider.policyUrl,
+            ),
+          ),
+          if (provider.retention == AiRetention.zeroOnRequest)
+            Text(
+              loc.settings_aiRetentionWarning(provider.label),
+              style: TextStyle(fontSize: ViewSettings.tableFontSize, color: Theme.of(context).colorScheme.error),
+            ),
+          Text(
+            loc.settings_aiHint(provider.label),
+            style: const TextStyle(fontSize: ViewSettings.tableFontSize),
+          ),
           if (_settings.apiKey == null) _keyForm(loc) else _savedKey(loc),
           _FieldWithButton(
-            field: FormDropdownField<AiModel>(
+            field: FormDropdownField<String>(
               label: loc.settings_aiModel,
-              value: models.where((model) => model.id == _settings.modelId).firstOrNull,
+              value: models.where((model) => model == _settings.modelId).firstOrNull,
               items: models,
-              labelOf: (model) => _modelLabel(loc, model),
+              labelOf: (model) => model,
               onChanged: _onModelChosen,
             ),
             button: ButtonWidget(
@@ -93,8 +118,9 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
           _HintText(
             list == null
                 ? loc.settings_aiModelsEmpty
-                : loc.settings_aiModelPrices(DayDate.formatFr(HistoryService.dayOf(list.downloadedMs))),
+                : loc.settings_aiModelsDate(DayDate.formatFr(HistoryService.dayOf(list.downloadedMs))),
           ),
+          _HintText(loc.settings_aiPrices(provider.pricesUrl)),
           Wrap(
             spacing: ViewSettings.fieldGap,
             runSpacing: ViewSettings.fieldGap,
@@ -116,16 +142,29 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   }
 
   // ---------------------------------------------------------------------------
+  // Provider
+  // ---------------------------------------------------------------------------
+
+  void _onProviderChosen(AiProvider provider) {
+    final result = _settings.setProvider(provider.name);
+    setState(() {
+      _keyController.clear();
+      _list = _models.saved(_settings.provider);
+    });
+    showOpResult(context, result, successMessage: AppLocalizations.of(context)!.settings_aiProviderSaved);
+  }
+
+  // ---------------------------------------------------------------------------
   // API key
   // ---------------------------------------------------------------------------
 
   Widget _keyForm(AppLocalizations loc) => _FieldWithButton(
-    field: FormTextField(label: loc.settings_aiKey, controller: _keyController, obscure: true),
+    field: FormTextField(label: loc.settings_aiKey(_settings.provider.label), controller: _keyController, obscure: true),
     button: ButtonWidget(icon: Icons.save_outlined, label: loc.common_save, onPressed: _onKeySaved),
   );
 
   Widget _savedKey(AppLocalizations loc) => LabeledField(
-    label: loc.settings_aiKey,
+    label: loc.settings_aiKey(_settings.provider.label),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: ViewSettings.fieldGap,
@@ -147,7 +186,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     final confirmed = await showConfirmDialog(
       context,
       title: loc.settings_aiKeyRemoveTitle,
-      message: loc.settings_aiKeyRemoveMessage,
+      message: loc.settings_aiKeyRemoveMessage(_settings.provider.label),
       confirmLabel: loc.settings_aiKeyRemove,
     );
     if (!confirmed || !mounted) return;
@@ -161,8 +200,8 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // Model
   // ---------------------------------------------------------------------------
 
-  Future<void> _onModelChosen(AiModel model) async {
-    final result = await _settings.setModel(model.id);
+  Future<void> _onModelChosen(String model) async {
+    final result = await _settings.setModel(model);
     if (!mounted) return;
 
     setState(() {});
@@ -171,21 +210,15 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
 
   Future<void> _onRefreshPressed() async {
     setState(() => _refreshing = true);
-    final result = await _models.refresh();
+    final result = await _models.refresh(_settings.provider, _settings.apiKey);
     if (!mounted) return;
 
     setState(() {
       _refreshing = false;
-      _list = result.data ?? _list;
+      _list = _models.saved(_settings.provider);
     });
     showOpResult(context, result, successMessage: AppLocalizations.of(context)!.settings_aiModelsRefreshed);
   }
-
-  String _modelLabel(AppLocalizations loc, AiModel model) => loc.settings_aiModelOption(
-    model.isPreview ? loc.settings_aiModelPreview(model.id) : model.id,
-    Money.formatPrice(model.inputPrice),
-    Money.formatPrice(model.outputPrice),
-  );
 
   // ---------------------------------------------------------------------------
   // Limits
@@ -262,7 +295,7 @@ class _HintText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return SelectableText(
       text,
       style: TextStyle(
         fontSize: ViewSettings.labelFontSize,

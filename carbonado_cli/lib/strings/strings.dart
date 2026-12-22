@@ -134,26 +134,21 @@ class CliStrings {
   // ---------------------------------------------------------------------------
 
   static const columnModel = 'Model';
-  static const columnInputPrice = 'Input / 1M tokens';
-  static const columnCachedInputPrice = 'Cached input / 1M tokens';
-  static const columnOutputPrice = 'Output / 1M tokens';
-  static const columnPriceDate = 'Prices from';
   static const columnStatus = 'Status';
-  static const aiModelPreview = 'preview';
   static const aiGroupDescription = 'AI models for the budget chat';
-  static const aiModelsDescription = 'List the Scaleway models and their prices before tax';
-  static const aiRefreshDescription = 'Download the Scaleway models and prices again';
-  static const aiKeyDescription = 'Save the Scaleway API key on this device';
-  static const aiRemoveKeyDescription = 'Remove the Scaleway API key from this device';
+  static const aiModelsDescription = 'List the models of the chosen provider';
+  static const aiRefreshDescription = 'Download the models of the chosen provider again';
+  static const aiKeyDescription = 'Save the API key of the chosen provider on this device';
+  static const aiRemoveKeyDescription = 'Remove the API key of the chosen provider from this device';
   static const aiUseDescription = 'Choose the model for the budget chat';
-  static const aiStatusDescription = 'Show the chosen model, the limits and whether an API key is saved';
+  static const aiStatusDescription = 'Show the chosen provider and model, the limits and whether an API key is saved';
   static const paramModel = 'Model name from ai/models';
-  static const aiKeyPrompt = 'Scaleway API key: ';
-  static const aiKeySaved = 'API key saved.';
-  static const aiKeyRemoved = 'API key removed.';
-  static const aiSettingsAgentRefused = 'Agent sessions cannot change the AI model or its limits.';
+  static String aiKeyPrompt(String provider) => '$provider API key: ';
+  static String aiKeySaved(String provider) => '$provider API key saved.';
+  static String aiKeyRemoved(String provider) => '$provider API key removed.';
+  static const aiSettingsAgentRefused = 'Agent sessions cannot change the AI provider, the model or the limits.';
   static const aiKeyAgentRefused = 'Agent sessions cannot change the API key.';
-  static const aiAskDescription = 'Ask a question about the budget. Budget data is sent to Scaleway';
+  static const aiAskDescription = 'Ask a question about the budget. Budget data is sent to the chosen provider';
   static const aiNewDescription = 'Start a new conversation';
   static const paramQuestion = 'Question, in quotes';
   static const aiAsking = 'Waiting for the model';
@@ -174,6 +169,21 @@ class CliStrings {
   static const aiKeySet = 'saved';
   static const aiNotSet = 'not set';
   static String aiModelSet(String model) => 'Model set to $model.';
+  static const columnProvider = 'Provider';
+  static const columnRetention = 'Data retention';
+  static const columnPolicyChecked = 'Policy checked';
+  static const columnPolicy = 'Policy';
+  static const aiProviderChosen = 'chosen';
+  static const aiProvidersDescription = 'List the AI providers and how they keep your data';
+  static const aiProviderDescription = 'Choose the AI provider. Each one has its own API key and model';
+  static const paramAiProvider = 'Provider name from ai/providers';
+  static const aiZeroRetentionByDefault = 'Zero retention by default';
+  static const aiZeroRetentionOnRequest = 'Zero retention on request';
+  static String aiRetentionWarning(String provider) =>
+      '$provider keeps your questions and budget data for 30 days, unless it has accepted a zero retention request '
+      'for your account. It can also train its models on them, unless you opt out in your $provider account.';
+  static String aiProviderSet(String provider) => 'Provider set to $provider.';
+  static String aiModelsNote(String date, String pricesUrl) => 'List downloaded on $date. Prices: $pricesUrl';
 
   // ---------------------------------------------------------------------------
   // History

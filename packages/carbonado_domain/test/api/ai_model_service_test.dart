@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:carbonado_domain/ai/scaleway_catalog.dart';
+import 'package:carbonado_domain/ai/ai_catalog.dart';
+import 'package:carbonado_domain/ai/ai_http.dart';
 import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
-import 'package:carbonado_domain/dto/ai/ai_model.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_platform/logger/log_service.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 import 'package:test/test.dart';
 
@@ -15,29 +17,34 @@ import 'package:test/test.dart';
 // AI model service test suite
 // ---------------------------------------------------------------------------
 
-class _FakeCatalog extends ScalewayCatalog {
-  List<AiModel> models = const [AiModel(id: 'downloaded', isPreview: false, inputPrice: 1, outputPrice: 2)];
+final class _RecordingLog implements LogService {
+  final List<String> lines = [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    lines.add(invocation.positionalArguments.join(' '));
+  }
+}
+
+class _FakeCatalog extends AiCatalog {
   Exception? error;
   int downloads = 0;
   Future<void>? wait;
 
   @override
-  Future<List<AiModel>> download() async {
+  Future<List<String>> download(AiProvider provider, String? apiKey) async {
     downloads++;
     await wait;
     if (error case final error?) throw error;
-    return models;
+    return ['${provider.name}-model'];
   }
 }
 
 void main() {
-  const list = AiModelList(
-    downloadedMs: 1700000000000,
-    models: [
-      AiModel(id: 'large', isPreview: true, inputPrice: 2, cachedInputPrice: 0.4, outputPrice: 7.5),
-      AiModel(id: 'small', isPreview: false, inputPrice: 0.15, outputPrice: 0.075),
-    ],
-  );
+  const provider = AiProvider.scaleway;
+  const apiKey = 'secret';
+  const downloaded = 'scaleway-model';
+  const list = AiModelList(downloadedMs: 1700000000000, models: ['large', 'small']);
   late LocalStore store;
   late _FakeCatalog catalog;
   late AiModelService service;
@@ -51,13 +58,13 @@ void main() {
   tearDown(() => store.close());
 
   test('has no list before the first save', () {
-    expect(service.saved(), isNull);
+    expect(service.saved(provider), isNull);
   });
 
   test('saves nothing when the session closes during a download', () async {
     final download = Completer<void>();
     catalog.wait = download.future;
-    final refresh = service.refresh();
+    final refresh = service.refresh(provider, apiKey);
 
     service.close();
     store.close();
@@ -67,49 +74,60 @@ void main() {
   });
 
   test('reads back the saved list', () {
-    expect(service.save(list).ok, isTrue);
+    expect(service.save(provider, list).ok, isTrue);
 
-    final saved = service.saved()!;
+    final saved = service.saved(provider)!;
     expect(saved.downloadedMs, list.downloadedMs);
-    expect(saved.models.map((model) => model.toJson()), list.models.map((model) => model.toJson()));
+    expect(saved.models, list.models);
   });
 
   test('replaces the previous list', () {
     service
-      ..save(list)
-      ..save(const AiModelList(downloadedMs: 1800000000000, models: []));
+      ..save(provider, list)
+      ..save(provider, const AiModelList(downloadedMs: 1800000000000, models: []));
 
-    expect(service.saved()!.downloadedMs, 1800000000000);
-    expect(service.saved()!.models, isEmpty);
+    expect(service.saved(provider)!.downloadedMs, 1800000000000);
+    expect(service.saved(provider)!.models, isEmpty);
   });
 
   test('does not add the list to the sync blocks', () {
     final before = store.blocks.waiting(store.deviceId).length;
 
-    service.save(list);
+    service.save(provider, list);
 
     expect(store.blocks.waiting(store.deviceId).length, before);
   });
 
   test('load downloads the list once, then reads the saved one', () async {
-    expect((await service.load()).data!.models.single.id, 'downloaded');
-    expect((await service.load()).data!.models.single.id, 'downloaded');
+    expect((await service.load(provider, apiKey)).data!.models.single, downloaded);
+    expect((await service.load(provider, apiKey)).data!.models.single, downloaded);
 
     expect(catalog.downloads, 1);
   });
 
+  test('load ignores the list saved by version 1.3.0 and downloads a new one', () async {
+    store.setMeta(
+      'ai_models',
+      '{"downloadedMs":1700000000000,"models":[{"id":"old","preview":false,"inputPrice":1.0,'
+          '"cachedInputPrice":null,"outputPrice":2.0}]}',
+    );
+
+    expect(service.saved(provider), isNull);
+    expect((await service.load(provider, apiKey)).data!.models.single, downloaded);
+  });
+
   test('refresh replaces the saved list and its date', () async {
-    service.save(list);
+    service.save(provider, list);
 
-    final result = await service.refresh();
+    final result = await service.refresh(provider, apiKey);
 
-    expect(result.data!.models.single.id, 'downloaded');
-    expect(service.saved()!.models.single.id, 'downloaded');
-    expect(service.saved()!.downloadedMs, greaterThan(list.downloadedMs));
+    expect(result.data!.models.single, downloaded);
+    expect(service.saved(provider)!.models.single, downloaded);
+    expect(service.saved(provider)!.downloadedMs, greaterThan(list.downloadedMs));
   });
 
   test('a failed download keeps the saved list and returns a message', () async {
-    service.save(list);
+    service.save(provider, list);
 
     for (final error in [
       const SocketException('offline'),
@@ -117,18 +135,45 @@ void main() {
       const FormatException('unreadable'),
     ]) {
       catalog.error = error;
-      final result = await service.refresh();
+      final result = await service.refresh(provider, apiKey);
 
       expect(result.code, OpErrorCode.serviceFailure, reason: '$error');
       expect(result.message, AiStrings.modelsDownloadFailed);
-      expect(service.saved()!.encode(), list.encode());
+      expect(service.saved(provider)!.encode(), list.encode());
     }
+  });
+
+  test('keeps one list per provider', () async {
+    await service.load(AiProvider.scaleway, apiKey);
+    await service.load(AiProvider.mistral, apiKey);
+
+    expect(service.saved(AiProvider.scaleway)!.models, ['scaleway-model']);
+    expect(service.saved(AiProvider.mistral)!.models, ['mistral-model']);
+    expect(service.saved(AiProvider.ovhcloud), isNull);
+  });
+
+  test('a refused download asks for a key or reports the refused one', () async {
+    catalog.error = const AiKeyRefusedException(401);
+
+    expect((await service.refresh(provider, null)).message, AiStrings.apiKeyMissing('Scaleway'));
+    expect((await service.refresh(provider, apiKey)).message, AiStrings.apiKeyRefused('Scaleway'));
+  });
+
+  test('never logs the key', () async {
+    final log = _RecordingLog();
+    final service = AiModelService(store, log, catalog: AiCatalog(url: Uri.parse('http://127.0.0.1:1/')));
+
+    final result = await service.refresh(provider, '$apiKey\nbroken');
+
+    expect(result.message, AiStrings.modelsDownloadFailed);
+    expect(log.lines.join(), contains('Scaleway'));
+    expect(log.lines.join(), isNot(contains(apiKey)));
   });
 
   test('load without a saved list or network returns a message', () async {
     catalog.error = const SocketException('offline');
 
-    expect((await service.load()).message, AiStrings.modelsDownloadFailed);
-    expect(service.saved(), isNull);
+    expect((await service.load(provider, apiKey)).message, AiStrings.modelsDownloadFailed);
+    expect(service.saved(provider), isNull);
   });
 }
