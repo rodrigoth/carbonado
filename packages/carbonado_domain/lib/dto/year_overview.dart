@@ -36,7 +36,7 @@ class YearCategoryLine {
 
   int get realCents => months.fold(0, (sum, amount) => sum + amount.realCents);
 
-  int get remainingCents => plannedCents - realCents;
+  int get remainingCents => type.remainingCents(plannedCents: plannedCents, realCents: realCents);
 
   MonthAmount monthAmount(int month) => months[month - 1];
 }
@@ -53,11 +53,12 @@ class YearOverview {
 
   Iterable<YearCategoryLine> linesOf(CategoryType type) => lines.where((line) => line.type == type);
 
-  PlanTotals totals(CategoryType type) => _sum(linesOf(type).expand((line) => line.months));
+  PlanTotals totals(CategoryType type) => _sum(type, linesOf(type).expand((line) => line.months));
 
-  PlanTotals monthTotals(CategoryType type, int month) => _sum(linesOf(type).map((line) => line.monthAmount(month)));
+  PlanTotals monthTotals(CategoryType type, int month) => _sum(type, linesOf(type).map((line) => line.monthAmount(month)));
 
-  PlanTotals _sum(Iterable<MonthAmount> amounts) => PlanTotals(
+  PlanTotals _sum(CategoryType type, Iterable<MonthAmount> amounts) => PlanTotals(
+    type: type,
     plannedCents: amounts.fold(0, (sum, amount) => sum + amount.plannedCents),
     realCents: amounts.fold(0, (sum, amount) => sum + amount.realCents),
   );

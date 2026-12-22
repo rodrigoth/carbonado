@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Correction : le **Restant** des catégories de revenus a le bon signe, dans l’interface et le CLI. Il est positif quand vous recevez plus que prévu et négatif quand vous recevez moins.
+
 ## [1.3.0] - 2026-12-21
 
 - Un chat IA facultatif répond aux questions sur le budget, dans la page **Chat IA** et avec `ai/ask`. Il utilise les modèles de Scaleway avec votre propre clé API, et ne peut pas modifier le budget.

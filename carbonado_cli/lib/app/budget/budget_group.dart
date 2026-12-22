@@ -110,7 +110,7 @@ CommandGroup buildBudgetGroup({required BudgetService budget}) {
                         line.name,
                         line.type.name,
                         BudgetMonth(year: overview.year, month: amount.month).toString(),
-                        PlanTotals(plannedCents: amount.plannedCents, realCents: amount.realCents),
+                        PlanTotals(type: line.type, plannedCents: amount.plannedCents, realCents: amount.realCents),
                       ),
                 for (final type in CategoryType.values)
                   _monthRow(CliStrings.totalLabel(type.name), '', '', overview.totals(type)),

@@ -524,12 +524,12 @@ void main() {
 
     test('categories shows planned, real and remaining with totals', () async {
       expect(await rows('/budget/categories 2026-11'), [
-        ['Salary', 'income', '0,00\u00A0€', '2\u202F500,00\u00A0€', '-2\u202F500,00\u00A0€'],
+        ['Salary', 'income', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
         ['Loan', 'debt', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         ['Groceries', 'expense', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
         ['Emergency', 'saving', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
         ['Savings', 'saving', '0,00\u00A0€', '0,00\u00A0€', '0,00\u00A0€'],
-        [CliStrings.totalLabel('income'), '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '-2\u202F500,00\u00A0€'],
+        [CliStrings.totalLabel('income'), '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
         [CliStrings.totalLabel('debt'), '', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         [CliStrings.totalLabel('expense'), '', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
         [CliStrings.totalLabel('saving'), '', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
@@ -560,11 +560,11 @@ void main() {
 
     test('year shows the months with amounts and the totals', () async {
       expect(await rows('/budget/year 2026'), [
-        ['Salary', 'income', '2026-11', '0,00\u00A0€', '2\u202F500,00\u00A0€', '-2\u202F500,00\u00A0€'],
+        ['Salary', 'income', '2026-11', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
         ['Loan', 'debt', '2026-11', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         ['Groceries', 'expense', '2026-11', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
         ['Emergency', 'saving', '2026-11', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
-        [CliStrings.totalLabel('income'), '', '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '-2\u202F500,00\u00A0€'],
+        [CliStrings.totalLabel('income'), '', '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
         [CliStrings.totalLabel('debt'), '', '', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
         [CliStrings.totalLabel('expense'), '', '', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
         [CliStrings.totalLabel('saving'), '', '', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],

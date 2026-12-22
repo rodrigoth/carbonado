@@ -119,6 +119,25 @@ void main() {
       expect(line(october, saving).realCents, 30000);
     });
 
+    test('income remaining is positive above the plan and negative below it', () {
+      transactions
+        ..create(accountId: checking, amountCents: 20000, date: '2026-10-05', categoryId: salary)
+        ..create(accountId: checking, amountCents: 280000, date: '2026-11-01', categoryId: salary);
+      PlanService(store, log).setPlanned(categoryId: salary, month: '2026-11', amountCents: 300000);
+
+      final october = budget.month('2026-10').data!;
+      final november = budget.month('2026-11').data!;
+      final overview = budget.year('2026').data!;
+
+      expect(line(october, salary).remainingCents, 20000);
+      expect(october.income.remainingCents, 20000);
+      expect(line(november, salary).remainingCents, -20000);
+      expect(november.income.remainingCents, -20000);
+      expect(yearLine(overview, salary).remainingCents, 0);
+      expect(overview.monthTotals(CategoryType.income, 10).remainingCents, 20000);
+      expect(overview.monthTotals(CategoryType.income, 11).remainingCents, -20000);
+    });
+
     test('totals per type and leftover use only on-budget money', () {
       final october = budget.month('2026-10').data!;
 

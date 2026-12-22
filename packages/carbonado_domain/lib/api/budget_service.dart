@@ -157,6 +157,7 @@ class BudgetService {
   PlanTotals _totals(List<CategoryLine> lines, CategoryType type) {
     final ofType = lines.where((line) => line.type == type);
     return PlanTotals(
+      type: type,
       plannedCents: ofType.fold(0, (sum, line) => sum + line.plannedCents),
       realCents: ofType.fold(0, (sum, line) => sum + line.realCents),
     );

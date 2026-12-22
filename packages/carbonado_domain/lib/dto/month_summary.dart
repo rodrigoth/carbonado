@@ -22,7 +22,7 @@ class CategoryLine {
     this.isAccount = false,
   });
 
-  int get remainingCents => plannedCents - realCents;
+  int get remainingCents => type.remainingCents(plannedCents: plannedCents, realCents: realCents);
 }
 
 // ---------------------------------------------------------------------------
@@ -30,12 +30,13 @@ class CategoryLine {
 // ---------------------------------------------------------------------------
 
 class PlanTotals {
+  final CategoryType type;
   final int plannedCents;
   final int realCents;
 
-  const PlanTotals({required this.plannedCents, required this.realCents});
+  const PlanTotals({required this.type, required this.plannedCents, required this.realCents});
 
-  int get remainingCents => plannedCents - realCents;
+  int get remainingCents => type.remainingCents(plannedCents: plannedCents, realCents: realCents);
 }
 
 // ---------------------------------------------------------------------------

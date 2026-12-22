@@ -2,7 +2,15 @@
 // Category entity
 // ---------------------------------------------------------------------------
 
-enum CategoryType { income, debt, expense, saving }
+enum CategoryType {
+  income,
+  debt,
+  expense,
+  saving;
+
+  int remainingCents({required int plannedCents, required int realCents}) =>
+      this == income ? realCents - plannedCents : plannedCents - realCents;
+}
 
 class Category {
   static const String systemEnvelopeId = 'system_envelope';
