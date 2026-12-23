@@ -65,7 +65,7 @@ void main() {
 
   tearDown(() => store.close());
 
-  group('pyramid', () {
+  group('levels', () {
     test('adds each asset class across the accounts, from the riskiest to the safest', () {
       addExample();
 

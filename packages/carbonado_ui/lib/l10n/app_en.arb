@@ -487,6 +487,7 @@
       "percent": {"type": "String"}
     }
   },
+  "allocation_targetMark": "The vertical line on each bar is your target.",
   "allocation_setTarget": "Set a target",
   "allocation_editTarget": "Edit the target",
   "allocation_targetHelp": "Choose the share of each asset class. The total must be 100%.",

@@ -16,7 +16,7 @@ class Allocation {
 }
 
 // ---------------------------------------------------------------------------
-// One level of the pyramid
+// Amount, share and target of one asset class
 // ---------------------------------------------------------------------------
 
 class AllocationLevel {

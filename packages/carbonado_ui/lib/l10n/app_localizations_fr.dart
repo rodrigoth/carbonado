@@ -901,6 +901,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get allocation_targetMark => 'Le trait vertical sur chaque barre est votre cible.';
+
+  @override
   String get allocation_setTarget => 'Définir une cible';
 
   @override

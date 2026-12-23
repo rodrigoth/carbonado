@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:carbonado_domain/dto/investment/allocation.dart';
+import 'package:carbonado_domain/dto/investment/allocation_target.dart';
 import 'package:carbonado_domain/dto/investment/asset_class_amount.dart';
 import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/strings/strings.dart';
@@ -38,7 +39,7 @@ class AllocationSection extends StatelessWidget {
         spacing: ViewSettings.categorySectionPadding,
         children: [
           const _StatusLines(),
-          const _Pyramid(),
+          const _AllocationBars(),
           const _InvestField(),
           if (allocation.holdings.isNotEmpty) _HoldingsList(allocation.holdings),
         ],
@@ -103,14 +104,14 @@ class _StatusLines extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Pyramid
+// Bars
 // ---------------------------------------------------------------------------
 
-class _Pyramid extends StatelessWidget {
+class _AllocationBars extends StatelessWidget {
   static const int _tenthsPerUnit = 10;
   static final NumberFormat _shareFormat = NumberFormat('0.0');
 
-  const _Pyramid();
+  const _AllocationBars();
 
   @override
   Widget build(BuildContext context) {
@@ -123,43 +124,35 @@ class _Pyramid extends StatelessWidget {
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final pyramidWidth = constraints.maxWidth >= ViewSettings.pyramidWideContentWidth
-            ? ViewSettings.pyramidWidth
-            : ViewSettings.pyramidCompactWidth;
-
-        return Column(
-          spacing: ViewSettings.pyramidLevelGap,
-          children: [
-            _buildRow(pyramidWidth, const SizedBox.shrink(), [
-              const TableText(''),
-              TableText(loc.holdings_riskColumn, style: headerStyle),
-              TableText(loc.allocation_amountColumn, style: headerStyle),
-              TableText(loc.allocation_shareColumn, style: headerStyle),
-              TableText(loc.allocation_targetColumn, style: headerStyle),
-              TableText(split.isEmpty ? '' : loc.allocation_investColumn, style: headerStyle),
-            ]),
-            for (final level in controller.allocation.levels) _buildLevel(loc, pyramidWidth, level, split),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildRow(
+          name: const SizedBox.shrink(),
+          risk: TableText(loc.holdings_riskColumn, style: headerStyle),
+          bar: const SizedBox.shrink(),
+          figures: [
+            TableText(loc.allocation_amountColumn, style: headerStyle),
+            TableText(loc.allocation_shareColumn, style: headerStyle),
+            TableText(loc.allocation_targetColumn, style: headerStyle),
+            TableText(split.isEmpty ? '' : loc.allocation_investColumn, style: headerStyle),
           ],
-        );
-      },
+        ),
+        for (final level in controller.allocation.levels) _buildLevel(loc, level, split),
+        if (controller.target != null) FormHelpText(loc.allocation_targetMark),
+      ],
     );
   }
 
-  Widget _buildLevel(AppLocalizations loc, double pyramidWidth, AllocationLevel level, List<AssetClassAmount> split) {
+  Widget _buildLevel(AppLocalizations loc, AllocationLevel level, List<AssetClassAmount> split) {
     final assetClass = level.assetClass;
     final targetPercent = level.targetPercent;
 
     return _buildRow(
-      pyramidWidth,
-      Tooltip(
-        message: InvestmentStrings.riskExplanations[assetClass.name]!,
-        child: CustomPaint(size: Size.infinite, painter: _LevelPainter(assetClass)),
-      ),
-      [
-        TableText(assetClassLabel(assetClass), style: const TextStyle(fontWeight: FontWeight.w600)),
-        RiskPill(assetClass),
+      name: TableText(assetClassLabel(assetClass), style: const TextStyle(fontWeight: FontWeight.w600)),
+      risk: RiskPill(assetClass),
+      bar: _ShareBar(level),
+      figures: [
         MoneyText(level.amountCents),
         TableText(loc.allocation_share(_shareFormat.format(level.shareTenths / _tenthsPerUnit))),
         TableText(targetPercent == null ? '' : loc.allocation_share('$targetPercent')),
@@ -168,27 +161,28 @@ class _Pyramid extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(double pyramidWidth, Widget shape, List<Widget> cells) {
+  Widget _buildRow({required Widget name, required Widget risk, required Widget bar, required List<Widget> figures}) {
+    const widths = [
+      ViewSettings.allocationAmountWidth,
+      ViewSettings.allocationPercentWidth,
+      ViewSettings.allocationPercentWidth,
+      ViewSettings.allocationAmountWidth,
+    ];
+
     return SizedBox(
-      height: ViewSettings.pyramidLevelHeight,
+      height: ViewSettings.allocationRowHeight,
       child: Row(
         children: [
-          SizedBox(width: pyramidWidth, height: ViewSettings.pyramidLevelHeight, child: shape),
-          const SizedBox(width: ViewSettings.tableCellGap),
-          Expanded(child: cells[0]),
+          SizedBox(width: ViewSettings.allocationNameWidth, child: name),
           SizedBox(
             width: ViewSettings.holdingRiskWidth,
-            child: Align(alignment: Alignment.centerLeft, child: cells[1]),
+            child: Align(alignment: Alignment.centerLeft, child: risk),
           ),
-          for (final (index, width) in const [
-            ViewSettings.allocationAmountWidth,
-            ViewSettings.allocationPercentWidth,
-            ViewSettings.allocationPercentWidth,
-            ViewSettings.allocationAmountWidth,
-          ].indexed)
+          Expanded(child: bar),
+          for (var index = 0; index < widths.length; index++)
             SizedBox(
-              width: width,
-              child: Align(alignment: Alignment.centerRight, child: cells[index + 2]),
+              width: widths[index],
+              child: Align(alignment: Alignment.centerRight, child: figures[index]),
             ),
         ],
       ),
@@ -196,31 +190,45 @@ class _Pyramid extends StatelessWidget {
   }
 }
 
-class _LevelPainter extends CustomPainter {
-  final AssetClass assetClass;
+class _ShareBar extends StatelessWidget {
+  static const int _fullTenths = 1000;
 
-  const _LevelPainter(this.assetClass);
+  final AllocationLevel level;
+
+  const _ShareBar(this.level);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.width / 2;
-    final halfStep = center / AssetClass.values.length;
-    final top = halfStep * assetClass.index;
-    final bottom = top + halfStep;
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final targetPercent = level.targetPercent;
 
-    canvas.drawPath(
-      Path()
-        ..moveTo(center - top, 0)
-        ..lineTo(center + top, 0)
-        ..lineTo(center + bottom, size.height)
-        ..lineTo(center - bottom, size.height)
-        ..close(),
-      Paint()..color = riskColor(assetClass.risk),
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        LinearProgressIndicator(
+          value: level.shareTenths / _fullTenths,
+          minHeight: ViewSettings.allocationBarHeight,
+          borderRadius: BorderRadius.circular(ViewSettings.allocationBarRadius),
+          backgroundColor: cs.surfaceContainerHigh,
+          color: riskColor(level.assetClass.risk),
+        ),
+        if (targetPercent != null)
+          Align(
+            alignment: FractionalOffset(targetPercent / AllocationTarget.percentTotal, FractionalOffset.center.dy),
+            child: Container(
+              width: ViewSettings.allocationTargetWidth,
+              height: ViewSettings.allocationTargetHeight,
+              decoration: BoxDecoration(
+                color: cs.onSurface,
+                border: Border.symmetric(
+                  vertical: BorderSide(color: cs.surfaceContainerLow, width: ViewSettings.allocationTargetEdge),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
-
-  @override
-  bool shouldRepaint(_LevelPainter oldDelegate) => oldDelegate.assetClass != assetClass;
 }
 
 // ---------------------------------------------------------------------------

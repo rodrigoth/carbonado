@@ -5,7 +5,7 @@
 - Un compte du groupe **Placements** peut contenir plusieurs placements. Le bouton **Composition** permet de les ajouter, de saisir leur montant chaque mois, de les vendre et de les supprimer.
 - Le solde du compte suit le total de ses placements. L’ajustement est affiché avant l’enregistrement.
 - Un compte de placement a un type, un établissement et un titulaire. L’établissement et le titulaire sont affichés sur sa carte.
-- La section **Répartition** de la page **Comptes** montre une pyramide avec le risque de chaque classe d’actifs, la part actuelle et la cible, et la liste de tous les placements.
+- La section **Répartition** de la page **Comptes** montre une barre par classe d’actifs, de la plus risquée à la moins risquée, avec la part actuelle et la cible, et la liste de tous les placements.
 - Un montant à investir est réparti selon la cible.
 - Pour un PEA ou un PEA-PME, les versements, le plafond restant et la date des 5 ans sont affichés.
 - L’épargne de sécurité indique combien de mois de dépenses vos livrets couvrent.

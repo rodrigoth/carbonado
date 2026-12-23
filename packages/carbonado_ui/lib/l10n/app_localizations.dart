@@ -1622,6 +1622,12 @@ abstract class AppLocalizations {
   /// **'{percent}%'**
   String allocation_share(String percent);
 
+  /// No description provided for @allocation_targetMark.
+  ///
+  /// In en, this message translates to:
+  /// **'The vertical line on each bar is your target.'**
+  String get allocation_targetMark;
+
   /// No description provided for @allocation_setTarget.
   ///
   /// In en, this message translates to:

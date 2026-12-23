@@ -51,7 +51,7 @@ Un compte du groupe **Placements** peut contenir plusieurs placements, par exemp
 1. **Décrivez le compte.** Choisissez son type (PEA, PEA-PME, CTO, assurance-vie, livret, SCPI ou autre), l'établissement et le titulaire.
 2. **Ajoutez les placements.** Survolez le compte et ouvrez **Composition**. Chaque placement a un nom et une classe d'actifs.
 3. **Saisissez les montants une fois par mois.** Indiquez le montant total de chaque placement. Carbonado ne cherche pas les cours. Il ajoute un ajustement pour que le solde du compte soit égal au total des placements.
-4. **Consultez la répartition.** La section **Répartition** de la page **Comptes** montre une pyramide, du plus risqué en haut au moins risqué en bas, et la liste de tous les placements.
+4. **Consultez la répartition.** La section **Répartition** de la page **Comptes** montre une barre par classe d'actifs, de la plus risquée en haut à la moins risquée en bas, et la liste de tous les placements.
 5. **Définissez une cible.** Indiquez le montant à investir pour voir comment le répartir.
 
 Chaque classe d'actifs a un niveau de risque fixe :

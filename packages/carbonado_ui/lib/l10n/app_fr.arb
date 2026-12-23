@@ -255,6 +255,7 @@
   "allocation_investColumn": "À investir",
   "allocation_accountColumn": "Compte",
   "allocation_share": "{percent} %",
+  "allocation_targetMark": "Le trait vertical sur chaque barre est votre cible.",
   "allocation_setTarget": "Définir une cible",
   "allocation_editTarget": "Modifier la cible",
   "allocation_targetHelp": "Choisissez la part de chaque classe d’actifs. Le total doit être de 100 %.",
