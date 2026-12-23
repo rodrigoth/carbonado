@@ -194,6 +194,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get history_tableBudgetSettings => 'Paramètre';
 
   @override
+  String get history_tableInvestments => 'Placement';
+
+  @override
+  String get history_tableInvestmentAmounts => 'Montant de placement';
+
+  @override
   String get appbar_dialog_logout_title => 'Confirmer la déconnexion';
 
   @override

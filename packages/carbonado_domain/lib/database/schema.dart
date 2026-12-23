@@ -12,8 +12,19 @@ class Tables {
   static const String importProfiles = 'import_profiles';
   static const String stagedTransactions = 'staged_transactions';
   static const String budgetSettings = 'budget_settings';
+  static const String investments = 'investments';
+  static const String investmentAmounts = 'investment_amounts';
 
-  static const List<String> synced = [accounts, importProfiles, categories, categoryPeriods, transactions, budgetSettings];
+  static const List<String> synced = [
+    accounts,
+    importProfiles,
+    categories,
+    categoryPeriods,
+    transactions,
+    budgetSettings,
+    investments,
+    investmentAmounts,
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -146,3 +157,35 @@ final List<String> schemaV1 = [
 // ---------------------------------------------------------------------------
 
 final List<String> schemaV2 = ['ALTER TABLE ${Tables.accounts} ADD COLUMN show_in_budget INTEGER NOT NULL DEFAULT 1'];
+
+// ---------------------------------------------------------------------------
+// Schema version 3
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV3 = [
+  'ALTER TABLE ${Tables.accounts} ADD COLUMN account_type TEXT',
+  'ALTER TABLE ${Tables.accounts} ADD COLUMN opening_date INTEGER',
+  'ALTER TABLE ${Tables.accounts} ADD COLUMN prior_deposits_cents INTEGER',
+  'ALTER TABLE ${Tables.accounts} ADD COLUMN institution TEXT',
+  'ALTER TABLE ${Tables.accounts} ADD COLUMN owner TEXT',
+  '''
+  CREATE TABLE ${Tables.investments} (
+    id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    asset_class TEXT NOT NULL,
+    isin TEXT,
+    deleted INTEGER NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE ${Tables.investmentAmounts} (
+    id TEXT PRIMARY KEY,
+    investment_id TEXT NOT NULL,
+    month INTEGER NOT NULL,
+    year INTEGER NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    deleted INTEGER NOT NULL
+  )
+  ''',
+];

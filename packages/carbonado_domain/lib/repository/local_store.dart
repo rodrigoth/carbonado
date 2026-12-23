@@ -11,6 +11,8 @@ import 'package:carbonado_domain/repository/category_period_repository.dart';
 import 'package:carbonado_domain/repository/category_repository.dart';
 import 'package:carbonado_domain/repository/history_repository.dart';
 import 'package:carbonado_domain/repository/import_profile_repository.dart';
+import 'package:carbonado_domain/repository/investment_amount_repository.dart';
+import 'package:carbonado_domain/repository/investment_repository.dart';
 import 'package:carbonado_domain/repository/staged_transaction_repository.dart';
 import 'package:carbonado_domain/repository/transaction_repository.dart';
 import 'package:carbonado_domain/sync/sync_clock.dart';
@@ -34,6 +36,8 @@ class LocalStore {
   final ImportProfileRepository importProfiles;
   final StagedTransactionRepository stagedTransactions;
   final BudgetSettingRepository budgetSettings;
+  final InvestmentRepository investments;
+  final InvestmentAmountRepository investmentAmounts;
 
   LocalStore._(this.database, this.blocks, this._blockWriter)
     : history = HistoryRepository(database: database),
@@ -43,7 +47,9 @@ class LocalStore {
       transactions = TransactionRepository(database: database, blockWriter: _blockWriter),
       importProfiles = ImportProfileRepository(database: database, blockWriter: _blockWriter),
       stagedTransactions = StagedTransactionRepository(database: database),
-      budgetSettings = BudgetSettingRepository(database: database, blockWriter: _blockWriter) {
+      budgetSettings = BudgetSettingRepository(database: database, blockWriter: _blockWriter),
+      investments = InvestmentRepository(database: database, blockWriter: _blockWriter),
+      investmentAmounts = InvestmentAmountRepository(database: database, blockWriter: _blockWriter) {
     categories.ensureSystemEnvelope();
   }
 

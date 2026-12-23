@@ -5,8 +5,13 @@ import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
+import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/entities/investment_amount.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
 // ---------------------------------------------------------------------------
@@ -37,6 +42,39 @@ void main() {
   });
 
   tearDown(() => store.close());
+
+  test('history names holdings and their monthly amounts', () {
+    store.investments.save(
+      Investment(id: 'inv_1', accountId: savings, name: 'ETF DCAM', assetClass: AssetClass.realEstate),
+    );
+    store.investmentAmounts.save(
+      const InvestmentAmount(id: 'inv_1:2026-11', investmentId: 'inv_1', month: 11, year: 2026, amountCents: 601012),
+    );
+
+    final added = history.list(table: Tables.investments).data!.single;
+    final amount = history.list(table: Tables.investmentAmounts).data!.single;
+
+    expect(amount.item, HistoryStrings.investmentAmount('ETF DCAM', '2026-11'));
+    expect(added.item, HistoryStrings.investment('ETF DCAM'));
+    expect(added.text, contains(HistoryStrings.assetClasses['realEstate']));
+  });
+
+  test('history shows the account type and the opening date as readable text', () {
+    store.accounts.save(
+      store.accounts
+          .getById(savings)!
+          .copyWith(
+            accountType: AccountType.peaPme,
+            openingDate: DateTime.utc(2022, 3, 15).millisecondsSinceEpoch,
+          ),
+    );
+
+    final line = history.list(table: Tables.accounts).data!.first;
+
+    expect(line.text, contains(HistoryStrings.accountTypes['peaPme']));
+    expect(line.text, contains('2022-03-15'));
+    expect(line.text, isNot(contains('peaPme')));
+  });
 
   test('previous month crosses the year', () {
     expect(const BudgetMonth(year: 2026, month: 11).previous(), const BudgetMonth(year: 2026, month: 10));

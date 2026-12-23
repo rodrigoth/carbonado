@@ -3,6 +3,8 @@ import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/row_ref.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/entities/investment_amount.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/sync/block.dart';
 
@@ -66,6 +68,52 @@ void main() {
       expect(received, contains(const RowRef(table: Tables.accounts, rowId: 'acc_1')));
       expect(laptop.accounts.getById('acc_1')!.name, 'Checking');
       expect(laptop.accounts.getById('acc_1')!.initialBalanceCents, 100000);
+    });
+
+    test('holdings and their monthly amounts arrive with the same values', () {
+      const holding = Investment(
+        id: 'inv_1',
+        accountId: 'acc_1',
+        name: 'ETF DCAM',
+        assetClass: AssetClass.equities,
+        isin: 'FR001400U5Q4',
+      );
+      const amount = InvestmentAmount(id: 'inv_1:2026-11', investmentId: 'inv_1', month: 11, year: 2026, amountCents: 601012);
+      pc.investments.save(holding);
+      pc.investmentAmounts.save(amount);
+
+      send(pc, laptop);
+
+      expect(laptop.investments.getById('inv_1')!.toJson(), holding.toJson());
+      expect(laptop.investmentAmounts.getById('inv_1:2026-11')!.toJson(), amount.toJson());
+      expect(rowsOf(laptop), rowsOf(pc));
+    });
+
+    test('an account from a version without the investment fields arrives and survives a rebuild', () {
+      const newColumns = {'account_type', 'opening_date', 'prior_deposits_cents', 'institution', 'owner'};
+      final block = foreignBlock(
+        deviceId: 'old_device',
+        index: 1,
+        ts: 1,
+        changes: [
+          for (final change in accountInsert('PEA'))
+            if (!newColumns.contains(change.column)) change,
+        ],
+      );
+
+      laptop.blocks.receive([block]);
+
+      final account = laptop.accounts.getById(checking.id)!;
+      expect(account.name, 'PEA');
+      expect(account.initialBalanceCents, checking.initialBalanceCents);
+      for (final column in newColumns) {
+        expect(account.toJson()[column], isNull);
+      }
+
+      final rows = rowsOf(laptop);
+      expect(laptop.blocks.rebuildDifferences(), isEmpty);
+      laptop.blocks.rebuild();
+      expect(rowsOf(laptop), rows);
     });
 
     test('receiving writes no block of this device', () {

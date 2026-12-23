@@ -53,6 +53,8 @@
   "changePassword_current": "Mot de passe actuel",
   "changePassword_done": "Mot de passe modifié.",
   "history_tableBudgetSettings": "Paramètre",
+  "history_tableInvestments": "Placement",
+  "history_tableInvestmentAmounts": "Montant de placement",
   "appbar_dialog_logout_title": "Confirmer la déconnexion",
   "appbar_dialog_logout_message": "Voulez-vous vraiment vous déconnecter ?",
   "appbar_dialog_logout": "Se déconnecter",

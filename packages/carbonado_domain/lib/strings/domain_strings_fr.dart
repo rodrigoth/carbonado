@@ -186,6 +186,12 @@ class DomainStringsFr implements DomainStrings {
   String historySetting(String name) => 'paramètre « $name »';
 
   @override
+  String historyInvestment(String name) => 'placement « $name »';
+
+  @override
+  String historyInvestmentAmount(String name, String month) => 'montant de « $name » pour $month';
+
+  @override
   String historyUnknownSource(String value, List<String> validValues) =>
       'La source « $value » ne fait pas partie de ${validValues.join(', ')}.';
 
@@ -510,6 +516,14 @@ class DomainStringsFr implements DomainStrings {
     'date_occurred': 'date',
     'is_reconciled': 'rapproché',
     'value': 'valeur',
+    'account_type': 'type de compte',
+    'opening_date': 'date d’ouverture',
+    'prior_deposits_cents': 'versements antérieurs',
+    'institution': 'établissement',
+    'owner': 'titulaire',
+    'investment_id': 'placement',
+    'asset_class': 'classe d’actifs',
+    'isin': 'ISIN',
   };
 
   @override
@@ -522,4 +536,25 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   Map<String, String> get historySettingNames => const {'currency': 'devise'};
+
+  @override
+  Map<String, String> get historyAssetClasses => const {
+    'crypto': 'crypto',
+    'equities': 'actions',
+    'realEstate': 'immobilier',
+    'bonds': 'obligations',
+    'fondsEuros': 'fonds euros',
+    'cash': 'liquidités',
+  };
+
+  @override
+  Map<String, String> get historyAccountTypes => const {
+    'pea': 'PEA',
+    'peaPme': 'PEA-PME',
+    'cto': 'CTO',
+    'assuranceVie': 'assurance-vie',
+    'livret': 'livret',
+    'scpi': 'SCPI',
+    'other': 'autre',
+  };
 }

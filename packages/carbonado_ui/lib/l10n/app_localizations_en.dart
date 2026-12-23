@@ -194,6 +194,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get history_tableBudgetSettings => 'Setting';
 
   @override
+  String get history_tableInvestments => 'Holding';
+
+  @override
+  String get history_tableInvestmentAmounts => 'Holding amount';
+
+  @override
   String get appbar_dialog_logout_title => 'Confirm Logout';
 
   @override

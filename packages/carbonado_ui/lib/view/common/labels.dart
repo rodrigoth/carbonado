@@ -36,6 +36,8 @@ String historyTableLabel(AppLocalizations loc, String table) => switch (table) {
   Tables.importProfiles => loc.history_tableImportProfiles,
   Tables.categoryPeriods => loc.history_tablePlans,
   Tables.budgetSettings => loc.history_tableBudgetSettings,
+  Tables.investments => loc.history_tableInvestments,
+  Tables.investmentAmounts => loc.history_tableInvestmentAmounts,
   _ => loc.history_tableTransactions,
 };
 

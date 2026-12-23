@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 import 'package:carbonado_domain/database/app_database.dart';
 import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/entities/account.dart';
 
 import 'test_key.dart';
 
@@ -86,7 +87,7 @@ void main() {
 
   test('a version 1 database is upgraded and its accounts are shown in the budget', () {
     const schemaVersion1 = 1;
-    AppDatabase.open(key: testKey, path: path)
+    _openAsVersion2(path)
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN show_in_budget')
       ..db.execute(
         'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
@@ -101,4 +102,37 @@ void main() {
     expect(database.db.userVersion, AppDatabase.schemaVersion);
     expect(database.db.select('SELECT show_in_budget FROM ${Tables.accounts}').single['show_in_budget'], 1);
   });
+
+  test('a version 2 database is upgraded and keeps its accounts', () {
+    _openAsVersion2(path)
+      ..db.execute(
+        'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
+        "color_value, on_budget, show_in_budget) VALUES ('acc_1', 'PEA', '', 506532, 0, 0, 0, 0, 0, 1)",
+      )
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    final account = Account.fromJson(database.db.select('SELECT * FROM ${Tables.accounts}').single);
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(account.name, 'PEA');
+    expect(account.initialBalanceCents, 506532);
+    expect(account.accountType, isNull);
+    expect(database.db.select('SELECT * FROM ${Tables.investments}'), isEmpty);
+    expect(database.db.select('SELECT * FROM ${Tables.investmentAmounts}'), isEmpty);
+  });
+}
+
+AppDatabase _openAsVersion2(String path) {
+  const schemaVersion2 = 2;
+  final database = AppDatabase.open(key: testKey, path: path);
+  for (final column in ['account_type', 'opening_date', 'prior_deposits_cents', 'institution', 'owner']) {
+    database.db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN $column');
+  }
+  for (final table in [Tables.investments, Tables.investmentAmounts]) {
+    database.db.execute('DROP TABLE $table');
+  }
+  database.db.userVersion = schemaVersion2;
+  return database;
 }

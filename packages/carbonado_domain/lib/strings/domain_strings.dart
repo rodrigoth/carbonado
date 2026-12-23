@@ -54,6 +54,8 @@ abstract class DomainStrings {
   String historyPlan(String category, String month);
   String historyImportProfile(String account);
   String historySetting(String name);
+  String historyInvestment(String name);
+  String historyInvestmentAmount(String name, String month);
   String historyUnknownSource(String value, List<String> validValues);
   String historyUnknownTable(String value, List<String> validValues);
   String historyLimitInvalid(int min);
@@ -135,4 +137,6 @@ abstract class DomainStrings {
   Map<String, String> get historyFieldLabels;
   Map<String, String> get historyCategoryTypes;
   Map<String, String> get historySettingNames;
+  Map<String, String> get historyAssetClasses;
+  Map<String, String> get historyAccountTypes;
 }

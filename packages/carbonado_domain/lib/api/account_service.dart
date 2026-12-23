@@ -191,6 +191,11 @@ class AccountService {
       startDate: account.startDate,
       closingDay: closingDay,
       reconciledThrough: account.reconciledThrough,
+      accountType: account.accountType,
+      openingDate: account.openingDate,
+      priorDepositsCents: account.priorDepositsCents,
+      institution: account.institution,
+      owner: account.owner,
       deleted: account.deleted,
     );
     return runWrite(_log, 'Account closing day $id', () => _store.accounts.save(updated));

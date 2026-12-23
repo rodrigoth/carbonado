@@ -2,6 +2,8 @@
 // Account entity
 // ---------------------------------------------------------------------------
 
+enum AccountType { pea, peaPme, cto, assuranceVie, livret, scpi, other }
+
 class Account {
   static const int defaultIconCode = 0;
   static const int defaultColorValue = 0xFF1E88E5;
@@ -19,6 +21,11 @@ class Account {
   final int startDate;
   final int? closingDay;
   final int? reconciledThrough;
+  final AccountType? accountType;
+  final int? openingDate;
+  final int? priorDepositsCents;
+  final String? institution;
+  final String? owner;
   final bool deleted;
 
   const Account({
@@ -33,6 +40,11 @@ class Account {
     required this.startDate,
     this.closingDay,
     this.reconciledThrough,
+    this.accountType,
+    this.openingDate,
+    this.priorDepositsCents,
+    this.institution,
+    this.owner,
     this.deleted = false,
   });
 
@@ -54,6 +66,11 @@ class Account {
     'start_date': startDate,
     'closing_day': closingDay,
     'reconciled_through': reconciledThrough,
+    'account_type': accountType?.name,
+    'opening_date': openingDate,
+    'prior_deposits_cents': priorDepositsCents,
+    'institution': institution,
+    'owner': owner,
     'deleted': deleted ? 1 : 0,
   };
 
@@ -69,6 +86,11 @@ class Account {
     startDate: (json['start_date'] as num).toInt(),
     closingDay: (json['closing_day'] as num?)?.toInt(),
     reconciledThrough: (json['reconciled_through'] as num?)?.toInt(),
+    accountType: AccountType.values.asNameMap()[json['account_type']],
+    openingDate: (json['opening_date'] as num?)?.toInt(),
+    priorDepositsCents: (json['prior_deposits_cents'] as num?)?.toInt(),
+    institution: json['institution'] as String?,
+    owner: json['owner'] as String?,
     deleted: ((json['deleted'] as num?)?.toInt() ?? 0) == 1,
   );
 
@@ -84,6 +106,11 @@ class Account {
     int? startDate,
     int? closingDay,
     int? reconciledThrough,
+    AccountType? accountType,
+    int? openingDate,
+    int? priorDepositsCents,
+    String? institution,
+    String? owner,
     bool? deleted,
   }) => Account(
     id: id ?? this.id,
@@ -97,6 +124,11 @@ class Account {
     startDate: startDate ?? this.startDate,
     closingDay: closingDay ?? this.closingDay,
     reconciledThrough: reconciledThrough ?? this.reconciledThrough,
+    accountType: accountType ?? this.accountType,
+    openingDate: openingDate ?? this.openingDate,
+    priorDepositsCents: priorDepositsCents ?? this.priorDepositsCents,
+    institution: institution ?? this.institution,
+    owner: owner ?? this.owner,
     deleted: deleted ?? this.deleted,
   );
 }

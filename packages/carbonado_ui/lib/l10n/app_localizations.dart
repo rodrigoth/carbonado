@@ -410,6 +410,18 @@ abstract class AppLocalizations {
   /// **'Setting'**
   String get history_tableBudgetSettings;
 
+  /// No description provided for @history_tableInvestments.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get history_tableInvestments;
+
+  /// No description provided for @history_tableInvestmentAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding amount'**
+  String get history_tableInvestmentAmounts;
+
   /// Logout confirmation dialog title
   ///
   /// In en, this message translates to:

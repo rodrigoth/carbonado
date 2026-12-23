@@ -66,6 +66,8 @@
   "changePassword_current": "Current password",
   "changePassword_done": "Password changed.",
   "history_tableBudgetSettings": "Setting",
+  "history_tableInvestments": "Holding",
+  "history_tableInvestmentAmounts": "Holding amount",
   "appbar_dialog_logout_title": "Confirm Logout",
   "@appbar_dialog_logout_title": {
     "description": "Logout confirmation dialog title"

@@ -5,6 +5,7 @@ import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/entities/category_period.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -63,6 +64,30 @@ void main() {
       expect(accounts.update(id, name: 'PEA Bourse').data!.showInBudget, isFalse);
       expect(accounts.setClosingDay(id, 15).data!.showInBudget, isFalse);
       expect(store.accounts.getById(id)!.showInBudget, isFalse);
+    });
+
+    test('a closing day change keeps the investment fields', () {
+      final account = accounts.create(name: 'PEA', startDate: '2026-10-01', onBudget: false).data!;
+      final openingDate = DateTime.utc(2022, 3, 15).millisecondsSinceEpoch;
+      store.accounts.save(
+        account.copyWith(
+          accountType: AccountType.pea,
+          openingDate: openingDate,
+          priorDepositsCents: 4230000,
+          institution: 'Fortuneo',
+          owner: 'Alex',
+        ),
+      );
+
+      accounts.setClosingDay(account.id, 15);
+
+      final saved = store.accounts.getById(account.id)!;
+      expect(saved.closingDay, 15);
+      expect(saved.accountType, AccountType.pea);
+      expect(saved.openingDate, openingDate);
+      expect(saved.priorDepositsCents, 4230000);
+      expect(saved.institution, 'Fortuneo');
+      expect(saved.owner, 'Alex');
     });
 
     test('refuses to delete an account with transactions', () {

@@ -136,6 +136,9 @@ class HistoryStrings {
   static String plan(String category, String month) => DomainStrings.current.historyPlan(category, month);
   static String importProfile(String account) => DomainStrings.current.historyImportProfile(account);
   static String setting(String name) => DomainStrings.current.historySetting(name);
+  static String investment(String name) => DomainStrings.current.historyInvestment(name);
+  static String investmentAmount(String name, String month) =>
+      DomainStrings.current.historyInvestmentAmount(name, month);
   static String unknownSource(String value, List<String> validValues) =>
       DomainStrings.current.historyUnknownSource(value, validValues);
   static String unknownTable(String value, List<String> validValues) =>
@@ -146,6 +149,8 @@ class HistoryStrings {
   static Map<String, String> get fieldLabels => DomainStrings.current.historyFieldLabels;
   static Map<String, String> get categoryTypes => DomainStrings.current.historyCategoryTypes;
   static Map<String, String> get settingNames => DomainStrings.current.historySettingNames;
+  static Map<String, String> get assetClasses => DomainStrings.current.historyAssetClasses;
+  static Map<String, String> get accountTypes => DomainStrings.current.historyAccountTypes;
 }
 
 // ---------------------------------------------------------------------------

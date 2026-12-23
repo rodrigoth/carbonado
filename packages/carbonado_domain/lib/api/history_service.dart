@@ -19,8 +19,8 @@ class HistoryService {
   static const int defaultLimit = 50;
   static const int limitMin = 1;
   static const String _centsSuffix = '_cents';
-  static const Set<String> _dateColumns = {'date_occurred', 'start_date', 'reconciled_through'};
-  static const Set<String> _idColumns = {_accountColumn, _transferAccountColumn, _categoryColumn};
+  static const Set<String> _dateColumns = {'date_occurred', 'start_date', 'reconciled_through', 'opening_date'};
+  static const Set<String> _idColumns = {_accountColumn, _transferAccountColumn, _categoryColumn, _investmentColumn};
   static const Set<String> _flagColumns = {
     'on_budget',
     'show_in_budget',
@@ -45,6 +45,9 @@ class HistoryService {
   static const String _accountColumn = 'account_id';
   static const String _transferAccountColumn = 'transfer_account_id';
   static const String _categoryColumn = 'category_id';
+  static const String _investmentColumn = 'investment_id';
+  static const String _assetClassColumn = 'asset_class';
+  static const String _accountTypeColumn = 'account_type';
   static const String _deletedColumn = 'deleted';
   static const String _categoryTypeColumn = 'type';
   static const String _flagTrue = '1';
@@ -120,6 +123,12 @@ class HistoryService {
     if (column == _categoryTypeColumn) {
       final type = CategoryType.values[int.parse(value)].name;
       return HistoryStrings.categoryTypes[type] ?? type;
+    }
+    if (column == _assetClassColumn) {
+      return HistoryStrings.assetClasses[value] ?? value;
+    }
+    if (column == _accountTypeColumn) {
+      return HistoryStrings.accountTypes[value] ?? value;
     }
     if (column.endsWith(_centsSuffix)) {
       return Money.formatCurrency(int.parse(value));
@@ -204,6 +213,7 @@ class HistoryService {
         : switch (column) {
             _categoryColumn => _store.categories.getById(value)?.name,
             _accountColumn || _transferAccountColumn => _store.accounts.getById(value)?.name,
+            _investmentColumn => _store.investments.getById(value)?.name,
             _ => null,
           };
     return name ?? displayValue(column, value);
@@ -215,6 +225,8 @@ class HistoryService {
     Tables.importProfiles => _named(_store.accounts.getById(rowId)?.name, HistoryStrings.importProfile),
     Tables.categoryPeriods => _planName(rowId),
     Tables.budgetSettings => HistoryStrings.setting(HistoryStrings.settingNames[rowId] ?? rowId),
+    Tables.investments => _named(_store.investments.getById(rowId)?.name, HistoryStrings.investment),
+    Tables.investmentAmounts => _investmentAmountName(rowId),
     _ => _transactionName(rowId),
   };
 
@@ -227,9 +239,19 @@ class HistoryService {
         _store.categories.getById(period.categoryId)?.name ??
         _store.accounts.getById(period.categoryId)?.name ??
         HistoryStrings.unknownItem;
-    final month = '${period.year}$_monthSeparator${period.month.toString().padLeft(_timeWidth, '0')}';
-    return HistoryStrings.plan(line, month);
+    return HistoryStrings.plan(line, _monthName(period.year, period.month));
   }
+
+  String _investmentAmountName(String rowId) {
+    final amount = _store.investmentAmounts.getById(rowId);
+    if (amount == null) {
+      return HistoryStrings.unknownItem;
+    }
+    final investment = _store.investments.getById(amount.investmentId)?.name ?? HistoryStrings.unknownItem;
+    return HistoryStrings.investmentAmount(investment, _monthName(amount.year, amount.month));
+  }
+
+  static String _monthName(int year, int month) => '$year$_monthSeparator${month.toString().padLeft(_timeWidth, '0')}';
 
   String _transactionName(String rowId) {
     final transaction = _store.transactions.getById(rowId);
