@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
@@ -20,8 +21,9 @@ import 'package:carbonado_platform/logger/log_service.dart';
 class ReconciliationService {
   final LocalStore _store;
   final LogService _log;
+  final InvestmentAdjustments _adjustments;
 
-  ReconciliationService(this._store, this._log);
+  ReconciliationService(this._store, this._log) : _adjustments = InvestmentAdjustments(_store);
 
   OpResult<ReconciliationResult> reconcile({
     required String accountId,
@@ -70,19 +72,21 @@ class ReconciliationService {
       _log,
       'Reconcile ${account.id}',
       () => _store.database.transaction(() {
+        final shownCount = _adjustments.lockThrough(account, dateMs);
         for (final transaction in unlocked) {
           _store.transactions.save(transaction.copyWith(isReconciled: true));
         }
         if (differenceCents != 0) {
           _store.transactions.save(_adjustment(account, differenceCents, dateMs));
         }
+        _adjustments.recalculate(account);
         final through = max(account.reconciledThrough ?? dateMs, dateMs);
         _store.accounts.save(account.copyWith(reconciledThrough: through));
         return ReconciliationResult(
           statementBalanceCents: statementBalanceCents,
           accountBalanceCents: balanceCents,
           isReconciled: true,
-          lockedCount: unlocked.length,
+          lockedCount: unlocked.length + shownCount,
         );
       }),
     );
@@ -107,7 +111,9 @@ class ReconciliationService {
         if (pair != null) {
           _store.transactions.save(pair.copyWith(isReconciled: false));
         }
-        return _store.transactions.save(transaction.copyWith(isReconciled: false));
+        _store.transactions.save(transaction.copyWith(isReconciled: false));
+        _adjustments.recalculateAccounts({transaction.accountId, ?pair?.accountId});
+        return _store.transactions.getById(transactionId)!;
       }),
     );
   }

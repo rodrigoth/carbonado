@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
@@ -16,8 +17,9 @@ import 'package:carbonado_platform/logger/log_service.dart';
 class TransactionService {
   final LocalStore _store;
   final LogService _log;
+  final InvestmentAdjustments _adjustments;
 
-  TransactionService(this._store, this._log);
+  TransactionService(this._store, this._log) : _adjustments = InvestmentAdjustments(_store);
 
   List<Transaction> list() => _store.transactions.query('deleted = 0 ORDER BY date_occurred', const []);
 
@@ -77,7 +79,11 @@ class TransactionService {
     return runWrite(
       _log,
       'Transaction create ${transaction.id}',
-      () => _store.transactions.save(transaction),
+      () => _store.database.transaction(() {
+        final saved = _store.transactions.save(transaction);
+        _adjustments.recalculate(account);
+        return saved;
+      }),
     ).withWarning(_backdatedWarning([account], dateMs));
   }
 
@@ -148,12 +154,14 @@ class TransactionService {
     return runWrite(
       _log,
       'Transfer create $fromId -> $toId',
-      () => _store.database.transaction(
-        () => [
+      () => _store.database.transaction(() {
+        final saved = [
           _store.transactions.save(side(from, to, fromId, toId, -amountCents, fromImportFingerprint)),
           _store.transactions.save(side(to, from, toId, fromId, amountCents, toImportFingerprint)),
-        ],
-      ),
+        ];
+        _adjustments.recalculateAccounts({from.id, to.id});
+        return saved;
+      }),
     ).withWarning(_backdatedWarning([from, to], dateMs));
   }
 
@@ -171,7 +179,7 @@ class TransactionService {
       return _transactionNotFound(id);
     }
     final pair = _pairOf(transaction);
-    if (amountCents == 0) {
+    if (amountCents == 0 && transaction.amountCents != 0) {
       return _invalid(TransactionStrings.amountZero, 'Transaction update $id rejected: zero amount');
     }
     final dateMs = date == null ? null : DayDate.parseToMs(date);
@@ -185,6 +193,9 @@ class TransactionService {
 
     final changesAmount = amountCents != null && amountCents != transaction.amountCents;
     final changesDate = dateMs != null && dateMs != transaction.dateOccurred;
+    if ((changesAmount || changesDate) && _adjustments.isAdjustment(transaction)) {
+      return _calculated(id);
+    }
     if ((changesAmount || changesDate) && isLocked(transaction)) {
       return _locked(id);
     }
@@ -223,7 +234,9 @@ class TransactionService {
         if (pair != null) {
           _store.transactions.save(edit(pair, pairAccount!, amountCents == null ? null : -amountCents, null));
         }
-        return _store.transactions.save(edit(transaction, account, amountCents, dateMs));
+        final saved = _store.transactions.save(edit(transaction, account, amountCents, dateMs));
+        _adjustments.recalculateAccounts({account.id, ?pairAccount?.id});
+        return saved;
       }),
     ).withWarning(changesDate ? _backdatedWarning([account], dateMs) : null);
   }
@@ -232,6 +245,9 @@ class TransactionService {
     final transaction = _activeTransaction(id);
     if (transaction == null) {
       return _transactionNotFound(id);
+    }
+    if (_adjustments.isAdjustment(transaction)) {
+      return _calculated(id);
     }
     if (isLocked(transaction)) {
       return _locked(id);
@@ -245,6 +261,7 @@ class TransactionService {
         if (pair != null) {
           _store.transactions.softDelete(pair.id);
         }
+        _adjustments.recalculateAccounts({transaction.accountId, ?pair?.accountId});
       }),
     );
   }
@@ -326,6 +343,13 @@ class TransactionService {
     code: OpErrorCode.notFound,
     message: TransactionStrings.notFound,
     detail: 'Transaction $id not found or deleted',
+  );
+
+  OpResult<T> _calculated<T>(String id) => failWithLog(
+    _log,
+    code: OpErrorCode.notAllowed,
+    message: InvestmentStrings.adjustmentCalculated,
+    detail: 'Transaction $id rejected: adjustment of the holdings',
   );
 
   OpResult<T> _locked<T>(String id) => failWithLog(

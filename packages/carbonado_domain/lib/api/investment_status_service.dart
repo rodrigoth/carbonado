@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/investment_service.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/investment/locked_month.dart';
 import 'package:carbonado_domain/dto/investment/monthly_reminder.dart';
 import 'package:carbonado_domain/dto/investment/safety_cushion.dart';
 import 'package:carbonado_domain/entities/account.dart';
@@ -55,6 +57,8 @@ class InvestmentStatusService {
     }
     return MonthlyReminder(month: month, updatedCount: updatedCount, accountCount: accountCount);
   }
+
+  List<LockedMonth> lockedMonths() => InvestmentAdjustments(_store).lockedMonths();
 
   // ---------------------------------------------------------------------------
   // Helpers

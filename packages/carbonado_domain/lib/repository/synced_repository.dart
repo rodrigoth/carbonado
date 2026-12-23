@@ -41,6 +41,16 @@ class SyncedRepository<T> {
     return database.transaction(() => _write(values[idColumn] as String, values));
   }
 
+  T saveWhole(T entity) {
+    final values = toJson(entity);
+    final id = values[idColumn] as String;
+    return database.transaction(() {
+      final saved = _write(id, values);
+      blockWriter.record(table: table, rowId: id, fields: Map.of(values)..remove(idColumn));
+      return saved;
+    });
+  }
+
   bool softDelete(String id) => database.transaction(() {
     if (_selectRow(id) == null) {
       return false;

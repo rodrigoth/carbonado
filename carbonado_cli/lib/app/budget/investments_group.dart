@@ -346,6 +346,16 @@ CommandGroup buildInvestmentsGroup({
                   reminder.accountCount,
                 ),
               ),
+              for (final locked in status.lockedMonths())
+                CommandField(
+                  label: CliStrings.lockedMonthLabel,
+                  value: InvestmentStrings.lockedMonth(
+                    locked.accountName,
+                    '${locked.month}',
+                    Money.formatCurrency(locked.balanceCents),
+                    Money.formatCurrency(locked.holdingsCents),
+                  ),
+                ),
             ]),
           );
         },

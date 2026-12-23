@@ -2,20 +2,27 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/investment_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/reconciliation_service.dart';
+import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/dto/investment/investment_amount_input.dart';
 import 'package:carbonado_domain/dto/sync_progress.dart';
 import 'package:carbonado_domain/dto/sync_report.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/sync/block.dart';
 import 'package:carbonado_domain/sync/block_pack.dart';
 import 'package:carbonado_domain/sync/sync_cancel.dart';
 import 'package:carbonado_domain/sync/sync_service.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
 import '../database/test_key.dart';
@@ -166,6 +173,160 @@ void main() {
     expect(rowsOf(devices[1].store), rowsOf(devices[0].store));
     expect(rowsOf(devices[2].store), rowsOf(devices[0].store));
     expect(devices[0].store.accounts.getAll(), hasLength(3));
+  });
+
+  group('holdings', () {
+    const month = '2026-10';
+    late Device pc;
+    late Device laptop;
+
+    InvestmentService investments(Device device) => InvestmentService(device.store, const NullLogService());
+
+    void enter(Device device, String holding, int cents) => expect(
+      investments(device)
+          .save(
+            accountId: 'pea',
+            month: month,
+            amounts: [InvestmentAmountInput(investmentId: holding, amountCents: cents)],
+          )
+          .ok,
+      isTrue,
+    );
+
+    int balance(Device device) => AccountService(
+      device.store,
+      const NullLogService(),
+    ).balanceCents(device.store.accounts.getById('pea')!);
+
+    setUp(() async {
+      pc = await device();
+      laptop = await device();
+      pc.store.accounts.save(
+        const Account(id: 'pea', name: 'PEA', onBudget: false, initialBalanceCents: 0, startDate: 1731700000000),
+      );
+      for (final id in ['world', 'europe']) {
+        pc.store.investments.save(
+          Investment(id: id, accountId: 'pea', name: id, assetClass: AssetClass.equities),
+        );
+      }
+      await pc.run();
+      await laptop.run();
+    });
+
+    test('different holdings entered on two devices give the total on both', () async {
+      enter(pc, 'world', 600000);
+      enter(laptop, 'europe', 200000);
+
+      await pc.run();
+      await laptop.run();
+      await pc.run();
+
+      expect([balance(pc), balance(laptop)], [800000, 800000]);
+      expect(rowsOf(laptop.store), rowsOf(pc.store));
+      for (final device in [laptop, pc]) {
+        final again = await device.run();
+        expect([again.data!.receivedChanges, again.data!.sentChanges], [0, 0]);
+      }
+    });
+
+    test('a transfer and an amount entered on two devices give the total on both', () async {
+      pc.store.accounts.save(checking);
+      await pc.run();
+      await laptop.run();
+      enter(pc, 'world', 600000);
+      TransactionService(laptop.store, const NullLogService()).createTransfer(
+        fromAccountId: checking.id,
+        toAccountId: 'pea',
+        amountCents: 50000,
+        date: '2026-10-05',
+      );
+
+      await pc.run();
+      await laptop.run();
+      await pc.run();
+
+      expect([balance(pc), balance(laptop)], [600000, 600000]);
+    });
+
+    test('a reconciled month keeps the date and the visibility of its adjustment', () async {
+      enter(pc, 'world', 600000);
+      await pc.run();
+      await laptop.run();
+      final before = pc.store.transactions.getAll().single;
+      ReconciliationService(pc.store, const NullLogService()).reconcile(
+        accountId: 'pea',
+        statementBalanceCents: 600000,
+        statementDate: '2026-10-31',
+      );
+      laptop.store.transactions.save(
+        before.copyWith(
+          amountCents: 0,
+          dateOccurred: before.dateOccurred - Duration.millisecondsPerDay,
+          deleted: true,
+        ),
+      );
+
+      await laptop.run();
+      await pc.run();
+      await laptop.run();
+
+      for (final device in [pc, laptop]) {
+        final after = device.store.transactions.getById(before.id)!;
+        expect([after.amountCents, after.dateOccurred, after.deleted], [600000, before.dateOccurred, false]);
+      }
+    });
+
+    test('devices that cannot read all the changes stop sending', () async {
+      final phone = await device();
+      await phone.run();
+      phone.store.accounts.save(checking);
+      await phone.run();
+      server.files[SyncService.blockPath(phone.id, 1)] = [1, 2, 3];
+      enter(pc, 'world', 600000);
+      enter(laptop, 'europe', 200000);
+      await pc.run();
+      await laptop.run();
+      await pc.run();
+
+      for (final device in [laptop, pc, laptop]) {
+        final again = await device.run();
+        expect(again.warning, '${SyncStrings.damaged}\n${InvestmentStrings.balancesOutdated}');
+        expect(again.data!.sentChanges, 0);
+      }
+    });
+
+    for (final pcFirst in [true, false]) {
+      test('a reconciled month keeps its balance and gives a warning (locked device first: $pcFirst)', () async {
+        enter(pc, 'world', 600000);
+        await pc.run();
+        await laptop.run();
+        ReconciliationService(pc.store, const NullLogService()).reconcile(
+          accountId: 'pea',
+          statementBalanceCents: 600000,
+          statementDate: '2026-10-31',
+        );
+        enter(laptop, 'world', 650000);
+
+        final order = pcFirst ? [pc, laptop] : [laptop, pc];
+        for (final device in [...order, ...order]) {
+          await device.run();
+        }
+
+        final expected = InvestmentStrings.lockedMonth(
+          'PEA',
+          month,
+          Money.formatCurrency(600000),
+          Money.formatCurrency(650000),
+        );
+        expect([balance(pc), balance(laptop)], [600000, 600000]);
+        expect(rowsOf(laptop.store), rowsOf(pc.store));
+        for (final device in order) {
+          final again = await device.run();
+          expect(again.data!.sentChanges, 0);
+          expect(again.warning, expected);
+        }
+      });
+    }
   });
 
   group('cancel', () {

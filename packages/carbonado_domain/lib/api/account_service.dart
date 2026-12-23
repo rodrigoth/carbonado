@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
@@ -20,8 +21,9 @@ class AccountService {
 
   final LocalStore _store;
   final LogService _log;
+  final InvestmentAdjustments _adjustments;
 
-  AccountService(this._store, this._log);
+  AccountService(this._store, this._log) : _adjustments = InvestmentAdjustments(_store);
 
   static List<String> get types => [for (final type in AccountType.values) type.name];
 
@@ -177,19 +179,23 @@ class AccountService {
     return runWrite(
       _log,
       'Account update $id',
-      () => _store.accounts.save(
-        account.copyWith(
-          name: trimmed,
-          initialBalanceCents: initialBalanceCents,
-          iconCode: iconCode,
-          colorValue: colorValue,
-          note: trimmedNote,
-          showInBudget: showInBudget,
-          accountType: _typeOf(accountType),
-          institution: institution?.trim(),
-          owner: owner?.trim(),
-        ),
-      ),
+      () => _store.database.transaction(() {
+        final saved = _store.accounts.save(
+          account.copyWith(
+            name: trimmed,
+            initialBalanceCents: initialBalanceCents,
+            iconCode: iconCode,
+            colorValue: colorValue,
+            note: trimmedNote,
+            showInBudget: showInBudget,
+            accountType: _typeOf(accountType),
+            institution: institution?.trim(),
+            owner: owner?.trim(),
+          ),
+        );
+        _adjustments.recalculate(saved);
+        return saved;
+      }),
     );
   }
 

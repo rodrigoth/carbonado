@@ -211,6 +211,18 @@ void main() {
       );
     });
 
+    test('a balance adjustment cannot be deleted', () async {
+      await createHoldings();
+      final pea = store.accounts.getAll().firstWhere((account) => account.name == 'PEA');
+      final adjustment = store.transactions.getAll().firstWhere((row) => row.accountId == pea.id);
+
+      await expectFailure(
+        '/transactions/delete ${adjustment.id}',
+        CommandRunStatus.preconditionFailed,
+        InvestmentStrings.adjustmentCalculated,
+      );
+    });
+
     test('sell sells everything and moves the money to the cash', () async {
       await createHoldings();
 
@@ -339,6 +351,18 @@ void main() {
         '${InvestmentStrings.safetyCushion(2, 5)} ${InvestmentStrings.cushionBasis(1)}',
       );
       expect(status[CliStrings.reminderLabel], InvestmentStrings.monthlyReminder(month, 1, 1));
+      expect(status.containsKey(CliStrings.lockedMonthLabel), isFalse);
+    });
+
+    test('shows a locked month that differs from its holdings', () async {
+      await createHoldings();
+      await message('/accounts/reconcile PEA 6000 2026-10-31');
+      await message('/transactions/transfer Checking PEA 500 2026-10-15');
+
+      expect(
+        (await fields('/investments/status'))[CliStrings.lockedMonthLabel],
+        InvestmentStrings.lockedMonth('PEA', '2026-10', '6\u202F500,00\u00A0€', '6\u202F000,00\u00A0€'),
+      );
     });
   });
 }

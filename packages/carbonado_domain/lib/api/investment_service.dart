@@ -1,7 +1,4 @@
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:crypto/crypto.dart';
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
@@ -11,7 +8,6 @@ import 'package:carbonado_domain/dto/investment/investment_position.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/entities/investment_amount.dart';
-import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
@@ -29,16 +25,14 @@ class InvestmentService {
 
   final LocalStore _store;
   final LogService _log;
-  final DateTime Function() _now;
+  final InvestmentAdjustments _adjustments;
 
-  InvestmentService(this._store, this._log, {this._now = DateTime.now});
+  InvestmentService(this._store, this._log, {DateTime Function() now = DateTime.now})
+    : _adjustments = InvestmentAdjustments(_store, now: now);
 
   static List<String> get assetClasses => [for (final assetClass in AssetClass.values) assetClass.name];
 
-  int get today {
-    final now = _now();
-    return DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch;
-  }
+  int get today => _adjustments.today;
 
   BudgetMonth get currentMonth => BudgetMonth.forDate(today);
 
@@ -87,7 +81,7 @@ class InvestmentService {
     final account = _store.accounts.getById(investment.accountId)!;
     final amounts = _store.investmentAmounts.query('deleted = 0 AND investment_id = ? ORDER BY year, month', [id]);
     final from = amounts.isEmpty ? null : _monthOf(amounts.first);
-    if (from != null && _isLockedFrom(account, from)) {
+    if (from != null && _adjustments.isLockedFrom(account, from)) {
       return _locked(account, from);
     }
     return runWrite(
@@ -98,7 +92,7 @@ class InvestmentService {
           _store.investmentAmounts.softDelete(amount.id);
         }
         _store.investments.softDelete(id);
-        if (from != null) _updateAdjustments(account, from);
+        if (from != null) _adjustments.recalculate(account, releaseHidden: true);
       }),
     );
   }
@@ -168,7 +162,7 @@ class InvestmentService {
       return _invalid(InvestmentStrings.sellAmountNotPositive, 'Sell rejected: received $receivedCents');
     }
     final known = _store.investmentAmounts.byAccount(account.id);
-    final ownedCents = _amountAt(investmentId, known, budgetMonth)?.amountCents ?? 0;
+    final ownedCents = _adjustments.amountAt(investmentId, known, budgetMonth)?.amountCents ?? 0;
     if (ownedCents == 0) {
       return _invalid(InvestmentStrings.sellNothingOwned, 'Sell rejected: $investmentId is at 0 in $month');
     }
@@ -196,7 +190,7 @@ class InvestmentService {
           name: isCashNameTaken ? InvestmentStrings.cashNameOf(account.name) : InvestmentStrings.cashName,
           assetClass: AssetClass.cash,
         );
-    final cashCents = _amountAt(cash.id, known, budgetMonth)?.amountCents ?? 0;
+    final cashCents = _adjustments.amountAt(cash.id, known, budgetMonth)?.amountCents ?? 0;
     return _checkMonth(account, budgetMonth) ??
         _saveAmounts(account, budgetMonth, [
           _row(investmentId, budgetMonth, sellAll ? 0 : ownedCents - receivedCents),
@@ -216,8 +210,8 @@ class InvestmentService {
       ...rows,
     ];
     return InvestmentBalance(
-      currentBalanceCents: _balanceThrough(account, _entryDate(month)),
-      newBalanceCents: _totalAt(amounts, month),
+      currentBalanceCents: _adjustments.balanceThrough(account, _adjustments.entryDate(month)),
+      newBalanceCents: _adjustments.totalAt(amounts, month),
     );
   }
 
@@ -227,7 +221,7 @@ class InvestmentService {
     List<InvestmentAmount> rows, {
     Investment? newHolding,
   }) {
-    if (_isLockedFrom(account, month)) {
+    if (_adjustments.isLockedFrom(account, month)) {
       return _locked(account, month);
     }
     final balance = _balance(account, month, rows);
@@ -238,81 +232,19 @@ class InvestmentService {
       () => _store.database.transaction(() {
         if (newHolding != null) _store.investments.save(newHolding);
         rows.forEach(_store.investmentAmounts.save);
-        _updateAdjustments(account, month, entered: month);
+        _adjustments.recalculate(account, entered: month, releaseHidden: true);
         return balance;
       }),
     ).withWarning(
-      through != null && _entryDate(month) <= through
+      through != null && _adjustments.entryDate(month) <= through
           ? TransactionStrings.backdated(account.name, DayDate.format(through))
           : null,
     );
   }
 
-  void _updateAdjustments(Account account, BudgetMonth from, {BudgetMonth? entered}) {
-    final amounts = _store.investmentAmounts.byAccount(account.id);
-    final withAmounts = {for (final amount in amounts) _monthOf(amount)};
-    for (var month = from; month.sortKey <= currentMonth.sortKey; month = month.next()) {
-      final existing = _adjustment(account, month);
-      if (existing == null && !withAmounts.contains(month)) continue;
-      final dateMs = existing == null || month == entered ? _entryDate(month) : existing.dateOccurred;
-      final existingCents = existing == null || existing.deleted || existing.dateOccurred > dateMs
-          ? 0
-          : existing.amountCents;
-      final amountCents = withAmounts.contains(month)
-          ? _totalAt(amounts, month) - _balanceThrough(account, dateMs) + existingCents
-          : 0;
-      _store.transactions.save(
-        Transaction(
-          id: _adjustmentId(account, month),
-          accountId: account.id,
-          payee: InvestmentStrings.adjustmentPayee,
-          notes: existing?.notes ?? '',
-          amountCents: amountCents,
-          dateOccurred: dateMs,
-          budgetMonth: month.month,
-          budgetYear: month.year,
-          isSystem: true,
-          deleted: amountCents == 0,
-        ),
-      );
-    }
-  }
-
-  Transaction? _adjustment(Account account, BudgetMonth month) =>
-      _store.transactions.getById(_adjustmentId(account, month));
-
-  String _adjustmentId(Account account, BudgetMonth month) =>
-      sha256.convert(utf8.encode('${account.id}$_idSeparator$month')).toString();
-
-  bool _isLockedFrom(Account account, BudgetMonth from) {
-    for (var month = from; month.sortKey <= currentMonth.sortKey; month = month.next()) {
-      final adjustment = _adjustment(account, month);
-      if (adjustment != null && !adjustment.deleted && adjustment.isReconciled) return true;
-    }
-    return false;
-  }
-
-  int _balanceThrough(Account account, int dateMs) =>
-      account.initialBalanceCents + _store.transactions.sumThrough(account.id, dateMs);
-
-  int _totalAt(List<InvestmentAmount> amounts, BudgetMonth month) => {
-    for (final amount in amounts) amount.investmentId,
-  }.fold(0, (total, id) => total + (_amountAt(id, amounts, month)?.amountCents ?? 0));
-
-  InvestmentAmount? _amountAt(String investmentId, List<InvestmentAmount> amounts, BudgetMonth month) {
-    InvestmentAmount? latest;
-    for (final amount in amounts) {
-      if (amount.investmentId != investmentId || _monthOf(amount).sortKey > month.sortKey) continue;
-      if (latest == null || _monthOf(amount).sortKey > _monthOf(latest).sortKey) latest = amount;
-    }
-    return latest;
-  }
-
   // ---------------------------------------------------------------------------
   // Months
   // ---------------------------------------------------------------------------
-
-  int _entryDate(BudgetMonth month) => min(today, DateTime.utc(month.year, month.month + 1, 0).millisecondsSinceEpoch);
 
   BudgetMonth _monthOf(InvestmentAmount amount) => BudgetMonth(year: amount.year, month: amount.month);
 
@@ -405,7 +337,7 @@ class InvestmentService {
   );
 
   InvestmentPosition _position(Investment investment, List<InvestmentAmount> amounts, BudgetMonth month) {
-    final amount = _amountAt(investment.id, amounts, month);
+    final amount = _adjustments.amountAt(investment.id, amounts, month);
     return InvestmentPosition(
       investment: investment,
       amountCents: amount?.amountCents,

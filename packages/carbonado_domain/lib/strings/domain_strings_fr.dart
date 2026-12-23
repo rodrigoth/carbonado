@@ -174,6 +174,13 @@ class DomainStringsFr implements DomainStrings {
   String get investmentCashName => 'Liquidités';
 
   @override
+  String get investmentBalancesOutdated => 'Les soldes de vos placements ne sont peut-être pas à jour.';
+
+  @override
+  String get investmentAdjustmentCalculated =>
+      'Cette ligne est calculée à partir de vos placements. Modifiez plutôt leurs montants.';
+
+  @override
   String get investmentAdjustmentPayee => 'Ajustement des placements';
 
   @override
@@ -205,6 +212,10 @@ class DomainStringsFr implements DomainStrings {
   @override
   String investmentMonthlyReminder(String month, int updated, int total) =>
       '$month : $updated ${updated < 2 ? 'compte mis' : 'comptes mis'} à jour sur $total.';
+
+  @override
+  String investmentLockedMonth(String account, String month, String balance, String holdings) =>
+      '$account, $month est verrouillé : le solde est de $balance, mais le total des placements est de $holdings.';
 
   @override
   Map<String, String> get investmentRiskLevels => const {

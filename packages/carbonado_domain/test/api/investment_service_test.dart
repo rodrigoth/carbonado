@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
+import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/investment_service.dart';
+import 'package:carbonado_domain/api/investment_status_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
@@ -199,24 +205,210 @@ void main() {
   });
 
   group('adjustments changed by the user', () {
-    test('an adjustment moved to a later date does not count twice', () {
-      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
-      transactions.update(transactions.listByAccount(pea).single.id, date: '2026-12-05', notes: 'Checked');
+    test('only the notes of an adjustment can be changed', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      final id = transactions.listByAccount(pea).single.id;
 
-      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      for (final refused in [
+        transactions.delete(id),
+        transactions.update(id, amountCents: 1234),
+        transactions.update(id, date: '2026-12-05'),
+      ]) {
+        expect(refused.code, OpErrorCode.notAllowed);
+        expect(refused.message, InvestmentStrings.adjustmentCalculated);
+      }
 
-      expect(balanceOn('2026-11-30'), 765000);
-      expect(transactions.listByAccount(pea).single.notes, 'Checked');
+      expect(transactions.update(id, notes: 'Checked').ok, isTrue);
+      expect(balanceOn('2026-10-31'), 690000);
     });
+  });
 
-    test('a deleted adjustment comes back when an earlier month is saved', () {
+  group('recalculation', () {
+    test('a late transfer keeps the balances of the months entered', () {
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
       saveAll('2026-11', worldCents: 570000, europeCents: 195000);
-      transactions.delete(transactions.listByAccount(pea).last.id);
 
-      saveAll('2026-10', worldCents: 510000, europeCents: 190000);
+      final transfer = transactions
+          .createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-10-15')
+          .data!;
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
 
+      transactions.update(transfer.last.id, amountCents: 30000, date: '2026-11-15');
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
+
+      transactions.delete(transfer.first.id);
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
+    });
+
+    test('a transfer on the day of the adjustment is part of the amount, a later one is added', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-11-30');
       expect(balanceOn('2026-11-30'), 765000);
+
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-12-01');
+      expect(balanceOn('2026-12-01'), 785000);
+    });
+
+    test('a transfer that takes the date of an import keeps the balances', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-11-02');
+      final imports = ImportService(store, log)
+        ..saveProfile(
+          accountId: pea,
+          delimiter: ';',
+          dateColumn: 1,
+          dateFormat: 'yyyy-MM-dd',
+          amountColumn: 2,
+          payeeColumns: const [3],
+        )
+        ..stage(pea, Uint8List.fromList(utf8.encode('Date;Amount;Payee\n2026-10-31;200,00;Transfer\n')));
+
+      expect(imports.link(imports.list().single.row.id).ok, isTrue);
+
+      expect(balanceOn('2026-10-31'), 690000);
+    });
+
+    test('a new initial balance keeps the balances and the dates of the adjustments', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      final date = transactions.listByAccount(pea).single.dateOccurred;
+
+      accounts.update(pea, initialBalanceCents: 600000);
+
+      expect(balanceOn('2026-10-31'), 690000);
+      expect(transactions.listByAccount(pea).single.dateOccurred, date);
+    });
+
+    test('a reconciled month does not change and the next one is corrected', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      final reconciliation = ReconciliationService(store, log)
+        ..reconcile(accountId: pea, statementBalanceCents: 690000, statementDate: '2026-10-31');
+      final status = InvestmentStatusService(store, service);
+      final locked = transactions.listByAccount(pea).first;
+      expect(status.lockedMonths(), isEmpty);
+
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-10-15');
+
+      expect(store.transactions.getById(locked.id)!.amountCents, locked.amountCents);
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [710000, 765000]);
+      final month = status.lockedMonths().single;
+      expect('${month.accountName} ${month.month}', 'PEA 2026-10');
+      expect([month.balanceCents, month.holdingsCents], [710000, 690000]);
+
+      final unlocked = reconciliation.unlock(locked.id).data!;
+
+      expect(unlocked.amountCents, store.transactions.getById(locked.id)!.amountCents);
+
+      expect(balanceOn('2026-10-31'), 690000);
+      expect(status.lockedMonths(), isEmpty);
+    });
+
+    test('a reconciled month without an adjustment shows a line of zero that locks it', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 200000);
+      final reconciliation = ReconciliationService(store, log);
+      expect(transactions.listByAccount(pea), isEmpty);
+
+      final result = reconciliation.reconcile(
+        accountId: pea,
+        statementBalanceCents: 700000,
+        statementDate: '2026-10-31',
+      );
+
+      final line = transactions.listByAccount(pea).single;
+      expect(result.data!.lockedCount, 1);
+      expect([line.amountCents, line.isReconciled], [0, true]);
+      expect(transactions.update(line.id, amountCents: 0, notes: 'Checked').ok, isTrue);
+      expect(service.delete(europe).code, OpErrorCode.notAllowed);
+      expect(service.save(accountId: pea, month: '2026-10', amounts: [amount(world, 1)]).code, OpErrorCode.notAllowed);
+
+      accounts.update(pea, initialBalanceCents: 650000);
+      expect(balanceOn('2026-10-31'), 650000);
+      expect(InvestmentStatusService(store, service).lockedMonths().single.holdingsCents, 700000);
+
+      reconciliation.unlock(line.id);
+      expect(balanceOn('2026-10-31'), 700000);
+      expect(InvestmentStatusService(store, service).lockedMonths(), isEmpty);
+    });
+
+    test('a line of zero is not shown for a month without amounts', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 200000);
+      service
+        ..delete(world)
+        ..delete(europe);
+
+      ReconciliationService(store, log).reconcile(
+        accountId: pea,
+        statementBalanceCents: 700000,
+        statementDate: '2026-10-31',
+      );
+
+      expect(transactions.listByAccount(pea), isEmpty);
+    });
+
+    test('a visible adjustment of a month without amounts is restored after it is reconciled', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      final line = transactions.listByAccount(pea).single;
+      store.investments
+        ..softDelete(world)
+        ..softDelete(europe);
+      ReconciliationService(store, log).reconcile(
+        accountId: pea,
+        statementBalanceCents: 690000,
+        statementDate: '2026-10-31',
+      );
+      store.transactions.save(store.transactions.getById(line.id)!.copyWith(amountCents: 1));
+
+      InvestmentAdjustments(store).recalculateAll();
+
+      expect(balanceOn('2026-10-31'), 690000);
+    });
+
+    test('a locked month that is not visible is unlocked when its amounts are entered again', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      final line = transactions.listByAccount(pea).single;
+      store.transactions.save(line.copyWith(amountCents: 0, isReconciled: true, deleted: true));
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 100, date: '2026-10-05');
+      expect(balanceOn('2026-10-31'), 700100);
+
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+
+      expect(balanceOn('2026-10-31'), 690000);
+      expect(store.transactions.getById(line.id)!.isReconciled, isFalse);
+    });
+
+    test('an adjustment reconciled without a full record is left as it is', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      final line = transactions.listByAccount(pea).single;
+      store.transactions.save(line.copyWith(isReconciled: true));
+
+      InvestmentAdjustments(store).recalculateAll();
+
+      expect(balanceOn('2026-10-31'), 690000);
+    });
+
+    test('an adjustment of a reconciliation keeps the later months', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      ReconciliationService(store, log).reconcile(
+        accountId: pea,
+        statementBalanceCents: 680000,
+        statementDate: '2026-10-31',
+        adjust: true,
+      );
+
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [680000, 765000]);
+    });
+
+    test('a recalculation without changes writes nothing', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      final before = store.blocks.last(store.deviceId)!.index;
+
+      InvestmentAdjustments(store).recalculateAll();
+
+      expect(store.blocks.last(store.deviceId)!.index, before);
     });
   });
 

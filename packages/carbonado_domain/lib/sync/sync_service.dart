@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
@@ -16,6 +17,7 @@ import 'package:carbonado_domain/sync/block.dart';
 import 'package:carbonado_domain/sync/block_pack.dart';
 import 'package:carbonado_domain/sync/sync_cancel.dart';
 import 'package:carbonado_domain/sync/webdav_client.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_domain/vault/sync_cipher.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
@@ -175,11 +177,13 @@ class _SyncRun {
   final Set<String> _folders = {};
   final SyncProgressListener? _onProgress;
   final SyncCancel? _cancel;
+  final InvestmentAdjustments _adjustments;
   SyncStep _step = SyncStep.keys;
   int _done = 0;
   int _total = 0;
 
-  _SyncRun(this._service, this._client, this._cipher, this._onProgress, this._cancel);
+  _SyncRun(this._service, this._client, this._cipher, this._onProgress, this._cancel)
+    : _adjustments = InvestmentAdjustments(_service._store);
 
   LocalStore get _store => _service._store;
 
@@ -213,11 +217,35 @@ class _SyncRun {
     for (final head in heads.newest.values) {
       if (head.deviceId != _deviceId) await _receive(head);
     }
+    _recalculateAdjustments(isComplete: _missingBlocks(heads) == 0);
     final sent = _store.blocks.pendingRows(_deviceId);
     await _upload(heads.all, packs);
     await _packOwnFolders();
     _log.info('Sync done: ${_received.length} rows received, $sent rows sent, ${_warnings.length} warnings');
     return SyncReport(receivedChanges: _received.length, sentChanges: sent);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Holdings
+  // ---------------------------------------------------------------------------
+
+  void _recalculateAdjustments({required bool isComplete}) {
+    if (isComplete) {
+      _store.database.transaction(_adjustments.recalculateAll);
+    } else if (_store.investments.getAll().isNotEmpty) {
+      _warn(InvestmentStrings.balancesOutdated, 'Sync did not recalculate the holdings: some blocks are missing');
+    }
+    for (final locked in _adjustments.lockedMonths()) {
+      _warn(
+        InvestmentStrings.lockedMonth(
+          locked.accountName,
+          '${locked.month}',
+          Money.formatCurrency(locked.balanceCents),
+          Money.formatCurrency(locked.holdingsCents),
+        ),
+        'Sync found a reconciled month that differs from its holdings',
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------

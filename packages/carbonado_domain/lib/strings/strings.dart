@@ -106,6 +106,8 @@ class InvestmentStrings {
   static String get cashName => DomainStrings.current.investmentCashName;
   static String cashNameOf(String account) => DomainStrings.current.investmentCashNameOf(account);
   static String get adjustmentPayee => DomainStrings.current.investmentAdjustmentPayee;
+  static String get balancesOutdated => DomainStrings.current.investmentBalancesOutdated;
+  static String get adjustmentCalculated => DomainStrings.current.investmentAdjustmentCalculated;
   static String get targetDuplicate => DomainStrings.current.investmentTargetDuplicate;
   static String get targetOutOfRange => DomainStrings.current.investmentTargetOutOfRange;
   static String targetTotal(int total) => DomainStrings.current.investmentTargetTotal(total);
@@ -117,6 +119,8 @@ class InvestmentStrings {
   static String cushionBasis(int months) => DomainStrings.current.investmentCushionBasis(months);
   static String monthlyReminder(String month, int updated, int total) =>
       DomainStrings.current.investmentMonthlyReminder(month, updated, total);
+  static String lockedMonth(String account, String month, String balance, String holdings) =>
+      DomainStrings.current.investmentLockedMonth(account, month, balance, holdings);
   static Map<String, String> get riskLevels => DomainStrings.current.investmentRiskLevels;
   static Map<String, String> get riskExplanations => DomainStrings.current.investmentRiskExplanations;
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:carbonado_domain/api/import_parser.dart';
+import 'package:carbonado_domain/api/investment_adjustments.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
@@ -31,8 +32,11 @@ class ImportService {
   final LocalStore _store;
   final LogService _log;
   final TransactionService _transactions;
+  final InvestmentAdjustments _adjustments;
 
-  ImportService(this._store, this._log) : _transactions = TransactionService(_store, _log);
+  ImportService(this._store, this._log)
+    : _transactions = TransactionService(_store, _log),
+      _adjustments = InvestmentAdjustments(_store);
 
   // ---------------------------------------------------------------------------
   // Profiles
@@ -253,7 +257,7 @@ class ImportService {
       'Import link ${row.id} -> ${match.id}',
       () => _store.database.transaction(() {
         _store.stagedTransactions.delete(row.id);
-        return _store.transactions.save(
+        final saved = _store.transactions.save(
           match.isReconciled
               ? match.copyWith(importFingerprint: row.fingerprint)
               : match.copyWith(
@@ -263,6 +267,8 @@ class ImportService {
                   dateOccurred: row.dateMs,
                 ),
         );
+        _adjustments.recalculateAccounts({saved.accountId});
+        return saved;
       }),
     );
   });

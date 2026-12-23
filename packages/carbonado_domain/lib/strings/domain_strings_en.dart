@@ -173,6 +173,13 @@ class DomainStringsEn implements DomainStrings {
   String get investmentCashName => 'Cash';
 
   @override
+  String get investmentBalancesOutdated => 'The balances of your investments may be out of date.';
+
+  @override
+  String get investmentAdjustmentCalculated =>
+      'This line is calculated from your holdings. Change their amounts instead.';
+
+  @override
   String get investmentAdjustmentPayee => 'Holdings adjustment';
 
   @override
@@ -204,6 +211,10 @@ class DomainStringsEn implements DomainStrings {
   @override
   String investmentMonthlyReminder(String month, int updated, int total) =>
       '$month: $updated of $total ${total == 1 ? 'account' : 'accounts'} updated.';
+
+  @override
+  String investmentLockedMonth(String account, String month, String balance, String holdings) =>
+      '$account, $month is locked: the balance is $balance, but the holdings total $holdings.';
 
   @override
   Map<String, String> get investmentRiskLevels => const {

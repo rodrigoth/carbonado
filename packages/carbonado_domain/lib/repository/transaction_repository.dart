@@ -10,6 +10,7 @@ import 'package:carbonado_domain/dto/category_month_amount.dart';
 import 'package:carbonado_domain/dto/category_usage.dart';
 import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/synced_repository.dart';
+import 'package:carbonado_domain/sync/block.dart';
 
 // ---------------------------------------------------------------------------
 // Transaction repository
@@ -168,6 +169,27 @@ class TransactionRepository extends SyncedRepository<Transaction> {
         )
         .first;
     return row['total'] as int? ?? 0;
+  }
+
+  Map<String, Transaction> whenReconciled(List<String> ids) {
+    final fields = <String, Map<String, dynamic>>{};
+    for (final row in database.db.select(
+      'WITH changes AS (SELECT b.device_id, b.idx, b.ts, c.value ->> 1 AS row_id, c.value ->> 2 AS name, '
+      "c.value ->> 3 AS value FROM ${Tables.blocks} b, json_each(b.content, '\$.${Block.changesField}') c "
+      "WHERE c.value ->> 0 = '${Tables.transactions}' AND c.value ->> 1 IN (SELECT value FROM json_each(?))), "
+      'locks AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY row_id ORDER BY ts DESC, device_id DESC) AS rank '
+      "FROM changes WHERE name = 'is_reconciled' AND value = 1) "
+      'SELECT c.row_id, c.name, c.value FROM changes c '
+      'JOIN locks l ON l.rank = 1 AND l.row_id = c.row_id AND l.device_id = c.device_id AND l.idx = c.idx',
+      [jsonEncode(ids)],
+    )) {
+      final id = row['row_id'] as String;
+      (fields[id] ??= {SyncedRepository.idColumn: id})[row['name'] as String] = row['value'];
+    }
+    return {
+      for (final entry in fields.entries)
+        if (entry.value.containsKey('amount_cents')) entry.key: Transaction.fromJson(entry.value),
+    };
   }
 
   Transaction? byFingerprint(String fingerprint) {

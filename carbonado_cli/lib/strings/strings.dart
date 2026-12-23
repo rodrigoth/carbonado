@@ -136,6 +136,7 @@ class CliStrings {
   // ---------------------------------------------------------------------------
 
   static const cushionLabel = 'Safety cushion';
+  static const lockedMonthLabel = 'Locked month';
   static const reminderLabel = 'Monthly amounts';
   static const cushionNotAvailable = 'Not available. It needs an account of type livret and a full month of expenses.';
   static const currentTargetEmpty = 'Enter the amount of a holding first.';

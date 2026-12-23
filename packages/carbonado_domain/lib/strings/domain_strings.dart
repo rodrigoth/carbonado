@@ -52,6 +52,8 @@ abstract class DomainStrings {
   String get investmentSellLaterAmounts;
   String get investmentCashName;
   String investmentCashNameOf(String account);
+  String get investmentBalancesOutdated;
+  String get investmentAdjustmentCalculated;
   String get investmentAdjustmentPayee;
   String get investmentTargetDuplicate;
   String get investmentTargetOutOfRange;
@@ -62,6 +64,7 @@ abstract class DomainStrings {
   String investmentSafetyCushion(int months, int tenths);
   String investmentCushionBasis(int months);
   String investmentMonthlyReminder(String month, int updated, int total);
+  String investmentLockedMonth(String account, String month, String balance, String holdings);
   Map<String, String> get investmentRiskLevels;
   Map<String, String> get investmentRiskExplanations;
   String get planAmountNegative;
