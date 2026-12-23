@@ -1,6 +1,7 @@
 import 'package:carbonado_cli/app/budget/budget_lookup.dart';
 import 'package:carbonado_cli/strings/strings.dart';
 import 'package:carbonado_domain/api/allocation_service.dart';
+import 'package:carbonado_domain/api/deposit_limit_service.dart';
 import 'package:carbonado_domain/api/investment_service.dart';
 import 'package:carbonado_domain/api/investment_status_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
@@ -13,12 +14,14 @@ import 'package:carbonado_domain/command/command_results.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/investment/allocation.dart';
 import 'package:carbonado_domain/dto/investment/allocation_target.dart';
+import 'package:carbonado_domain/dto/investment/deposit_status.dart';
 import 'package:carbonado_domain/dto/investment/investment_amount_input.dart';
 import 'package:carbonado_domain/dto/investment/investment_position.dart';
 import 'package:carbonado_domain/dto/investment/target_percent_input.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/money.dart';
 
 // ---------------------------------------------------------------------------
@@ -33,6 +36,7 @@ CommandGroup buildInvestmentsGroup({
   required InvestmentService investments,
   required AllocationService allocation,
   required InvestmentStatusService status,
+  required DepositLimitService limits,
   required BudgetLookup lookup,
 }) {
   final accountParam = CommandParam.choice(
@@ -331,6 +335,33 @@ CommandGroup buildInvestmentsGroup({
         ),
       ),
       CommandDescriptor(
+        id: 'limits',
+        description: CliStrings.investmentsLimitsDescription,
+        handler: (args, context) async {
+          final statuses = limits.list();
+          final notes = [
+            if (statuses.any((status) => status.needsOwner)) InvestmentStrings.depositOwnerNeeded,
+            if (statuses.any((status) => status.needsPriorDeposits)) InvestmentStrings.priorDepositsNeeded,
+          ];
+          return OpResult.okData(
+            TableOutput(
+              columns: const [
+                CliStrings.columnAccount,
+                CliStrings.columnOwner,
+                CliStrings.columnDeposits,
+                CliStrings.columnCounted,
+                CliStrings.columnLimit,
+                CliStrings.columnRoom,
+                CliStrings.columnOpened,
+                CliStrings.columnFiveYears,
+              ],
+              rows: [for (final status in statuses) _depositRow(status)],
+              note: notes.isEmpty ? null : notes.join(' '),
+            ),
+          );
+        },
+      ),
+      CommandDescriptor(
         id: 'status',
         description: CliStrings.investmentsStatusDescription,
         handler: (args, context) async {
@@ -448,4 +479,31 @@ CommandTableRow _levelRow(AllocationLevel level) {
     CliStrings.percentTenths(level.shareTenths ~/ _tenthsPerUnit, level.shareTenths % _tenthsPerUnit),
     targetPercent == null ? '' : CliStrings.percent(targetPercent),
   ]);
+}
+
+CommandTableRow _depositRow(DepositStatus status) {
+  final account = status.account;
+  final openingDate = account.openingDate;
+  final limit = Money.formatCurrency(status.limitCents);
+  return CommandTableRow([
+    account.name,
+    account.owner ?? '',
+    Money.formatCurrency(status.depositsCents),
+    Money.formatCurrency(status.countedCents),
+    status.isCombinedLimit ? CliStrings.combinedLimit(limit) : limit,
+    status.remainingCents < 0
+        ? InvestmentStrings.depositOver(Money.formatCurrency(-status.remainingCents))
+        : InvestmentStrings.depositLeft(Money.formatCurrency(status.remainingCents)),
+    openingDate == null ? '' : DayDate.format(openingDate),
+    _fiveYearsText(status),
+  ]);
+}
+
+String _fiveYearsText(DepositStatus status) {
+  final date = status.fiveYearDate;
+  final months = status.monthsToFiveYears;
+  if (date == null || months == null) {
+    return '';
+  }
+  return '${DayDate.format(date)}, ${months == 0 ? InvestmentStrings.fiveYearsReached : InvestmentStrings.fiveYearsIn(months)}';
 }

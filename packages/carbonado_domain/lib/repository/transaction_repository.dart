@@ -171,6 +171,18 @@ class TransactionRepository extends SyncedRepository<Transaction> {
     return row['total'] as int? ?? 0;
   }
 
+  int sumDeposits(String accountId, {required int fromMs, required int toMs, required List<String> exceptFrom}) {
+    final row = database.db
+        .select(
+          'SELECT SUM(amount_cents) AS total FROM ${Tables.transactions} '
+          'WHERE deleted = 0 AND account_id = ? AND amount_cents > 0 AND transfer_account_id IS NOT NULL '
+          'AND date_occurred BETWEEN ? AND ? AND transfer_account_id NOT IN (SELECT value FROM json_each(?))',
+          [accountId, fromMs, toMs, jsonEncode(exceptFrom)],
+        )
+        .first;
+    return row['total'] as int? ?? 0;
+  }
+
   Map<String, Transaction> whenReconciled(List<String> ids) {
     final fields = <String, Map<String, dynamic>>{};
     for (final row in database.db.select(

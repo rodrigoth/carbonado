@@ -98,6 +98,8 @@ class AccountService {
     String? accountType,
     String? institution,
     String? owner,
+    String? openingDate,
+    int? priorDepositsCents,
   }) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -120,7 +122,13 @@ class AccountService {
     if (closingDay != null && !_isValidClosingDay(closingDay)) {
       return _invalidClosingDay(closingDay);
     }
-    final detailsFailure = _checkDetails<Account>(accountType, institution, owner);
+    final detailsFailure = _checkDetails<Account>(
+      accountType: accountType,
+      institution: institution,
+      owner: owner,
+      openingDate: openingDate,
+      priorDepositsCents: priorDepositsCents,
+    );
     if (detailsFailure != null) {
       return detailsFailure;
     }
@@ -138,6 +146,8 @@ class AccountService {
       accountType: _typeOf(accountType),
       institution: institution?.trim(),
       owner: owner?.trim(),
+      openingDate: openingDate == null ? null : DayDate.parseToMs(openingDate),
+      priorDepositsCents: priorDepositsCents,
     );
     return runWrite(_log, 'Account create ${account.id}', () => _store.accounts.save(account));
   }
@@ -153,6 +163,8 @@ class AccountService {
     String? accountType,
     String? institution,
     String? owner,
+    String? openingDate,
+    int? priorDepositsCents,
   }) {
     final account = _active(id);
     if (account == null) {
@@ -172,7 +184,13 @@ class AccountService {
     if (trimmedNote != null && trimmedNote.length > Account.noteMaxLength) {
       return _noteTooLong('Account update $id rejected: note has ${trimmedNote.length} chars');
     }
-    final detailsFailure = _checkDetails<Account>(accountType, institution, owner);
+    final detailsFailure = _checkDetails<Account>(
+      accountType: accountType,
+      institution: institution,
+      owner: owner,
+      openingDate: openingDate,
+      priorDepositsCents: priorDepositsCents,
+    );
     if (detailsFailure != null) {
       return detailsFailure;
     }
@@ -191,6 +209,8 @@ class AccountService {
             accountType: _typeOf(accountType),
             institution: institution?.trim(),
             owner: owner?.trim(),
+            openingDate: openingDate == null ? null : DayDate.parseToMs(openingDate),
+            priorDepositsCents: priorDepositsCents,
           ),
         );
         _adjustments.recalculate(saved);
@@ -269,9 +289,21 @@ class AccountService {
 
   AccountType? _typeOf(String? accountType) => AccountType.values.asNameMap()[accountType?.trim()];
 
-  OpResult<T>? _checkDetails<T>(String? accountType, String? institution, String? owner) {
+  OpResult<T>? _checkDetails<T>({
+    required String? accountType,
+    required String? institution,
+    required String? owner,
+    required String? openingDate,
+    required int? priorDepositsCents,
+  }) {
     if (accountType != null && _typeOf(accountType) == null) {
       return _invalid(AccountStrings.unknownType(accountType, types), 'Account rejected: unknown type "$accountType"');
+    }
+    if (openingDate != null && DayDate.parseToMs(openingDate) == null) {
+      return _invalid(DateStrings.invalidDate(openingDate), 'Account rejected: bad opening date "$openingDate"');
+    }
+    if (priorDepositsCents != null && priorDepositsCents < 0) {
+      return _invalid(AccountStrings.priorDepositsNegative, 'Account rejected: earlier deposits $priorDepositsCents');
     }
     for (final detail in [?institution, ?owner]) {
       if (detail.trim().length > Account.detailMaxLength) {

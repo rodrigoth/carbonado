@@ -22,6 +22,7 @@ abstract class DomainStrings {
   String accountNameTooLong(int maxLength);
   String accountNoteTooLong(int maxLength);
   String accountDetailTooLong(int maxLength);
+  String get accountPriorDepositsNegative;
   String accountUnknownType(String value, List<String> validValues);
   String get transactionNotFound;
   String get transactionAmountZero;
@@ -65,6 +66,12 @@ abstract class DomainStrings {
   String investmentCushionBasis(int months);
   String investmentMonthlyReminder(String month, int updated, int total);
   String investmentLockedMonth(String account, String month, String balance, String holdings);
+  String investmentDepositLeft(String amount);
+  String investmentDepositOver(String amount);
+  String get investmentDepositOwnerNeeded;
+  String get investmentPriorDepositsNeeded;
+  String get investmentFiveYearsReached;
+  String investmentFiveYearsIn(int months);
   Map<String, String> get investmentRiskLevels;
   Map<String, String> get investmentRiskExplanations;
   String get planAmountNegative;

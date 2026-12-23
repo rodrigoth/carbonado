@@ -59,6 +59,7 @@ class AccountStrings {
   static String nameTooLong(int maxLength) => DomainStrings.current.accountNameTooLong(maxLength);
   static String noteTooLong(int maxLength) => DomainStrings.current.accountNoteTooLong(maxLength);
   static String detailTooLong(int maxLength) => DomainStrings.current.accountDetailTooLong(maxLength);
+  static String get priorDepositsNegative => DomainStrings.current.accountPriorDepositsNegative;
   static String unknownType(String value, List<String> validValues) =>
       DomainStrings.current.accountUnknownType(value, validValues);
 }
@@ -121,6 +122,12 @@ class InvestmentStrings {
       DomainStrings.current.investmentMonthlyReminder(month, updated, total);
   static String lockedMonth(String account, String month, String balance, String holdings) =>
       DomainStrings.current.investmentLockedMonth(account, month, balance, holdings);
+  static String depositLeft(String amount) => DomainStrings.current.investmentDepositLeft(amount);
+  static String depositOver(String amount) => DomainStrings.current.investmentDepositOver(amount);
+  static String get depositOwnerNeeded => DomainStrings.current.investmentDepositOwnerNeeded;
+  static String get priorDepositsNeeded => DomainStrings.current.investmentPriorDepositsNeeded;
+  static String get fiveYearsReached => DomainStrings.current.investmentFiveYearsReached;
+  static String fiveYearsIn(int months) => DomainStrings.current.investmentFiveYearsIn(months);
   static Map<String, String> get riskLevels => DomainStrings.current.investmentRiskLevels;
   static Map<String, String> get riskExplanations => DomainStrings.current.investmentRiskExplanations;
 }

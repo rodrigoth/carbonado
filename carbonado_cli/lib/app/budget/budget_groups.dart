@@ -10,6 +10,7 @@ import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/allocation_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
+import 'package:carbonado_domain/api/deposit_limit_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
 import 'package:carbonado_domain/api/investment_service.dart';
 import 'package:carbonado_domain/api/investment_status_service.dart';
@@ -45,6 +46,7 @@ List<CommandGroup> buildBudgetGroups({required LocalStore store, required LogSer
       investments: investments,
       allocation: AllocationService(store, log, investments),
       status: InvestmentStatusService(store, investments),
+      limits: DepositLimitService(store, investments),
       lookup: lookup,
     ),
     buildImportGroup(imports: ImportService(store, log), lookup: lookup),

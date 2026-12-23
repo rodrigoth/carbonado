@@ -33,6 +33,17 @@ const _institutionParam = CommandParam.text(
 );
 const _ownerParam = CommandParam.text(name: 'owner', description: CliStrings.paramOwner, isRequired: false);
 
+const _openingDateParam = CommandParam.text(
+  name: 'opening-date',
+  description: CliStrings.paramOpeningDate,
+  isRequired: false,
+);
+const _priorDepositsParam = CommandParam.text(
+  name: 'prior-deposits',
+  description: CliStrings.paramPriorDeposits,
+  isRequired: false,
+);
+
 CommandGroup buildAccountsGroup({
   required AccountService accounts,
   required ReconciliationService reconciliation,
@@ -101,12 +112,19 @@ CommandGroup buildAccountsGroup({
           typeParam,
           _institutionParam,
           _ownerParam,
+          _openingDateParam,
+          _priorDepositsParam,
         ],
         handler: (args, context) async {
           final balance = args.optionalText('balance');
           final balanceCents = balance == null ? 0 : Money.parseToCents(balance);
           if (balanceCents == null) {
             return invalidAmount(balance ?? '');
+          }
+          final prior = args.optionalText('prior-deposits');
+          final priorCents = prior == null ? null : Money.parseToCents(prior);
+          if (prior != null && priorCents == null) {
+            return invalidAmount(prior);
           }
           final result = accounts.create(
             name: args.text('name'),
@@ -119,6 +137,8 @@ CommandGroup buildAccountsGroup({
             accountType: args.optionalText('type'),
             institution: args.optionalText('institution'),
             owner: args.optionalText('owner'),
+            openingDate: args.optionalText('opening-date'),
+            priorDepositsCents: priorCents,
           );
           return dataResult(result, (account) => CliStrings.accountCreated(account.name));
         },
@@ -135,6 +155,8 @@ CommandGroup buildAccountsGroup({
           typeParam,
           _institutionParam,
           _ownerParam,
+          _openingDateParam,
+          _priorDepositsParam,
         ],
         handler: (args, context) async {
           final found = lookup.account(args.text('account'));
@@ -147,6 +169,11 @@ CommandGroup buildAccountsGroup({
           if (balance != null && balanceCents == null) {
             return invalidAmount(balance);
           }
+          final prior = args.optionalText('prior-deposits');
+          final priorCents = prior == null ? null : Money.parseToCents(prior);
+          if (prior != null && priorCents == null) {
+            return invalidAmount(prior);
+          }
           final result = accounts.update(
             account.id,
             name: args.optionalText('name'),
@@ -156,6 +183,8 @@ CommandGroup buildAccountsGroup({
             accountType: args.optionalText('type'),
             institution: args.optionalText('institution'),
             owner: args.optionalText('owner'),
+            openingDate: args.optionalText('opening-date'),
+            priorDepositsCents: priorCents,
           );
           return dataResult(result, (updated) => CliStrings.accountUpdated(updated.name));
         },

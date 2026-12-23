@@ -62,6 +62,9 @@ class DomainStringsEn implements DomainStrings {
   String accountDetailTooLong(int maxLength) => 'The institution and the owner can have up to $maxLength characters.';
 
   @override
+  String get accountPriorDepositsNegative => 'The earlier deposits cannot be negative.';
+
+  @override
   String accountUnknownType(String value, List<String> validValues) =>
       'The account type "$value" is not one of ${validValues.join(', ')}.';
 
@@ -215,6 +218,26 @@ class DomainStringsEn implements DomainStrings {
   @override
   String investmentLockedMonth(String account, String month, String balance, String holdings) =>
       '$account, $month is locked: the balance is $balance, but the holdings total $holdings.';
+
+  @override
+  String investmentDepositLeft(String amount) => '$amount left';
+
+  @override
+  String investmentDepositOver(String amount) => '$amount over the limit';
+
+  @override
+  String get investmentDepositOwnerNeeded =>
+      'Add the owner of each PEA and PEA-PME to check the shared limits.';
+
+  @override
+  String get investmentPriorDepositsNeeded =>
+      'Add the deposits made before Carbonado to each PEA and PEA-PME, or 0 if there are none.';
+
+  @override
+  String get investmentFiveYearsReached => 'reached';
+
+  @override
+  String investmentFiveYearsIn(int months) => 'in ${months == 1 ? '1 month' : '$months months'}';
 
   @override
   Map<String, String> get investmentRiskLevels => const {

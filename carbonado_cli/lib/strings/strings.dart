@@ -53,6 +53,12 @@ class CliStrings {
   static const columnRisk = 'Risk';
   static const columnExplanation = 'Explanation';
   static const columnIsin = 'ISIN';
+  static const columnDeposits = 'Deposits';
+  static const columnLimit = 'Limit';
+  static const columnCounted = 'Counted for the limit';
+  static const columnRoom = 'Room';
+  static const columnOpened = 'Opened';
+  static const columnFiveYears = '5 years';
   static const columnShare = 'Share';
   static const columnTarget = 'Target';
   static const columnRecurrent = 'Recurrent';
@@ -142,6 +148,7 @@ class CliStrings {
   static const currentTargetEmpty = 'Enter the amount of a holding first.';
   static String targetSet(String percents) => 'Target saved: $percents.';
   static String targetPart(String assetClass, int percent) => '$assetClass ${CliStrings.percent(percent)}';
+  static String combinedLimit(String amount) => '$amount for PEA and PEA-PME';
   static String percent(int percent) => '$percent%';
   static String percentTenths(int whole, int tenths) => '$whole.$tenths%';
   static String holdingCreated(String name) => 'Holding $name created.';
@@ -329,6 +336,7 @@ class CliStrings {
   static const investmentsUseCurrentTargetDescription = 'Save the current percentages as the target';
   static const investmentsSplitDescription = 'Split an amount between the asset classes below their target';
   static const investmentsClassesDescription = 'List the asset classes with their risk';
+  static const investmentsLimitsDescription = 'Show the deposits, limits and 5-year date of the PEA accounts';
   static const investmentsStatusDescription = 'Show the safety cushion and the accounts updated this month';
   static const budgetGroupDescription = 'Monthly budget';
   static const budgetCategoriesDescription = 'Show planned and real amounts per category for a month';
@@ -382,6 +390,8 @@ class CliStrings {
   static const paramAccountType = 'Account type';
   static const paramInstitution = 'Bank or insurer where the account is open';
   static const paramOwner = 'Owner of the account';
+  static const paramOpeningDate = 'Date of the first deposit, YYYY-MM-DD';
+  static const paramPriorDeposits = 'Deposits made before the start date in Carbonado, like 42300.00';
   static const paramHolding = 'Holding name';
   static const paramAssetClass = 'Asset class. investments/classes explains them';
   static const paramIsin = 'ISIN, like FR0000120271';

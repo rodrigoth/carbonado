@@ -328,6 +328,54 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
+  // Limits
+  // ---------------------------------------------------------------------------
+
+  group('limits', () {
+    test('shows the deposits, the limit and the 5-year date', () async {
+      await message('/accounts/create Checking 2026-10-01 5000');
+      await message(
+        '/accounts/create PEA 2026-10-01 0 false --type pea --owner Ana --opening-date 2020-03-15 --prior-deposits 151000',
+      );
+      await message('/accounts/create PME 2026-10-01 0 false --type peaPme');
+      await message('/transactions/transfer Checking PEA 1000 2026-10-15');
+
+      final result = await run('/investments/limits');
+      final table = result.output! as TableOutput;
+
+      expect(table.rows.first.cells, [
+        'PEA',
+        'Ana',
+        '152\u202F000,00\u00A0€',
+        '152\u202F000,00\u00A0€',
+        '150\u202F000,00\u00A0€',
+        InvestmentStrings.depositOver('2\u202F000,00\u00A0€'),
+        '2020-03-15',
+        '2025-03-15, ${InvestmentStrings.fiveYearsReached}',
+      ]);
+      expect(table.rows.last.cells.sublist(5), [InvestmentStrings.depositLeft('225\u202F000,00\u00A0€'), '', '']);
+      expect(table.note, '${InvestmentStrings.depositOwnerNeeded} ${InvestmentStrings.priorDepositsNeeded}');
+    });
+
+    test('shows the limit for both accounts and changes the fields', () async {
+      await message('/accounts/create PEA 2026-10-01 0 false --type pea --owner Ana');
+      await message('/accounts/create PME 2026-10-01 0 false --type peaPme --owner Ana --prior-deposits 200000');
+      await message('/accounts/update PEA --prior-deposits 10000');
+
+      final row = (await rows('/investments/limits')).first;
+
+      expect(row[3], '210\u202F000,00\u00A0€');
+      expect(row[4], CliStrings.combinedLimit('225\u202F000,00\u00A0€'));
+      expect(row[5], InvestmentStrings.depositLeft('15\u202F000,00\u00A0€'));
+      await expectFailure(
+        '/accounts/update PEA --prior-deposits abc',
+        CommandRunStatus.failed,
+        MoneyStrings.invalidAmount('abc'),
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------
   // Status
   // ---------------------------------------------------------------------------
 
