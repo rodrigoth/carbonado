@@ -7,11 +7,13 @@ import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/view/accounts/accounts_controller.dart';
 import 'package:carbonado_gui/view/accounts/widgets/account_form_dialog.dart';
+import 'package:carbonado_gui/view/accounts/widgets/holdings_dialog.dart';
 import 'package:carbonado_gui/view/accounts/widgets/reconcile_dialog.dart';
 import 'package:carbonado_ui/view/common/account_appearance.dart';
 import 'package:carbonado_ui/view/common/confirm_dialog.dart';
 import 'package:carbonado_ui/view/common/flex_table.dart';
 import 'package:carbonado_ui/view/common/form_dialog.dart';
+import 'package:carbonado_ui/view/common/labels.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/tile_section.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
@@ -67,7 +69,7 @@ class _BudgetSection extends StatelessWidget {
         for (final account in accounts) _AccountTile(account),
         AddTile(
           width: ViewSettings.accountTileWidth,
-          height: ViewSettings.accountTileHeight,
+          height: onBudget ? ViewSettings.accountTileHeight : ViewSettings.investmentTileHeight,
           label: loc.accounts_add,
           onTap: () => _onAddPressed(context),
         ),
@@ -110,7 +112,7 @@ class _AccountTileState extends State<_AccountTile> {
 
     return TileFrame(
       width: ViewSettings.accountTileWidth,
-      height: ViewSettings.accountTileHeight,
+      height: account.onBudget ? ViewSettings.accountTileHeight : ViewSettings.investmentTileHeight,
       borderColor: _hovering
           ? AccountAppearance.colorOf(account.colorValue)
           : cs.outlineVariant.withValues(alpha: ViewSettings.panelBorderAlpha),
@@ -129,6 +131,12 @@ class _AccountTileState extends State<_AccountTile> {
               const Spacer(),
               if (_hovering)
                 RowActions([
+                  if (!account.onBudget)
+                    RowAction(
+                      icon: Icons.pie_chart_outline,
+                      tooltip: loc.holdings_open,
+                      onPressed: _onHoldingsPressed,
+                    ),
                   RowAction(
                     icon: Icons.fact_check_outlined,
                     tooltip: loc.accounts_reconcile,
@@ -148,6 +156,12 @@ class _AccountTileState extends State<_AccountTile> {
           TableText(account.name, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: ViewSettings.categoryTileTextGap),
           TableText(account.note, style: TextStyle(color: cs.onSurfaceVariant)),
+          if (!account.onBudget) ...[
+            const SizedBox(height: ViewSettings.categoryTileTextGap),
+            TableText(accountPlace(account), style: TextStyle(color: cs.onSurfaceVariant)),
+            const SizedBox(height: ViewSettings.categoryTileTextGap),
+            TableText(_holdingsText(loc), style: TextStyle(color: cs.onSurfaceVariant)),
+          ],
           const SizedBox(height: ViewSettings.accountBalanceGap),
           Text(
             Money.formatCurrency(balance),
@@ -216,6 +230,27 @@ class _AccountTileState extends State<_AccountTile> {
           style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]),
         ),
       ],
+    );
+  }
+
+  String _holdingsText(AppLocalizations loc) {
+    final holdings = context.read<AccountsController>().holdingsOf(widget.account);
+    if (holdings.count == 0) return loc.holdings_none;
+
+    final lastMonth = holdings.lastMonth;
+
+    return loc.holdings_summary(
+      holdings.count,
+      lastMonth == null ? loc.holdings_notEntered : shortMonthLabel(lastMonth),
+    );
+  }
+
+  void _onHoldingsPressed() {
+    showFormDialog(
+      context,
+      dialog: HoldingsDialog(accountsController: context.read<AccountsController>(), account: widget.account),
+      successMessage: AppLocalizations.of(context)!.holdings_saved,
+      barrierDismissible: false,
     );
   }
 

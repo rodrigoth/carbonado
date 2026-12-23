@@ -1274,6 +1274,300 @@ abstract class AppLocalizations {
   /// **'{transactions} · {lastUsed}'**
   String accounts_usage(String transactions, String lastUsed);
 
+  /// No description provided for @field_accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get field_accountType;
+
+  /// No description provided for @field_institution.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution'**
+  String get field_institution;
+
+  /// No description provided for @field_institutionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like Fortuneo'**
+  String get field_institutionHint;
+
+  /// No description provided for @field_owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get field_owner;
+
+  /// No description provided for @field_openingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening date (first deposit)'**
+  String get field_openingDate;
+
+  /// No description provided for @field_priorDeposits.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits made before Carbonado'**
+  String get field_priorDeposits;
+
+  /// No description provided for @field_priorDepositsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0 if there are none'**
+  String get field_priorDepositsHint;
+
+  /// No description provided for @field_assetClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset class'**
+  String get field_assetClass;
+
+  /// No description provided for @field_isin.
+  ///
+  /// In en, this message translates to:
+  /// **'ISIN code (optional)'**
+  String get field_isin;
+
+  /// No description provided for @field_amountReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you receive?'**
+  String get field_amountReceived;
+
+  /// No description provided for @accountType_peaExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Account for shares and ETFs, with lower tax after 5 years. A withdrawal before that normally closes it.'**
+  String get accountType_peaExplanation;
+
+  /// No description provided for @accountType_peaPmeExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Like a PEA, for shares of small and medium companies.'**
+  String get accountType_peaPmeExplanation;
+
+  /// No description provided for @accountType_ctoExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Account for all kinds of investments, with no deposit limit. Gains are taxed.'**
+  String get accountType_ctoExplanation;
+
+  /// No description provided for @accountType_assuranceVieExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings contract with an insurer. You can withdraw at any time, and tax is lower after 8 years.'**
+  String get accountType_assuranceVieExplanation;
+
+  /// No description provided for @accountType_livretExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings account. The money is available at any time and does not go down.'**
+  String get accountType_livretExplanation;
+
+  /// No description provided for @accountType_scpiExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares in rental property managed by a company. It pays rent, but selling can take time.'**
+  String get accountType_scpiExplanation;
+
+  /// No description provided for @holdings_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get holdings_open;
+
+  /// No description provided for @holdings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{account}: holdings'**
+  String holdings_title(String account);
+
+  /// No description provided for @holdings_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 holding} other{{count} holdings}} · {month}'**
+  String holdings_summary(int count, String month);
+
+  /// No description provided for @holdings_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No holdings'**
+  String get holdings_none;
+
+  /// No description provided for @holdings_notEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'no amount entered'**
+  String get holdings_notEntered;
+
+  /// No description provided for @holdings_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first holding, like an ETF or a fund.'**
+  String get holdings_empty;
+
+  /// No description provided for @holdings_column.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get holdings_column;
+
+  /// No description provided for @holdings_riskColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk'**
+  String get holdings_riskColumn;
+
+  /// No description provided for @holdings_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a holding'**
+  String get holdings_add;
+
+  /// No description provided for @holdings_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the holding'**
+  String get holdings_edit;
+
+  /// No description provided for @holdings_sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get holdings_sold;
+
+  /// No description provided for @holdings_showSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sold holdings'**
+  String get holdings_showSold;
+
+  /// No description provided for @holdings_hideSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sold holdings'**
+  String get holdings_hideSold;
+
+  /// No description provided for @holdings_classRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an asset class.'**
+  String get holdings_classRequired;
+
+  /// No description provided for @holdings_currentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current balance: {amount}'**
+  String holdings_currentBalance(String amount);
+
+  /// No description provided for @holdings_newBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'New balance: {amount} (adjustment {adjustment})'**
+  String holdings_newBalance(String amount, String adjustment);
+
+  /// No description provided for @holdings_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 holding has no amount and counts as 0.} other{{count} holdings have no amount and count as 0.}}'**
+  String holdings_missing(int count);
+
+  /// No description provided for @holdings_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts saved.'**
+  String get holdings_saved;
+
+  /// No description provided for @holdings_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the holding'**
+  String get holdings_delete;
+
+  /// No description provided for @holdings_deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? All its past amounts are removed and the balance is calculated again.'**
+  String holdings_deleteConfirm(String name);
+
+  /// No description provided for @holdings_deleteSellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you sold it, use Sell instead.'**
+  String get holdings_deleteSellHint;
+
+  /// No description provided for @holdings_sell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get holdings_sell;
+
+  /// No description provided for @holdings_sellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell {name}'**
+  String holdings_sellTitle(String name);
+
+  /// No description provided for @holdings_sellAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell everything'**
+  String get holdings_sellAll;
+
+  /// No description provided for @holdings_sellHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The sale is recorded in {month}. The money goes to the cash of this account.'**
+  String holdings_sellHelp(String month);
+
+  /// No description provided for @holdings_discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts not saved'**
+  String get holdings_discardTitle;
+
+  /// No description provided for @holdings_discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts you entered are not saved. Continue without saving?'**
+  String get holdings_discardMessage;
+
+  /// No description provided for @holdings_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without saving'**
+  String get holdings_discard;
+
+  /// No description provided for @holdings_deposits.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits: {deposits} of {limit}, {room}.'**
+  String holdings_deposits(String deposits, String limit, String room);
+
+  /// No description provided for @holdings_depositsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits of your accounts that share this limit: {deposits} of {limit}, {room}. In this account: {own}.'**
+  String holdings_depositsShared(String deposits, String limit, String room, String own);
+
+  /// No description provided for @holdings_fiveYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened on {opened}. 5 years on {date}: {status}.'**
+  String holdings_fiveYears(String opened, String date, String status);
+
+  /// No description provided for @holdings_openingDateMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the opening date in the account form to see when it reaches 5 years.'**
+  String get holdings_openingDateMissing;
+
+  /// No description provided for @holdings_depositsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only transfers from another account count as deposits.'**
+  String get holdings_depositsHelp;
+
   /// No description provided for @categories_add.
   ///
   /// In en, this message translates to:

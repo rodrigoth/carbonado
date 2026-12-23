@@ -318,6 +318,10 @@ void main() {
       final line = transactions.listByAccount(pea).single;
       expect(result.data!.lockedCount, 1);
       expect([line.amountCents, line.isReconciled], [0, true]);
+      expect(
+        service.preview(accountId: pea, month: '2026-10', amounts: [amount(world, 1)]).message,
+        InvestmentStrings.monthLocked,
+      );
       expect(transactions.update(line.id, amountCents: 0, notes: 'Checked').ok, isTrue);
       expect(service.delete(europe).code, OpErrorCode.notAllowed);
       expect(service.save(accountId: pea, month: '2026-10', amounts: [amount(world, 1)]).code, OpErrorCode.notAllowed);

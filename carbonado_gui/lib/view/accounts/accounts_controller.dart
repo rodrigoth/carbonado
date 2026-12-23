@@ -1,11 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/investment_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/reconciliation_result.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_gui/dto/holdings_summary.dart';
 import 'package:carbonado_gui/dto/transactions_filter.dart';
 import 'package:carbonado_gui/navigation/transactions_navigator.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
@@ -24,6 +27,7 @@ class AccountsController extends ChangeNotifier {
   final TransactionsNavigator transactionsNavigator;
   final AccountService _accountService = GetIt.instance<AccountService>();
   final ReconciliationService _reconciliationService = GetIt.instance<ReconciliationService>();
+  final InvestmentService _investmentService = GetIt.instance<InvestmentService>();
   final ScrollController scrollController = ScrollController();
 
   // ---------------------------------------------------------------------------
@@ -32,6 +36,7 @@ class AccountsController extends ChangeNotifier {
 
   List<Account> _accounts = const [];
   Map<String, AccountStats> _stats = const {};
+  Map<String, HoldingsSummary> _holdings = const {};
   String _query = '';
   AccountSort _sort = AccountSort.name;
   bool _disposed = false;
@@ -47,6 +52,8 @@ class AccountsController extends ChangeNotifier {
 
   AccountStats statsOf(Account account) =>
       _stats[account.id] ?? AccountStats(accountId: account.id, balanceCents: account.initialBalanceCents);
+
+  HoldingsSummary holdingsOf(Account account) => _holdings[account.id] ?? const HoldingsSummary(count: 0);
 
   int totalOf({required bool onBudget}) => _accounts
       .where((account) => account.onBudget == onBudget)
@@ -74,6 +81,10 @@ class AccountsController extends ChangeNotifier {
 
     _accounts = _accountService.list();
     _stats = {for (final stats in _accountService.stats()) stats.accountId: stats};
+    _holdings = {
+      for (final account in _accounts)
+        if (!account.onBudget) account.id: _summaryOf(account),
+    };
     notifyListeners();
   }
 
@@ -109,6 +120,11 @@ class AccountsController extends ChangeNotifier {
     required IconData icon,
     required Color color,
     required String note,
+    required String? accountType,
+    required String? institution,
+    required String? owner,
+    required String? openingDate,
+    required int? priorDepositsCents,
   }) => _reloadAfter(
     _accountService.create(
       name: name,
@@ -120,6 +136,11 @@ class AccountsController extends ChangeNotifier {
       iconCode: icon.codePoint,
       colorValue: color.toARGB32(),
       note: note,
+      accountType: accountType,
+      institution: institution,
+      owner: owner,
+      openingDate: openingDate,
+      priorDepositsCents: priorDepositsCents,
     ),
   );
 
@@ -132,6 +153,11 @@ class AccountsController extends ChangeNotifier {
     required Color color,
     required String note,
     required bool showInBudget,
+    required String? accountType,
+    required String? institution,
+    required String? owner,
+    required String? openingDate,
+    required int? priorDepositsCents,
   }) {
     final updated = _accountService.update(
       account.id,
@@ -141,6 +167,11 @@ class AccountsController extends ChangeNotifier {
       colorValue: color.toARGB32(),
       note: note,
       showInBudget: showInBudget,
+      accountType: accountType,
+      institution: institution,
+      owner: owner,
+      openingDate: openingDate,
+      priorDepositsCents: priorDepositsCents,
     );
     if (!updated.ok || closingDay == account.closingDay) return _reloadAfter(updated);
 
@@ -163,8 +194,26 @@ class AccountsController extends ChangeNotifier {
     ),
   );
 
+  HoldingsSummary _summaryOf(Account account) {
+    final month = _investmentService.currentMonth;
+    final positions = _investmentService.listMonth(accountId: account.id, month: '$month').data!;
+    BudgetMonth? lastMonth;
+    for (final position in positions) {
+      final entered = position.amountMonth;
+      if (entered != null && (lastMonth == null || entered.sortKey > lastMonth.sortKey)) lastMonth = entered;
+    }
+
+    return HoldingsSummary(count: positions.where((position) => !position.isSold).length, lastMonth: lastMonth);
+  }
+
   bool _matches(Account account) =>
-      _query.isEmpty || account.name.toLowerCase().contains(_query) || account.note.toLowerCase().contains(_query);
+      _query.isEmpty ||
+      [
+        account.name,
+        account.note,
+        ?account.institution,
+        ?account.owner,
+      ].any((text) => text.toLowerCase().contains(_query));
 
   int _compare(Account a, Account b) {
     final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());

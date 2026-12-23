@@ -49,6 +49,24 @@ class LabeledField extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Help text
+// ---------------------------------------------------------------------------
+
+class FormHelpText extends StatelessWidget {
+  final String text;
+
+  const FormHelpText(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(fontSize: ViewSettings.labelFontSize, color: Theme.of(context).colorScheme.onSurfaceVariant),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Text field
 // ---------------------------------------------------------------------------
 

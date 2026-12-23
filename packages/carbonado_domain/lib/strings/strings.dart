@@ -93,6 +93,7 @@ class InvestmentStrings {
       DomainStrings.current.investmentUnknownAssetClass(value, validValues);
   static String isinInvalid(String value) => DomainStrings.current.investmentIsinInvalid(value);
   static String get amountNegative => DomainStrings.current.investmentAmountNegative;
+  static String amountMissing(String name) => DomainStrings.current.investmentAmountMissing(name);
   static String get amountsEmpty => DomainStrings.current.investmentAmountsEmpty;
   static String get amountsDuplicate => DomainStrings.current.investmentAmountsDuplicate;
   static String monthInFuture(String month) => DomainStrings.current.investmentMonthInFuture(month);

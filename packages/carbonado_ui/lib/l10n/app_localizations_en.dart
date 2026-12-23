@@ -691,6 +691,187 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get field_accountType => 'Account type';
+
+  @override
+  String get field_institution => 'Institution';
+
+  @override
+  String get field_institutionHint => 'Like Fortuneo';
+
+  @override
+  String get field_owner => 'Owner';
+
+  @override
+  String get field_openingDate => 'Opening date (first deposit)';
+
+  @override
+  String get field_priorDeposits => 'Deposits made before Carbonado';
+
+  @override
+  String get field_priorDepositsHint => '0 if there are none';
+
+  @override
+  String get field_assetClass => 'Asset class';
+
+  @override
+  String get field_isin => 'ISIN code (optional)';
+
+  @override
+  String get field_amountReceived => 'How much did you receive?';
+
+  @override
+  String get accountType_peaExplanation => 'Account for shares and ETFs, with lower tax after 5 years. A withdrawal before that normally closes it.';
+
+  @override
+  String get accountType_peaPmeExplanation => 'Like a PEA, for shares of small and medium companies.';
+
+  @override
+  String get accountType_ctoExplanation => 'Account for all kinds of investments, with no deposit limit. Gains are taxed.';
+
+  @override
+  String get accountType_assuranceVieExplanation => 'Savings contract with an insurer. You can withdraw at any time, and tax is lower after 8 years.';
+
+  @override
+  String get accountType_livretExplanation => 'Savings account. The money is available at any time and does not go down.';
+
+  @override
+  String get accountType_scpiExplanation => 'Shares in rental property managed by a company. It pays rent, but selling can take time.';
+
+  @override
+  String get holdings_open => 'Holdings';
+
+  @override
+  String holdings_title(String account) {
+    return '$account: holdings';
+  }
+
+  @override
+  String holdings_summary(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count holdings',
+      one: '1 holding',
+    );
+    return '$_temp0 · $month';
+  }
+
+  @override
+  String get holdings_none => 'No holdings';
+
+  @override
+  String get holdings_notEntered => 'no amount entered';
+
+  @override
+  String get holdings_empty => 'Add the first holding, like an ETF or a fund.';
+
+  @override
+  String get holdings_column => 'Holding';
+
+  @override
+  String get holdings_riskColumn => 'Risk';
+
+  @override
+  String get holdings_add => 'Add a holding';
+
+  @override
+  String get holdings_edit => 'Edit the holding';
+
+  @override
+  String get holdings_sold => 'Sold';
+
+  @override
+  String get holdings_showSold => 'Show sold holdings';
+
+  @override
+  String get holdings_hideSold => 'Hide sold holdings';
+
+  @override
+  String get holdings_classRequired => 'Choose an asset class.';
+
+  @override
+  String holdings_currentBalance(String amount) {
+    return 'Current balance: $amount';
+  }
+
+  @override
+  String holdings_newBalance(String amount, String adjustment) {
+    return 'New balance: $amount (adjustment $adjustment)';
+  }
+
+  @override
+  String holdings_missing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count holdings have no amount and count as 0.',
+      one: '1 holding has no amount and counts as 0.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holdings_saved => 'Amounts saved.';
+
+  @override
+  String get holdings_delete => 'Delete the holding';
+
+  @override
+  String holdings_deleteConfirm(String name) {
+    return 'Delete \"$name\"? All its past amounts are removed and the balance is calculated again.';
+  }
+
+  @override
+  String get holdings_deleteSellHint => 'If you sold it, use Sell instead.';
+
+  @override
+  String get holdings_sell => 'Sell';
+
+  @override
+  String holdings_sellTitle(String name) {
+    return 'Sell $name';
+  }
+
+  @override
+  String get holdings_sellAll => 'Sell everything';
+
+  @override
+  String holdings_sellHelp(String month) {
+    return 'The sale is recorded in $month. The money goes to the cash of this account.';
+  }
+
+  @override
+  String get holdings_discardTitle => 'Amounts not saved';
+
+  @override
+  String get holdings_discardMessage => 'The amounts you entered are not saved. Continue without saving?';
+
+  @override
+  String get holdings_discard => 'Continue without saving';
+
+  @override
+  String holdings_deposits(String deposits, String limit, String room) {
+    return 'Deposits: $deposits of $limit, $room.';
+  }
+
+  @override
+  String holdings_depositsShared(String deposits, String limit, String room, String own) {
+    return 'Deposits of your accounts that share this limit: $deposits of $limit, $room. In this account: $own.';
+  }
+
+  @override
+  String holdings_fiveYears(String opened, String date, String status) {
+    return 'Opened on $opened. 5 years on $date: $status.';
+  }
+
+  @override
+  String get holdings_openingDateMissing => 'Add the opening date in the account form to see when it reaches 5 years.';
+
+  @override
+  String get holdings_depositsHelp => 'Only transfers from another account count as deposits.';
+
+  @override
   String get categories_add => 'Add category';
 
   @override

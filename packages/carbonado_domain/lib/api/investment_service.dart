@@ -131,7 +131,9 @@ class InvestmentService {
     accountId: accountId,
     month: month,
     amounts: amounts,
-    action: (account, budgetMonth, rows) => OpResult.okData(_balance(account, budgetMonth, rows)),
+    action: (account, budgetMonth, rows) => _adjustments.isLockedFrom(account, budgetMonth)
+        ? _locked(account, budgetMonth)
+        : OpResult.okData(_balance(account, budgetMonth, rows)),
   );
 
   OpResult<InvestmentBalance> save({

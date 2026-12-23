@@ -2,9 +2,14 @@ import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/webdav_preset.dart';
+import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 // ---------------------------------------------------------------------------
 // Domain value labels
@@ -16,6 +21,28 @@ String categoryTypeLabel(AppLocalizations loc, CategoryType type) => switch (typ
   CategoryType.expense => loc.categoryType_expense,
   CategoryType.saving => loc.categoryType_saving,
 };
+
+String monthLabel(BudgetMonth month) => DateFormat.yMMMM().format(DateTime(month.year, month.month));
+
+String shortMonthLabel(BudgetMonth month) => DateFormat.yMMM().format(DateTime(month.year, month.month));
+
+String accountPlace(Account account) =>
+    [?account.institution, ?account.owner].where((detail) => detail.isNotEmpty).join(' · ');
+
+String accountTypeLabel(AccountType type) => toBeginningOfSentenceCase(HistoryStrings.accountTypes[type.name]!);
+
+String? accountTypeExplanation(AppLocalizations loc, AccountType type) => switch (type) {
+  AccountType.pea => loc.accountType_peaExplanation,
+  AccountType.peaPme => loc.accountType_peaPmeExplanation,
+  AccountType.cto => loc.accountType_ctoExplanation,
+  AccountType.assuranceVie => loc.accountType_assuranceVieExplanation,
+  AccountType.livret => loc.accountType_livretExplanation,
+  AccountType.scpi => loc.accountType_scpiExplanation,
+  AccountType.other => null,
+};
+
+String assetClassLabel(AssetClass assetClass) =>
+    toBeginningOfSentenceCase(HistoryStrings.assetClasses[assetClass.name]!);
 
 String changeSourceLabel(AppLocalizations loc, String source) =>
     source == ChangeSource.agent.name ? loc.history_sourceAgent : loc.history_sourceUser;

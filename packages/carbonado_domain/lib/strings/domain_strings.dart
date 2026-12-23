@@ -41,6 +41,7 @@ abstract class DomainStrings {
   String investmentUnknownAssetClass(String value, List<String> validValues);
   String investmentIsinInvalid(String value);
   String get investmentAmountNegative;
+  String investmentAmountMissing(String name);
   String get investmentAmountsEmpty;
   String get investmentAmountsDuplicate;
   String investmentMonthInFuture(String month);

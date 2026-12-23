@@ -117,7 +117,8 @@ class DomainStringsFr implements DomainStrings {
   String investmentNameTooLong(int maxLength) => 'Le nom du placement peut contenir jusqu’à $maxLength caractères.';
 
   @override
-  String get investmentNameDuplicate => 'Un placement avec ce nom existe déjà dans ce compte.';
+  String get investmentNameDuplicate =>
+      'Un placement avec ce nom existe déjà dans ce compte. Il est peut-être dans les placements vendus.';
 
   @override
   String get investmentNotFound => 'Le placement n’existe pas dans ce compte.';
@@ -138,6 +139,9 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get investmentAmountNegative => 'Le montant d’un placement ne peut pas être négatif.';
+
+  @override
+  String investmentAmountMissing(String name) => 'Saisissez un montant pour « $name », par exemple 1200,50.';
 
   @override
   String get investmentAmountsEmpty => 'Saisissez le montant d’au moins un placement.';

@@ -691,6 +691,187 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get field_accountType => 'Type de compte';
+
+  @override
+  String get field_institution => 'Établissement';
+
+  @override
+  String get field_institutionHint => 'Par exemple Fortuneo';
+
+  @override
+  String get field_owner => 'Titulaire';
+
+  @override
+  String get field_openingDate => 'Date d’ouverture (premier versement)';
+
+  @override
+  String get field_priorDeposits => 'Versements faits avant Carbonado';
+
+  @override
+  String get field_priorDepositsHint => '0 s’il n’y en a pas';
+
+  @override
+  String get field_assetClass => 'Classe d’actifs';
+
+  @override
+  String get field_isin => 'Code ISIN (facultatif)';
+
+  @override
+  String get field_amountReceived => 'Combien avez-vous reçu ?';
+
+  @override
+  String get accountType_peaExplanation => 'Compte pour les actions et les ETF, avec moins d’impôt après 5 ans. Un retrait avant 5 ans entraîne en général sa clôture.';
+
+  @override
+  String get accountType_peaPmeExplanation => 'Comme un PEA, pour les actions de petites et moyennes entreprises.';
+
+  @override
+  String get accountType_ctoExplanation => 'Compte pour tous les types de placements, sans plafond de versement. Les gains sont imposés.';
+
+  @override
+  String get accountType_assuranceVieExplanation => 'Contrat d’épargne auprès d’un assureur. Vous pouvez retirer à tout moment, et l’impôt baisse après 8 ans.';
+
+  @override
+  String get accountType_livretExplanation => 'Compte d’épargne. L’argent est disponible à tout moment et ne baisse pas.';
+
+  @override
+  String get accountType_scpiExplanation => 'Parts d’immobilier locatif géré par une société. Elles versent des loyers, mais la vente peut prendre du temps.';
+
+  @override
+  String get holdings_open => 'Composition';
+
+  @override
+  String holdings_title(String account) {
+    return '$account : composition';
+  }
+
+  @override
+  String holdings_summary(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count placements',
+      one: '1 placement',
+    );
+    return '$_temp0 · $month';
+  }
+
+  @override
+  String get holdings_none => 'Aucun placement';
+
+  @override
+  String get holdings_notEntered => 'aucun montant saisi';
+
+  @override
+  String get holdings_empty => 'Ajoutez le premier placement, par exemple un ETF ou un fonds.';
+
+  @override
+  String get holdings_column => 'Placement';
+
+  @override
+  String get holdings_riskColumn => 'Risque';
+
+  @override
+  String get holdings_add => 'Ajouter un placement';
+
+  @override
+  String get holdings_edit => 'Modifier le placement';
+
+  @override
+  String get holdings_sold => 'Vendu';
+
+  @override
+  String get holdings_showSold => 'Afficher les placements vendus';
+
+  @override
+  String get holdings_hideSold => 'Masquer les placements vendus';
+
+  @override
+  String get holdings_classRequired => 'Choisissez une classe d’actifs.';
+
+  @override
+  String holdings_currentBalance(String amount) {
+    return 'Solde actuel : $amount';
+  }
+
+  @override
+  String holdings_newBalance(String amount, String adjustment) {
+    return 'Nouveau solde : $amount (ajustement $adjustment)';
+  }
+
+  @override
+  String holdings_missing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count placements n’ont pas de montant et comptent pour 0.',
+      one: '1 placement n’a pas de montant et compte pour 0.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holdings_saved => 'Montants enregistrés.';
+
+  @override
+  String get holdings_delete => 'Supprimer le placement';
+
+  @override
+  String holdings_deleteConfirm(String name) {
+    return 'Supprimer « $name » ? Tous ses montants passés sont effacés et le solde est recalculé.';
+  }
+
+  @override
+  String get holdings_deleteSellHint => 'Si vous l’avez vendu, utilisez plutôt Vendre.';
+
+  @override
+  String get holdings_sell => 'Vendre';
+
+  @override
+  String holdings_sellTitle(String name) {
+    return 'Vendre $name';
+  }
+
+  @override
+  String get holdings_sellAll => 'Tout vendre';
+
+  @override
+  String holdings_sellHelp(String month) {
+    return 'La vente est enregistrée en $month. L’argent va dans les liquidités de ce compte.';
+  }
+
+  @override
+  String get holdings_discardTitle => 'Montants non enregistrés';
+
+  @override
+  String get holdings_discardMessage => 'Les montants saisis ne sont pas enregistrés. Continuer sans enregistrer ?';
+
+  @override
+  String get holdings_discard => 'Continuer sans enregistrer';
+
+  @override
+  String holdings_deposits(String deposits, String limit, String room) {
+    return 'Versements : $deposits sur $limit, $room.';
+  }
+
+  @override
+  String holdings_depositsShared(String deposits, String limit, String room, String own) {
+    return 'Versements de vos comptes qui partagent ce plafond : $deposits sur $limit, $room. Sur ce compte : $own.';
+  }
+
+  @override
+  String holdings_fiveYears(String opened, String date, String status) {
+    return 'Ouvert le $opened. 5 ans le $date : $status.';
+  }
+
+  @override
+  String get holdings_openingDateMissing => 'Indiquez la date d’ouverture dans la fiche du compte pour voir quand il atteint 5 ans.';
+
+  @override
+  String get holdings_depositsHelp => 'Seuls les virements depuis un autre compte comptent comme versements.';
+
+  @override
   String get categories_add => 'Ajouter une catégorie';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/theme/status_colors.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 
@@ -98,17 +99,18 @@ class _FormDialogState extends State<FormDialog> {
 
 class FormError extends StatelessWidget {
   final String message;
+  final bool isWarning;
 
-  const FormError(this.message, {super.key});
+  const FormError(this.message, {super.key, this.isWarning = false});
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.error;
+    final color = isWarning ? StatusColors.warning : Theme.of(context).colorScheme.error;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.error_outline, size: ViewSettings.errorIconSize, color: color),
+        Icon(isWarning ? Icons.warning_amber : Icons.error_outline, size: ViewSettings.errorIconSize, color: color),
         const SizedBox(width: ViewSettings.errorIconGap),
         Expanded(
           child: Text(message, style: TextStyle(color: color)),

@@ -116,7 +116,8 @@ class DomainStringsEn implements DomainStrings {
   String investmentNameTooLong(int maxLength) => 'The holding name can have up to $maxLength characters.';
 
   @override
-  String get investmentNameDuplicate => 'A holding with this name already exists in this account.';
+  String get investmentNameDuplicate =>
+      'A holding with this name already exists in this account. It may be in the sold holdings.';
 
   @override
   String get investmentNotFound => 'The holding does not exist in this account.';
@@ -137,6 +138,9 @@ class DomainStringsEn implements DomainStrings {
 
   @override
   String get investmentAmountNegative => 'The amount of a holding cannot be negative.';
+
+  @override
+  String investmentAmountMissing(String name) => 'Enter an amount for "$name", like 1200.50.';
 
   @override
   String get investmentAmountsEmpty => 'Enter the amount of at least one holding.';

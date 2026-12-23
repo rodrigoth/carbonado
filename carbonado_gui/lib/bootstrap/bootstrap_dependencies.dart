@@ -8,8 +8,11 @@ import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
+import 'package:carbonado_domain/api/deposit_limit_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/api/investment_service.dart';
+import 'package:carbonado_domain/api/investment_status_service.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/api/rebuild_service.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
@@ -49,6 +52,7 @@ SettingsService openSessionDependencies(LocalStore store) {
   final settings = getIt.registerSingleton<SettingsService>(SettingsService(store, logService));
   final aiModels = AiModelService(store, logService);
   final aiSettings = AiSettingsService(store, aiModels, logService);
+  final investments = InvestmentService(store, logService);
   getIt
     ..registerSingleton<AiModelService>(aiModels, dispose: (models) => models.close())
     ..registerSingleton<AiSettingsService>(aiSettings)
@@ -60,6 +64,9 @@ SettingsService openSessionDependencies(LocalStore store) {
     ..registerSingleton<CategoryService>(CategoryService(store, logService))
     ..registerSingleton<TransactionService>(TransactionService(store, logService))
     ..registerSingleton<ReconciliationService>(ReconciliationService(store, logService))
+    ..registerSingleton<InvestmentService>(investments)
+    ..registerSingleton<InvestmentStatusService>(InvestmentStatusService(store, investments))
+    ..registerSingleton<DepositLimitService>(DepositLimitService(store, investments))
     ..registerSingleton<PlanService>(PlanService(store, logService))
     ..registerSingleton<BudgetService>(BudgetService(store, logService))
     ..registerSingleton<HistoryService>(HistoryService(store, logService))
