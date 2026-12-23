@@ -872,6 +872,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get holdings_depositsHelp => 'Seuls les virements depuis un autre compte comptent comme versements.';
 
   @override
+  String get allocation_title => 'Répartition';
+
+  @override
+  String get allocation_empty => 'Pour voir comment votre argent est réparti, survolez un compte du groupe Placements, ouvrez Composition et saisissez les montants.';
+
+  @override
+  String get allocation_help => 'Seuls les montants saisis dans Composition comptent ici. Un compte sans placement n’est pas compté.';
+
+  @override
+  String get allocation_amountColumn => 'Montant';
+
+  @override
+  String get allocation_shareColumn => 'Actuel';
+
+  @override
+  String get allocation_targetColumn => 'Cible';
+
+  @override
+  String get allocation_investColumn => 'À investir';
+
+  @override
+  String get allocation_accountColumn => 'Compte';
+
+  @override
+  String allocation_share(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get allocation_setTarget => 'Définir une cible';
+
+  @override
+  String get allocation_editTarget => 'Modifier la cible';
+
+  @override
+  String get allocation_targetHelp => 'Choisissez la part de chaque classe d’actifs. Le total doit être de 100 %.';
+
+  @override
+  String allocation_targetTotal(int percent) {
+    return 'Total : $percent %';
+  }
+
+  @override
+  String get allocation_targetSaved => 'Cible enregistrée.';
+
+  @override
+  String get allocation_targetMissing => 'Définissez une cible pour voir comment répartir le prochain montant à investir.';
+
+  @override
+  String get allocation_investAmount => 'Montant à investir';
+
+  @override
+  String get allocation_investHelp => 'La colonne « À investir » montre la répartition qui vous rapproche de votre cible. Carbonado n’achète rien.';
+
+  @override
+  String get allocation_holdings => 'Où se trouve chaque placement';
+
+  @override
+  String get allocation_cushionMissing => 'Épargne de sécurité : il faut un compte de type Livret et un mois complet de dépenses.';
+
+  @override
   String get categories_add => 'Ajouter une catégorie';
 
   @override

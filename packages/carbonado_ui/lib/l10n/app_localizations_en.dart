@@ -872,6 +872,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdings_depositsHelp => 'Only transfers from another account count as deposits.';
 
   @override
+  String get allocation_title => 'Allocation';
+
+  @override
+  String get allocation_empty => 'To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.';
+
+  @override
+  String get allocation_help => 'Only the amounts entered in Holdings count here. An account without holdings is not included.';
+
+  @override
+  String get allocation_amountColumn => 'Amount';
+
+  @override
+  String get allocation_shareColumn => 'Current';
+
+  @override
+  String get allocation_targetColumn => 'Target';
+
+  @override
+  String get allocation_investColumn => 'To invest';
+
+  @override
+  String get allocation_accountColumn => 'Account';
+
+  @override
+  String allocation_share(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get allocation_setTarget => 'Set a target';
+
+  @override
+  String get allocation_editTarget => 'Edit the target';
+
+  @override
+  String get allocation_targetHelp => 'Choose the share of each asset class. The total must be 100%.';
+
+  @override
+  String allocation_targetTotal(int percent) {
+    return 'Total: $percent%';
+  }
+
+  @override
+  String get allocation_targetSaved => 'Target saved.';
+
+  @override
+  String get allocation_targetMissing => 'Set a target to see how to split the next amount you invest.';
+
+  @override
+  String get allocation_investAmount => 'Amount to invest';
+
+  @override
+  String get allocation_investHelp => 'The To invest column shows the split that moves you closer to your target. Carbonado does not buy anything.';
+
+  @override
+  String get allocation_holdings => 'Where everything is';
+
+  @override
+  String get allocation_cushionMissing => 'Safety cushion: it needs an account of type Livret and a full month of expenses.';
+
+  @override
   String get categories_add => 'Add category';
 
   @override

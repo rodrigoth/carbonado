@@ -1568,6 +1568,120 @@ abstract class AppLocalizations {
   /// **'Only transfers from another account count as deposits.'**
   String get holdings_depositsHelp;
 
+  /// No description provided for @allocation_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocation'**
+  String get allocation_title;
+
+  /// No description provided for @allocation_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.'**
+  String get allocation_empty;
+
+  /// No description provided for @allocation_help.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the amounts entered in Holdings count here. An account without holdings is not included.'**
+  String get allocation_help;
+
+  /// No description provided for @allocation_amountColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get allocation_amountColumn;
+
+  /// No description provided for @allocation_shareColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get allocation_shareColumn;
+
+  /// No description provided for @allocation_targetColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get allocation_targetColumn;
+
+  /// No description provided for @allocation_investColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'To invest'**
+  String get allocation_investColumn;
+
+  /// No description provided for @allocation_accountColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get allocation_accountColumn;
+
+  /// No description provided for @allocation_share.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String allocation_share(String percent);
+
+  /// No description provided for @allocation_setTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target'**
+  String get allocation_setTarget;
+
+  /// No description provided for @allocation_editTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the target'**
+  String get allocation_editTarget;
+
+  /// No description provided for @allocation_targetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the share of each asset class. The total must be 100%.'**
+  String get allocation_targetHelp;
+
+  /// No description provided for @allocation_targetTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {percent}%'**
+  String allocation_targetTotal(int percent);
+
+  /// No description provided for @allocation_targetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Target saved.'**
+  String get allocation_targetSaved;
+
+  /// No description provided for @allocation_targetMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target to see how to split the next amount you invest.'**
+  String get allocation_targetMissing;
+
+  /// No description provided for @allocation_investAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to invest'**
+  String get allocation_investAmount;
+
+  /// No description provided for @allocation_investHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The To invest column shows the split that moves you closer to your target. Carbonado does not buy anything.'**
+  String get allocation_investHelp;
+
+  /// No description provided for @allocation_holdings.
+  ///
+  /// In en, this message translates to:
+  /// **'Where everything is'**
+  String get allocation_holdings;
+
+  /// No description provided for @allocation_cushionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety cushion: it needs an account of type Livret and a full month of expenses.'**
+  String get allocation_cushionMissing;
+
   /// No description provided for @categories_add.
   ///
   /// In en, this message translates to:

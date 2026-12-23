@@ -7,6 +7,7 @@ import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/view/accounts/accounts_controller.dart';
 import 'package:carbonado_gui/view/accounts/widgets/account_form_dialog.dart';
+import 'package:carbonado_gui/view/accounts/widgets/allocation_section.dart';
 import 'package:carbonado_gui/view/accounts/widgets/holdings_dialog.dart';
 import 'package:carbonado_gui/view/accounts/widgets/reconcile_dialog.dart';
 import 'package:carbonado_ui/view/common/account_appearance.dart';
@@ -36,7 +37,7 @@ class AccountsContent extends StatelessWidget {
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ViewSettings.categorySectionGap,
-            children: [_BudgetSection(onBudget: true), _BudgetSection(onBudget: false)],
+            children: [_BudgetSection(onBudget: true), _BudgetSection(onBudget: false), AllocationSection()],
           ),
         ),
       ),

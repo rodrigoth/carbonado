@@ -6,6 +6,7 @@ import 'package:carbonado_domain/api/agent_token_service.dart';
 import 'package:carbonado_domain/api/ai_chat_service.dart';
 import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
+import 'package:carbonado_domain/api/allocation_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/deposit_limit_service.dart';
@@ -65,6 +66,7 @@ SettingsService openSessionDependencies(LocalStore store) {
     ..registerSingleton<TransactionService>(TransactionService(store, logService))
     ..registerSingleton<ReconciliationService>(ReconciliationService(store, logService))
     ..registerSingleton<InvestmentService>(investments)
+    ..registerSingleton<AllocationService>(AllocationService(store, logService, investments))
     ..registerSingleton<InvestmentStatusService>(InvestmentStatusService(store, investments))
     ..registerSingleton<DepositLimitService>(DepositLimitService(store, investments))
     ..registerSingleton<PlanService>(PlanService(store, logService))

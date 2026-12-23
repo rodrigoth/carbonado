@@ -473,6 +473,35 @@
   },
   "holdings_openingDateMissing": "Add the opening date in the account form to see when it reaches 5 years.",
   "holdings_depositsHelp": "Only transfers from another account count as deposits.",
+  "allocation_title": "Allocation",
+  "allocation_empty": "To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.",
+  "allocation_help": "Only the amounts entered in Holdings count here. An account without holdings is not included.",
+  "allocation_amountColumn": "Amount",
+  "allocation_shareColumn": "Current",
+  "allocation_targetColumn": "Target",
+  "allocation_investColumn": "To invest",
+  "allocation_accountColumn": "Account",
+  "allocation_share": "{percent}%",
+  "@allocation_share": {
+    "placeholders": {
+      "percent": {"type": "String"}
+    }
+  },
+  "allocation_setTarget": "Set a target",
+  "allocation_editTarget": "Edit the target",
+  "allocation_targetHelp": "Choose the share of each asset class. The total must be 100%.",
+  "allocation_targetTotal": "Total: {percent}%",
+  "@allocation_targetTotal": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "allocation_targetSaved": "Target saved.",
+  "allocation_targetMissing": "Set a target to see how to split the next amount you invest.",
+  "allocation_investAmount": "Amount to invest",
+  "allocation_investHelp": "The To invest column shows the split that moves you closer to your target. Carbonado does not buy anything.",
+  "allocation_holdings": "Where everything is",
+  "allocation_cushionMissing": "Safety cushion: it needs an account of type Livret and a full month of expenses.",
   "categories_add": "Add category",
   "categories_edit": "Edit category",
   "categories_delete": "Delete category",

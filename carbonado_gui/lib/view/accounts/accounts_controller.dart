@@ -1,11 +1,19 @@
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/allocation_service.dart';
 import 'package:carbonado_domain/api/investment_service.dart';
+import 'package:carbonado_domain/api/investment_status_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/investment/allocation.dart';
+import 'package:carbonado_domain/dto/investment/allocation_target.dart';
+import 'package:carbonado_domain/dto/investment/asset_class_amount.dart';
+import 'package:carbonado_domain/dto/investment/monthly_reminder.dart';
+import 'package:carbonado_domain/dto/investment/safety_cushion.dart';
+import 'package:carbonado_domain/dto/investment/target_percent_input.dart';
 import 'package:carbonado_domain/dto/reconciliation_result.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_gui/dto/holdings_summary.dart';
@@ -28,6 +36,8 @@ class AccountsController extends ChangeNotifier {
   final AccountService _accountService = GetIt.instance<AccountService>();
   final ReconciliationService _reconciliationService = GetIt.instance<ReconciliationService>();
   final InvestmentService _investmentService = GetIt.instance<InvestmentService>();
+  final AllocationService _allocationService = GetIt.instance<AllocationService>();
+  final InvestmentStatusService _statusService = GetIt.instance<InvestmentStatusService>();
   final ScrollController scrollController = ScrollController();
 
   // ---------------------------------------------------------------------------
@@ -37,6 +47,12 @@ class AccountsController extends ChangeNotifier {
   List<Account> _accounts = const [];
   Map<String, AccountStats> _stats = const {};
   Map<String, HoldingsSummary> _holdings = const {};
+  late Allocation _allocation;
+  late MonthlyReminder _reminder;
+  AllocationTarget? _target;
+  SafetyCushion? _cushion;
+  int _investCents = 0;
+  List<AssetClassAmount> _split = const [];
   String _query = '';
   AccountSort _sort = AccountSort.name;
   bool _disposed = false;
@@ -54,6 +70,18 @@ class AccountsController extends ChangeNotifier {
       _stats[account.id] ?? AccountStats(accountId: account.id, balanceCents: account.initialBalanceCents);
 
   HoldingsSummary holdingsOf(Account account) => _holdings[account.id] ?? const HoldingsSummary(count: 0);
+
+  Allocation get allocation => _allocation;
+
+  AllocationTarget? get target => _target;
+
+  AllocationTarget get startingTarget => _allocationService.startingTarget();
+
+  MonthlyReminder get reminder => _reminder;
+
+  SafetyCushion? get cushion => _cushion;
+
+  List<AssetClassAmount> get split => _split;
 
   int totalOf({required bool onBudget}) => _accounts
       .where((account) => account.onBudget == onBudget)
@@ -85,6 +113,11 @@ class AccountsController extends ChangeNotifier {
       for (final account in _accounts)
         if (!account.onBudget) account.id: _summaryOf(account),
     };
+    _allocation = _allocationService.current();
+    _target = _allocationService.target();
+    _reminder = _statusService.monthlyReminder();
+    _cushion = _statusService.safetyCushion();
+    _refreshSplit();
     notifyListeners();
   }
 
@@ -107,6 +140,15 @@ class AccountsController extends ChangeNotifier {
     _sort = sort;
     notifyListeners();
   }
+
+  void setInvestAmount(int amountCents) {
+    _investCents = amountCents;
+    _refreshSplit();
+    notifyListeners();
+  }
+
+  OpResult<AllocationTarget> saveTarget(List<TargetPercentInput> percents) =>
+      _reloadAfter(_allocationService.setTarget(percents));
 
   void openTransactions(Account account) => transactionsNavigator.open(TransactionsFilter(accountId: account.id));
 
@@ -193,6 +235,9 @@ class AccountsController extends ChangeNotifier {
       adjust: adjust,
     ),
   );
+
+  void _refreshSplit() =>
+      _split = _investCents == 0 || _target == null ? const [] : _allocationService.split(_investCents).data!;
 
   HoldingsSummary _summaryOf(Account account) {
     final month = _investmentService.currentMonth;

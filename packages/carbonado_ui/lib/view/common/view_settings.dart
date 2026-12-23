@@ -37,6 +37,13 @@ class ViewSettings {
   static const double dialogWidth = 420;
   static const double profileDialogWidth = 760;
   static const double holdingsDialogWidth = 940;
+  static const double pyramidWidth = 260;
+  static const double pyramidWideContentWidth = 950;
+  static const double pyramidCompactWidth = 160;
+  static const double pyramidLevelHeight = 40;
+  static const double pyramidLevelGap = 2;
+  static const double allocationAmountWidth = 110;
+  static const double allocationPercentWidth = 64;
   static const double holdingRiskWidth = 120;
   static const double holdingAmountWidth = 140;
   static const double holdingActionsWidth = 90;
