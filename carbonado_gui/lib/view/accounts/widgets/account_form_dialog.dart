@@ -13,6 +13,7 @@ import 'package:carbonado_ui/view/common/appearance_pickers.dart';
 import 'package:carbonado_ui/view/common/form_dialog.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/labels.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
 
 class AccountFormDialog extends StatefulWidget {
   final AccountsController controller;
@@ -69,6 +70,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
     final isNew = widget.account == null;
 
     return FormDialog(
+      width: ViewSettings.accountDialogWidth,
       title: isNew ? loc.accounts_add : loc.accounts_edit,
       submitLabel: loc.common_save,
       onSubmit: _submit,
@@ -92,12 +94,13 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
             onChanged: (value) => setState(() => _showInBudget = value),
           ),
         ],
-        FormIntegerField(
-          label: loc.field_closingDay,
-          controller: _closingDayController,
-          maxDigits: _closingDayDigits,
-          hint: loc.field_closingDayHint,
-        ),
+        if (_isOnBudget)
+          FormIntegerField(
+            label: loc.field_closingDay,
+            controller: _closingDayController,
+            maxDigits: _closingDayDigits,
+            hint: loc.field_closingDayHint,
+          ),
         LabeledField(
           label: loc.field_icon,
           child: IconPicker(
@@ -156,7 +159,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
   String get _initialOpeningDate {
     final openingDate = widget.account?.openingDate;
 
-    return openingDate == null ? '' : DayDate.format(openingDate);
+    return openingDate == null ? '' : DayDate.formatFr(openingDate);
   }
 
   String get _initialPriorDeposits {
@@ -197,7 +200,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
     if (balanceCents == null) return invalidForm(MoneyStrings.invalidAmount(balanceText));
 
     final closingDayText = _closingDayController.text;
-    final closingDay = closingDayText.isEmpty ? null : int.parse(closingDayText);
+    final closingDay = !_isOnBudget || closingDayText.isEmpty ? null : int.parse(closingDayText);
     if (closingDay != null && (closingDay < AccountService.closingDayMin || closingDay > AccountService.closingDayMax)) {
       return invalidForm(AccountStrings.closingDayInvalid(AccountService.closingDayMin, AccountService.closingDayMax));
     }

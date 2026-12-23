@@ -52,7 +52,7 @@ String historyWhenLabel(AppLocalizations loc, int ms) {
   final dayLabel = switch (DayDate.daysSince(day)) {
     0 => loc.history_today,
     1 => loc.history_yesterday,
-    _ => DayDate.format(day),
+    _ => DayDate.formatFr(day),
   };
   return loc.history_when(dayLabel, HistoryService.formatClock(ms));
 }

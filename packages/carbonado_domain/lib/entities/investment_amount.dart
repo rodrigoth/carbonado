@@ -1,8 +1,12 @@
+import 'package:carbonado_domain/dto/budget_month.dart';
+
 // ---------------------------------------------------------------------------
 // Investment amount entity
 // ---------------------------------------------------------------------------
 
 class InvestmentAmount {
+  static const String _idSeparator = ':';
+
   final String id;
   final String investmentId;
   final int month;
@@ -18,6 +22,16 @@ class InvestmentAmount {
     required this.amountCents,
     this.deleted = false,
   });
+
+  factory InvestmentAmount.forMonth(String investmentId, BudgetMonth month, int amountCents) => InvestmentAmount(
+    id: '$investmentId$_idSeparator$month',
+    investmentId: investmentId,
+    month: month.month,
+    year: month.year,
+    amountCents: amountCents,
+  );
+
+  BudgetMonth get period => BudgetMonth(year: year, month: month);
 
   @override
   bool operator ==(Object other) => other is InvestmentAmount && other.id == id;

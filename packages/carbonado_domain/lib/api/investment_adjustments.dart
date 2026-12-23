@@ -5,10 +5,12 @@ import 'package:crypto/crypto.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/investment/locked_month.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/entities/investment_amount.dart';
 import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_domain/util/id_generator.dart';
 
 // ---------------------------------------------------------------------------
 // Balance adjustments of the holdings
@@ -150,6 +152,28 @@ class InvestmentAdjustments {
         ),
       );
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cash
+  // ---------------------------------------------------------------------------
+
+  List<Investment> holdingsOf(String accountId) =>
+      _store.investments.query('deleted = 0 AND account_id = ? ORDER BY name COLLATE NOCASE', [accountId]);
+
+  Investment? cashOf(String accountId) =>
+      holdingsOf(accountId).where((holding) => holding.assetClass == AssetClass.cash).firstOrNull;
+
+  Investment newCash(Account account) {
+    final isNameTaken = holdingsOf(
+      account.id,
+    ).any((holding) => holding.name.toLowerCase() == InvestmentStrings.cashName.toLowerCase());
+    return Investment(
+      id: newId(),
+      accountId: account.id,
+      name: isNameTaken ? InvestmentStrings.cashNameOf(account.name) : InvestmentStrings.cashName,
+      assetClass: AssetClass.cash,
+    );
   }
 
   // ---------------------------------------------------------------------------

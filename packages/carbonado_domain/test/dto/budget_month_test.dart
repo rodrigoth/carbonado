@@ -16,14 +16,27 @@ void main() {
       expect(DayDate.format(ms), '2026-10-24');
     });
 
+    test('parses and formats a French date', () {
+      final ms = day('24/10/2026');
+      expect(ms, day('2026-10-24'));
+      expect(DayDate.formatFr(ms), '24/10/2026');
+    });
+
     test('rejects malformed and impossible dates', () {
-      expect(DayDate.parseToMs('24/10/2026'), isNull);
+      expect(DayDate.parseToMs('24-10-2026'), isNull);
+      expect(DayDate.parseToMs('30/02/2026'), isNull);
       expect(DayDate.parseToMs('2026-02-30'), isNull);
       expect(DayDate.parseToMs('2026-13-01'), isNull);
     });
   });
 
   group('BudgetMonth', () {
+    test('parses and formats a French month', () {
+      expect(BudgetMonth.tryParse('02/2026'), const BudgetMonth(year: 2026, month: 2));
+      expect(BudgetMonth.tryParse('13/2026'), isNull);
+      expect(const BudgetMonth(year: 2026, month: 2).formatFr(), '02/2026');
+    });
+
     test('uses the calendar month without a closing day', () {
       expect(BudgetMonth.forDate(day('2026-10-31')), const BudgetMonth(year: 2026, month: 10));
     });

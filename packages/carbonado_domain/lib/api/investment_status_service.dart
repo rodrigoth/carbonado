@@ -8,6 +8,7 @@ import 'package:carbonado_domain/dto/investment/monthly_reminder.dart';
 import 'package:carbonado_domain/dto/investment/safety_cushion.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -51,7 +52,8 @@ class InvestmentStatusService {
     var accountCount = 0;
     for (final account in _store.accounts.getAll()) {
       final positions = _investments.listMonth(accountId: account.id, month: '$month').data!;
-      final isUpdated = positions.any((position) => position.amountMonth == month);
+      final invested = positions.where((position) => position.investment.assetClass != AssetClass.cash);
+      final isUpdated = (invested.isEmpty ? positions : invested).any((position) => position.amountMonth == month);
       if (isUpdated) updatedCount++;
       if (isUpdated || positions.any((position) => !position.isSold)) accountCount++;
     }

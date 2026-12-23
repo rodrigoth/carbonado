@@ -53,7 +53,7 @@ class ImportContent extends StatelessWidget {
               rows: [
                 for (final line in controller.lines)
                   FlexTableRow([
-                    TableText(DayDate.format(line.row.dateMs)),
+                    TableText(DayDate.formatFr(line.row.dateMs)),
                     _PayeeCell(line),
                     _DuplicateCell(line),
                     MoneyText(line.row.amountCents, colorPositive: true),
@@ -133,7 +133,7 @@ class _DuplicateCell extends StatelessWidget {
     if (match == null) return const SizedBox.shrink();
 
     return Tooltip(
-      message: loc.import_duplicateOf(DayDate.format(match.dateOccurred), match.payee),
+      message: loc.import_duplicateOf(DayDate.formatFr(match.dateOccurred), match.payee),
       child: StatusPill(loc.import_possibleDuplicate, warning: true),
     );
   }

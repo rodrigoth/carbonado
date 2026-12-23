@@ -1,4 +1,6 @@
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
+import 'package:carbonado_domain/util/day_date.dart';
 
 // ---------------------------------------------------------------------------
 // English domain strings
@@ -83,6 +85,22 @@ class DomainStringsEn implements DomainStrings {
 
   @override
   String get transactionSameAccount => 'A transfer needs two different accounts.';
+
+  @override
+  String transactionBalanceTooLow(String account, String balance, String date) =>
+      '$account had only $balance on $date. If it was worth more, update its amounts first.';
+
+  @override
+  String transactionSellFirst(String account, String cash) =>
+      '$account has $cash in cash. Sell first, then make the transfer.';
+
+  @override
+  String transactionAmountsOutdated(String account) =>
+      'The cash of $account is lower than this transfer. Update its amounts.';
+
+  @override
+  String transactionLaterAmounts(String account) =>
+      'The amounts of $account for a later month did not change. Check them.';
 
   @override
   String get transactionCategoryRequired => 'This transaction needs a category.';
@@ -278,6 +296,12 @@ class DomainStringsEn implements DomainStrings {
   // ---------------------------------------------------------------------------
   // Date
   // ---------------------------------------------------------------------------
+
+  @override
+  String dateOf(int ms) => DayDate.format(ms);
+
+  @override
+  String dateMonthOf(BudgetMonth month) => '$month';
 
   @override
   String dateInvalid(String value) => 'Invalid date "$value". Use YYYY-MM-DD.';

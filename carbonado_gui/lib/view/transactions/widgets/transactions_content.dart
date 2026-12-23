@@ -114,7 +114,7 @@ class _AccountSummary extends StatelessWidget {
               TableText(
                 reconciledThrough == null
                     ? ''
-                    : loc.transactions_reconciledThrough(DayDate.format(reconciledThrough)),
+                    : loc.transactions_reconciledThrough(DayDate.formatFr(reconciledThrough)),
                 style: TextStyle(color: cs.onSurfaceVariant),
               ),
             ],

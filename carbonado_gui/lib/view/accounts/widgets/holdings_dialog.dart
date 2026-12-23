@@ -62,6 +62,7 @@ class _HoldingsDialogState extends State<HoldingsDialog> {
               children: [
                 Flexible(
                   child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,

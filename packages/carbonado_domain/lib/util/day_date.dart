@@ -3,18 +3,20 @@
 // ---------------------------------------------------------------------------
 
 class DayDate {
-  static final RegExp _pattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+  static final RegExp _pattern = RegExp(r'^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$');
+  static final RegExp _patternFr = RegExp(r'^(?<day>\d{2})/(?<month>\d{2})/(?<year>\d{4})$');
   static const int _yearWidth = 4;
   static const int _partWidth = 2;
 
   static int? parseToMs(String value) {
-    final match = _pattern.firstMatch(value.trim());
+    final text = value.trim();
+    final match = _pattern.firstMatch(text) ?? _patternFr.firstMatch(text);
     if (match == null) {
       return null;
     }
-    final year = int.parse(match.group(1)!);
-    final month = int.parse(match.group(2)!);
-    final day = int.parse(match.group(3)!);
+    final year = int.parse(match.namedGroup('year')!);
+    final month = int.parse(match.namedGroup('month')!);
+    final day = int.parse(match.namedGroup('day')!);
     final date = DateTime.utc(year, month, day);
     if (date.year != year || date.month != month || date.day != day) {
       return null;

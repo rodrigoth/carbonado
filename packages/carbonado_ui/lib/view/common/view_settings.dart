@@ -35,6 +35,9 @@ class ViewSettings {
   static const double panelPadding = 8;
   static const double panelBorderAlpha = .55;
   static const double dialogWidth = 420;
+  static const double accountDialogWidth = 560;
+  static const double dialogPadding = 24;
+  static const double dialogPaddingTop = 16;
   static const double profileDialogWidth = 760;
   static const double holdingsDialogWidth = 940;
   static const double allocationRowHeight = 36;
@@ -121,7 +124,10 @@ class ViewSettings {
   static const double categoryTileSectionGap = 12;
   static const double accountTileWidth = 230;
   static const double accountTileHeight = 254;
-  static const double investmentTileHeight = 298;
+  static const double investmentTileHeight = 338;
+  static const double tileButtonHeight = 32;
+  static const double tileButtonGap = 8;
+  static const double tileButtonPadding = 8;
   static const double accountBalanceGap = 6;
   static const double pickerItemSize = 32;
   static const double pickerIconSize = 18;

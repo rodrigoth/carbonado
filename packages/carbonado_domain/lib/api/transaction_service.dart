@@ -1,4 +1,6 @@
 import 'package:carbonado_domain/api/investment_adjustments.dart';
+import 'package:carbonado_domain/api/investment_service.dart';
+import 'package:carbonado_domain/api/investment_transfers.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
@@ -8,6 +10,7 @@ import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/id_generator.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -15,11 +18,15 @@ import 'package:carbonado_platform/logger/log_service.dart';
 // ---------------------------------------------------------------------------
 
 class TransactionService {
+  static const String _warningSeparator = '\n';
+
   final LocalStore _store;
   final LogService _log;
   final InvestmentAdjustments _adjustments;
+  late final InvestmentTransfers _transfers = InvestmentTransfers(_store, _adjustments);
 
-  TransactionService(this._store, this._log) : _adjustments = InvestmentAdjustments(_store);
+  TransactionService(this._store, this._log, {DateTime Function() now = DateTime.now})
+    : _adjustments = InvestmentAdjustments(_store, now: now);
 
   List<Transaction> list() => _store.transactions.query('deleted = 0 ORDER BY date_occurred', const []);
 
@@ -129,6 +136,11 @@ class TransactionService {
     if (categoryFailure != null) {
       return categoryFailure;
     }
+    final isImported = fromImportFingerprint != null || toImportFingerprint != null;
+    final isTooMuch = _exceedsAvailable(from, amountCents, dateMs);
+    if (!isImported && isTooMuch) {
+      return _balanceTooLow(from, amountCents, dateMs);
+    }
 
     final fromId = newId();
     final toId = newId();
@@ -148,21 +160,31 @@ class TransactionService {
         budgetMonth: month.month,
         budgetYear: month.year,
         importFingerprint: fingerprint,
+        investmentId: _transfers.move(account, dateMs: dateMs, cents: amount),
       );
     }
 
-    return runWrite(
+    final isCashTooLow = isTooMuch && _transfers.availableCash(from, dateMs) != null;
+    final result = runWrite(
       _log,
       'Transfer create $fromId -> $toId',
       () => _store.database.transaction(() {
         final saved = [
           _store.transactions.save(side(from, to, fromId, toId, -amountCents, fromImportFingerprint)),
           _store.transactions.save(side(to, from, toId, fromId, amountCents, toImportFingerprint)),
-        ];
-        _adjustments.recalculateAccounts({from.id, to.id});
+        ]..forEach(_transfers.recalculate);
         return saved;
       }),
-    ).withWarning(_backdatedWarning([from, to], dateMs));
+    );
+    return result.withWarning(
+      _joined([
+        if (isCashTooLow) TransactionStrings.amountsOutdated(from.name),
+        for (final side in result.data ?? const <Transaction>[])
+          if (_transfers.hasLaterAmounts(side))
+            TransactionStrings.laterAmounts(_store.accounts.getById(side.accountId)!.name),
+        ?_backdatedWarning([from, to], dateMs),
+      ]),
+    );
   }
 
   OpResult<Transaction> update(
@@ -202,6 +224,14 @@ class TransactionService {
 
     final account = _store.accounts.getById(transaction.accountId)!;
     final pairAccount = pair == null ? null : _store.accounts.getById(pair.accountId)!;
+    if (changesAmount && pairAccount != null) {
+      final sender = amountCents < 0 ? account : pairAccount;
+      final sentCents = transaction.accountId == sender.id ? -transaction.amountCents : transaction.amountCents;
+      final sentMs = transaction.accountId == sender.id ? transaction.dateOccurred : pair!.dateOccurred;
+      if (amountCents.abs() > sentCents && _exceedsAvailable(sender, amountCents.abs() - sentCents, sentMs)) {
+        return _balanceTooLow(sender, amountCents.abs(), sentMs);
+      }
+    }
     if (categoryId != null) {
       final allowed = pairAccount == null ? account.onBudget : account.onBudget != pairAccount.onBudget;
       final categoryFailure = _checkCategory<Transaction>(allowed: allowed, mandatory: false, categoryId: categoryId);
@@ -210,7 +240,7 @@ class TransactionService {
       }
     }
 
-    Transaction edit(Transaction row, Account rowAccount, int? amount, int? rowDateMs) {
+    Transaction edit(Transaction row, Account rowAccount, int? amount) {
       final month =
           override ??
           (changesDate
@@ -218,7 +248,6 @@ class TransactionService {
               : BudgetMonth(year: row.budgetYear, month: row.budgetMonth));
       return row.copyWith(
         amountCents: amount,
-        dateOccurred: rowDateMs,
         categoryId: rowAccount.onBudget ? categoryId : null,
         payee: payee?.trim(),
         notes: notes?.trim(),
@@ -227,18 +256,28 @@ class TransactionService {
       );
     }
 
+    var isCashEnough = true;
     return runWrite(
       _log,
       'Transaction update $id',
       () => _store.database.transaction(() {
         if (pair != null) {
-          _store.transactions.save(edit(pair, pairAccount!, amountCents == null ? null : -amountCents, null));
+          final editedPair = edit(pair, pairAccount!, amountCents == null ? null : -amountCents);
+          isCashEnough = _transfers.change(pair, editedPair.amountCents - pair.amountCents);
+          _transfers.recalculate(_store.transactions.save(editedPair));
         }
-        final saved = _store.transactions.save(edit(transaction, account, amountCents, dateMs));
-        _adjustments.recalculateAccounts({account.id, ?pairAccount?.id});
+        final edited = edit(transaction, account, amountCents);
+        isCashEnough = _transfers.change(transaction, edited.amountCents - transaction.amountCents) && isCashEnough;
+        final saved = _store.transactions.save(changesDate ? _transfers.reschedule(edited, dateMs) : edited);
+        _transfers.recalculate(saved);
         return saved;
       }),
-    ).withWarning(changesDate ? _backdatedWarning([account], dateMs) : null);
+    ).withWarning(
+      _joined([
+        if (!isCashEnough) TransactionStrings.amountsOutdated((account.onBudget ? pairAccount! : account).name),
+        if (changesDate) ?_backdatedWarning([account], dateMs),
+      ]),
+    );
   }
 
   OpResult<void> delete(String id) {
@@ -253,17 +292,23 @@ class TransactionService {
       return _locked(id);
     }
     final pair = _pairOf(transaction);
+    final outdated = <String>[];
     return runWrite(
       _log,
       'Transaction delete $id',
       () => _store.database.transaction(() {
+        for (final side in [transaction, ?pair]) {
+          if (!_transfers.change(side, -side.amountCents)) {
+            outdated.add(TransactionStrings.amountsOutdated(_store.accounts.getById(side.accountId)!.name));
+          }
+        }
         _store.transactions.softDelete(transaction.id);
         if (pair != null) {
           _store.transactions.softDelete(pair.id);
         }
         _adjustments.recalculateAccounts({transaction.accountId, ?pair?.accountId});
       }),
-    );
+    ).withWarning(_joined(outdated));
   }
 
   // ---------------------------------------------------------------------------
@@ -291,11 +336,17 @@ class TransactionService {
     return null;
   }
 
+  bool _exceedsAvailable(Account account, int sentCents, int dateMs) =>
+      !account.onBudget &&
+      sentCents > (_transfers.availableCash(account, dateMs) ?? _adjustments.balanceThrough(account, dateMs));
+
+  String? _joined(List<String> warnings) => warnings.isEmpty ? null : warnings.join(_warningSeparator);
+
   String? _backdatedWarning(List<Account> accounts, int dateMs) {
     for (final account in accounts) {
       final through = account.reconciledThrough;
       if (through != null && dateMs <= through) {
-        return TransactionStrings.backdated(account.name, DayDate.format(through));
+        return TransactionStrings.backdated(account.name, DateStrings.dateOf(through));
       }
     }
     return null;
@@ -324,6 +375,21 @@ class TransactionService {
 
   OpResult<T> _invalid<T>(String message, String detail) =>
       failWithLog(_log, code: OpErrorCode.invalidValue, message: message, detail: detail);
+
+  OpResult<T> _balanceTooLow<T>(Account account, int amountCents, int dateMs) {
+    final cashCents = _transfers.availableCash(account, dateMs);
+    if (cashCents != null && InvestmentService.sellableTypes.contains(account.accountType)) {
+      return _invalid(
+        TransactionStrings.sellFirst(account.name, Money.formatCurrency(cashCents)),
+        'Transfer rejected: $amountCents from ${account.id} with cash $cashCents',
+      );
+    }
+    final balanceCents = cashCents ?? _adjustments.balanceThrough(account, dateMs);
+    return _invalid(
+      TransactionStrings.balanceTooLow(account.name, Money.formatCurrency(balanceCents), DateStrings.dateOf(dateMs)),
+      'Transfer rejected: $amountCents from ${account.id} with balance $balanceCents',
+    );
+  }
 
   OpResult<T> _invalidDate<T>(String date) =>
       _invalid(DateStrings.invalidDate(date), 'Transaction rejected: bad date "$date"');

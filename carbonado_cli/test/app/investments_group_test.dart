@@ -405,7 +405,7 @@ void main() {
     test('shows a locked month that differs from its holdings', () async {
       await createHoldings();
       await message('/accounts/reconcile PEA 6000 2026-10-31');
-      await message('/transactions/transfer Checking PEA 500 2026-10-15');
+      await message('/transactions/create PEA 500 2026-10-15');
 
       expect(
         (await fields('/investments/status'))[CliStrings.lockedMonthLabel],

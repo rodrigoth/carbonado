@@ -61,17 +61,32 @@ class _FormDialogState extends State<FormDialog> {
 
     return AlertDialog(
       title: Text(widget.title),
+      contentPadding: const EdgeInsets.fromLTRB(
+        ViewSettings.dialogPadding,
+        ViewSettings.dialogPaddingTop,
+        ViewSettings.dialogPadding - ViewSettings.scrollbarGutter,
+        ViewSettings.dialogPadding,
+      ),
       content: SizedBox(
-        width: widget.width,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final child in widget.children) ...[child, const SizedBox(height: ViewSettings.fieldGap)],
-              if (errorText != null) FormError(errorText),
-            ],
-          ),
+        width: widget.width + ViewSettings.scrollbarGutter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final child in widget.children) ...[child, const SizedBox(height: ViewSettings.fieldGap)],
+                  ],
+                ),
+              ),
+            ),
+            if (errorText != null) ...[const SizedBox(height: ViewSettings.fieldGap), FormError(errorText)],
+          ],
         ),
       ),
       actions: [

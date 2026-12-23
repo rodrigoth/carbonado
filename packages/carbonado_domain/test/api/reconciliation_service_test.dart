@@ -270,6 +270,7 @@ void main() {
     });
 
     test('a transfer warns for either account', () {
+      transactions.create(accountId: savings, amountCents: 100, date: '2026-10-05');
       final result = transactions.createTransfer(
         fromAccountId: savings,
         toAccountId: checking,
@@ -288,6 +289,7 @@ void main() {
     });
 
     test('moving one side of a transfer does not warn for the other account', () {
+      transactions.create(accountId: savings, amountCents: 100, date: '2026-10-05');
       final pair = transactions
           .createTransfer(
             fromAccountId: savings,

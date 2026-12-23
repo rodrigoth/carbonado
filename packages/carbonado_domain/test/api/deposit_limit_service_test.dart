@@ -25,18 +25,20 @@ void main() {
   late DateTime now;
   late String checking;
 
-  String add(String name, String type, {String? owner, int? priorCents, String? openingDate}) => accounts
-      .create(
-        name: name,
-        startDate: '2026-01-01',
-        onBudget: false,
-        accountType: type,
-        owner: owner,
-        priorDepositsCents: priorCents,
-        openingDate: openingDate,
-      )
-      .data!
-      .id;
+  String add(String name, String type, {String? owner, int? priorCents, String? openingDate, int balanceCents = 0}) =>
+      accounts
+          .create(
+            name: name,
+            startDate: '2026-01-01',
+            onBudget: false,
+            accountType: type,
+            owner: owner,
+            priorDepositsCents: priorCents,
+            openingDate: openingDate,
+            initialBalanceCents: balanceCents,
+          )
+          .data!
+          .id;
 
   void transfer(String from, String to, int cents, {String date = '2026-10-15'}) => expect(
     transactions.createTransfer(fromAccountId: from, toAccountId: to, amountCents: cents, date: date).ok,
@@ -87,7 +89,7 @@ void main() {
     });
 
     test('count once when the money moves between two PEA of the same owner', () {
-      final old = add('Old PEA', 'pea', owner: 'Ana', priorCents: 1000000);
+      final old = add('Old PEA', 'pea', owner: 'Ana', priorCents: 1000000, balanceCents: 1000000);
       final current = add('New PEA', 'pea', owner: 'Ana');
       transfer(old, current, 1000000);
 
@@ -97,7 +99,7 @@ void main() {
     });
 
     test('count again when the money moves from a PEA to a PEA-PME', () {
-      final pea = add('PEA', 'pea', owner: 'Ana', priorCents: 15000000);
+      final pea = add('PEA', 'pea', owner: 'Ana', priorCents: 15000000, balanceCents: 15000000);
       final pme = add('PEA-PME', 'peaPme', owner: 'Ana');
       transfer(pea, pme, 5000000);
 

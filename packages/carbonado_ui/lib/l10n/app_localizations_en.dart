@@ -739,7 +739,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountType_scpiExplanation => 'Shares in rental property managed by a company. It pays rent, but selling can take time.';
 
   @override
-  String get holdings_open => 'Holdings';
+  String get holdings_open => 'Update the amounts';
 
   @override
   String holdings_title(String account) {
@@ -875,10 +875,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allocation_title => 'Allocation';
 
   @override
-  String get allocation_empty => 'To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.';
+  String get allocation_empty => 'To see how your money is split, click Update the amounts on an account of the Investments group.';
 
   @override
-  String get allocation_help => 'Only the amounts entered in Holdings count here. An account without holdings is not included.';
+  String get allocation_help => 'Only the amounts entered with Update the amounts count here. An account without holdings is not included.';
 
   @override
   String get allocation_amountColumn => 'Amount';

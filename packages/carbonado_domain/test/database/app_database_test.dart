@@ -119,6 +119,7 @@ void main() {
     expect(account.name, 'PEA');
     expect(account.initialBalanceCents, 506532);
     expect(account.accountType, isNull);
+    expect(database.db.select('SELECT investment_id FROM ${Tables.transactions}'), isEmpty);
     expect(database.db.select('SELECT * FROM ${Tables.investments}'), isEmpty);
     expect(database.db.select('SELECT * FROM ${Tables.investmentAmounts}'), isEmpty);
   });
@@ -130,6 +131,7 @@ AppDatabase _openAsVersion2(String path) {
   for (final column in ['account_type', 'opening_date', 'prior_deposits_cents', 'institution', 'owner']) {
     database.db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN $column');
   }
+  database.db.execute('ALTER TABLE ${Tables.transactions} DROP COLUMN investment_id');
   for (final table in [Tables.investments, Tables.investmentAmounts]) {
     database.db.execute('DROP TABLE $table');
   }

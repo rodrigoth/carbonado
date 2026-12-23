@@ -193,6 +193,33 @@ void main() {
       expect(to.budgetMonth, 11);
     });
 
+    test('from an investment account cannot exceed its balance at that date', () {
+      OpResult<List<Transaction>> withdraw(int cents, String date) =>
+          service.createTransfer(fromAccountId: savings, toAccountId: checking, amountCents: cents, date: date);
+      service.createTransfer(fromAccountId: checking, toAccountId: savings, amountCents: 50000, date: '2026-10-10');
+
+      expect(withdraw(50001, '2026-10-15').code, OpErrorCode.invalidValue);
+      expect(withdraw(100, '2026-10-09').code, OpErrorCode.invalidValue);
+      final rows = withdraw(30000, '2026-10-15').data!;
+
+      expect(service.update(rows[0].id, amountCents: -50001).code, OpErrorCode.invalidValue);
+      expect(service.update(rows[1].id, amountCents: 50001).code, OpErrorCode.invalidValue);
+      expect(service.update(rows[1].id, amountCents: 50000).ok, isTrue);
+      expect(service.update(rows[0].id, amountCents: -20000).ok, isTrue);
+    });
+
+    test('from an import is not limited by the balance', () {
+      final result = service.createTransfer(
+        fromAccountId: savings,
+        toAccountId: checking,
+        amountCents: 5000,
+        date: '2026-10-10',
+        toImportFingerprint: 'line',
+      );
+
+      expect(result.ok, isTrue);
+    });
+
     test('delete removes both rows', () {
       final rows = service
           .createTransfer(fromAccountId: checking, toAccountId: card, amountCents: 5000, date: '2026-10-10')

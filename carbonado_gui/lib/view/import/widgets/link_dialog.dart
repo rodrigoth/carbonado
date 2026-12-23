@@ -40,7 +40,7 @@ class _LinkDialogState extends State<LinkDialog> {
           value: _selected,
           items: _candidates,
           labelOf: (transaction) => loc.import_linkOption(
-            DayDate.format(transaction.dateOccurred),
+            DayDate.formatFr(transaction.dateOccurred),
             widget.controller.linkTitle(transaction),
             Money.formatCurrency(transaction.amountCents),
           ),

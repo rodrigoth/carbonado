@@ -26,10 +26,10 @@ class TransactionFormDialog extends StatefulWidget {
 
 class _TransactionFormDialogState extends State<TransactionFormDialog> {
   late final Transaction? _original = widget.transaction;
-  late final String _originalDate = _original == null ? todayDate() : DayDate.format(_original.dateOccurred);
+  late final String _originalDate = _original == null ? todayDate() : DayDate.formatFr(_original.dateOccurred);
   late final String _originalMonth = _original == null
       ? ''
-      : BudgetMonth(year: _original.budgetYear, month: _original.budgetMonth).toString();
+      : BudgetMonth(year: _original.budgetYear, month: _original.budgetMonth).formatFr();
   late final TextEditingController _amountController = TextEditingController(
     text: _original == null ? '' : Money.format(_original.amountCents),
   );

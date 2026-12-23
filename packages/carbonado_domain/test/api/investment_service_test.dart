@@ -15,6 +15,7 @@ import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/investment/investment_amount_input.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
@@ -65,7 +66,7 @@ void main() {
     now = DateTime(2026, 12, 23);
     store = LocalStore.inMemory();
     accounts = AccountService(store, log);
-    transactions = TransactionService(store, log);
+    transactions = TransactionService(store, log, now: () => now);
     service = InvestmentService(store, log, now: () => now);
     checking = accounts.create(name: 'Checking', startDate: '2026-10-01', initialBalanceCents: 1000000).data!.id;
     final account = accounts
@@ -78,6 +79,153 @@ void main() {
   });
 
   tearDown(() => store.close());
+
+  group('transfers and cash', () {
+    OpResult<List<Transaction>> withdraw(int cents, {String date = '2026-12-20', String? line}) =>
+        transactions.createTransfer(
+          fromAccountId: pea,
+          toAccountId: checking,
+          amountCents: cents,
+          date: date,
+          toImportFingerprint: line,
+        );
+    OpResult<List<Transaction>> deposit(int cents, {String date = '2026-12-20'}) =>
+        transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: cents, date: date);
+    int? cash([String month = '2026-12']) => amountIn(month, InvestmentStrings.cashName);
+
+    test('a withdrawal needs a sale first and lowers the balance once', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      expect(withdraw(20000).code, OpErrorCode.invalidValue);
+      service.sell(investmentId: world, month: '2026-12', receivedCents: 20000, sellAll: false);
+      expect(balanceOn('2026-12-23'), 50000);
+
+      expect(withdraw(20000).ok, isTrue);
+      expect([amountIn('2026-12', 'ETF World'), cash()], [30000, 0]);
+      expect(balanceOn('2026-12-23'), 30000);
+      expect(withdraw(100).code, OpErrorCode.invalidValue);
+    });
+
+    test('a deposit goes to the cash, and an edit or a delete corrects it', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      final rows = deposit(20000).data!;
+      expect([cash(), balanceOn('2026-12-23')], [20000, 70000]);
+
+      transactions.update(rows[0].id, amountCents: -30000);
+      expect([cash(), balanceOn('2026-12-23')], [30000, 80000]);
+
+      transactions.delete(rows[1].id);
+      expect([cash(), balanceOn('2026-12-23')], [0, 50000]);
+    });
+
+    test('a deposit after the amounts of an earlier month changes only the later month', () {
+      saveAll('2026-11', worldCents: 50000, europeCents: 0);
+      deposit(20000);
+
+      expect([cash('2026-11'), cash()], [null, 20000]);
+      expect([balanceOn('2026-11-30'), balanceOn('2026-12-23')], [50000, 70000]);
+    });
+
+    test('a transfer does not change the amounts entered for a later month', () {
+      saveAll('2026-10', worldCents: 50000, europeCents: 0);
+      deposit(10000, date: '2026-10-15');
+      final cashId = service.list(pea).firstWhere((holding) => holding.name == InvestmentStrings.cashName).id;
+      service.save(accountId: pea, month: '2026-12', amounts: [amount(cashId, 10000)]);
+      deposit(20000, date: '2026-11-15');
+
+      expect([cash('2026-10'), cash('2026-11'), cash()], [10000, 30000, 10000]);
+      expect([balanceOn('2026-11-30'), balanceOn('2026-12-23')], [80000, 60000]);
+    });
+
+    test('a late transfer keeps the balance of a later month entered without cash', () {
+      saveAll('2026-10', worldCents: 50000, europeCents: 0);
+      saveAll('2026-11', worldCents: 60000, europeCents: 0);
+      final result = deposit(20000, date: '2026-10-15');
+
+      expect(result.warning, TransactionStrings.laterAmounts('PEA'));
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [70000, 60000]);
+      transactions.delete(result.data!.first.id);
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [50000, 60000]);
+    });
+
+    test('a new date moves the cash between the months and keeps the last balance', () {
+      saveAll('2026-10', worldCents: 50000, europeCents: 0);
+      final rows = deposit(20000).data!;
+
+      transactions.update(rows[1].id, date: '2026-11-10');
+      expect([cash('2026-11'), cash()], [20000, 20000]);
+      expect([balanceOn('2026-11-30'), balanceOn('2026-12-23')], [70000, 70000]);
+
+      transactions.update(rows[1].id, date: '2026-12-10');
+      expect([cash('2026-11'), cash()], [0, 20000]);
+      expect([balanceOn('2026-11-30'), balanceOn('2026-12-23')], [50000, 70000]);
+    });
+
+    test('a future transfer does not change the amounts', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      final rows = deposit(20000).data!;
+
+      transactions.update(rows[1].id, date: '2027-01-10');
+      expect([cash(), balanceOn('2026-12-23')], [0, 50000]);
+      deposit(20000, date: '2027-01-10');
+      expect(cash(), 0);
+    });
+
+    test('an import is not refused and asks to update the amounts', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      final result = withdraw(20000, line: 'line');
+
+      expect([result.ok, result.warning], [true, TransactionStrings.amountsOutdated('PEA')]);
+      transactions.delete(result.data!.first.id);
+      expect([cash(), balanceOn('2026-12-23')], [null, 50000]);
+    });
+
+    test('deleting a deposit already invested asks to update the amounts', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      final rows = deposit(20000).data!;
+      final cashId = service.list(pea).firstWhere((holding) => holding.name == InvestmentStrings.cashName).id;
+      service.save(accountId: pea, month: '2026-12', amounts: [amount(cashId, 0), amount(world, 70000)]);
+
+      expect(transactions.delete(rows[0].id).warning, TransactionStrings.amountsOutdated('PEA'));
+      expect(balanceOn('2026-12-23'), 70000);
+    });
+
+    test('a livret changes its cash directly', () {
+      final livret = accounts
+          .create(
+            name: 'Livret A',
+            startDate: '2026-10-01',
+            onBudget: false,
+            accountType: 'livret',
+            initialBalanceCents: 100000,
+          )
+          .data!
+          .id;
+      final id = service.create(accountId: livret, name: 'Livret A', assetClass: 'cash').data!.id;
+      service.save(accountId: livret, month: '2026-12', amounts: [amount(id, 103000)]);
+      OpResult<List<Transaction>> take(int cents) => transactions.createTransfer(
+        fromAccountId: livret,
+        toAccountId: checking,
+        amountCents: cents,
+        date: '2026-12-20',
+      );
+
+      expect(take(103001).code, OpErrorCode.invalidValue);
+      expect(take(3000).ok, isTrue);
+      expect(service.listMonth(accountId: livret, month: '2026-12').data!.single.amountCents, 100000);
+      expect(100000 + store.transactions.sumByAccount(livret), 100000);
+    });
+
+    test('a reconciled month keeps the balance equal to the amounts', () {
+      saveAll('2026-12', worldCents: 50000, europeCents: 0);
+      ReconciliationService(
+        store,
+        log,
+      ).reconcile(accountId: pea, statementDate: '2026-12-23', statementBalanceCents: 50000);
+      deposit(20000);
+
+      expect([cash(), balanceOn('2026-12-23')], [20000, 70000]);
+    });
+  });
 
   group('holdings', () {
     test('are created, updated and cleared of their ISIN', () {
@@ -126,7 +274,8 @@ void main() {
     test('saving gives the previewed balance, and the transfers are not in the adjustment', () {
       saveAll('2026-11', worldCents: 570000, europeCents: 195000);
       transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-12-05');
-      final amounts = [amount(world, 600000), amount(europe, 200000)];
+      final cashId = service.list(pea).firstWhere((holding) => holding.name == InvestmentStrings.cashName).id;
+      final amounts = [amount(world, 600000), amount(europe, 200000), amount(cashId, 0)];
 
       final preview = service.preview(accountId: pea, month: '2026-12', amounts: amounts).data!;
       final saved = service.save(accountId: pea, month: '2026-12', amounts: amounts).data!;
@@ -224,33 +373,31 @@ void main() {
   });
 
   group('recalculation', () {
-    test('a late transfer keeps the balances of the months entered', () {
+    test('a late transaction keeps the balances of the months entered', () {
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
       saveAll('2026-11', worldCents: 570000, europeCents: 195000);
 
-      final transfer = transactions
-          .createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-10-15')
-          .data!;
+      final interest = transactions.create(accountId: pea, amountCents: 20000, date: '2026-10-15').data!;
       expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
 
-      transactions.update(transfer.last.id, amountCents: 30000, date: '2026-11-15');
+      transactions.update(interest.id, amountCents: 30000, date: '2026-11-15');
       expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
 
-      transactions.delete(transfer.first.id);
+      transactions.delete(interest.id);
       expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [690000, 765000]);
     });
 
-    test('a transfer on the day of the adjustment is part of the amount, a later one is added', () {
+    test('a transaction on the day of the adjustment is part of the amount, a later one is added', () {
       saveAll('2026-11', worldCents: 570000, europeCents: 195000);
 
-      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-11-30');
+      transactions.create(accountId: pea, amountCents: 20000, date: '2026-11-30');
       expect(balanceOn('2026-11-30'), 765000);
 
-      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-12-01');
+      transactions.create(accountId: pea, amountCents: 20000, date: '2026-12-01');
       expect(balanceOn('2026-12-01'), 785000);
     });
 
-    test('a transfer that takes the date of an import keeps the balances', () {
+    test('a transfer that takes the date of an import moves its cash', () {
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
       transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-11-02');
       final imports = ImportService(store, log)
@@ -266,7 +413,8 @@ void main() {
 
       expect(imports.link(imports.list().single.row.id).ok, isTrue);
 
-      expect(balanceOn('2026-10-31'), 690000);
+      expect(amountIn('2026-10', InvestmentStrings.cashName), 20000);
+      expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [710000, 710000]);
     });
 
     test('a new initial balance keeps the balances and the dates of the adjustments', () {
@@ -288,7 +436,7 @@ void main() {
       final locked = transactions.listByAccount(pea).first;
       expect(status.lockedMonths(), isEmpty);
 
-      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-10-15');
+      transactions.create(accountId: pea, amountCents: 20000, date: '2026-10-15');
 
       expect(store.transactions.getById(locked.id)!.amountCents, locked.amountCents);
       expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [710000, 765000]);
@@ -341,11 +489,10 @@ void main() {
         ..delete(world)
         ..delete(europe);
 
-      ReconciliationService(store, log).reconcile(
-        accountId: pea,
-        statementBalanceCents: 700000,
-        statementDate: '2026-10-31',
-      );
+      ReconciliationService(
+        store,
+        log,
+      ).reconcile(accountId: pea, statementBalanceCents: 700000, statementDate: '2026-10-31');
 
       expect(transactions.listByAccount(pea), isEmpty);
     });
@@ -356,11 +503,10 @@ void main() {
       store.investments
         ..softDelete(world)
         ..softDelete(europe);
-      ReconciliationService(store, log).reconcile(
-        accountId: pea,
-        statementBalanceCents: 690000,
-        statementDate: '2026-10-31',
-      );
+      ReconciliationService(
+        store,
+        log,
+      ).reconcile(accountId: pea, statementBalanceCents: 690000, statementDate: '2026-10-31');
       store.transactions.save(store.transactions.getById(line.id)!.copyWith(amountCents: 1));
 
       InvestmentAdjustments(store).recalculateAll();
@@ -372,7 +518,7 @@ void main() {
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
       final line = transactions.listByAccount(pea).single;
       store.transactions.save(line.copyWith(amountCents: 0, isReconciled: true, deleted: true));
-      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 100, date: '2026-10-05');
+      transactions.create(accountId: pea, amountCents: 100, date: '2026-10-05');
       expect(balanceOn('2026-10-31'), 700100);
 
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
@@ -395,12 +541,10 @@ void main() {
       saveAll('2026-10', worldCents: 500000, europeCents: 190000);
       saveAll('2026-11', worldCents: 570000, europeCents: 195000);
 
-      ReconciliationService(store, log).reconcile(
-        accountId: pea,
-        statementBalanceCents: 680000,
-        statementDate: '2026-10-31',
-        adjust: true,
-      );
+      ReconciliationService(
+        store,
+        log,
+      ).reconcile(accountId: pea, statementBalanceCents: 680000, statementDate: '2026-10-31', adjust: true);
 
       expect([balanceOn('2026-10-31'), balanceOn('2026-11-30')], [680000, 765000]);
     });

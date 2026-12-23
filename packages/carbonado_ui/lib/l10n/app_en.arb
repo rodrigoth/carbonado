@@ -376,7 +376,7 @@
   "accountType_assuranceVieExplanation": "Savings contract with an insurer. You can withdraw at any time, and tax is lower after 8 years.",
   "accountType_livretExplanation": "Savings account. The money is available at any time and does not go down.",
   "accountType_scpiExplanation": "Shares in rental property managed by a company. It pays rent, but selling can take time.",
-  "holdings_open": "Holdings",
+  "holdings_open": "Update the amounts",
   "holdings_title": "{account}: holdings",
   "@holdings_title": {
     "placeholders": {
@@ -474,8 +474,8 @@
   "holdings_openingDateMissing": "Add the opening date in the account form to see when it reaches 5 years.",
   "holdings_depositsHelp": "Only transfers from another account count as deposits.",
   "allocation_title": "Allocation",
-  "allocation_empty": "To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.",
-  "allocation_help": "Only the amounts entered in Holdings count here. An account without holdings is not included.",
+  "allocation_empty": "To see how your money is split, click Update the amounts on an account of the Investments group.",
+  "allocation_help": "Only the amounts entered with Update the amounts count here. An account without holdings is not included.",
   "allocation_amountColumn": "Amount",
   "allocation_shareColumn": "Current",
   "allocation_targetColumn": "Target",

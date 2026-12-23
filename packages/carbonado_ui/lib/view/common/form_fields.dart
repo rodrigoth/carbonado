@@ -15,7 +15,7 @@ import 'package:carbonado_ui/widgets/toggle_button_widget.dart';
 
 String todayDate() {
   final now = DateTime.now();
-  return DayDate.format(DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch);
+  return DayDate.formatFr(DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch);
 }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +292,7 @@ class FormMonthField extends StatelessWidget {
     );
     if (picked == null) return;
 
-    controller.text = picked.toString();
+    controller.text = picked.formatFr();
   }
 }
 
@@ -301,7 +301,7 @@ class FormMonthField extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class FormDateField extends StatelessWidget {
-  static final RegExp _inputPattern = RegExp(r'^\d{0,4}(?:-\d{0,2}(?:-\d{0,2})?)?$');
+  static final RegExp _inputPattern = RegExp(r'^\d{0,2}(?:/\d{0,2}(?:/\d{0,4})?)?$');
 
   final String label;
   final TextEditingController controller;
@@ -351,7 +351,7 @@ class FormDateField extends StatelessWidget {
     );
     if (picked == null) return;
 
-    final text = DayDate.format(DateTime.utc(picked.year, picked.month, picked.day).millisecondsSinceEpoch);
+    final text = DayDate.formatFr(DateTime.utc(picked.year, picked.month, picked.day).millisecondsSinceEpoch);
     controller.text = text;
     onChanged?.call(text);
   }

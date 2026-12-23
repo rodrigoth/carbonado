@@ -1,4 +1,6 @@
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
+import 'package:carbonado_domain/util/day_date.dart';
 
 // ---------------------------------------------------------------------------
 // French domain strings
@@ -84,6 +86,22 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get transactionSameAccount => 'Un virement nécessite deux comptes différents.';
+
+  @override
+  String transactionBalanceTooLow(String account, String balance, String date) =>
+      'Le solde de $account est de $balance au $date. Si le compte valait plus, mettez d’abord ses montants à jour.';
+
+  @override
+  String transactionSellFirst(String account, String cash) =>
+      'Les liquidités de $account sont de $cash. Vendez d’abord, puis faites le virement.';
+
+  @override
+  String transactionAmountsOutdated(String account) =>
+      'Les liquidités de $account ne suffisent pas pour ce virement. Mettez ses montants à jour.';
+
+  @override
+  String transactionLaterAmounts(String account) =>
+      'Les montants de $account déjà saisis pour un mois suivant n’ont pas changé. Vérifiez-les.';
 
   @override
   String get transactionCategoryRequired => 'Cette opération nécessite une catégorie.';
@@ -281,13 +299,19 @@ class DomainStringsFr implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
-  String dateInvalid(String value) => 'Date « $value » invalide. Utilisez YYYY-MM-DD.';
+  String dateOf(int ms) => DayDate.formatFr(ms);
 
   @override
-  String dateInvalidBudgetMonth(String value) => 'Mois du budget « $value » invalide. Utilisez YYYY-MM.';
+  String dateMonthOf(BudgetMonth month) => month.formatFr();
 
   @override
-  String dateInvalidYear(String value) => 'Année « $value » invalide. Utilisez YYYY.';
+  String dateInvalid(String value) => 'Date « $value » invalide. Utilisez JJ/MM/AAAA.';
+
+  @override
+  String dateInvalidBudgetMonth(String value) => 'Mois du budget « $value » invalide. Utilisez MM/AAAA.';
+
+  @override
+  String dateInvalidYear(String value) => 'Année « $value » invalide. Utilisez AAAA.';
 
   // ---------------------------------------------------------------------------
   // Money

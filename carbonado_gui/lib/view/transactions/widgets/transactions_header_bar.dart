@@ -108,18 +108,19 @@ class TransactionsHeaderBar extends StatelessWidget {
             buttonWidth: ViewSettings.iconButtonWidth,
             onPressed: () => controller.cycleAccount(1),
           ),
-        IconButtonWidget(
-          icon: Icons.add,
-          tooltip: loc.transactions_add,
-          buttonWidth: ViewSettings.iconButtonWidth,
-          onPressed: account == null
-              ? null
-              : () => showFormDialog(
-                  context,
-                  dialog: TransactionFormDialog(controller: controller, account: account),
-                  successMessage: loc.transactions_created,
-                ),
-        ),
+        if (account == null || account.onBudget)
+          IconButtonWidget(
+            icon: Icons.add,
+            tooltip: loc.transactions_add,
+            buttonWidth: ViewSettings.iconButtonWidth,
+            onPressed: account == null
+                ? null
+                : () => showFormDialog(
+                    context,
+                    dialog: TransactionFormDialog(controller: controller, account: account),
+                    successMessage: loc.transactions_created,
+                  ),
+          ),
         IconButtonWidget(
           icon: Icons.swap_horiz,
           tooltip: loc.transactions_addTransfer,
@@ -128,7 +129,7 @@ class TransactionsHeaderBar extends StatelessWidget {
               ? null
               : () => showFormDialog(
                   context,
-                  dialog: TransferFormDialog(controller: controller, from: account),
+                  dialog: TransferFormDialog(controller: controller, account: account),
                   successMessage: loc.transactions_transferCreated,
                 ),
         ),

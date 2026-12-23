@@ -739,7 +739,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountType_scpiExplanation => 'Parts d’immobilier locatif géré par une société. Elles versent des loyers, mais la vente peut prendre du temps.';
 
   @override
-  String get holdings_open => 'Composition';
+  String get holdings_open => 'Mettre à jour les montants';
 
   @override
   String holdings_title(String account) {
@@ -875,10 +875,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allocation_title => 'Répartition';
 
   @override
-  String get allocation_empty => 'Pour voir comment votre argent est réparti, survolez un compte du groupe Placements, ouvrez Composition et saisissez les montants.';
+  String get allocation_empty => 'Pour voir comment votre argent est réparti, cliquez sur « Mettre à jour les montants » sur un compte du groupe Placements.';
 
   @override
-  String get allocation_help => 'Seuls les montants saisis dans Composition comptent ici. Un compte sans placement n’est pas compté.';
+  String get allocation_help => 'Seuls les montants saisis avec « Mettre à jour les montants » comptent ici. Un compte sans placement n’est pas compté.';
 
   @override
   String get allocation_amountColumn => 'Montant';

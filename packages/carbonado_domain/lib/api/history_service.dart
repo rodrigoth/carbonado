@@ -2,6 +2,7 @@ import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/change_entry.dart';
 import 'package:carbonado_domain/dto/history_line.dart';
 import 'package:carbonado_domain/dto/investment/allocation_target.dart';
@@ -10,7 +11,6 @@ import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/repository/budget_setting_repository.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
-import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
@@ -58,7 +58,6 @@ class HistoryService {
   static const String _listSeparator = ', ';
   static const String _wordSeparator = '_';
   static const String _labelSpace = ' ';
-  static const String _monthSeparator = '-';
   static const int _shortIdLength = 8;
   static const int _timeWidth = 2;
 
@@ -141,7 +140,7 @@ class HistoryService {
       return Money.formatCurrency(int.parse(value));
     }
     if (_dateColumns.contains(column)) {
-      return DayDate.format(int.parse(value));
+      return DateStrings.dateOf(int.parse(value));
     }
     return value;
   }
@@ -176,7 +175,7 @@ class HistoryService {
   static String formatTime(int ms) {
     final time = DateTime.fromMillisecondsSinceEpoch(ms);
     String pad(int value) => value.toString().padLeft(_timeWidth, '0');
-    return '${DayDate.format(DateTime.utc(time.year, time.month, time.day).millisecondsSinceEpoch)} '
+    return '${DateStrings.dateOf(DateTime.utc(time.year, time.month, time.day).millisecondsSinceEpoch)} '
         '${pad(time.hour)}:${pad(time.minute)}:${pad(time.second)}';
   }
 
@@ -272,14 +271,14 @@ class HistoryService {
     return HistoryStrings.investmentAmount(investment, _monthName(amount.year, amount.month));
   }
 
-  static String _monthName(int year, int month) => '$year$_monthSeparator${month.toString().padLeft(_timeWidth, '0')}';
+  static String _monthName(int year, int month) => DateStrings.monthOf(BudgetMonth(year: year, month: month));
 
   String _transactionName(String rowId) {
     final transaction = _store.transactions.getById(rowId);
     if (transaction == null) {
       return HistoryStrings.unknownItem;
     }
-    final date = DayDate.format(transaction.dateOccurred);
+    final date = DateStrings.dateOf(transaction.dateOccurred);
     return transaction.payee.isEmpty
         ? HistoryStrings.transactionOn(date)
         : HistoryStrings.transactionOf(transaction.payee, date);

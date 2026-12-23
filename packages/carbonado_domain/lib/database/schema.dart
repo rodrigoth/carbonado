@@ -189,3 +189,9 @@ final List<String> schemaV3 = [
   )
   ''',
 ];
+
+// ---------------------------------------------------------------------------
+// Schema version 4
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV4 = ['ALTER TABLE ${Tables.transactions} ADD COLUMN investment_id TEXT'];

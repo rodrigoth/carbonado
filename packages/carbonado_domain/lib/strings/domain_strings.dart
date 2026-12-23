@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/strings/domain_strings_en.dart';
 
 // ---------------------------------------------------------------------------
@@ -28,6 +29,10 @@ abstract class DomainStrings {
   String get transactionAmountZero;
   String get transactionTransferAmountNotPositive;
   String get transactionSameAccount;
+  String transactionBalanceTooLow(String account, String balance, String date);
+  String transactionSellFirst(String account, String cash);
+  String transactionAmountsOutdated(String account);
+  String transactionLaterAmounts(String account);
   String get transactionCategoryRequired;
   String get transactionCategoryNotAllowed;
   String get transactionLocked;
@@ -78,6 +83,8 @@ abstract class DomainStrings {
   String get planAmountNegative;
   String get planSystemEnvelope;
   String get planLineNotFound;
+  String dateOf(int ms);
+  String dateMonthOf(BudgetMonth month);
   String dateInvalid(String value);
   String dateInvalidBudgetMonth(String value);
   String dateInvalidYear(String value);

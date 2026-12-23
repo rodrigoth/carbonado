@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @holdings_open.
   ///
   /// In en, this message translates to:
-  /// **'Holdings'**
+  /// **'Update the amounts'**
   String get holdings_open;
 
   /// No description provided for @holdings_title.
@@ -1577,13 +1577,13 @@ abstract class AppLocalizations {
   /// No description provided for @allocation_empty.
   ///
   /// In en, this message translates to:
-  /// **'To see how your money is split, point at an account of the Investments group, open Holdings and enter the amounts.'**
+  /// **'To see how your money is split, click Update the amounts on an account of the Investments group.'**
   String get allocation_empty;
 
   /// No description provided for @allocation_help.
   ///
   /// In en, this message translates to:
-  /// **'Only the amounts entered in Holdings count here. An account without holdings is not included.'**
+  /// **'Only the amounts entered with Update the amounts count here. An account without holdings is not included.'**
   String get allocation_help;
 
   /// No description provided for @allocation_amountColumn.

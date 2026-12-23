@@ -3,7 +3,8 @@
 // ---------------------------------------------------------------------------
 
 class BudgetMonth {
-  static final RegExp _pattern = RegExp(r'^(\d{4})-(\d{2})$');
+  static final RegExp _pattern = RegExp(r'^(?<year>\d{4})-(?<month>\d{2})$');
+  static final RegExp _patternFr = RegExp(r'^(?<month>\d{2})/(?<year>\d{4})$');
   static final RegExp _yearPattern = RegExp(r'^\d{4}$');
   static const int monthsInYear = 12;
   static const int _yearWidth = 4;
@@ -21,21 +22,24 @@ class BudgetMonth {
   }
 
   static BudgetMonth? tryParse(String value) {
-    final match = _pattern.firstMatch(value.trim());
+    final text = value.trim();
+    final match = _pattern.firstMatch(text) ?? _patternFr.firstMatch(text);
     if (match == null) {
       return null;
     }
-    final month = int.parse(match.group(2)!);
+    final month = int.parse(match.namedGroup('month')!);
     if (month < 1 || month > monthsInYear) {
       return null;
     }
-    return BudgetMonth(year: int.parse(match.group(1)!), month: month);
+    return BudgetMonth(year: int.parse(match.namedGroup('year')!), month: month);
   }
 
   static int? tryParseYear(String value) {
     final match = _yearPattern.firstMatch(value.trim());
     return match == null ? null : int.parse(match.group(0)!);
   }
+
+  String formatFr() => '${month.toString().padLeft(_monthWidth, '0')}/${year.toString().padLeft(_yearWidth, '0')}';
 
   int get sortKey => year * monthsInYear + month;
 

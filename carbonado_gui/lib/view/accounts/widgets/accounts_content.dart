@@ -132,12 +132,6 @@ class _AccountTileState extends State<_AccountTile> {
               const Spacer(),
               if (_hovering)
                 RowActions([
-                  if (!account.onBudget)
-                    RowAction(
-                      icon: Icons.pie_chart_outline,
-                      tooltip: loc.holdings_open,
-                      onPressed: _onHoldingsPressed,
-                    ),
                   RowAction(
                     icon: Icons.fact_check_outlined,
                     tooltip: loc.accounts_reconcile,
@@ -175,6 +169,20 @@ class _AccountTileState extends State<_AccountTile> {
               color: balance < 0 ? cs.error : null,
             ),
           ),
+          if (!account.onBudget) ...[
+            const SizedBox(height: ViewSettings.tileButtonGap),
+            SizedBox(
+              width: double.infinity,
+              height: ViewSettings.tileButtonHeight,
+              child: OutlinedButton(
+                onPressed: _onHoldingsPressed,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: ViewSettings.tileButtonPadding),
+                ),
+                child: TableText(loc.holdings_open),
+              ),
+            ),
+          ],
           const Spacer(),
           const Divider(height: ViewSettings.categoryTileSectionGap),
           _buildStats(context),
@@ -203,7 +211,7 @@ class _AccountTileState extends State<_AccountTile> {
         _buildStatRow(
           context,
           loc.accounts_reconciledThroughLabel,
-          reconciledThrough == null ? '' : DayDate.format(reconciledThrough),
+          reconciledThrough == null ? '' : DayDate.formatFr(reconciledThrough),
         ),
         const SizedBox(height: ViewSettings.categoryTileTextGap),
         _buildStatRow(context, loc.accounts_unreconciledLabel, stats.unreconciledCount.toString()),

@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
@@ -73,6 +74,11 @@ class TransactionStrings {
   static String get amountZero => DomainStrings.current.transactionAmountZero;
   static String get transferAmountNotPositive => DomainStrings.current.transactionTransferAmountNotPositive;
   static String get sameAccount => DomainStrings.current.transactionSameAccount;
+  static String balanceTooLow(String account, String balance, String date) =>
+      DomainStrings.current.transactionBalanceTooLow(account, balance, date);
+  static String sellFirst(String account, String cash) => DomainStrings.current.transactionSellFirst(account, cash);
+  static String amountsOutdated(String account) => DomainStrings.current.transactionAmountsOutdated(account);
+  static String laterAmounts(String account) => DomainStrings.current.transactionLaterAmounts(account);
   static String get categoryRequired => DomainStrings.current.transactionCategoryRequired;
   static String get categoryNotAllowed => DomainStrings.current.transactionCategoryNotAllowed;
   static String get locked => DomainStrings.current.transactionLocked;
@@ -156,6 +162,8 @@ class PlanStrings {
 // ---------------------------------------------------------------------------
 
 class DateStrings {
+  static String dateOf(int ms) => DomainStrings.current.dateOf(ms);
+  static String monthOf(BudgetMonth month) => DomainStrings.current.dateMonthOf(month);
   static String invalidDate(String value) => DomainStrings.current.dateInvalid(value);
   static String invalidBudgetMonth(String value) => DomainStrings.current.dateInvalidBudgetMonth(value);
   static String invalidYear(String value) => DomainStrings.current.dateInvalidYear(value);

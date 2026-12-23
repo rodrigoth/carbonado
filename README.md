@@ -26,8 +26,8 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 
 ## Fonctionnement
 
-1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les comptes du groupe **Placements** sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un de ces comptes peut avoir une catégorie, et compte alors dans le budget.
-2. **Définissez un jour de clôture si besoin.** Tout compte peut avoir un jour de clôture. Les transactions datées après le jour de clôture comptent pour le mois suivant. Utilisez-le pour les cartes de crédit.
+1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les comptes du groupe **Placements** sont suivis mais n'affectent pas le budget. Un virement entre un compte courant et un de ces comptes compte sur la ligne d'épargne de ce compte. Pour le compter sur une catégorie, modifiez l'opération après l'enregistrement.
+2. **Définissez un jour de clôture si besoin.** Un compte courant peut avoir un jour de clôture. Les transactions datées après le jour de clôture comptent pour le mois suivant. Utilisez-le pour les cartes de crédit.
 3. **Créez des catégories.** Chaque catégorie est de l'un des quatre types : revenu, dette (comme les remboursements de prêt), dépense ou épargne.
 4. **Planifiez chaque mois.** Définissez un montant prévu pour chaque catégorie. Les prévisions sont seulement des objectifs et ne déplacent pas d'argent.
 5. **Enregistrez les transactions.** Saisissez-les à la main ou importez un fichier CSV de votre banque. Les paramètres d'import sont enregistrés par compte. Les transactions sans catégorie, comme les virements entre comptes courants, ne modifient pas le budget.
@@ -49,7 +49,7 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 Un compte du groupe **Placements** peut contenir plusieurs placements, par exemple les ETF d'un PEA.
 
 1. **Décrivez le compte.** Choisissez son type (PEA, PEA-PME, CTO, assurance-vie, livret, SCPI ou autre), l'établissement et le titulaire.
-2. **Ajoutez les placements.** Survolez le compte et ouvrez **Composition**. Chaque placement a un nom et une classe d'actifs.
+2. **Ajoutez les placements.** Sur la page **Comptes**, cliquez sur **Mettre à jour les montants** sur le compte. Chaque placement a un nom et une classe d'actifs.
 3. **Saisissez les montants une fois par mois.** Indiquez le montant total de chaque placement. Carbonado ne cherche pas les cours. Il ajoute un ajustement pour que le solde du compte soit égal au total des placements.
 4. **Consultez la répartition.** La section **Répartition** de la page **Comptes** montre une barre par classe d'actifs, de la plus risquée en haut à la moins risquée en bas, et la liste de tous les placements.
 5. **Définissez une cible.** Indiquez le montant à investir pour voir comment le répartir.
@@ -66,7 +66,10 @@ Chaque classe d'actifs a un niveau de risque fixe :
 | Liquidités | Très faible |
 
 - **Vente :** dans un PEA, un PEA-PME ou un CTO, **Vendre** ajoute l'argent reçu aux liquidités du compte.
-- **PEA et PEA-PME :** Carbonado affiche les versements, ce qui reste avant le plafond et la date des 5 ans. Les plafonds sont calculés par titulaire. Seuls les virements depuis un autre compte et les versements faits avant Carbonado comptent. Carbonado informe et ne bloque aucun virement.
+- **Virements :** dans un PEA, un PEA-PME ou un CTO avec des placements, l'argent versé va dans les liquidités, et un virement sortant est limité aux liquidités. Vendez d'abord. Dans un livret, le virement change directement le montant des liquidités.
+- **Virements d'un autre mois :** un virement ne change pas les montants déjà saisis pour un mois suivant. Un virement à une date future ne change aucun montant.
+- **Virements importés :** ils ne sont jamais refusés. Si les liquidités ne suffisent pas, Carbonado demande de mettre les montants à jour.
+- **PEA et PEA-PME :** Carbonado affiche les versements, ce qui reste avant le plafond et la date des 5 ans. Les plafonds sont calculés par titulaire. Seuls les virements depuis un autre compte et les versements faits avant Carbonado comptent. Un virement qui dépasse le plafond n'est pas bloqué.
 - **Épargne de sécurité :** Carbonado compare le solde des livrets à vos dépenses et remboursements de prêt des 6 derniers mois complets au plus. Un prêt compte seulement si ses remboursements ont une catégorie de type dette ou dépense. Les dépenses corrigées par un ajustement de rapprochement ne comptent pas.
 
 Ces informations ne sont pas un conseil en investissement.

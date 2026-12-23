@@ -45,7 +45,7 @@ class EntrySummary extends StatelessWidget {
               ],
             ),
             const SizedBox(height: ViewSettings.labelGap),
-            Text('${DayDate.format(row.dateMs)} · $accountName', style: mutedStyle),
+            Text('${DayDate.formatFr(row.dateMs)} · $accountName', style: mutedStyle),
             if (row.notes.isNotEmpty) Text(row.notes, style: mutedStyle),
             if (match != null) ...[
               const SizedBox(height: ViewSettings.labelGap),
@@ -55,7 +55,7 @@ class EntrySummary extends StatelessWidget {
                   const SizedBox(width: ViewSettings.labelGap),
                   Expanded(
                     child: TableText(
-                      loc.import_duplicateOf(DayDate.format(match.dateOccurred), match.payee),
+                      loc.import_duplicateOf(DayDate.formatFr(match.dateOccurred), match.payee),
                       style: mutedStyle,
                     ),
                   ),

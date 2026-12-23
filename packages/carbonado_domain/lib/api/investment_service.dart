@@ -10,7 +10,6 @@ import 'package:carbonado_domain/entities/investment.dart';
 import 'package:carbonado_domain/entities/investment_amount.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
-import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/id_generator.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
@@ -20,7 +19,6 @@ import 'package:carbonado_platform/logger/log_service.dart';
 
 class InvestmentService {
   static const Set<AccountType> sellableTypes = {AccountType.pea, AccountType.peaPme, AccountType.cto};
-  static const String _idSeparator = ':';
   static final RegExp _isinPattern = RegExp(r'^[A-Z]{2}[A-Z0-9]{9}[0-9]$');
 
   final LocalStore _store;
@@ -40,8 +38,7 @@ class InvestmentService {
   // Holdings
   // ---------------------------------------------------------------------------
 
-  List<Investment> list(String accountId) =>
-      _store.investments.query('deleted = 0 AND account_id = ? ORDER BY name COLLATE NOCASE', [accountId]);
+  List<Investment> list(String accountId) => _adjustments.holdingsOf(accountId);
 
   OpResult<Investment> create({
     required String accountId,
@@ -171,8 +168,7 @@ class InvestmentService {
     if (!sellAll && receivedCents >= ownedCents) {
       return _invalid(InvestmentStrings.sellTooMuch, 'Sell rejected: received $receivedCents of $ownedCents');
     }
-    final holdings = list(account.id);
-    final savedCash = holdings.where((holding) => holding.assetClass == AssetClass.cash).firstOrNull;
+    final savedCash = _adjustments.cashOf(account.id);
     final hasLaterAmounts = known.any(
       (amount) =>
           (amount.investmentId == investmentId || amount.investmentId == savedCash?.id) &&
@@ -181,22 +177,12 @@ class InvestmentService {
     if (hasLaterAmounts) {
       return _invalid(InvestmentStrings.sellLaterAmounts, 'Sell rejected: amounts of $investmentId after $month');
     }
-    final isCashNameTaken = holdings.any(
-      (holding) => holding.name.toLowerCase() == InvestmentStrings.cashName.toLowerCase(),
-    );
-    final cash =
-        savedCash ??
-        Investment(
-          id: newId(),
-          accountId: account.id,
-          name: isCashNameTaken ? InvestmentStrings.cashNameOf(account.name) : InvestmentStrings.cashName,
-          assetClass: AssetClass.cash,
-        );
+    final cash = savedCash ?? _adjustments.newCash(account);
     final cashCents = _adjustments.amountAt(cash.id, known, budgetMonth)?.amountCents ?? 0;
     return _checkMonth(account, budgetMonth) ??
         _saveAmounts(account, budgetMonth, [
-          _row(investmentId, budgetMonth, sellAll ? 0 : ownedCents - receivedCents),
-          _row(cash.id, budgetMonth, cashCents + receivedCents),
+          InvestmentAmount.forMonth(investmentId, budgetMonth, sellAll ? 0 : ownedCents - receivedCents),
+          InvestmentAmount.forMonth(cash.id, budgetMonth, cashCents + receivedCents),
         ], newHolding: savedCash == null ? cash : null);
   }
 
@@ -239,7 +225,7 @@ class InvestmentService {
       }),
     ).withWarning(
       through != null && _adjustments.entryDate(month) <= through
-          ? TransactionStrings.backdated(account.name, DayDate.format(through))
+          ? TransactionStrings.backdated(account.name, DateStrings.dateOf(through))
           : null,
     );
   }
@@ -326,17 +312,9 @@ class InvestmentService {
     }
     return _checkMonth(account, budgetMonth) ??
         action(account, budgetMonth, [
-          for (final amount in amounts) _row(amount.investmentId, budgetMonth, amount.amountCents),
+          for (final amount in amounts) InvestmentAmount.forMonth(amount.investmentId, budgetMonth, amount.amountCents),
         ]);
   }
-
-  InvestmentAmount _row(String investmentId, BudgetMonth month, int amountCents) => InvestmentAmount(
-    id: '$investmentId$_idSeparator$month',
-    investmentId: investmentId,
-    month: month.month,
-    year: month.year,
-    amountCents: amountCents,
-  );
 
   InvestmentPosition _position(Investment investment, List<InvestmentAmount> amounts, BudgetMonth month) {
     final amount = _adjustments.amountAt(investment.id, amounts, month);
@@ -368,12 +346,12 @@ class InvestmentService {
 
   OpResult<T>? _checkMonth<T>(Account account, BudgetMonth month) {
     if (month.sortKey > currentMonth.sortKey) {
-      return _invalid(InvestmentStrings.monthInFuture('$month'), 'Holding amounts rejected: $month is in the future');
+      return _invalid(InvestmentStrings.monthInFuture(DateStrings.monthOf(month)), 'Holding amounts rejected: $month is in the future');
     }
     final start = BudgetMonth.forDate(account.startDate);
     if (month.sortKey < start.sortKey) {
       return _invalid(
-        InvestmentStrings.monthBeforeStart('$month', '$start'),
+        InvestmentStrings.monthBeforeStart(DateStrings.monthOf(month), DateStrings.monthOf(start)),
         'Holding amounts rejected: $month is before $start',
       );
     }

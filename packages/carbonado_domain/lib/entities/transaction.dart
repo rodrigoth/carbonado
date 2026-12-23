@@ -3,6 +3,8 @@
 // ---------------------------------------------------------------------------
 
 class Transaction {
+  static const String _investmentIdField = 'investment_id';
+
   final String id;
   final String accountId;
   final String? transferAccountId;
@@ -17,6 +19,7 @@ class Transaction {
   final bool isSystem;
   final bool isReconciled;
   final String? importFingerprint;
+  final String? investmentId;
   final bool deleted;
 
   const Transaction({
@@ -34,6 +37,7 @@ class Transaction {
     this.isSystem = false,
     this.isReconciled = false,
     this.importFingerprint,
+    this.investmentId,
     this.deleted = false,
   });
 
@@ -60,6 +64,7 @@ class Transaction {
     'is_system': isSystem ? 1 : 0,
     'is_reconciled': isReconciled ? 1 : 0,
     'import_fingerprint': importFingerprint,
+    _investmentIdField: investmentId,
     'deleted': deleted ? 1 : 0,
   };
 
@@ -78,8 +83,11 @@ class Transaction {
     isSystem: ((json['is_system'] as num?)?.toInt() ?? 0) == 1,
     isReconciled: ((json['is_reconciled'] as num?)?.toInt() ?? 0) == 1,
     importFingerprint: json['import_fingerprint'] as String?,
+    investmentId: json[_investmentIdField] as String?,
     deleted: ((json['deleted'] as num?)?.toInt() ?? 0) == 1,
   );
+
+  Transaction linkedTo(String? investmentId) => Transaction.fromJson({...toJson(), _investmentIdField: investmentId});
 
   Transaction copyWith({
     String? id,
@@ -96,6 +104,7 @@ class Transaction {
     bool? isSystem,
     bool? isReconciled,
     String? importFingerprint,
+    String? investmentId,
     bool? deleted,
   }) => Transaction(
     id: id ?? this.id,
@@ -112,6 +121,7 @@ class Transaction {
     isSystem: isSystem ?? this.isSystem,
     isReconciled: isReconciled ?? this.isReconciled,
     importFingerprint: importFingerprint ?? this.importFingerprint,
+    investmentId: investmentId ?? this.investmentId,
     deleted: deleted ?? this.deleted,
   );
 }

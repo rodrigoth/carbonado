@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:carbonado_domain/api/import_parser.dart';
 import 'package:carbonado_domain/api/investment_adjustments.dart';
+import 'package:carbonado_domain/api/investment_transfers.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
@@ -32,11 +33,11 @@ class ImportService {
   final LocalStore _store;
   final LogService _log;
   final TransactionService _transactions;
-  final InvestmentAdjustments _adjustments;
+  final InvestmentTransfers _transfers;
 
   ImportService(this._store, this._log)
     : _transactions = TransactionService(_store, _log),
-      _adjustments = InvestmentAdjustments(_store);
+      _transfers = InvestmentTransfers(_store, InvestmentAdjustments(_store));
 
   // ---------------------------------------------------------------------------
   // Profiles
@@ -260,14 +261,13 @@ class ImportService {
         final saved = _store.transactions.save(
           match.isReconciled
               ? match.copyWith(importFingerprint: row.fingerprint)
-              : match.copyWith(
+              : _transfers.reschedule(match, row.dateMs).copyWith(
                   importFingerprint: row.fingerprint,
                   payee: match.payee.isEmpty ? row.payee : null,
                   notes: match.notes.isEmpty ? row.notes : null,
-                  dateOccurred: row.dateMs,
                 ),
         );
-        _adjustments.recalculateAccounts({saved.accountId});
+        _transfers.recalculate(saved);
         return saved;
       }),
     );

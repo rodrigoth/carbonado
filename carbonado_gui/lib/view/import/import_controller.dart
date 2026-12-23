@@ -158,7 +158,7 @@ class ImportController extends ChangeNotifier {
       _reloadAfter(_importService.stage(account.id, bytes));
 
   String defaultBudgetMonth(StagedLine line) =>
-      BudgetMonth.forDate(line.row.dateMs, closingDay: _accountById(line.row.accountId)?.closingDay).toString();
+      BudgetMonth.forDate(line.row.dateMs, closingDay: _accountById(line.row.accountId)?.closingDay).formatFr();
 
   OpResult<Transaction> post(
     StagedLine line, {
