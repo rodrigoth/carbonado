@@ -53,6 +53,14 @@ abstract class DomainStrings {
   String get investmentCashName;
   String investmentCashNameOf(String account);
   String get investmentAdjustmentPayee;
+  String get investmentTargetDuplicate;
+  String get investmentTargetOutOfRange;
+  String investmentTargetTotal(int total);
+  String get investmentTargetMissing;
+  String get investmentSplitAmountNotPositive;
+  String investmentRiskSummary(int low, int medium, int high);
+  Map<String, String> get investmentRiskLevels;
+  Map<String, String> get investmentRiskExplanations;
   String get planAmountNegative;
   String get planSystemEnvelope;
   String get planLineNotFound;
@@ -161,5 +169,6 @@ abstract class DomainStrings {
   Map<String, String> get historyCategoryTypes;
   Map<String, String> get historySettingNames;
   Map<String, String> get historyAssetClasses;
+  String historyTargetPercent(String assetClass, int percent);
   Map<String, String> get historyAccountTypes;
 }

@@ -175,6 +175,44 @@ class DomainStringsEn implements DomainStrings {
   @override
   String get investmentAdjustmentPayee => 'Holdings adjustment';
 
+  @override
+  String get investmentTargetDuplicate => 'The same asset class is given more than once.';
+
+  @override
+  String get investmentTargetOutOfRange => 'A target percentage must be between 0 and 100.';
+
+  @override
+  String investmentTargetTotal(int total) => 'The target must total 100%. It totals $total%.';
+
+  @override
+  String get investmentTargetMissing => 'Set a target first.';
+
+  @override
+  String get investmentSplitAmountNotPositive => 'The amount to invest must be greater than zero.';
+
+  @override
+  String investmentRiskSummary(int low, int medium, int high) =>
+      '$low% of your investments are low risk, $medium% are medium risk and $high% are high risk.';
+
+  @override
+  Map<String, String> get investmentRiskLevels => const {
+    'veryLow': 'very low',
+    'low': 'low',
+    'medium': 'medium',
+    'high': 'high',
+    'veryHigh': 'very high',
+  };
+
+  @override
+  Map<String, String> get investmentRiskExplanations => const {
+    'crypto': 'Can lose most of its value, very quickly.',
+    'equities': 'Can fall by half in a bad period. For money not needed for many years.',
+    'realEstate': 'The value can fall, and selling can take time.',
+    'bonds': 'Usually moves less than equities, but can lose value.',
+    'fondsEuros': 'Capital guaranteed by the insurer. Depending on the contract, fees can reduce it a little.',
+    'cash': 'The amount does not go down, but rising prices reduce its value. Withdrawals depend on the account.',
+  };
+
   // ---------------------------------------------------------------------------
   // Plan
   // ---------------------------------------------------------------------------
@@ -609,7 +647,7 @@ class DomainStringsEn implements DomainStrings {
   };
 
   @override
-  Map<String, String> get historySettingNames => const {'currency': 'currency'};
+  Map<String, String> get historySettingNames => const {'currency': 'currency', 'allocation_target': 'target allocation'};
 
   @override
   Map<String, String> get historyAssetClasses => const {
@@ -620,6 +658,9 @@ class DomainStringsEn implements DomainStrings {
     'fondsEuros': 'fonds euros',
     'cash': 'cash',
   };
+
+  @override
+  String historyTargetPercent(String assetClass, int percent) => '$assetClass $percent%';
 
   @override
   Map<String, String> get historyAccountTypes => const {

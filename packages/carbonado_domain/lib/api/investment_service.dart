@@ -35,6 +35,8 @@ class InvestmentService {
 
   static List<String> get assetClasses => [for (final assetClass in AssetClass.values) assetClass.name];
 
+  BudgetMonth get currentMonth => BudgetMonth.forDate(_today);
+
   // ---------------------------------------------------------------------------
   // Holdings
   // ---------------------------------------------------------------------------
@@ -244,7 +246,7 @@ class InvestmentService {
   void _updateAdjustments(Account account, BudgetMonth from, {BudgetMonth? entered}) {
     final amounts = _store.investmentAmounts.byAccount(account.id);
     final withAmounts = {for (final amount in amounts) _monthOf(amount)};
-    for (var month = from; month.sortKey <= _currentMonth.sortKey; month = month.next()) {
+    for (var month = from; month.sortKey <= currentMonth.sortKey; month = month.next()) {
       final existing = _adjustment(account, month);
       if (existing == null && !withAmounts.contains(month)) continue;
       final dateMs = existing == null || month == entered ? _entryDate(month) : existing.dateOccurred;
@@ -278,7 +280,7 @@ class InvestmentService {
       sha256.convert(utf8.encode('${account.id}$_idSeparator$month')).toString();
 
   bool _isLockedFrom(Account account, BudgetMonth from) {
-    for (var month = from; month.sortKey <= _currentMonth.sortKey; month = month.next()) {
+    for (var month = from; month.sortKey <= currentMonth.sortKey; month = month.next()) {
       final adjustment = _adjustment(account, month);
       if (adjustment != null && !adjustment.deleted && adjustment.isReconciled) return true;
     }
@@ -309,8 +311,6 @@ class InvestmentService {
     final now = _now();
     return DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch;
   }
-
-  BudgetMonth get _currentMonth => BudgetMonth.forDate(_today);
 
   int _entryDate(BudgetMonth month) => min(_today, DateTime.utc(month.year, month.month + 1, 0).millisecondsSinceEpoch);
 
@@ -433,7 +433,7 @@ class InvestmentService {
   // ---------------------------------------------------------------------------
 
   OpResult<T>? _checkMonth<T>(Account account, BudgetMonth month) {
-    if (month.sortKey > _currentMonth.sortKey) {
+    if (month.sortKey > currentMonth.sortKey) {
       return _invalid(InvestmentStrings.monthInFuture('$month'), 'Holding amounts rejected: $month is in the future');
     }
     final start = BudgetMonth.forDate(account.startDate);

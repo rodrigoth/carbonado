@@ -2,7 +2,20 @@
 // Investment entity
 // ---------------------------------------------------------------------------
 
-enum AssetClass { crypto, equities, realEstate, bonds, fondsEuros, cash }
+enum RiskLevel { veryLow, low, medium, high, veryHigh }
+
+enum AssetClass {
+  crypto(RiskLevel.veryHigh),
+  equities(RiskLevel.high),
+  realEstate(RiskLevel.medium),
+  bonds(RiskLevel.medium),
+  fondsEuros(RiskLevel.low),
+  cash(RiskLevel.veryLow);
+
+  final RiskLevel risk;
+
+  const AssetClass(this.risk);
+}
 
 class Investment {
   static const int nameMaxLength = 60;

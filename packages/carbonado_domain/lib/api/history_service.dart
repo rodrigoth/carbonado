@@ -4,7 +4,10 @@ import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/change_entry.dart';
 import 'package:carbonado_domain/dto/history_line.dart';
+import 'package:carbonado_domain/dto/investment/allocation_target.dart';
 import 'package:carbonado_domain/entities/category.dart';
+import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/repository/budget_setting_repository.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
@@ -52,6 +55,7 @@ class HistoryService {
   static const String _categoryTypeColumn = 'type';
   static const String _flagTrue = '1';
   static const String _detailSeparator = ' · ';
+  static const String _listSeparator = ', ';
   static const String _wordSeparator = '_';
   static const String _labelSpace = ' ';
   static const String _monthSeparator = '-';
@@ -124,6 +128,9 @@ class HistoryService {
       final type = CategoryType.values[int.parse(value)].name;
       return HistoryStrings.categoryTypes[type] ?? type;
     }
+    if (column == BudgetSettingRepository.valueColumn) {
+      return _targetText(value) ?? value;
+    }
     if (column == _assetClassColumn) {
       return HistoryStrings.assetClasses[value] ?? value;
     }
@@ -137,6 +144,20 @@ class HistoryService {
       return DayDate.format(int.parse(value));
     }
     return value;
+  }
+
+  static String? _targetText(String value) {
+    final target = AllocationTarget.tryParse(value);
+    return target == null
+        ? null
+        : [
+            for (final assetClass in AssetClass.values)
+              if (target.percentOf(assetClass) > 0)
+                HistoryStrings.targetPercent(
+                  HistoryStrings.assetClasses[assetClass.name]!,
+                  target.percentOf(assetClass),
+                ),
+          ].join(_listSeparator);
   }
 
   static String shortId(String id) => id.length <= _shortIdLength ? id : id.substring(0, _shortIdLength);

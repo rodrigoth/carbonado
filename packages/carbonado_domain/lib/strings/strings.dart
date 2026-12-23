@@ -106,6 +106,15 @@ class InvestmentStrings {
   static String get cashName => DomainStrings.current.investmentCashName;
   static String cashNameOf(String account) => DomainStrings.current.investmentCashNameOf(account);
   static String get adjustmentPayee => DomainStrings.current.investmentAdjustmentPayee;
+  static String get targetDuplicate => DomainStrings.current.investmentTargetDuplicate;
+  static String get targetOutOfRange => DomainStrings.current.investmentTargetOutOfRange;
+  static String targetTotal(int total) => DomainStrings.current.investmentTargetTotal(total);
+  static String get targetMissing => DomainStrings.current.investmentTargetMissing;
+  static String get splitAmountNotPositive => DomainStrings.current.investmentSplitAmountNotPositive;
+  static String riskSummary(int low, int medium, int high) =>
+      DomainStrings.current.investmentRiskSummary(low, medium, high);
+  static Map<String, String> get riskLevels => DomainStrings.current.investmentRiskLevels;
+  static Map<String, String> get riskExplanations => DomainStrings.current.investmentRiskExplanations;
 }
 
 // ---------------------------------------------------------------------------
@@ -183,6 +192,8 @@ class HistoryStrings {
   static Map<String, String> get categoryTypes => DomainStrings.current.historyCategoryTypes;
   static Map<String, String> get settingNames => DomainStrings.current.historySettingNames;
   static Map<String, String> get assetClasses => DomainStrings.current.historyAssetClasses;
+  static String targetPercent(String assetClass, int percent) =>
+      DomainStrings.current.historyTargetPercent(assetClass, percent);
   static Map<String, String> get accountTypes => DomainStrings.current.historyAccountTypes;
 }
 
