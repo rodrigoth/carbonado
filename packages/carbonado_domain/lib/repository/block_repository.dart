@@ -14,8 +14,11 @@ import 'package:carbonado_domain/sync/block.dart';
 class BlockRepository {
   final AppDatabase database;
   final Map<String, Map<String, bool>> _required;
+  final Map<String, Map<String, Object?>> _defaults;
 
-  BlockRepository({required this.database}) : _required = _requiredColumns(database);
+  BlockRepository({required this.database})
+    : _required = _requiredColumns(database),
+      _defaults = _defaultValues(database);
 
   void insert(Block block, {required bool uploaded}) => database.db.execute(
     'INSERT INTO ${Tables.blocks} (device_id, idx, hash, parent, ts, author, uploaded, content) '
@@ -217,7 +220,7 @@ class BlockRepository {
 
   Map<RowRef, Map<String, Object?>> _rebuiltRows() => {
     for (final MapEntry(key: ref, value: values) in _latest(null).entries)
-      if (_isComplete(ref.table, values)) ref: values,
+      if (_isComplete(ref.table, values)) ref: {..._defaults[ref.table]!, ...values},
   };
 
   // ---------------------------------------------------------------------------
@@ -256,7 +259,17 @@ class BlockRepository {
     for (final table in Tables.synced)
       table: {
         for (final row in database.db.select('PRAGMA table_info($table)'))
-          if (row['name'] != SyncedRepository.idColumn) row['name'] as String: row['notnull'] == 1,
+          if (row['name'] != SyncedRepository.idColumn)
+            row['name'] as String: row['notnull'] == 1 && row['dflt_value'] == null,
+      },
+  };
+
+  static Map<String, Map<String, Object?>> _defaultValues(AppDatabase database) => {
+    for (final table in Tables.synced)
+      table: {
+        for (final row in database.db.select('PRAGMA table_info($table)'))
+          if (row['dflt_value'] case final String value)
+            row['name'] as String: database.db.select('SELECT $value AS value').first['value'],
       },
   };
 }

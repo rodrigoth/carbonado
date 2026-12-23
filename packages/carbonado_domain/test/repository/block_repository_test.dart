@@ -68,6 +68,51 @@ void main() {
       expect(laptop.accounts.getById('acc_1')!.initialBalanceCents, 100000);
     });
 
+    test('an account from version 1.0.0 arrives shown in the budget and survives a rebuild', () {
+      final block = foreignBlock(
+        deviceId: 'old_device',
+        index: 1,
+        ts: 1,
+        changes: [
+          for (final change in accountInsert('PEA'))
+            if (change.column != 'show_in_budget') change,
+        ],
+      );
+
+      laptop.blocks.receive([block]);
+
+      expect(laptop.accounts.getById(checking.id)?.name, 'PEA');
+      expect(laptop.accounts.getById(checking.id)?.showInBudget, isTrue);
+      final rows = rowsOf(laptop);
+      expect(laptop.blocks.rebuildDifferences(), isEmpty);
+      laptop.blocks.rebuild();
+      expect(rowsOf(laptop), rows);
+    });
+
+    test('an upgraded account without show in budget in its blocks survives a rebuild', () {
+      final values = checking.toJson();
+      final columns = values.keys.join(', ');
+      final marks = List.filled(values.length, '?').join(', ');
+      laptop.database.db.execute('INSERT INTO ${Tables.accounts} ($columns) VALUES ($marks)', [...values.values]);
+      laptop.blocks.insert(
+        foreignBlock(
+          deviceId: laptop.deviceId,
+          index: blocksOf(laptop, deviceId: laptop.deviceId).length + 1,
+          ts: 1,
+          changes: [
+            for (final change in accountInsert(checking.name))
+              if (change.column != 'show_in_budget') change,
+          ],
+        ),
+        uploaded: false,
+      );
+      final rows = rowsOf(laptop);
+
+      expect(laptop.blocks.rebuildDifferences(), isEmpty);
+      laptop.blocks.rebuild();
+      expect(rowsOf(laptop), rows);
+    });
+
     test('receiving writes no block of this device', () {
       pc.accounts.save(checking);
       final own = blocksOf(laptop, deviceId: laptop.deviceId).length;
