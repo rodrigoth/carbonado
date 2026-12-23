@@ -59,6 +59,9 @@ abstract class DomainStrings {
   String get investmentTargetMissing;
   String get investmentSplitAmountNotPositive;
   String investmentRiskSummary(int low, int medium, int high);
+  String investmentSafetyCushion(int months, int tenths);
+  String investmentCushionBasis(int months);
+  String investmentMonthlyReminder(String month, int updated, int total);
   Map<String, String> get investmentRiskLevels;
   Map<String, String> get investmentRiskExplanations;
   String get planAmountNegative;

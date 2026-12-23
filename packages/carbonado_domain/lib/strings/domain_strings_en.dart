@@ -195,6 +195,17 @@ class DomainStringsEn implements DomainStrings {
       '$low% of your investments are low risk, $medium% are medium risk and $high% are high risk.';
 
   @override
+  String investmentSafetyCushion(int months, int tenths) =>
+      'Your livrets cover $months.$tenths months of expenses and loan payments.';
+
+  @override
+  String investmentCushionBasis(int months) => 'Based on ${months == 1 ? '1 month' : '$months months'}.';
+
+  @override
+  String investmentMonthlyReminder(String month, int updated, int total) =>
+      '$month: $updated of $total ${total == 1 ? 'account' : 'accounts'} updated.';
+
+  @override
   Map<String, String> get investmentRiskLevels => const {
     'veryLow': 'very low',
     'low': 'low',

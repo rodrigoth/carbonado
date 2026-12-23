@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/account_amount.dart';
 import 'package:carbonado_domain/dto/account_month_amount.dart';
@@ -26,11 +28,12 @@ class TransactionRepository extends SyncedRepository<Transaction> {
   TransactionRepository({required super.database, required super.blockWriter})
     : super(table: Tables.transactions, fromJson: Transaction.fromJson, toJson: _toJson);
 
-  List<CategoryAmount> sumByCategory(BudgetMonth month) => database.db
+  List<CategoryAmount> sumByCategory(BudgetMonth month, {List<String> exceptTransfersWith = const []}) => database.db
       .select(
         'SELECT t.category_id AS category_id, SUM(t.amount_cents) AS total $_budgetedRows '
-        'AND t.budget_year = ? AND t.budget_month = ? GROUP BY t.category_id',
-        [month.year, month.month],
+        'AND t.budget_year = ? AND t.budget_month = ? '
+        "AND COALESCE(t.transfer_account_id, '') NOT IN (SELECT value FROM json_each(?)) GROUP BY t.category_id",
+        [month.year, month.month, jsonEncode(exceptTransfersWith)],
       )
       .map((row) => CategoryAmount(categoryId: row['category_id'] as String, amountCents: row['total'] as int))
       .toList();

@@ -35,7 +35,12 @@ class InvestmentService {
 
   static List<String> get assetClasses => [for (final assetClass in AssetClass.values) assetClass.name];
 
-  BudgetMonth get currentMonth => BudgetMonth.forDate(_today);
+  int get today {
+    final now = _now();
+    return DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch;
+  }
+
+  BudgetMonth get currentMonth => BudgetMonth.forDate(today);
 
   // ---------------------------------------------------------------------------
   // Holdings
@@ -307,12 +312,7 @@ class InvestmentService {
   // Months
   // ---------------------------------------------------------------------------
 
-  int get _today {
-    final now = _now();
-    return DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch;
-  }
-
-  int _entryDate(BudgetMonth month) => min(_today, DateTime.utc(month.year, month.month + 1, 0).millisecondsSinceEpoch);
+  int _entryDate(BudgetMonth month) => min(today, DateTime.utc(month.year, month.month + 1, 0).millisecondsSinceEpoch);
 
   BudgetMonth _monthOf(InvestmentAmount amount) => BudgetMonth(year: amount.year, month: amount.month);
 

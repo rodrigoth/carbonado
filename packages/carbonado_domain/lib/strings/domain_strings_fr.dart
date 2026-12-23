@@ -196,6 +196,17 @@ class DomainStringsFr implements DomainStrings {
       '$low % de vos placements sont à risque faible, $medium % à risque moyen et $high % à risque élevé.';
 
   @override
+  String investmentSafetyCushion(int months, int tenths) =>
+      'Vos livrets couvrent $months,$tenths mois de dépenses et de remboursements de prêt.';
+
+  @override
+  String investmentCushionBasis(int months) => 'Calculé sur $months mois.';
+
+  @override
+  String investmentMonthlyReminder(String month, int updated, int total) =>
+      '$month : $updated ${updated < 2 ? 'compte mis' : 'comptes mis'} à jour sur $total.';
+
+  @override
   Map<String, String> get investmentRiskLevels => const {
     'veryLow': 'très faible',
     'low': 'faible',

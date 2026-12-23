@@ -113,6 +113,10 @@ class InvestmentStrings {
   static String get splitAmountNotPositive => DomainStrings.current.investmentSplitAmountNotPositive;
   static String riskSummary(int low, int medium, int high) =>
       DomainStrings.current.investmentRiskSummary(low, medium, high);
+  static String safetyCushion(int months, int tenths) => DomainStrings.current.investmentSafetyCushion(months, tenths);
+  static String cushionBasis(int months) => DomainStrings.current.investmentCushionBasis(months);
+  static String monthlyReminder(String month, int updated, int total) =>
+      DomainStrings.current.investmentMonthlyReminder(month, updated, total);
   static Map<String, String> get riskLevels => DomainStrings.current.investmentRiskLevels;
   static Map<String, String> get riskExplanations => DomainStrings.current.investmentRiskExplanations;
 }
