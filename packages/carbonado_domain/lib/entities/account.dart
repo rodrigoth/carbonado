@@ -9,6 +9,7 @@ class Account {
   static const int defaultColorValue = 0xFF1E88E5;
   static const int nameMaxLength = 30;
   static const int noteMaxLength = 30;
+  static const int detailMaxLength = 30;
 
   final String id;
   final String name;

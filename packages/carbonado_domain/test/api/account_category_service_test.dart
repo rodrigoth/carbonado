@@ -66,6 +66,32 @@ void main() {
       expect(store.accounts.getById(id)!.showInBudget, isFalse);
     });
 
+    test('sets, keeps and clears the type, institution and owner', () {
+      final created = accounts
+          .create(
+            name: 'PEA',
+            startDate: '2026-10-01',
+            onBudget: false,
+            accountType: 'pea',
+            institution: ' Fortuneo ',
+            owner: 'Alex',
+          )
+          .data!;
+      expect(created.accountType, AccountType.pea);
+      expect(created.institution, 'Fortuneo');
+
+      final updated = accounts.update(created.id, accountType: 'cto', owner: '').data!;
+      expect(updated.accountType, AccountType.cto);
+      expect(updated.institution, 'Fortuneo');
+      expect(updated.owner, isEmpty);
+
+      expect(accounts.update(created.id, accountType: 'bank').code, OpErrorCode.invalidValue);
+      expect(
+        accounts.update(created.id, institution: 'x' * (Account.detailMaxLength + 1)).code,
+        OpErrorCode.invalidValue,
+      );
+    });
+
     test('a closing day change keeps the investment fields', () {
       final account = accounts.create(name: 'PEA', startDate: '2026-10-01', onBudget: false).data!;
       final openingDate = DateTime.utc(2022, 3, 15).millisecondsSinceEpoch;

@@ -23,6 +23,8 @@ class AccountService {
 
   AccountService(this._store, this._log);
 
+  static List<String> get types => [for (final type in AccountType.values) type.name];
+
   List<Account> list() => _store.accounts.getAll();
 
   int balanceCents(Account account) => account.initialBalanceCents + _store.transactions.sumByAccount(account.id);
@@ -91,6 +93,9 @@ class AccountService {
     int iconCode = Account.defaultIconCode,
     int colorValue = Account.defaultColorValue,
     String note = '',
+    String? accountType,
+    String? institution,
+    String? owner,
   }) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -113,6 +118,10 @@ class AccountService {
     if (closingDay != null && !_isValidClosingDay(closingDay)) {
       return _invalidClosingDay(closingDay);
     }
+    final detailsFailure = _checkDetails<Account>(accountType, institution, owner);
+    if (detailsFailure != null) {
+      return detailsFailure;
+    }
     final account = Account(
       id: newId(),
       name: trimmed,
@@ -124,6 +133,9 @@ class AccountService {
       initialBalanceCents: initialBalanceCents,
       startDate: startMs,
       closingDay: closingDay,
+      accountType: _typeOf(accountType),
+      institution: institution?.trim(),
+      owner: owner?.trim(),
     );
     return runWrite(_log, 'Account create ${account.id}', () => _store.accounts.save(account));
   }
@@ -136,6 +148,9 @@ class AccountService {
     int? colorValue,
     String? note,
     bool? showInBudget,
+    String? accountType,
+    String? institution,
+    String? owner,
   }) {
     final account = _active(id);
     if (account == null) {
@@ -155,6 +170,10 @@ class AccountService {
     if (trimmedNote != null && trimmedNote.length > Account.noteMaxLength) {
       return _noteTooLong('Account update $id rejected: note has ${trimmedNote.length} chars');
     }
+    final detailsFailure = _checkDetails<Account>(accountType, institution, owner);
+    if (detailsFailure != null) {
+      return detailsFailure;
+    }
     return runWrite(
       _log,
       'Account update $id',
@@ -166,6 +185,9 @@ class AccountService {
           colorValue: colorValue,
           note: trimmedNote,
           showInBudget: showInBudget,
+          accountType: _typeOf(accountType),
+          institution: institution?.trim(),
+          owner: owner?.trim(),
         ),
       ),
     );
@@ -237,6 +259,23 @@ class AccountService {
       (account) =>
           account.name.toLowerCase() == normalized && account.onBudget == onBudget && account.id != excludeId,
     );
+  }
+
+  AccountType? _typeOf(String? accountType) => AccountType.values.asNameMap()[accountType?.trim()];
+
+  OpResult<T>? _checkDetails<T>(String? accountType, String? institution, String? owner) {
+    if (accountType != null && _typeOf(accountType) == null) {
+      return _invalid(AccountStrings.unknownType(accountType, types), 'Account rejected: unknown type "$accountType"');
+    }
+    for (final detail in [?institution, ?owner]) {
+      if (detail.trim().length > Account.detailMaxLength) {
+        return _invalid(
+          AccountStrings.detailTooLong(Account.detailMaxLength),
+          'Account rejected: institution or owner has ${detail.trim().length} chars',
+        );
+      }
+    }
+    return null;
   }
 
   bool _isValidClosingDay(int day) => day >= closingDayMin && day <= closingDayMax;

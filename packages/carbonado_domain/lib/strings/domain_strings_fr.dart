@@ -59,6 +59,13 @@ class DomainStringsFr implements DomainStrings {
   @override
   String accountNoteTooLong(int maxLength) => 'La note du compte peut contenir jusqu’à $maxLength caractères.';
 
+  @override
+  String accountDetailTooLong(int maxLength) => 'L’établissement et le titulaire peuvent contenir jusqu’à $maxLength caractères.';
+
+  @override
+  String accountUnknownType(String value, List<String> validValues) =>
+      'Le type de compte « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
   // ---------------------------------------------------------------------------
   // Transaction
   // ---------------------------------------------------------------------------
@@ -95,6 +102,79 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get reconciliationAdjustmentPayee => 'Ajustement de rapprochement';
+
+  // ---------------------------------------------------------------------------
+  // Holdings
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get investmentNameEmpty => 'Le nom du placement ne peut pas être vide.';
+
+  @override
+  String investmentNameTooLong(int maxLength) => 'Le nom du placement peut contenir jusqu’à $maxLength caractères.';
+
+  @override
+  String get investmentNameDuplicate => 'Un placement avec ce nom existe déjà dans ce compte.';
+
+  @override
+  String get investmentNotFound => 'Le placement n’existe pas dans ce compte.';
+
+  @override
+  String get investmentAccountOnBudget => 'Seuls les comptes du groupe Placements peuvent contenir des placements.';
+
+  @override
+  String investmentUnknownAssetClass(String value, List<String> validValues) =>
+      'La classe d’actifs « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
+  @override
+  String investmentIsinInvalid(String value) =>
+      'Le code ISIN « $value » n’est pas valide. Il contient 12 caractères, par exemple FR0000120271.';
+
+  @override
+  String get investmentAmountsDuplicate => 'Le même placement est indiqué plusieurs fois.';
+
+  @override
+  String get investmentAmountNegative => 'Le montant d’un placement ne peut pas être négatif.';
+
+  @override
+  String get investmentAmountsEmpty => 'Saisissez le montant d’au moins un placement.';
+
+  @override
+  String investmentMonthInFuture(String month) => '$month n’a pas encore commencé.';
+
+  @override
+  String investmentMonthBeforeStart(String month, String start) => '$month est avant le début du compte en $start.';
+
+  @override
+  String get investmentMonthLocked =>
+      'Un ajustement du solde à modifier est rapproché. Déverrouillez-le d’abord.';
+
+  @override
+  String get investmentSellNotAvailable =>
+      'La vente est disponible pour les placements d’un PEA, PEA-PME ou CTO, sauf les liquidités. Pour les autres, saisissez les nouveaux montants.';
+
+  @override
+  String get investmentSellAmountNotPositive => 'Le montant reçu doit être supérieur à zéro.';
+
+  @override
+  String get investmentSellNothingOwned => 'Ce placement n’a aucun montant à vendre.';
+
+  @override
+  String get investmentSellTooMuch =>
+      'Le montant reçu doit être inférieur au montant du placement. Pour tout céder, choisissez de tout vendre.';
+
+  @override
+  String get investmentSellLaterAmounts =>
+      'Des montants plus récents sont déjà saisis pour ce placement ou les liquidités. Vendez dans le dernier mois saisi, ou corrigez les montants à la main.';
+
+  @override
+  String investmentCashNameOf(String account) => 'Liquidités $account';
+
+  @override
+  String get investmentCashName => 'Liquidités';
+
+  @override
+  String get investmentAdjustmentPayee => 'Ajustement des placements';
 
   // ---------------------------------------------------------------------------
   // Plan

@@ -58,6 +58,9 @@ class AccountStrings {
   static String closingDayInvalid(int min, int max) => DomainStrings.current.accountClosingDayInvalid(min, max);
   static String nameTooLong(int maxLength) => DomainStrings.current.accountNameTooLong(maxLength);
   static String noteTooLong(int maxLength) => DomainStrings.current.accountNoteTooLong(maxLength);
+  static String detailTooLong(int maxLength) => DomainStrings.current.accountDetailTooLong(maxLength);
+  static String unknownType(String value, List<String> validValues) =>
+      DomainStrings.current.accountUnknownType(value, validValues);
 }
 
 // ---------------------------------------------------------------------------
@@ -73,6 +76,36 @@ class TransactionStrings {
   static String get categoryNotAllowed => DomainStrings.current.transactionCategoryNotAllowed;
   static String get locked => DomainStrings.current.transactionLocked;
   static String backdated(String account, String date) => DomainStrings.current.transactionBackdated(account, date);
+}
+
+// ---------------------------------------------------------------------------
+// Investment strings
+// ---------------------------------------------------------------------------
+
+class InvestmentStrings {
+  static String get nameEmpty => DomainStrings.current.investmentNameEmpty;
+  static String nameTooLong(int maxLength) => DomainStrings.current.investmentNameTooLong(maxLength);
+  static String get nameDuplicate => DomainStrings.current.investmentNameDuplicate;
+  static String get notFound => DomainStrings.current.investmentNotFound;
+  static String get accountOnBudget => DomainStrings.current.investmentAccountOnBudget;
+  static String unknownAssetClass(String value, List<String> validValues) =>
+      DomainStrings.current.investmentUnknownAssetClass(value, validValues);
+  static String isinInvalid(String value) => DomainStrings.current.investmentIsinInvalid(value);
+  static String get amountNegative => DomainStrings.current.investmentAmountNegative;
+  static String get amountsEmpty => DomainStrings.current.investmentAmountsEmpty;
+  static String get amountsDuplicate => DomainStrings.current.investmentAmountsDuplicate;
+  static String monthInFuture(String month) => DomainStrings.current.investmentMonthInFuture(month);
+  static String monthBeforeStart(String month, String start) =>
+      DomainStrings.current.investmentMonthBeforeStart(month, start);
+  static String get monthLocked => DomainStrings.current.investmentMonthLocked;
+  static String get sellNotAvailable => DomainStrings.current.investmentSellNotAvailable;
+  static String get sellAmountNotPositive => DomainStrings.current.investmentSellAmountNotPositive;
+  static String get sellNothingOwned => DomainStrings.current.investmentSellNothingOwned;
+  static String get sellTooMuch => DomainStrings.current.investmentSellTooMuch;
+  static String get sellLaterAmounts => DomainStrings.current.investmentSellLaterAmounts;
+  static String get cashName => DomainStrings.current.investmentCashName;
+  static String cashNameOf(String account) => DomainStrings.current.investmentCashNameOf(account);
+  static String get adjustmentPayee => DomainStrings.current.investmentAdjustmentPayee;
 }
 
 // ---------------------------------------------------------------------------

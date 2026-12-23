@@ -5,6 +5,8 @@
 enum AssetClass { crypto, equities, realEstate, bonds, fondsEuros, cash }
 
 class Investment {
+  static const int nameMaxLength = 60;
+
   final String id;
   final String accountId;
   final String name;

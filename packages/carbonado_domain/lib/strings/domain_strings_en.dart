@@ -58,6 +58,13 @@ class DomainStringsEn implements DomainStrings {
   @override
   String accountNoteTooLong(int maxLength) => 'The account note can have up to $maxLength characters.';
 
+  @override
+  String accountDetailTooLong(int maxLength) => 'The institution and the owner can have up to $maxLength characters.';
+
+  @override
+  String accountUnknownType(String value, List<String> validValues) =>
+      'The account type "$value" is not one of ${validValues.join(', ')}.';
+
   // ---------------------------------------------------------------------------
   // Transaction
   // ---------------------------------------------------------------------------
@@ -94,6 +101,79 @@ class DomainStringsEn implements DomainStrings {
 
   @override
   String get reconciliationAdjustmentPayee => 'Reconciliation Adjustment';
+
+  // ---------------------------------------------------------------------------
+  // Holdings
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get investmentNameEmpty => 'The holding name cannot be empty.';
+
+  @override
+  String investmentNameTooLong(int maxLength) => 'The holding name can have up to $maxLength characters.';
+
+  @override
+  String get investmentNameDuplicate => 'A holding with this name already exists in this account.';
+
+  @override
+  String get investmentNotFound => 'The holding does not exist in this account.';
+
+  @override
+  String get investmentAccountOnBudget => 'Only accounts of the Investments group can have holdings.';
+
+  @override
+  String investmentUnknownAssetClass(String value, List<String> validValues) =>
+      'The asset class "$value" is not one of ${validValues.join(', ')}.';
+
+  @override
+  String investmentIsinInvalid(String value) =>
+      'The ISIN "$value" is not valid. It has 12 characters, for example FR0000120271.';
+
+  @override
+  String get investmentAmountsDuplicate => 'The same holding is given more than once.';
+
+  @override
+  String get investmentAmountNegative => 'The amount of a holding cannot be negative.';
+
+  @override
+  String get investmentAmountsEmpty => 'Enter the amount of at least one holding.';
+
+  @override
+  String investmentMonthInFuture(String month) => '$month has not started yet.';
+
+  @override
+  String investmentMonthBeforeStart(String month, String start) =>
+      '$month is before the start of the account in $start.';
+
+  @override
+  String get investmentMonthLocked => 'A balance adjustment that would change is reconciled. Unlock it first.';
+
+  @override
+  String get investmentSellNotAvailable =>
+      'Selling is available for the holdings of a PEA, PEA-PME or CTO, except cash. For the others, enter the new amounts.';
+
+  @override
+  String get investmentSellAmountNotPositive => 'The amount received must be greater than zero.';
+
+  @override
+  String get investmentSellNothingOwned => 'This holding has no amount to sell.';
+
+  @override
+  String get investmentSellTooMuch =>
+      'The amount received must be less than the amount of the holding. To sell all of it, choose to sell everything.';
+
+  @override
+  String get investmentSellLaterAmounts =>
+      'Later amounts are already entered for this holding or the cash. Sell in the latest month, or correct the amounts by hand.';
+
+  @override
+  String investmentCashNameOf(String account) => 'Cash $account';
+
+  @override
+  String get investmentCashName => 'Cash';
+
+  @override
+  String get investmentAdjustmentPayee => 'Holdings adjustment';
 
   // ---------------------------------------------------------------------------
   // Plan

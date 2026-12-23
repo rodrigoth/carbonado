@@ -1,0 +1,426 @@
+import 'package:test/test.dart';
+import 'package:carbonado_domain/api/account_service.dart';
+import 'package:carbonado_domain/api/budget_service.dart';
+import 'package:carbonado_domain/api/investment_service.dart';
+import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/reconciliation_service.dart';
+import 'package:carbonado_domain/api/transaction_service.dart';
+import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/dto/investment/investment_amount_input.dart';
+import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/investment.dart';
+import 'package:carbonado_domain/repository/local_store.dart';
+import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_domain/util/day_date.dart';
+import 'package:carbonado_platform/logger/log_service_null.dart';
+
+// ---------------------------------------------------------------------------
+// Investment service test suite
+// ---------------------------------------------------------------------------
+
+void main() {
+  const log = NullLogService();
+  late LocalStore store;
+  late AccountService accounts;
+  late TransactionService transactions;
+  late InvestmentService service;
+  late DateTime now;
+  late String checking;
+  late String pea;
+  late String world;
+  late String europe;
+
+  String addHolding(String name, {String assetClass = 'equities'}) =>
+      service.create(accountId: pea, name: name, assetClass: assetClass).data!.id;
+
+  InvestmentAmountInput amount(String id, int cents) => InvestmentAmountInput(investmentId: id, amountCents: cents);
+
+  int balanceOn(String date) =>
+      store.accounts.getById(pea)!.initialBalanceCents + store.transactions.sumThrough(pea, DayDate.parseToMs(date)!);
+
+  int? amountIn(String month, String name) => service
+      .listMonth(accountId: pea, month: month, includeSold: true)
+      .data!
+      .where((position) => position.investment.name == name)
+      .firstOrNull
+      ?.amountCents;
+
+  List<String> shownIn(String month, {bool includeSold = false}) => [
+    for (final position in service.listMonth(accountId: pea, month: month, includeSold: includeSold).data!)
+      position.investment.name,
+  ];
+
+  void saveAll(String month, {required int worldCents, required int europeCents}) => expect(
+    service.save(accountId: pea, month: month, amounts: [amount(world, worldCents), amount(europe, europeCents)]).ok,
+    isTrue,
+  );
+
+  setUp(() {
+    now = DateTime(2026, 12, 23);
+    store = LocalStore.inMemory();
+    accounts = AccountService(store, log);
+    transactions = TransactionService(store, log);
+    service = InvestmentService(store, log, now: () => now);
+    checking = accounts.create(name: 'Checking', startDate: '2026-10-01', initialBalanceCents: 1000000).data!.id;
+    final account = accounts
+        .create(name: 'PEA', startDate: '2026-10-01', onBudget: false, initialBalanceCents: 700000)
+        .data!;
+    pea = account.id;
+    store.accounts.save(account.copyWith(accountType: AccountType.pea));
+    world = addHolding('ETF World');
+    europe = addHolding('ETF Europe');
+  });
+
+  tearDown(() => store.close());
+
+  group('holdings', () {
+    test('are created, updated and cleared of their ISIN', () {
+      final created = service
+          .create(accountId: pea, name: ' ETF DCAM ', assetClass: 'equities', isin: 'fr001400u5q4')
+          .data!;
+      expect(created.name, 'ETF DCAM');
+      expect(created.isin, 'FR001400U5Q4');
+
+      final updated = service.update(created.id, name: 'Bond ETF', assetClass: 'bonds').data!;
+      expect(updated.name, 'Bond ETF');
+      expect(updated.assetClass, AssetClass.bonds);
+      expect(updated.isin, 'FR001400U5Q4');
+      expect(service.update(created.id, isin: '').data!.isin, isNull);
+    });
+
+    test('are refused with bad values', () {
+      OpErrorCode? create({String? accountId, String name = 'New', String assetClass = 'equities', String isin = ''}) =>
+          service.create(accountId: accountId ?? pea, name: name, assetClass: assetClass, isin: isin).code;
+
+      expect(create(name: ' '), OpErrorCode.invalidValue);
+      expect(create(name: 'x' * (Investment.nameMaxLength + 1)), OpErrorCode.invalidValue);
+      expect(create(name: 'etf world'), OpErrorCode.invalidValue);
+      expect(create(assetClass: 'gold'), OpErrorCode.invalidValue);
+      expect(create(isin: 'FR00'), OpErrorCode.invalidValue);
+      expect(create(accountId: checking), OpErrorCode.notAllowed);
+      expect(create(accountId: 'missing'), OpErrorCode.notFound);
+    });
+  });
+
+  group('monthly amounts', () {
+    test('a preview gives the balances and writes nothing', () {
+      final rows = store.database.db.select('SELECT COUNT(*) AS count FROM blocks').first['count'];
+
+      final preview = service
+          .preview(accountId: pea, month: '2026-12', amounts: [amount(world, 600000), amount(europe, 200000)])
+          .data!;
+
+      expect(preview.currentBalanceCents, 700000);
+      expect(preview.newBalanceCents, 800000);
+      expect(preview.adjustmentCents, 100000);
+      expect(balanceOn('2026-12-31'), 700000);
+      expect(store.database.db.select('SELECT COUNT(*) AS count FROM blocks').first['count'], rows);
+    });
+
+    test('saving gives the previewed balance, and the transfers are not in the adjustment', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-12-05');
+      final amounts = [amount(world, 600000), amount(europe, 200000)];
+
+      final preview = service.preview(accountId: pea, month: '2026-12', amounts: amounts).data!;
+      final saved = service.save(accountId: pea, month: '2026-12', amounts: amounts).data!;
+
+      expect(preview.adjustmentCents, 15000);
+      expect(saved.adjustmentCents, preview.adjustmentCents);
+      expect(balanceOn('2026-11-30'), 765000);
+      expect(balanceOn('2026-12-31'), 800000);
+    });
+
+    test('the adjustment is dated the last day of the month, or today in the current month', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+
+      final dates = [for (final row in transactions.listByAccount(pea)) DayDate.format(row.dateOccurred)];
+      expect(dates, ['2026-11-30', '2026-12-23']);
+    });
+
+    test('entering a month again replaces its amounts and keeps one adjustment', () {
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+      now = DateTime(2027, 1, 3);
+      saveAll('2026-12', worldCents: 610000, europeCents: 200000);
+
+      final adjustment = transactions.listByAccount(pea).single;
+      expect(adjustment.amountCents, 110000);
+      expect(DayDate.format(adjustment.dateOccurred), '2026-12-31');
+      expect(amountIn('2026-12', 'ETF World'), 610000);
+    });
+
+    test('a holding that is not entered keeps its last known amount', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      service.save(accountId: pea, month: '2026-12', amounts: [amount(world, 600000)]);
+
+      final positions = service.listMonth(accountId: pea, month: '2026-12').data!;
+      expect(positions.firstWhere((position) => position.investment.id == europe).amountMonth.toString(), '2026-11');
+      expect(balanceOn('2026-12-31'), 795000);
+    });
+
+    test('an unchanged balance adds no visible adjustment', () {
+      saveAll('2026-12', worldCents: 500000, europeCents: 200000);
+
+      expect(transactions.listByAccount(pea), isEmpty);
+      expect(balanceOn('2026-12-31'), 700000);
+    });
+
+    test('the budget does not change', () {
+      final budget = BudgetService(store, log);
+      List<int> totals() {
+        final month = budget.month('2026-12').data!;
+        return [month.leftoverCents, for (final line in month.lines) line.realCents];
+      }
+
+      final before = totals();
+
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+
+      expect(totals(), before);
+      final adjustment = transactions.listByAccount(pea).single;
+      expect(adjustment.categoryId, isNull);
+      expect(adjustment.isSystem, isTrue);
+      expect([adjustment.budgetYear, adjustment.budgetMonth], [2026, 12]);
+    });
+
+    test('bad amounts and months are refused', () {
+      OpErrorCode? save(String month, List<InvestmentAmountInput> amounts) =>
+          service.save(accountId: pea, month: month, amounts: amounts).code;
+
+      expect(save('2026-12', []), OpErrorCode.invalidValue);
+      expect(save('2026-12', [amount(world, -1)]), OpErrorCode.invalidValue);
+      expect(save('2026-12', [amount(world, 1), amount(world, 2)]), OpErrorCode.invalidValue);
+      expect(save('2026-13', [amount(world, 1)]), OpErrorCode.invalidValue);
+      expect(save('2027-01', [amount(world, 1)]), OpErrorCode.invalidValue);
+      expect(save('2026-09', [amount(world, 1)]), OpErrorCode.invalidValue);
+      expect(save('2026-12', [amount('missing', 1)]), OpErrorCode.notFound);
+    });
+  });
+
+  group('adjustments changed by the user', () {
+    test('an adjustment moved to a later date does not count twice', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      transactions.update(transactions.listByAccount(pea).single.id, date: '2026-12-05', notes: 'Checked');
+
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      expect(balanceOn('2026-11-30'), 765000);
+      expect(transactions.listByAccount(pea).single.notes, 'Checked');
+    });
+
+    test('a deleted adjustment comes back when an earlier month is saved', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      transactions.delete(transactions.listByAccount(pea).last.id);
+
+      saveAll('2026-10', worldCents: 510000, europeCents: 190000);
+
+      expect(balanceOn('2026-11-30'), 765000);
+    });
+  });
+
+  test('a failed write keeps the amounts and the balance from before', () {
+    saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+    store.database.db.execute(
+      'CREATE TRIGGER refuse BEFORE INSERT ON ${Tables.transactions} '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+
+    final failed = service.save(accountId: pea, month: '2026-12', amounts: [amount(world, 600000)]);
+
+    expect(failed.code, OpErrorCode.repositoryFailure);
+    expect(amountIn('2026-12', 'ETF World'), 570000);
+    expect(balanceOn('2026-12-31'), 765000);
+  });
+
+  group('past months', () {
+    test('a correction keeps the later balances', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+
+      saveAll('2026-10', worldCents: 510000, europeCents: 190000);
+
+      expect(balanceOn('2026-10-31'), 700000);
+      expect(balanceOn('2026-11-30'), 765000);
+      expect(balanceOn('2026-12-31'), 800000);
+    });
+
+    test('a correction reaches a later month that uses the last known amount', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      service.save(accountId: pea, month: '2026-11', amounts: [amount(world, 570000)]);
+
+      saveAll('2026-10', worldCents: 500000, europeCents: 200000);
+
+      expect(balanceOn('2026-11-30'), 770000);
+    });
+
+    test('a correction keeps a transfer made after a month without a visible adjustment', () {
+      now = DateTime(2026, 11, 20);
+      saveAll('2026-11', worldCents: 500000, europeCents: 200000);
+      transactions.createTransfer(fromAccountId: checking, toAccountId: pea, amountCents: 20000, date: '2026-11-25');
+      now = DateTime(2026, 12, 23);
+
+      saveAll('2026-10', worldCents: 480000, europeCents: 200000);
+
+      expect(balanceOn('2026-10-31'), 680000);
+      expect(balanceOn('2026-11-20'), 700000);
+      expect(balanceOn('2026-11-30'), 720000);
+    });
+
+    test('a reconciled adjustment of a later month refuses the correction', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      final reconciliation = ReconciliationService(store, log)
+        ..reconcile(accountId: pea, statementBalanceCents: 765000, statementDate: '2026-11-30');
+      expect(reconciliation.unlock(transactions.listByAccount(pea).first.id).ok, isTrue);
+
+      final refused = service.save(accountId: pea, month: '2026-10', amounts: [amount(world, 510000)]);
+
+      expect(refused.code, OpErrorCode.notAllowed);
+      expect(balanceOn('2026-11-30'), 765000);
+    });
+
+    test('a reconciled adjustment is not changed until it is unlocked', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+      final reconciliation = ReconciliationService(store, log)
+        ..reconcile(accountId: pea, statementBalanceCents: 765000, statementDate: '2026-11-30');
+
+      final refused = service.save(accountId: pea, month: '2026-10', amounts: [amount(world, 510000)]);
+      expect(refused.code, OpErrorCode.notAllowed);
+      expect(amountIn('2026-10', 'ETF World'), 500000);
+      expect(service.delete(europe).code, OpErrorCode.notAllowed);
+      expect(service.save(accountId: pea, month: '2026-12', amounts: [amount(world, 600000)]).ok, isTrue);
+
+      for (final row in transactions.listByAccount(pea)) {
+        reconciliation.unlock(row.id);
+      }
+      final saved = service.save(accountId: pea, month: '2026-10', amounts: [amount(world, 510000)]);
+      expect(saved.ok, isTrue);
+      expect(saved.warning, isNotNull);
+    });
+  });
+
+  group('selling', () {
+    test('everything moves the amount received to a new cash holding', () {
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      final sold = service.sell(investmentId: europe, month: '2026-12', receivedCents: 200000).data!;
+
+      expect(sold.adjustmentCents, 5000);
+      expect(amountIn('2026-12', 'ETF Europe'), 0);
+      expect(amountIn('2026-12', InvestmentStrings.cashName), 200000);
+      expect(amountIn('2026-11', 'ETF Europe'), 195000);
+      expect(balanceOn('2026-11-30'), 765000);
+      expect(balanceOn('2026-12-31'), 770000);
+    });
+
+    test('a part is taken off the holding and added to the cash already there', () {
+      final cash = addHolding('My cash', assetClass: 'cash');
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+      service.save(accountId: pea, month: '2026-12', amounts: [amount(cash, 10000)]);
+
+      final sold = service.sell(investmentId: world, month: '2026-12', receivedCents: 150000, sellAll: false).data!;
+
+      expect(sold.adjustmentCents, 0);
+      expect(amountIn('2026-12', 'ETF World'), 450000);
+      expect(amountIn('2026-12', 'My cash'), 160000);
+      expect(service.list(pea), hasLength(3));
+    });
+
+    test('is refused in a past month when a later month is entered', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      final refused = service.sell(investmentId: europe, month: '2026-10', receivedCents: 190000);
+
+      expect(refused.message, InvestmentStrings.sellLaterAmounts);
+      expect(balanceOn('2026-11-30'), 765000);
+      expect(service.list(pea), hasLength(2));
+    });
+
+    test('is refused in a past month when the cash has a later amount', () {
+      final cash = addHolding('My cash', assetClass: 'cash');
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      service.save(accountId: pea, month: '2026-11', amounts: [amount(cash, 10000)]);
+
+      final refused = service.sell(investmentId: europe, month: '2026-10', receivedCents: 190000);
+
+      expect(refused.message, InvestmentStrings.sellLaterAmounts);
+    });
+
+    test('does not reuse the name of a holding that is not cash', () {
+      addHolding(InvestmentStrings.cashName);
+      saveAll('2026-12', worldCents: 600000, europeCents: 200000);
+
+      service.sell(investmentId: europe, month: '2026-12', receivedCents: 200000);
+
+      expect(amountIn('2026-12', InvestmentStrings.cashNameOf('PEA')), 200000);
+    });
+
+    test('is refused when it is not possible', () {
+      final cash = addHolding('My cash', assetClass: 'cash');
+      saveAll('2026-12', worldCents: 600000, europeCents: 0);
+      OpErrorCode? sell(String id, int cents, {bool sellAll = true, String month = '2026-12'}) =>
+          service.sell(investmentId: id, month: month, receivedCents: cents, sellAll: sellAll).code;
+
+      expect(sell(world, 0), OpErrorCode.invalidValue);
+      expect(sell(world, 600000, sellAll: false), OpErrorCode.invalidValue);
+      expect(sell(world, 1, month: '2027-01'), OpErrorCode.invalidValue);
+      expect(sell(europe, 100), OpErrorCode.invalidValue);
+      expect(sell(cash, 100), OpErrorCode.notAllowed);
+      store.accounts.save(store.accounts.getById(pea)!.copyWith(accountType: AccountType.assuranceVie));
+      expect(sell(world, 100), OpErrorCode.notAllowed);
+      expect(amountIn('2026-12', 'ETF World'), 600000);
+    });
+
+    test('hides the sold holding from the next month and keeps the cash', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 200000);
+      service.sell(investmentId: europe, month: '2026-11', receivedCents: 200000);
+      final cash = service.list(pea).firstWhere((holding) => holding.assetClass == AssetClass.cash);
+      service.save(accountId: pea, month: '2026-11', amounts: [amount(cash.id, 0), amount(world, 700000)]);
+
+      expect(shownIn('2026-11'), containsAll(['ETF Europe', cash.name, 'ETF World']));
+      expect(shownIn('2026-12'), unorderedEquals([cash.name, 'ETF World']));
+      expect(shownIn('2026-12', includeSold: true), contains('ETF Europe'));
+
+      expect(service.save(accountId: pea, month: '2026-12', amounts: [amount(europe, 5000)]).ok, isTrue);
+      expect(shownIn('2026-12'), contains('ETF Europe'));
+    });
+  });
+
+  test('the holdings of a deleted account cannot be changed', () {
+    saveAll('2026-12', worldCents: 500000, europeCents: 200000);
+    expect(accounts.delete(pea).ok, isTrue);
+
+    expect(service.update(world, name: 'New').code, OpErrorCode.notFound);
+    expect(service.sell(investmentId: world, month: '2026-12', receivedCents: 100).code, OpErrorCode.notFound);
+    expect(service.delete(world).code, OpErrorCode.notFound);
+  });
+
+  group('deleting', () {
+    test('removes the past amounts and updates the balances', () {
+      saveAll('2026-10', worldCents: 500000, europeCents: 190000);
+      saveAll('2026-11', worldCents: 570000, europeCents: 195000);
+
+      expect(service.delete(europe).ok, isTrue);
+      expect(store.investmentAmounts.query('deleted = 0 AND investment_id = ?', [europe]), isEmpty);
+
+      expect(service.list(pea).single.name, 'ETF World');
+      expect(balanceOn('2026-10-31'), 500000);
+      expect(balanceOn('2026-11-30'), 570000);
+    });
+
+    test('the only holding with amounts gives back the balance from before', () {
+      service.save(accountId: pea, month: '2026-11', amounts: [amount(world, 570000)]);
+
+      final deleted = service.delete(world);
+
+      expect(deleted.ok, isTrue);
+      expect(balanceOn('2026-12-31'), 700000);
+      expect(transactions.listByAccount(pea), isEmpty);
+    });
+  });
+}
