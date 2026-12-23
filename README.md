@@ -15,7 +15,8 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 - Vues mensuelle et annuelle des montants prévus et réels.
 - Import CSV avec des paramètres enregistrés par compte.
 - Rapprochement des comptes avec le solde d'un relevé bancaire.
-- Un historique de chaque modification des comptes, catégories, prévisions, transactions et paramètres.
+- Suivi des placements : montants mensuels, répartition par niveau de risque, cible, plafonds du PEA et épargne de sécurité.
+- Un historique de chaque modification des comptes, placements, catégories, prévisions, transactions et paramètres.
 - Une base de données locale chiffrée, déverrouillée par un mot de passe. Un code de récupération permet de réinitialiser un mot de passe perdu.
 - Synchronisation facultative entre appareils via un serveur WebDAV : votre propre NAS ou un fournisseur en ligne. Les données sont chiffrées, le serveur ne peut pas les lire.
 - Une interface graphique de bureau et une interface en ligne de commande qui partagent les mêmes données.
@@ -25,7 +26,7 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 
 ## Fonctionnement
 
-1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les placements sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un placement peut avoir une catégorie, et compte alors dans le budget.
+1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les comptes du groupe **Placements** sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un de ces comptes peut avoir une catégorie, et compte alors dans le budget.
 2. **Définissez un jour de clôture si besoin.** Tout compte peut avoir un jour de clôture. Les transactions datées après le jour de clôture comptent pour le mois suivant. Utilisez-le pour les cartes de crédit.
 3. **Créez des catégories.** Chaque catégorie est de l'un des quatre types : revenu, dette (comme les remboursements de prêt), dépense ou épargne.
 4. **Planifiez chaque mois.** Définissez un montant prévu pour chaque catégorie. Les prévisions sont seulement des objectifs et ne déplacent pas d'argent.
@@ -42,6 +43,33 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
    - **Ajustements :** les corrections que vous choisissez d'ajouter lorsqu'un compte courant ne correspond pas au relevé bancaire lors du rapprochement.
 
    Le reste devient le report du mois suivant. Un reste négatif est reporté comme un solde négatif.
+
+## Placements
+
+Un compte du groupe **Placements** peut contenir plusieurs placements, par exemple les ETF d'un PEA.
+
+1. **Décrivez le compte.** Choisissez son type (PEA, PEA-PME, CTO, assurance-vie, livret, SCPI ou autre), l'établissement et le titulaire.
+2. **Ajoutez les placements.** Survolez le compte et ouvrez **Composition**. Chaque placement a un nom et une classe d'actifs.
+3. **Saisissez les montants une fois par mois.** Indiquez le montant total de chaque placement. Carbonado ne cherche pas les cours. Il ajoute un ajustement pour que le solde du compte soit égal au total des placements.
+4. **Consultez la répartition.** La section **Répartition** de la page **Comptes** montre une pyramide, du plus risqué en haut au moins risqué en bas, et la liste de tous les placements.
+5. **Définissez une cible.** Indiquez le montant à investir pour voir comment le répartir.
+
+Chaque classe d'actifs a un niveau de risque fixe :
+
+| Classe d'actifs | Risque |
+| --- | --- |
+| Crypto | Très élevé |
+| Actions | Élevé |
+| Immobilier | Moyen |
+| Obligations | Moyen |
+| Fonds euros | Faible |
+| Liquidités | Très faible |
+
+- **Vente :** dans un PEA, un PEA-PME ou un CTO, **Vendre** ajoute l'argent reçu aux liquidités du compte.
+- **PEA et PEA-PME :** Carbonado affiche les versements, ce qui reste avant le plafond et la date des 5 ans. Les plafonds sont calculés par titulaire. Seuls les virements depuis un autre compte et les versements faits avant Carbonado comptent. Carbonado informe et ne bloque aucun virement.
+- **Épargne de sécurité :** Carbonado compare le solde des livrets à vos dépenses et remboursements de prêt des 6 derniers mois complets au plus. Un prêt compte seulement si ses remboursements ont une catégorie de type dette ou dépense. Les dépenses corrigées par un ajustement de rapprochement ne comptent pas.
+
+Ces informations ne sont pas un conseil en investissement.
 
 ## Plusieurs appareils
 

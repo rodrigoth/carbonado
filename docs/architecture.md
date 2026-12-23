@@ -51,13 +51,13 @@ widgets/*_dialog.dart             Formulaires du module
 ### carbonado_domain
 
 - `ai/` : catalogue et client de chat de Scaleway, et recherches en lecture seule que le modèle peut demander (`AiLookups`).
-- `api/` : services pour l'interface graphique et le CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) et le type de résultat `OpResult`.
+- `api/` : services pour l'interface graphique et le CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `InvestmentService`, `AllocationService`, `InvestmentStatusService`, `DepositLimitService`, `SettingsService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) et le type de résultat `OpResult`.
 - `auth/` : connexion avec un mot de passe ou un jeton d'agent (`LoginService`).
 - `vault/` : emplacements de clés qui verrouillent la clé maître, et le chiffrement par blocs.
 - `command/` : descripteurs typés de l'arborescence des commandes, liaison des arguments, contrôles d'accès et modèles de sortie. Utilisé par le CLI.
 - `core/` : configuration et constantes du domaine.
 - `database/` : schéma et connexion SQLite (`AppDatabase`).
-- `dto/` : résultats typés des services (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`).
+- `dto/` : résultats typés des services (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`). Les résultats des placements sont dans `dto/investment/`.
 - `entities/` : entités du domaine synchronisées.
 - `repository/` : dépôts SQLite, l'écrivain de blocs et le point d'entrée `LocalStore`.
 - `strings/` : textes affichés à l'utilisateur en anglais et en français, aussi utilisés par les descriptions de l'historique.
@@ -97,14 +97,16 @@ carbonado_domain -> carbonado_platform
 - Chiffrée avec la clé maître (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), sélectionné par le define utilisateur `hooks` dans le `pubspec.yaml` racine.
 - `LoginService` ouvre `LocalStore` après le déverrouillage et le ferme à la déconnexion. Pendant ce temps, il garde un verrou exclusif sur `app.db.lock`. Une deuxième connexion de l'interface graphique ou du CLI est refusée avec `VaultStrings.databaseInUse`.
 - Données de démonstration : `dart run tool/seed_dev_data.dart <folder>` depuis `carbonado_cli` (le dossier doit contenir `keys/`), ou `./tool/run-gui.ps1 --seed` pour `carbonado-dev` (pas avec `--release`).
-- **Tables du domaine :** `accounts`, `import_profiles` (id = id du compte), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, pour que deux appareils qui planifient le même mois écrivent la même ligne), `transactions`, `budget_settings` (une ligne par paramètre partagé, id = clé ; ancienne devise, plus utilisée).
+- **Tables du domaine :** `accounts`, `import_profiles` (id = id du compte), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, pour que deux appareils qui planifient le même mois écrivent la même ligne), `transactions`, `investments` (un placement d'un compte), `investment_amounts` (id = `<investment_id>:<YYYY-MM>`, montant total d'un placement pour un mois), `budget_settings` (une ligne par paramètre partagé, id = clé ; `allocation_target` est la cible de répartition ; ancienne devise, plus utilisée).
   - Les montants sont des centimes entiers. Les dates sont des millisecondes à minuit UTC. Les services prennent des dates `YYYY-MM-DD` et des mois `YYYY-MM`.
   - `accounts.reconciled_through` est la date du dernier relevé rapproché.
+  - `accounts.account_type`, `institution`, `owner`, `opening_date` et `prior_deposits_cents` décrivent un compte de placement.
   - `deleted` (`0`/`1`) est un marqueur de suppression logique.
   - `transactions.import_fingerprint` est le SHA-256 de la ligne CSV source. Il est synchronisé, donc un fichier importé sur deux appareils est détecté.
 - **`blocks` :** une ligne par bloc de chaque appareil : hash, ID de l'appareil, index, hash parent, horodatage, auteur (`user`/`agent`), indicateur d'envoi pour les blocs propres, et `content`. Les blocs sont l'historique et les données de synchronisation, conservés pour toujours.
 - **Tables locales :** `local_meta` (ID de l'appareil, déconnexion automatique) et `staged_transactions` (lignes importées jusqu'à leur enregistrement, leur liaison ou leur rejet ; les lignes rejetées sont supprimées et ne sont jamais dans un bloc).
-- **Version du schéma :** `PRAGMA user_version`, actuellement 1. `AppDatabase` exécute les migrations manquantes dans l'ordre et refuse une version plus élevée sans toucher au fichier.
+- **Version du schéma :** `PRAGMA user_version`, actuellement 3. `AppDatabase` exécute les migrations manquantes dans l'ordre et refuse une version plus élevée sans toucher au fichier.
+- **Ajustements des placements :** `InvestmentAdjustments` écrit une transaction par mois saisi, pour que le solde du compte soit égal au total des placements. Elle est recalculée après une modification des montants, des transactions ou du solde initial, et après une synchronisation complète. Un ajustement rapproché ne change pas.
 - **Écritures :** chaque transaction SQLite qui modifie les tables du domaine ajoute un bloc dans la même transaction. Son horodatage vient de `SyncClock`, toujours postérieur à tout horodatage vu par l'appareil.
 - **Auteur :** `LocalStore` prend un `ChangeSource` qui signe chaque bloc. L'interface graphique utilise `user`. Le CLI utilise `agent` avec un jeton d'agent, sinon `user`.
 - **Démarrage :** `LocalStore` ouvre `app.db`, charge l'ID de l'appareil, crée les dépôts et crée la System Envelope si elle manque.
@@ -169,7 +171,7 @@ Un emplacement chiffre la clé maître avec un secret : mot de passe, code de r�
 
 1. **Clés :** échanger `keys/`. Refuser un serveur dont les clés ouvrent d'autres données.
 2. **Têtes :** lister `heads/` pour connaître le dernier bloc de chaque appareil.
-3. **Réception :** télécharger les blocs manquants des autres appareils, vérifier leurs hash, puis les appliquer dans l'ordre.
+3. **Réception :** télécharger les blocs manquants des autres appareils, vérifier leurs hash, puis les appliquer dans l'ordre. Si aucun bloc ne manque, recalculer ensuite les ajustements des placements.
 4. **Envoi :** envoyer les blocs propres en attente, puis la nouvelle tête. Une tête n'est jamais écrite avant ses blocs.
 5. **Pack :** regrouper chaque dossier de 1000 blocs complet en un seul fichier, puis supprimer le dossier.
 

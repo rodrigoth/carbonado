@@ -76,7 +76,7 @@ Les agents se connectent avec un jeton. Voir [Lancer un agent](#lancer-un-agent)
 - Les arguments peuvent être passés par position ou par nom d'option.
 - Mettez entre guillemets les valeurs qui contiennent des espaces.
 - Passez `?` à la place d'une valeur pour lister les choix possibles, sans exécuter la commande.
-- Les commandes destructrices demandent une confirmation (`[y/N]`). Passez `--yes` pour l'ignorer. Ce sont : `accounts/delete`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` et `sync/rebuild`.
+- Les commandes destructrices demandent une confirmation (`[y/N]`). Passez `--yes` pour l'ignorer. Ce sont : `accounts/delete`, `categories/delete`, `transactions/delete`, `investments/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` et `sync/rebuild`.
 - Les résultats s'affichent en tableaux. Un message ou une erreur est une ligne `Result` dans un tableau `Field` et `Value`. Les exemples ci-dessous montrent les messages sur une seule ligne courte.
 
 ---
@@ -115,9 +115,9 @@ Les paramètres facultatifs sont indiqués `[entre crochets]`. Passez-les par po
 
 | Commande                                                                  | Ce qu'elle fait                                                        |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `accounts/list`                                                           | Liste les comptes avec le solde, la note, les transactions, la dernière utilisation et les transactions non rapprochées. |
-| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note] [--show-in-budget]` | Crée un compte. `on-budget` et `--show-in-budget` valent `true` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
-| `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget]` | Change le nom, le solde initial, la note ou l'affichage dans le budget. |
+| `accounts/list`                                                           | Liste les comptes avec le type, le solde, la note, les transactions, la dernière utilisation et les transactions non rapprochées. |
+| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note] [--show-in-budget] [--type] [--institution] [--owner] [--opening-date] [--prior-deposits]` | Crée un compte. `on-budget` et `--show-in-budget` valent `true` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
+| `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget] [--type] [--institution] [--owner] [--opening-date] [--prior-deposits]` | Change les informations d'un compte. `--balance` est le solde initial. |
 | `accounts/set-closing-day <account> [closing-day]`                        | Définit le jour de clôture d'une carte de crédit. Sans jour, il est effacé. |
 | `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compare le compte avec un relevé. Voir Rapprochement.                  |
 | `accounts/delete <account>`                                               | Supprime un compte. Un compte avec des transactions ne peut pas être supprimé. |
@@ -133,14 +133,21 @@ carbonado> accounts/create Savings 2026-10-01 500 false
 Account Savings created.
 carbonado> accounts/list
 
-Name      Budget  Initial balance  Balance     Start       Note  Transactions  Last used  Unreconciled  Closing day
---------  ------  ---------------  ----------  ----------  ----  ------------  ---------  ------------  -----------
-Checking  on      1 000,00 €       1 000,00 €  2026-10-01        0                        0
-Visa      on      0,00 €           0,00 €      2026-10-01        0                        0             23
-Savings   off     500,00 €         500,00 €    2026-10-01        0                        0
+Name      Budget  Initial balance  Balance     Start       Note  Type  Transactions  Last used  Last imported  Unreconciled  Closing day
+--------  ------  ---------------  ----------  ----------  ----  ----  ------------  ---------  -------------  ------------  -----------
+Checking  on      1 000,00 €       1 000,00 €  2026-10-01              0                                       0
+Visa      on      0,00 €           0,00 €      2026-10-01              0                                       0             23
+Savings   off     500,00 €         500,00 €    2026-10-01              0                                       0
 ```
 
-Chaque placement est une ligne d'épargne du budget. `--show-in-budget false` la masque.
+Chaque compte du groupe Placements est une ligne d'épargne du budget. `--show-in-budget false` la masque.
+
+Pour un compte du groupe Placements :
+
+- `--type` vaut `pea`, `peaPme`, `cto`, `assuranceVie`, `livret`, `scpi` ou `other`.
+- `--institution` et `--owner` indiquent où se trouve le compte et à qui il appartient.
+- `--opening-date` est la date du premier versement d'un PEA ou d'un PEA-PME.
+- `--prior-deposits` est le total des versements faits avant la date de début du compte dans Carbonado.
 
 ### Catégories
 
@@ -176,8 +183,8 @@ Category Emergency updated.
 | `transactions/unlock <id>`                                                             | Déverrouille une transaction rapprochée. Les deux côtés d'un virement sont déverrouillés. |
 | `transactions/delete <id>`                                                             | Supprime une transaction. Les deux côtés d'un virement sont supprimés. |
 
-- Les transactions des comptes courants ont besoin d'une catégorie. Les transactions des placements n'en ont pas.
-- Un virement entre un compte courant et un placement compte sur sa catégorie, ou sinon sur la ligne du placement. Les autres virements n'ont pas de catégorie.
+- Les transactions des comptes courants ont besoin d'une catégorie. Les transactions des comptes du groupe Placements n'en ont pas.
+- Un virement entre un compte courant et un compte du groupe Placements compte sur sa catégorie, ou sinon sur la ligne de ce compte. Les autres virements n'ont pas de catégorie.
 - Le mois du budget vient de la date et du jour de clôture du compte. Passez `--month` pour le choisir.
 - Les transactions rapprochées ne peuvent changer ni de montant ni de date, et ne peuvent pas être supprimées. Déverrouillez-les d'abord.
 
@@ -220,12 +227,60 @@ carbonado> accounts/reconcile Savings 1000.00 2026-11-30 --adjust true
 Account Savings reconciled through 2026-11-30. Transactions locked: 2. Adjustment added: 351,00 €.
 ```
 
+### Placements
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `investments/list [month] [--sold]` | Liste les placements avec leur compte, leur risque et leur dernier montant connu. Le mois actuel par défaut. `--sold true` affiche aussi les placements vendus. |
+| `investments/create <account> <name> <class> [isin]` | Ajoute un placement à un compte. |
+| `investments/update <account> <holding> [--name] [--class] [--isin]` | Change le nom, la classe ou le code ISIN. |
+| `investments/delete <account> <holding>` | Supprime un placement et ses montants passés. |
+| `investments/set-amount <account> <holding> <month> <amount>` | Définit le montant total d'un placement pour un mois. |
+| `investments/sell <account> <holding> <month> <received> [--part]` | Vend un placement d'un PEA, PEA-PME ou CTO. L'argent va dans les liquidités du compte. `--part true` vend seulement une partie. |
+| `investments/allocation` | Affiche le montant, la part, le risque et la cible de chaque classe d'actifs. |
+| `investments/set-target [--crypto] [--equities] [--realEstate] [--bonds] [--fondsEuros] [--cash]` | Définit la cible en pourcentages entiers. Le total doit être 100. Une classe omise vaut 0. |
+| `investments/use-current-target` | Enregistre la répartition actuelle comme cible. |
+| `investments/split <amount>` | Répartit un montant à investir entre les classes sous leur cible. |
+| `investments/limits` | Affiche les versements, les plafonds et la date des 5 ans des PEA et PEA-PME. |
+| `investments/status` | Affiche l'épargne de sécurité, les comptes mis à jour ce mois-ci et les mois verrouillés dont le solde diffère du total des placements. |
+| `investments/classes` | Liste les classes d'actifs avec leur risque et une explication. |
+
+```text
+carbonado> accounts/create PEA 2026-10-01 0 false --type pea --institution Fortuneo --owner Ana --opening-date 2022-03-15 --prior-deposits 40000
+Account PEA created.
+carbonado> investments/create PEA "ETF World" equities
+Holding ETF World created.
+carbonado> investments/set-amount PEA "ETF World" 2026-11 1500
+Amount of ETF World for 2026-11 saved. Balance of PEA for 2026-11: 1 500,00 €.
+carbonado> investments/set-target --equities 60 --bonds 20 --cash 20
+Target saved: equities 60%, bonds 20%, cash 20%.
+```
+
+- Le solde du compte suit le total de ses placements. Carbonado ajoute un ajustement par mois saisi. Seuls ses notes, son bénéficiaire et son mois de budget peuvent être modifiés.
+- Un mois sans montant garde le dernier montant connu.
+- Un mois rapproché est verrouillé, ainsi que les mois précédents. Pour les modifier, déverrouillez avec `transactions/unlock` l'ajustement de chaque mois rapproché à partir du mois à modifier.
+- Un placement vendu affiche 0 dans le mois de la vente, puis il est masqué.
+
+**Plafonds du PEA**
+
+- 150 000 € pour un PEA, 225 000 € pour un PEA-PME, et 225 000 € pour les deux ensemble, par titulaire.
+- Les versements sont les virements depuis un autre compte et `--prior-deposits`. Une opération sans virement, un gain ou un ajustement ne compte pas.
+- Un retrait ne libère pas de plafond.
+- Un virement entre deux comptes du même type et du même titulaire n'est pas un nouveau versement.
+- Le plafond réduit d'un jeune adulte rattaché au foyer fiscal de ses parents n'est pas vérifié.
+
+**Épargne de sécurité**
+
+- Elle compare le solde des comptes de type `livret` à la moyenne mensuelle des dépenses et des dettes, sur 6 mois complets au plus.
+- Un remboursement de prêt a besoin d'une catégorie de type `debt` ou `expense` pour être compté.
+- Les dépenses corrigées par un ajustement de rapprochement ne sont pas comptées.
+
 ### Prévisions
 
 | Commande                                  | Ce qu'elle fait                                                                     |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un placement pour un mois.   |
-| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des placements vers un autre mois. Les prévisions existantes restent. |
+| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un compte du groupe Placements pour un mois.   |
+| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des comptes du groupe Placements vers un autre mois. Les prévisions existantes restent. |
 
 ```text
 carbonado> plans/set Groceries 2026-11 300
@@ -392,7 +447,7 @@ Carbonado garde chaque modification pour toujours : quand, qui, l'élément, le 
 | `history/item <id>`                            | Liste toutes les modifications d'un élément, de la plus ancienne à la plus récente. |
 
 - `--source` vaut `user` ou `agent`.
-- `--table` vaut `accounts`, `import_profiles`, `categories`, `category_periods`, `transactions` ou `budget_settings`.
+- `--table` vaut `accounts`, `import_profiles`, `categories`, `category_periods`, `transactions`, `budget_settings`, `investments` ou `investment_amounts`.
 - Une ligne par élément enregistré. `Added` liste ses champs. `Changed` liste les champs modifiés, avant → après.
 - La colonne `Id` affiche les 8 premiers caractères de l'ID de l'élément. `history/item` accepte ce début ou l'ID complet.
 - Les montants, dates, comptes et catégories s'affichent comme vous les saisissez.

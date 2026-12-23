@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Un compte du groupe **Placements** peut contenir plusieurs placements. Le bouton **Composition** permet de les ajouter, de saisir leur montant chaque mois, de les vendre et de les supprimer.
+- Le solde du compte suit le total de ses placements. L’ajustement est affiché avant l’enregistrement.
+- Un compte de placement a un type, un établissement et un titulaire. L’établissement et le titulaire sont affichés sur sa carte.
+- La section **Répartition** de la page **Comptes** montre une pyramide avec le risque de chaque classe d’actifs, la part actuelle et la cible, et la liste de tous les placements.
+- Un montant à investir est réparti selon la cible.
+- Pour un PEA ou un PEA-PME, les versements, le plafond restant et la date des 5 ans sont affichés.
+- L’épargne de sécurité indique combien de mois de dépenses vos livrets couvrent.
+- Le CLI a le groupe `investments/`, et de nouvelles options pour `accounts/create` et `accounts/update`.
+- La recherche de la page **Comptes** trouve aussi l’établissement et le titulaire.
+- Correction : les comptes créés avec la version 1.0.0 sont gardés lors d’une reconstruction et reçus sur les autres appareils.
+- La base de données passe à la version 3. Mettez à jour tous vos appareils.
 - Le **Chat IA** fonctionne avec Scaleway, OVHcloud ou Mistral, chacun avec sa clé API et son modèle. La conservation des données de chaque fournisseur est affichée.
 - Les prix des modèles sont remplacés par l’adresse des prix officiels.
 - Correction : le **Restant** des catégories de revenus a le bon signe, dans l’interface et le CLI. Il est positif quand vous recevez plus que prévu et négatif quand vous recevez moins.
