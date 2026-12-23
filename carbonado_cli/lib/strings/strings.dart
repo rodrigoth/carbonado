@@ -46,6 +46,15 @@ class CliStrings {
   static const columnStartDate = 'Start';
   static const columnClosingDay = 'Closing day';
   static const columnType = 'Type';
+  static const columnInstitution = 'Institution';
+  static const columnOwner = 'Owner';
+  static const columnHolding = 'Holding';
+  static const columnAssetClass = 'Class';
+  static const columnRisk = 'Risk';
+  static const columnExplanation = 'Explanation';
+  static const columnIsin = 'ISIN';
+  static const columnShare = 'Share';
+  static const columnTarget = 'Target';
   static const columnRecurrent = 'Recurrent';
   static const columnId = 'Id';
   static const columnDate = 'Date';
@@ -121,6 +130,32 @@ class CliStrings {
   static String transactionUnlocked(String id) => 'Transaction $id unlocked.';
   static String planSet(String category, String month) => 'Plan for $category in $month saved.';
   static String plansCopied(int count, String from, String to) => 'Plans copied from $from to $to: $count.';
+
+  // ---------------------------------------------------------------------------
+  // Investments
+  // ---------------------------------------------------------------------------
+
+  static const cushionLabel = 'Safety cushion';
+  static const reminderLabel = 'Monthly amounts';
+  static const cushionNotAvailable = 'Not available. It needs an account of type livret and a full month of expenses.';
+  static const currentTargetEmpty = 'Enter the amount of a holding first.';
+  static String targetSet(String percents) => 'Target saved: $percents.';
+  static String targetPart(String assetClass, int percent) => '$assetClass ${CliStrings.percent(percent)}';
+  static String percent(int percent) => '$percent%';
+  static String percentTenths(int whole, int tenths) => '$whole.$tenths%';
+  static String holdingCreated(String name) => 'Holding $name created.';
+  static String holdingUpdated(String name) => 'Holding $name updated.';
+  static String holdingDeleted(String name) => 'Holding $name deleted.';
+  static String holdingNotFound(String name, String account) => 'No holding named $name in $account.';
+  static String holdingAmountSet(String name, String month) => 'Amount of $name for $month saved.';
+  static String holdingSold(String name, String amount) => '$name sold. $amount added to the cash of the account.';
+  static String holdingPartSold(String name, String amount) =>
+      'Part of $name sold. $amount added to the cash of the account.';
+  static String holdingAmbiguous(String name, String account) =>
+      'More than one holding is named $name in $account. Rename one with investments/update first.';
+  static String holdingBalance(String account, String month, String balance) =>
+      'Balance of $account for $month: $balance.';
+  static String investmentTotal(String amount) => 'Total: $amount.';
 
   // ---------------------------------------------------------------------------
   // Settings
@@ -281,6 +316,19 @@ class CliStrings {
   static const plansGroupDescription = 'Planned amounts per category and month';
   static const plansSetDescription = 'Set the planned amount of a category or investment account for a month';
   static const plansCopyDescription = 'Copy the plans of recurrent categories to another month';
+  static const investmentsGroupDescription = 'Holdings of the investment accounts';
+  static const investmentsListDescription = 'List the holdings with their account and last known amount';
+  static const investmentsCreateDescription = 'Add a holding to an investment account';
+  static const investmentsUpdateDescription = 'Change the name, class or ISIN of a holding';
+  static const investmentsDeleteDescription = 'Delete a holding and its past amounts';
+  static const investmentsSetAmountDescription = 'Set the total amount of a holding for a month';
+  static const investmentsSellDescription = 'Sell a holding of a PEA, PEA-PME or CTO. The money goes to the cash of the account';
+  static const investmentsAllocationDescription = 'Show the share, risk and target of each asset class';
+  static const investmentsSetTargetDescription = 'Set the target percentage of each asset class. The total must be 100';
+  static const investmentsUseCurrentTargetDescription = 'Save the current percentages as the target';
+  static const investmentsSplitDescription = 'Split an amount between the asset classes below their target';
+  static const investmentsClassesDescription = 'List the asset classes with their risk';
+  static const investmentsStatusDescription = 'Show the safety cushion and the accounts updated this month';
   static const budgetGroupDescription = 'Monthly budget';
   static const budgetCategoriesDescription = 'Show planned and real amounts per category for a month';
   static const budgetSummaryDescription = 'Show carry in, totals and leftover for a month';
@@ -330,6 +378,19 @@ class CliStrings {
   // ---------------------------------------------------------------------------
 
   static const paramAccount = 'Account name';
+  static const paramAccountType = 'Account type';
+  static const paramInstitution = 'Bank or insurer where the account is open';
+  static const paramOwner = 'Owner of the account';
+  static const paramHolding = 'Holding name';
+  static const paramAssetClass = 'Asset class. investments/classes explains them';
+  static const paramIsin = 'ISIN, like FR0000120271';
+  static const paramHoldingAmount = 'Total amount of the holding, like 6000.00';
+  static const paramHoldingMonth = 'Month, YYYY-MM. Default the current month';
+  static const paramIncludeSold = 'Show the sold holdings too. Default false';
+  static const paramReceived = 'Amount received, like 6200.00';
+  static const paramSellPart = 'Sell only a part. Default false';
+  static const paramTargetPercent = 'Target percentage, a whole number. Default 0';
+  static const paramInvestAmount = 'Amount to invest, like 1000.00';
   static const paramFromAccount = 'Account the money leaves';
   static const paramToAccount = 'Account the money enters';
   static const paramStartDate = 'Start date, YYYY-MM-DD';

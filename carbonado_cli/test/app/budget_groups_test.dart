@@ -103,9 +103,9 @@ void main() {
       await message('/accounts/create Visa 2026-10-01 --closing-day 23');
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '1\u202F200,50\u00A0€', '1\u202F200,50\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Savings', CliStrings.offBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Visa', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', '23'],
+        ['Checking', CliStrings.onBudgetLabel, '1\u202F200,50\u00A0€', '1\u202F200,50\u00A0€', '2026-10-01', '', '', '0', '', '', '0', ''],
+        ['Savings', CliStrings.offBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '', '0', '', '', '0', ''],
+        ['Visa', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '', '0', '', '', '0', '23'],
       ]);
     });
 
@@ -136,8 +136,8 @@ void main() {
       );
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '0,00\u00A0€', '-15,00\u00A0€', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', ''],
-        ['Savings', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Checking', CliStrings.onBudgetLabel, '0,00\u00A0€', '-15,00\u00A0€', '2026-10-01', '', '', '2', '2026-10-20', '2026-10-15', '2', ''],
+        ['Savings', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '', '0', '', '', '0', ''],
       ]);
     });
 
@@ -170,6 +170,27 @@ void main() {
 
       expect(await message('/accounts/update PEA --show-in-budget true'), CliStrings.accountUpdated('PEA'));
       expect(store.accounts.getAll().single.showInBudget, isTrue);
+    });
+
+    test('create reads the note and show in budget by position', () async {
+      await message('/accounts/create PEA 2026-10-01 500 false 5 "My note" false pea');
+
+      final account = store.accounts.getAll().single;
+      expect([account.note, account.showInBudget, account.accountType], ['My note', false, AccountType.pea]);
+    });
+
+    test('create and update set the type, the institution and the owner', () async {
+      List<Object?> details() {
+        final account = store.accounts.getAll().single;
+        return [account.accountType, account.institution, account.owner];
+      }
+
+      await message('/accounts/create PEA 2026-10-01 --on-budget false --type pea --institution Fortuneo --owner Ana');
+      expect((await rows('/accounts/list')).single[6], 'pea');
+      expect(details(), [AccountType.pea, 'Fortuneo', 'Ana']);
+
+      await message('/accounts/update PEA --type peaPme --institution "Bourse Direct" --owner Leo');
+      expect(details(), [AccountType.peaPme, 'Bourse Direct', 'Leo']);
     });
 
     test('set-closing-day sets and clears the day', () async {

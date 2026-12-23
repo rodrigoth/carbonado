@@ -26,6 +26,13 @@ const _showInBudgetParam = CommandParam.boolean(
   isRequired: false,
 );
 
+const _institutionParam = CommandParam.text(
+  name: 'institution',
+  description: CliStrings.paramInstitution,
+  isRequired: false,
+);
+const _ownerParam = CommandParam.text(name: 'owner', description: CliStrings.paramOwner, isRequired: false);
+
 CommandGroup buildAccountsGroup({
   required AccountService accounts,
   required ReconciliationService reconciliation,
@@ -35,6 +42,12 @@ CommandGroup buildAccountsGroup({
     name: 'account',
     description: CliStrings.paramAccount,
     valuesProvider: lookup.accountNames,
+  );
+  final typeParam = CommandParam.choice(
+    name: 'type',
+    description: CliStrings.paramAccountType,
+    choices: AccountService.types,
+    isRequired: false,
   );
 
   return CommandGroup(
@@ -55,6 +68,7 @@ CommandGroup buildAccountsGroup({
                 CliStrings.columnBalance,
                 CliStrings.columnStartDate,
                 CliStrings.columnNote,
+                CliStrings.columnType,
                 CliStrings.columnTransactions,
                 CliStrings.columnLastUsed,
                 CliStrings.columnLastImported,
@@ -76,14 +90,17 @@ CommandGroup buildAccountsGroup({
       CommandDescriptor(
         id: 'create',
         description: CliStrings.accountsCreateDescription,
-        params: const [
-          CommandParam.text(name: 'name', description: CliStrings.paramAccount),
-          CommandParam.text(name: 'start-date', description: CliStrings.paramStartDate),
-          CommandParam.text(name: 'balance', description: CliStrings.paramInitialBalance, isRequired: false),
-          CommandParam.boolean(name: 'on-budget', description: CliStrings.paramOnBudget, isRequired: false),
-          CommandParam.integer(name: 'closing-day', description: CliStrings.paramClosingDay, isRequired: false),
+        params: [
+          const CommandParam.text(name: 'name', description: CliStrings.paramAccount),
+          const CommandParam.text(name: 'start-date', description: CliStrings.paramStartDate),
+          const CommandParam.text(name: 'balance', description: CliStrings.paramInitialBalance, isRequired: false),
+          const CommandParam.boolean(name: 'on-budget', description: CliStrings.paramOnBudget, isRequired: false),
+          const CommandParam.integer(name: 'closing-day', description: CliStrings.paramClosingDay, isRequired: false),
           _noteParam,
           _showInBudgetParam,
+          typeParam,
+          _institutionParam,
+          _ownerParam,
         ],
         handler: (args, context) async {
           final balance = args.optionalText('balance');
@@ -99,6 +116,9 @@ CommandGroup buildAccountsGroup({
             closingDay: args.optionalInteger('closing-day'),
             note: args.optionalText('note') ?? '',
             showInBudget: args.optionalBoolean(_showInBudgetName) ?? true,
+            accountType: args.optionalText('type'),
+            institution: args.optionalText('institution'),
+            owner: args.optionalText('owner'),
           );
           return dataResult(result, (account) => CliStrings.accountCreated(account.name));
         },
@@ -112,6 +132,9 @@ CommandGroup buildAccountsGroup({
           const CommandParam.text(name: 'balance', description: CliStrings.paramInitialBalance, isRequired: false),
           _noteParam,
           _showInBudgetParam,
+          typeParam,
+          _institutionParam,
+          _ownerParam,
         ],
         handler: (args, context) async {
           final found = lookup.account(args.text('account'));
@@ -130,6 +153,9 @@ CommandGroup buildAccountsGroup({
             initialBalanceCents: balanceCents,
             note: args.optionalText('note'),
             showInBudget: args.optionalBoolean(_showInBudgetName),
+            accountType: args.optionalText('type'),
+            institution: args.optionalText('institution'),
+            owner: args.optionalText('owner'),
           );
           return dataResult(result, (updated) => CliStrings.accountUpdated(updated.name));
         },
@@ -275,6 +301,7 @@ CommandTableRow _accountRow(Account account, AccountStats stats) {
     Money.formatCurrency(stats.balanceCents),
     DayDate.format(account.startDate),
     account.note,
+    account.accountType?.name ?? '',
     stats.transactionCount.toString(),
     lastUsed == null ? '' : DayDate.format(lastUsed),
     lastImported == null ? '' : DayDate.format(lastImported),
