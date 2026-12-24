@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.0] - 2026-12-24
 
+- L’interface et le CLI fonctionnent aussi sous Linux, à partir d’un paquet deb.
 - Le **Chat IA** fonctionne avec Scaleway, OVHcloud ou Mistral, chacun avec sa clé API et son modèle. La conservation des données de chaque fournisseur est affichée.
 - Les prix des modèles sont remplacés par l’adresse des prix officiels.
 - Correction : le **Restant** des catégories de revenus a le bon signe, dans l’interface et le CLI. Il est positif quand vous recevez plus que prévu et négatif quand vous recevez moins.
