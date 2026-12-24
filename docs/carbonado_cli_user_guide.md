@@ -18,7 +18,7 @@ Lancez l'exécutable du CLI depuis un terminal :
 carbonado-cli
 ```
 
-Pour le lancer depuis le code source, utilisez `tool/run-cli.ps1` à la racine du dépôt. Il accepte les mêmes options :
+Pour le lancer depuis le code source, utilisez `tool/run-cli.ps1` sous Windows ou `tool/run-cli.sh` sous Linux, à la racine du dépôt. Ils acceptent les mêmes options :
 
 ```powershell
 ./tool/run-cli.ps1

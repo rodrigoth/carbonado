@@ -8,6 +8,8 @@ import 'package:test/test.dart';
 
 const _script = 'test/config/print_base_dir.dart';
 const _appData = r'C:\Users\ada\AppData\Roaming';
+const _xdgData = '/data/ada';
+const _home = '/home/ada';
 const _product = 'carbonado-dev';
 
 Future<String> baseDirWith(Map<String, String> environment) async {
@@ -30,5 +32,17 @@ void main() {
     final separator = Platform.pathSeparator;
 
     expect(base, '$_appData${separator}carbonado$separator$_product');
-  });
+  }, testOn: 'windows');
+
+  test('the data is in the XDG_DATA_HOME folder', () async {
+    final base = await baseDirWith({'HOME': _home, 'XDG_DATA_HOME': _xdgData});
+
+    expect(base, '$_xdgData/carbonado/$_product');
+  }, testOn: 'linux');
+
+  test('the data is in the home folder without XDG_DATA_HOME', () async {
+    final base = await baseDirWith({'HOME': _home});
+
+    expect(base, '$_home/.local/share/carbonado/$_product');
+  }, testOn: 'linux');
 }

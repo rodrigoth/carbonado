@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Carbonado
+Comment=Personal budget
+Comment[fr]=Budget personnel
+Exec=carbonado
+Icon=org.carbonadobudget.carbonado
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=org.carbonadobudget.carbonado

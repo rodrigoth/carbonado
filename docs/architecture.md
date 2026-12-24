@@ -19,7 +19,7 @@ root/
 ## Objectifs et contraintes du produit
 
 - **Public :** d'abord les utilisateurs non techniques (pas de serveur ni de Docker, un compte WebDAV choisi dans une liste de fournisseurs). Le CLI sert les utilisateurs avancés et les agents IA.
-- **Plateforme :** Flutter desktop sous Windows. Le cœur en Dart pur est réutilisable sur d'autres systèmes.
+- **Plateforme :** Flutter desktop sous Windows et Linux. Le cœur en Dart pur est réutilisable sur d'autres systèmes.
 - **Installation :** droits de l'utilisateur uniquement. Les données sont dans le dossier de données de l'utilisateur.
 - **Synchronisation :** manuelle uniquement, depuis le bouton de synchronisation de l'interface graphique ou une commande du CLI.
 - **Langue :** l'interface graphique est en français. Le CLI passe `language: english` à `SettingsService` pour ses textes.
@@ -66,8 +66,8 @@ widgets/*_dialog.dart             Formulaires du module
 
 ### carbonado_platform
 
-- `ApplicationPaths` : dossier de données sous `%APPDATA%`.
-- `SystemUserName` : nom complet de l'utilisateur Windows, ou son identifiant de connexion s'il n'en a pas. Nom par défaut au premier lancement.
+- `ApplicationPaths` : dossier de données sous `%APPDATA%` sous Windows, `$XDG_DATA_HOME` ou `~/.local/share` sous Linux.
+- `SystemUserName` : nom complet de l'utilisateur Windows ou Linux, ou son identifiant de connexion s'il n'en a pas. Nom par défaut au premier lancement.
 - `LogService`, `PlatformNotifier`.
 - `AppVersion` : le seul endroit où la version est écrite. L'interface graphique, le CLI et les builds la lisent.
 
@@ -93,10 +93,10 @@ carbonado_domain -> carbonado_platform
 
 ## Base de données locale (`app.db`)
 
-- Chemin : `%APPDATA%\carbonado\carbonado\app.db` pour les builds release, `%APPDATA%\carbonado\carbonado-dev\app.db` pour les builds debug.
+- Chemin : `%APPDATA%\carbonado\carbonado\app.db` pour les builds release, `%APPDATA%\carbonado\carbonado-dev\app.db` pour les builds debug. Sous Linux, `~/.local/share` remplace `%APPDATA%`.
 - Chiffrée avec la clé maître (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), sélectionné par le define utilisateur `hooks` dans le `pubspec.yaml` racine.
 - `LoginService` ouvre `LocalStore` après le déverrouillage et le ferme à la déconnexion. Pendant ce temps, il garde un verrou exclusif sur `app.db.lock`. Une deuxième connexion de l'interface graphique ou du CLI est refusée avec `VaultStrings.databaseInUse`.
-- Données de démonstration : `dart run tool/seed_dev_data.dart <folder>` depuis `carbonado_cli` (le dossier doit contenir `keys/`), ou `./tool/run-gui.ps1 --seed` pour `carbonado-dev` (pas avec `--release`).
+- Données de démonstration : `dart run tool/seed_dev_data.dart <folder>` depuis `carbonado_cli` (le dossier doit contenir `keys/`), ou `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` sous Linux) pour `carbonado-dev` (pas avec `--release`).
 - **Tables du domaine :** `accounts`, `import_profiles` (id = id du compte), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, pour que deux appareils qui planifient le même mois écrivent la même ligne), `transactions`, `budget_settings` (une ligne par paramètre partagé, id = clé ; ancienne devise, plus utilisée).
   - Les montants sont des centimes entiers. Les dates sont des millisecondes à minuit UTC. Les services prennent des dates `YYYY-MM-DD` et des mois `YYYY-MM`.
   - `accounts.reconciled_through` est la date du dernier relevé rapproché.

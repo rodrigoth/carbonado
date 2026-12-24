@@ -21,7 +21,7 @@ Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une se
 - Une interface graphique de bureau et une interface en ligne de commande qui partagent les mêmes données.
 - Un chat IA facultatif, avec votre propre clé Scaleway, pour poser des questions sur votre budget. Il ne peut rien modifier.
 - Des jetons d'agent pour les agents IA et les scripts, dont les modifications sont signalées dans l'historique.
-- Fonctionne sous Windows, installé à partir d'un paquet MSIX.
+- Fonctionne sous Windows, installé à partir d'un paquet MSIX, et sous Linux, à partir d'un paquet deb.
 
 ## Fonctionnement
 
@@ -116,15 +116,60 @@ L'application installée garde ses données dans `%LOCALAPPDATA%\Packages\org.ca
 
 `tool/generate-icons.py` génère l'icône de l'application Windows, le logo MSIX et le logo de connexion à partir de `assets/logo/carbonado.svg`.
 
+### Paquet deb
+
+`tool/build-deb.sh` génère `dist/carbonado_<version>_amd64.deb` avec l'interface graphique et le CLI. Il nécessite Ubuntu 22.04, Debian 12 ou une version plus récente.
+
+1. Exécutez `./tool/build-deb.sh`. Les prérequis sont ceux de l'[exécution depuis les sources](#exécuter-depuis-les-sources).
+2. Exécutez `sudo apt install ./dist/carbonado_<version>_amd64.deb` pour installer ou mettre à jour Carbonado.
+3. Lancez **Carbonado** depuis le menu des applications, ou `carbonado-cli` dans un terminal.
+
+L'application installée garde ses données dans `~/.local/share/carbonado/carbonado`. La désinstallation les conserve.
+
+Chaque release GitHub contient le deb et sa somme de contrôle. Téléchargez les deux fichiers dans le même dossier, puis vérifiez le deb :
+
+```bash
+sha256sum -c carbonado_<version>_amd64.deb.sha256
+```
+
+### Dépôt APT
+
+Chaque release Gitea publie aussi le deb dans le registre de paquets Debian du serveur, qui le signe. Le secret `PACKAGES_TOKEN` du dépôt contient un jeton d'accès Gitea avec la permission d'écriture sur les paquets.
+
+Sur chaque PC, ajoutez la clé et le dépôt une seule fois. Remplacez `<gitea>` par l'adresse du serveur et `<owner>` par le propriétaire du dépôt :
+
+```bash
+sudo curl -fsS <gitea>/api/packages/<owner>/debian/repository.key -o /etc/apt/keyrings/carbonado.asc
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/carbonado.asc] <gitea>/api/packages/<owner>/debian stable main" | sudo tee /etc/apt/sources.list.d/carbonado.list
+sudo apt update
+sudo apt install carbonado
+```
+
+Ensuite, `sudo apt upgrade` met à jour Carbonado.
+
 ### Exécuter depuis les sources
 
-Prérequis : Flutter et Visual Studio avec la charge de travail **Desktop development with C++**.
+Prérequis sous Windows : Flutter et Visual Studio avec la charge de travail **Desktop development with C++**.
+
+Prérequis sous Linux : Flutter et les paquets de compilation. Sous Ubuntu ou Debian :
+
+```bash
+sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev
+```
+
+Sous Windows :
 
 - `./tool/run-gui.ps1` lance l'interface graphique. `--seed` ajoute d'abord des données de démonstration à la base de développement.
 - `./tool/run-cli.ps1` lance le CLI.
 - `flutter build windows --release` dans `carbonado_gui/` génère `carbonado_gui\build\windows\x64\runner\Release\carbonado.exe`.
 
-Les exécutions depuis les sources gardent leurs données dans `%APPDATA%\carbonado\carbonado-dev`. Les versions release hors MSIX utilisent `%APPDATA%\carbonado\carbonado`.
+Sous Linux :
+
+- `./tool/run-gui.sh` lance l'interface graphique, avec les mêmes options.
+- `./tool/run-cli.sh` lance le CLI.
+- `flutter build linux --release` dans `carbonado_gui/` génère `carbonado_gui/build/linux/x64/release/bundle/carbonado`.
+
+Les exécutions depuis les sources gardent leurs données dans `%APPDATA%\carbonado\carbonado-dev`. Les versions release hors MSIX utilisent `%APPDATA%\carbonado\carbonado`. Sous Linux, `$XDG_DATA_HOME` remplace `%APPDATA%`, avec `~/.local/share` par défaut.
 
 ---
 
@@ -144,6 +189,7 @@ carbonado/
  │
  ├── assets/logo/                   # Source SVG du logo
  ├── docs/                          # Documentation utilisateur et développeur
+ ├── packaging/linux/               # Entrée de menu Linux
  └── tool/                          # Scripts d'outillage de l'espace de travail
 ```
 

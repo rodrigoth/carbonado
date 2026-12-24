@@ -6,6 +6,46 @@ on:
   workflow_dispatch:
 
 jobs:
+  linux:
+    runs-on: carbonado
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        run: |
+          version="$(sed -nE "s/.*current = '([0-9.]+)'.*/\1/p" packages/carbonado_platform/lib/config/app_version.dart)"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Check tag
+        if: gitea.event_name == 'release'
+        run: |
+          tag='${{ gitea.ref_name }}'
+          if [ "$tag" != "v$APP_VERSION" ]; then
+            echo "The tag $tag does not match the app version v$APP_VERSION."
+            exit 1
+          fi
+
+      - name: Get dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build deb
+        run: ./tool/build-deb.sh
+
+      - name: Attach deb to the release
+        if: gitea.event_name == 'release'
+        run: |
+          name="carbonado_${APP_VERSION}_amd64.deb"
+          url='${{ gitea.server_url }}/api/v1/repos/${{ gitea.repository }}/releases/${{ gitea.event.release.id }}/assets'
+          curl -fsS -X POST -H 'Authorization: token ${{ gitea.token }}' -F "attachment=@dist/$name" "$url?name=$name"
+
+      - name: Publish deb to the APT registry
+        if: gitea.event_name == 'release'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        run: |
+          url='${{ gitea.server_url }}/api/packages/${{ gitea.repository_owner }}/debian/pool/stable/main/upload'
+          curl -fsS --user "${{ gitea.repository_owner }}:$PACKAGES_TOKEN" --upload-file "dist/carbonado_${APP_VERSION}_amd64.deb" "$url"
+
   wake-windows:
     runs-on: carbonado
     steps:

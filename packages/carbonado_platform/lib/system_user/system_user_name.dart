@@ -8,18 +8,21 @@ import 'package:ffi/ffi.dart';
 // ---------------------------------------------------------------------------
 
 abstract final class SystemUserName {
-  static const _userVariable = 'USERNAME';
+  static const _windowsUserVariable = 'USERNAME';
+  static const _linuxUserVariable = 'USER';
   static const _netApiLibrary = 'netapi32.dll';
   static const _userInfoLevel = 10;
   static const _success = 0;
+  static const _cLibrary = 'libc.so.6';
+  static const _commentSeparator = ',';
 
   static String read() {
-    final login = Platform.environment[_userVariable] ?? '';
-    final fullName = _readFullName(login);
+    final login = Platform.environment[Platform.isWindows ? _windowsUserVariable : _linuxUserVariable] ?? '';
+    final fullName = Platform.isWindows ? _readWindowsFullName(login) : _readLinuxFullName(login);
     return fullName.isEmpty ? login : fullName;
   }
 
-  static String _readFullName(String login) {
+  static String _readWindowsFullName(String login) {
     try {
       final library = DynamicLibrary.open(_netApiLibrary);
       final getInfo = library.lookupFunction<_NetUserGetInfoNative, _NetUserGetInfo>('NetUserGetInfo');
@@ -39,6 +42,20 @@ abstract final class SystemUserName {
       }
     } on ArgumentError {
       return '';
+    }
+  }
+
+  static String _readLinuxFullName(String login) {
+    final library = DynamicLibrary.open(_cLibrary);
+    final getUser = library.lookupFunction<_GetPwNamNative, _GetPwNam>('getpwnam');
+
+    final user = login.toNativeUtf8();
+    try {
+      final entry = getUser(user);
+      if (entry == nullptr) return '';
+      return entry.ref.comment.toDartString().split(_commentSeparator).first.trim();
+    } finally {
+      malloc.free(user);
     }
   }
 }
@@ -68,3 +85,22 @@ typedef _NetUserGetInfo = int Function(
 );
 typedef _NetApiBufferFreeNative = Uint32 Function(Pointer<Void> buffer);
 typedef _NetApiBufferFree = int Function(Pointer<Void> buffer);
+
+// ---------------------------------------------------------------------------
+// libc bindings
+// ---------------------------------------------------------------------------
+
+final class _Passwd extends Struct {
+  external Pointer<Utf8> name;
+  external Pointer<Utf8> password;
+  @Uint32()
+  external int userId;
+  @Uint32()
+  external int groupId;
+  external Pointer<Utf8> comment;
+  external Pointer<Utf8> homeDirectory;
+  external Pointer<Utf8> shell;
+}
+
+typedef _GetPwNamNative = Pointer<_Passwd> Function(Pointer<Utf8> userName);
+typedef _GetPwNam = Pointer<_Passwd> Function(Pointer<Utf8> userName);

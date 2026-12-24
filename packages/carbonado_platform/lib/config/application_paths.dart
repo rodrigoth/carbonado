@@ -8,12 +8,15 @@ class ApplicationPaths {
   static const String _releaseFolder = 'carbonado';
   static const String _devFolder = 'carbonado-dev';
   static const String _appDataVariable = 'APPDATA';
+  static const String _xdgDataVariable = 'XDG_DATA_HOME';
+  static const String _homeVariable = 'HOME';
+  static const String _homeDataFolder = '.local/share';
   static const String _appFolder = 'carbonado';
   static const String _dataFolder = bool.fromEnvironment('dart.vm.product') ? _releaseFolder : _devFolder;
 
   static String get baseDir {
     final separator = Platform.pathSeparator;
-    return '${Platform.environment[_appDataVariable]}$separator$_appFolder$separator$_dataFolder';
+    return '$_userDataDir$separator$_appFolder$separator$_dataFolder';
   }
 
   static String filePath(String fileName) {
@@ -22,5 +25,12 @@ class ApplicationPaths {
       dir.createSync(recursive: true);
     }
     return '${dir.path}${Platform.pathSeparator}$fileName';
+  }
+
+  static String get _userDataDir {
+    final environment = Platform.environment;
+    if (Platform.isWindows) return '${environment[_appDataVariable]}';
+    final xdgData = environment[_xdgDataVariable] ?? '';
+    return xdgData.isEmpty ? '${environment[_homeVariable]}/$_homeDataFolder' : xdgData;
   }
 }
