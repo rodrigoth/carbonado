@@ -138,10 +138,10 @@ class AiLookups {
     _budget.month(month),
     (summary) => {
       'month': '${summary.month}',
-      'carry_in': _euros(summary.carryInCents),
-      'starting_balances': _euros(summary.startingBalancesCents),
-      'adjustments': _euros(summary.adjustmentsCents),
-      'leftover': _euros(summary.leftoverCents),
+      'carry_in': _units(summary.carryInCents),
+      'starting_balances': _units(summary.startingBalancesCents),
+      'adjustments': _units(summary.adjustmentsCents),
+      'leftover': _units(summary.leftoverCents),
       'totals': {
         'income': _totals(summary.income),
         'debt': _totals(summary.debt),
@@ -153,8 +153,8 @@ class AiLookups {
           {
             'name': line.name,
             'type': line.type.name,
-            'planned': _euros(line.plannedCents),
-            'actual': _euros(line.realCents),
+            'planned': _units(line.plannedCents),
+            'actual': _units(line.realCents),
           },
       ],
     },
@@ -169,8 +169,8 @@ class AiLookups {
           {
             'name': line.name,
             'type': line.type.name,
-            'planned': [for (final month in line.months) _euros(month.plannedCents)],
-            'actual': [for (final month in line.months) _euros(month.realCents)],
+            'planned': [for (final month in line.months) _units(month.plannedCents)],
+            'actual': [for (final month in line.months) _units(month.realCents)],
           },
       ],
     },
@@ -181,7 +181,7 @@ class AiLookups {
       for (final account in _accounts.list())
         {
           'name': account.name,
-          'balance': _euros(_accounts.balanceCents(account)),
+          'balance': _units(_accounts.balanceCents(account)),
           'on_budget': account.onBudget,
         },
     ],
@@ -194,9 +194,9 @@ class AiLookups {
         for (final month in months)
           {
             'month': '${month.month}',
-            'on_budget': _euros(month.netWorth.onBudgetCents),
-            'off_budget': _euros(month.netWorth.offBudgetCents),
-            'total': _euros(month.netWorth.totalCents),
+            'on_budget': _units(month.netWorth.onBudgetCents),
+            'off_budget': _units(month.netWorth.offBudgetCents),
+            'total': _units(month.netWorth.totalCents),
           },
       ],
     },
@@ -238,13 +238,13 @@ class AiLookups {
     return {
       'count': found.length,
       'shown': shown.length,
-      'total': _euros(found.fold(0, (sum, transaction) => sum + transaction.amountCents)),
+      'total': _units(found.fold(0, (sum, transaction) => sum + transaction.amountCents)),
       'transactions': [
         for (final transaction in shown)
           {
             'date': DayDate.format(transaction.dateOccurred),
             'budget_month': '${_budgetMonthOf(transaction)}',
-            'amount': _euros(transaction.amountCents),
+            'amount': _units(transaction.amountCents),
             'payee': transaction.payee,
             'category': ?categoryNames[transaction.categoryId],
             'account': ?accountNames[transaction.accountId],
@@ -274,8 +274,8 @@ class AiLookups {
   Map<String, dynamic> _error(String message) => {'error': message};
 
   Map<String, dynamic> _totals(PlanTotals totals) => {
-    'planned': _euros(totals.plannedCents),
-    'actual': _euros(totals.realCents),
+    'planned': _units(totals.plannedCents),
+    'actual': _units(totals.realCents),
   };
 
   Set<String> _idsNamed(Map<String, String> names, String? name) => {
@@ -286,5 +286,5 @@ class AiLookups {
   BudgetMonth _budgetMonthOf(Transaction transaction) =>
       BudgetMonth(year: transaction.budgetYear, month: transaction.budgetMonth);
 
-  double _euros(int cents) => cents / Money.centsPerUnit;
+  double _units(int cents) => cents / Money.centsPerUnit;
 }

@@ -315,10 +315,11 @@ Transaction 0dc8937035080d4d15190880377f0e5e created.
 
 ### Settings
 
-Amounts are always in euros, in the English format. Auto log off is set per device.
+Amounts use the currency of the budget, in the English format. The currency is synced with your other devices. Auto log off is set per device.
 
 | Command                          | What it does                                                        |
 | -------------------------------- | ------------------------------------------------------------------- |
+| `settings/currency <currency>`   | Sets the currency: `EUR`, `BRL`, `USD`, `GBP`, `CHF` or `CAD`. The amounts are not converted. |
 | `settings/auto-logoff <minutes>` | Sets the number of minutes without activity before the log off. From 1 to 120. |
 
 The interactive shell logs off after this time without a command. The default is 10 minutes. Sessions with an agent token and scripts do not log off.

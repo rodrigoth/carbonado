@@ -24,6 +24,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_languageHint => 'Usado nos textos e valores deste dispositivo. A linha de comando continua em inglês.';
 
   @override
+  String get settings_currency => 'Moeda';
+
+  @override
+  String get settings_currencyHint => 'Usada em todos os valores do budget. Ela é compartilhada com seus outros dispositivos na próxima sincronização.';
+
+  @override
+  String settings_currencyChangeTitle(String currency) {
+    return 'Alterar a moeda para $currency?';
+  }
+
+  @override
+  String get settings_currencyChangeMessage => 'Somente o símbolo muda. Os valores não são convertidos: 100,00 continua 100,00.';
+
+  @override
+  String get settings_currencyChange => 'Alterar';
+
+  @override
+  String get settings_currencySaved => 'Moeda salva.';
+
+  @override
   String get settings_autoLogoff => 'Logoff automático';
 
   @override

@@ -9,6 +9,7 @@ import 'package:carbonado_domain/command/command_context.dart';
 import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_gates.dart';
 import 'package:carbonado_domain/command/command_path.dart';
+import 'package:carbonado_domain/dto/app_currency.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
@@ -70,4 +71,12 @@ void main() {
     expect(SettingsService(store, log).autoLogoffMinutes, 25);
   });
 
+  test('currency saves the code and refuses an unknown one', () async {
+    final set = await run('/settings/currency BRL');
+    expect(set.status, CommandRunStatus.ok, reason: set.message);
+
+    final refused = await run('/settings/currency XYZ');
+    expect(refused.status, isNot(CommandRunStatus.ok));
+    expect(SettingsService(store, log).currency, AppCurrency.brazilianReal);
+  });
 }

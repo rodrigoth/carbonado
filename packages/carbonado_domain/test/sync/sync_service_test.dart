@@ -4,7 +4,10 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
+import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
+import 'package:carbonado_domain/dto/app_currency.dart';
+import 'package:carbonado_domain/dto/budget_setting.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/sync_progress.dart';
@@ -114,6 +117,19 @@ void main() {
       expect(sent.data!.sentChanges, 1);
       expect(received.data!.receivedChanges, 1);
       expect(laptop.store.accounts.getById('acc_1')!.name, 'Checking');
+    });
+
+    test('the currency of the budget reaches the other device', () async {
+      final pc = await device();
+      final laptop = await device();
+      await pc.run();
+      await laptop.run();
+      pc.store.budgetSettings.save(const BudgetSetting(key: SettingsService.currencyKey, value: 'BRL'));
+
+      await pc.run();
+      await laptop.run();
+
+      expect(SettingsService(laptop.store, const NullLogService()).currency, AppCurrency.brazilianReal);
     });
 
     test('syncing again sends and receives nothing', () async {

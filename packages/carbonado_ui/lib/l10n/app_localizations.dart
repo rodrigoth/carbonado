@@ -124,6 +124,42 @@ abstract class AppLocalizations {
   /// **'Used for the texts and amounts of this device. The command line stays in English.'**
   String get settings_languageHint;
 
+  /// No description provided for @settings_currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settings_currency;
+
+  /// No description provided for @settings_currencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for all amounts of the budget. It is shared with your other devices at the next sync.'**
+  String get settings_currencyHint;
+
+  /// No description provided for @settings_currencyChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the currency to {currency}?'**
+  String settings_currencyChangeTitle(String currency);
+
+  /// No description provided for @settings_currencyChangeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the symbol changes. The amounts are not converted: 100.00 stays 100.00.'**
+  String get settings_currencyChangeMessage;
+
+  /// No description provided for @settings_currencyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get settings_currencyChange;
+
+  /// No description provided for @settings_currencySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency saved.'**
+  String get settings_currencySaved;
+
   /// No description provided for @settings_autoLogoff.
   ///
   /// In en, this message translates to:

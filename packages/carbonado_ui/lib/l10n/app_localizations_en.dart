@@ -24,6 +24,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_languageHint => 'Used for the texts and amounts of this device. The command line stays in English.';
 
   @override
+  String get settings_currency => 'Currency';
+
+  @override
+  String get settings_currencyHint => 'Used for all amounts of the budget. It is shared with your other devices at the next sync.';
+
+  @override
+  String settings_currencyChangeTitle(String currency) {
+    return 'Change the currency to $currency?';
+  }
+
+  @override
+  String get settings_currencyChangeMessage => 'Only the symbol changes. The amounts are not converted: 100.00 stays 100.00.';
+
+  @override
+  String get settings_currencyChange => 'Change';
+
+  @override
+  String get settings_currencySaved => 'Currency saved.';
+
+  @override
   String get settings_autoLogoff => 'Auto log off';
 
   @override

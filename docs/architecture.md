@@ -23,7 +23,7 @@ root/
 - **Installation:** user rights only. The data is in the user data folder.
 - **Sync:** manual only, from the sync button of the GUI or a CLI command.
 - **Language:** the GUI is in English, French or Brazilian Portuguese (`AppLanguage`). `LanguageService` saves the choice in the `language` file next to `app.db`, so the login screen can read it. Without a choice, it uses the system language, or English. The CLI is always in English.
-- **Amounts:** always in euros. `Money` uses the format of the language: `€1,234.56`, `1 234,56 €` or `€ 1.234,56`. The CLI uses the English format.
+- **Amounts:** one currency for the whole budget (`AppCurrency`, euro by default). `SettingsService` saves its code in `budget_settings`, so it is synced. A change does not convert the amounts. `Money` uses the format of the language: `€1,234.56`, `1 234,56 €` or `€ 1.234,56`. The CLI uses the English format.
 - **Dates:** `YYYY-MM-DD` in every language, in the GUI and the CLI. Titles written in words follow the language.
 
 ## Packages
@@ -99,7 +99,7 @@ carbonado_domain -> carbonado_platform
 - Encrypted with the master key (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), selected by the `hooks` user define in the root `pubspec.yaml`.
 - `LoginService` opens `LocalStore` after the unlock and closes it at logout. Meanwhile, it holds an exclusive lock on `app.db.lock`. A second login from the GUI or the CLI is refused with `VaultStrings.databaseInUse`.
 - Demo data: `dart run tool/seed_dev_data.dart <folder>` from `carbonado_cli` (the folder must contain `keys/`), or `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` on Linux) for `carbonado-dev` (not with `--release`).
-- **Domain tables:** `accounts`, `import_profiles` (id = account id), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, so two devices that plan the same month write the same row), `transactions`, `budget_settings` (one row per shared setting, id = key; old currency, no longer used).
+- **Domain tables:** `accounts`, `import_profiles` (id = account id), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, so two devices that plan the same month write the same row), `transactions`, `budget_settings` (one row per shared setting, id = key; `budget_currency` is the currency of the budget, `currency` is an old key that is no longer used).
   - Amounts are integer cents. Dates are milliseconds at UTC midnight. Services take `YYYY-MM-DD` dates and `YYYY-MM` months.
   - `accounts.reconciled_through` is the date of the last reconciled statement.
   - `deleted` (`0`/`1`) is a soft delete marker.

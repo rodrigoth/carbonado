@@ -1,4 +1,5 @@
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
 import 'package:carbonado_domain/dto/storage_report.dart';
 import 'package:carbonado_domain/dto/sync_progress.dart';
@@ -14,10 +15,11 @@ import 'package:material_ui/material_ui.dart';
 enum SyncStatus { off, synced, unsynced, rejected, unreachable }
 
 class SyncStatusController extends ChangeNotifier {
-  SyncStatusController(this._sync, this._accounts);
+  SyncStatusController(this._sync, this._accounts, this._settings);
 
   final SyncService _sync;
   final WebDavAccountService _accounts;
+  final SettingsService _settings;
 
   bool _hasAccount = false;
   OpErrorCode? _failure;
@@ -49,6 +51,7 @@ class SyncStatusController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
+    _settings.refreshCurrency();
     if (_refreshing) return;
     _refreshing = true;
     _hasAccount = await _accounts.load() != null;

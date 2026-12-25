@@ -263,6 +263,8 @@ class ImportStrings {
 // ---------------------------------------------------------------------------
 
 class SettingsStrings {
+  static String currencyUnknown(String value, List<String> validValues) =>
+      DomainStrings.current.settingsCurrencyUnknown(value, validValues);
   static String languageUnknown(String value, List<String> validValues) =>
       DomainStrings.current.settingsLanguageUnknown(value, validValues);
   static String autoLogoffRange(String value, int min, int max) =>

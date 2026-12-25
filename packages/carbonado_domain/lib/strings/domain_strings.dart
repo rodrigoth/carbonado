@@ -118,6 +118,7 @@ abstract class DomainStrings {
   String importStagedNotFound(String id);
   String importStagedAmbiguous(String id);
   String settingsLanguageUnknown(String value, List<String> validValues);
+  String settingsCurrencyUnknown(String value, List<String> validValues);
   String settingsAutoLogoffRange(String value, int min, int max);
   String get aiAnswerLanguage;
   String get aiModelsDownloadFailed;

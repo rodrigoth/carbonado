@@ -4,6 +4,7 @@
 
 - The GUI is available in English, French and Brazilian Portuguese. Choose the language in **Settings**. The first launch uses the system language, or English.
 - Amounts follow the language of the GUI. The CLI shows them in the English format, like `€1,234.56`.
+- Choose the currency of the budget in **Settings** or with `settings/currency`: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar. The amounts are not converted. The currency is synced with your other devices.
 - All dates in the GUI use `YYYY-MM-DD`, except the titles written in words.
 - The AI chat answers in the language of the app. In the CLI, it answers in English. A question in another language gets its answer in that language.
 

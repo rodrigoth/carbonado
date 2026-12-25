@@ -24,6 +24,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_languageHint => 'Utilisée pour les textes et les montants de cet appareil. La ligne de commande reste en anglais.';
 
   @override
+  String get settings_currency => 'Devise';
+
+  @override
+  String get settings_currencyHint => 'Utilisée pour tous les montants du budget. Elle est partagée avec vos autres appareils à la prochaine synchronisation.';
+
+  @override
+  String settings_currencyChangeTitle(String currency) {
+    return 'Passer la devise à $currency ?';
+  }
+
+  @override
+  String get settings_currencyChangeMessage => 'Seul le symbole change. Les montants ne sont pas convertis : 100,00 reste 100,00.';
+
+  @override
+  String get settings_currencyChange => 'Changer';
+
+  @override
+  String get settings_currencySaved => 'Devise enregistrée.';
+
+  @override
   String get settings_autoLogoff => 'Déconnexion automatique';
 
   @override

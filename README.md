@@ -20,6 +20,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 - Optional sync between devices through a WebDAV server: your own NAS or an online provider. The data is encrypted, and the server cannot read it.
 - A desktop GUI and a command-line interface that share the same data.
 - A GUI in English, French and Brazilian Portuguese.
+- A currency for the budget: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar.
 - An optional AI chat, with your own Scaleway key, to ask questions about your budget. It cannot change anything.
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
 - Runs on Windows, installed from an MSIX package, and on Linux, from a deb package.

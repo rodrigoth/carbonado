@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:carbonado_domain/dto/app_currency.dart';
 
 // ---------------------------------------------------------------------------
 // Money amounts stored as integer cents
@@ -12,13 +13,26 @@ class Money {
   static final RegExp inputPattern = RegExp('^-?\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
   static final RegExp positiveInputPattern = RegExp('^\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
   static const String _negativeSign = '-';
-  static const String _defaultLocale = 'en_GB';
-  static const String _euroSymbol = '€';
-  static NumberFormat _currencyFormat = _formatOf(_defaultLocale);
+  static const String _englishLocale = 'en_GB';
+  static const String _spacedEnglishPattern = '¤\u00A0#,##0.00';
+  static final RegExp _endsWithLetter = RegExp(r'[A-Za-z]$');
+  static String _locale = _englishLocale;
+  static AppCurrency _currency = AppCurrency.euro;
+  static NumberFormat _currencyFormat = _buildFormat();
+
+  static AppCurrency get currency => _currency;
 
   static String get decimalSeparator => _currencyFormat.symbols.DECIMAL_SEP;
 
-  static void useLocale(String locale) => _currencyFormat = _formatOf(locale);
+  static void useLocale(String locale) {
+    _locale = locale;
+    _currencyFormat = _buildFormat();
+  }
+
+  static void useCurrency(AppCurrency currency) {
+    _currency = currency;
+    _currencyFormat = _buildFormat();
+  }
 
   static int? parseToCents(String value) {
     final match = _pattern.firstMatch(value.trim());
@@ -40,6 +54,12 @@ class Money {
 
   static String formatCurrency(int cents) => _currencyFormat.format(cents / centsPerUnit);
 
-  static NumberFormat _formatOf(String locale) =>
-      NumberFormat.currency(locale: locale, symbol: _euroSymbol, decimalDigits: _centsWidth);
+  static NumberFormat _buildFormat() => NumberFormat.currency(
+    locale: _locale,
+    symbol: _currency.symbol,
+    decimalDigits: _centsWidth,
+    customPattern: _locale == _englishLocale && _endsWithLetter.hasMatch(_currency.symbol)
+        ? _spacedEnglishPattern
+        : null,
+  );
 }

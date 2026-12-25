@@ -431,6 +431,10 @@ class DomainStringsPt implements DomainStrings {
       'O idioma “$value” não é um destes: ${validValues.join(', ')}.';
 
   @override
+  String settingsCurrencyUnknown(String value, List<String> validValues) =>
+      'A moeda “$value” não é uma destas: ${validValues.join(', ')}.';
+
+  @override
   String settingsAutoLogoffRange(String value, int min, int max) =>
       'O logoff automático “$value” não é válido. Digite um número de minutos de $min a $max.';
 
@@ -540,5 +544,5 @@ class DomainStringsPt implements DomainStrings {
   };
 
   @override
-  Map<String, String> get historySettingNames => const {'currency': 'moeda'};
+  Map<String, String> get historySettingNames => const {'currency': 'moeda', 'budget_currency': 'moeda'};
 }

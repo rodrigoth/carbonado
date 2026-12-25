@@ -73,6 +73,7 @@ final class ShellSession {
     final command = parsed.data;
     if (command == null) return reportUsageError(_console, parsed.message ?? CliStrings.invalidArguments);
 
+    _settings.refreshCurrency();
     final result = await _dispatch(command, mode);
     _reportMovedDirectory();
     return result;

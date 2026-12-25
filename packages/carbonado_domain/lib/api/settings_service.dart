@@ -1,15 +1,19 @@
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/dto/app_currency.dart';
+import 'package:carbonado_domain/dto/budget_setting.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 import 'package:carbonado_platform/notifier/platform_notifier.dart';
 
 // ---------------------------------------------------------------------------
-// Device settings
+// Settings of the device and of the budget
 // ---------------------------------------------------------------------------
 
 class SettingsService extends PlatformNotifier {
+  static const String currencyKey = 'budget_currency';
   static const String autoLogoffKey = 'auto_logoff';
   static const int autoLogoffDefault = 10;
   static const int autoLogoffMin = 1;
@@ -19,7 +23,12 @@ class SettingsService extends PlatformNotifier {
   final LocalStore _store;
   final LogService _log;
 
-  SettingsService(this._store, this._log);
+  SettingsService(this._store, this._log) {
+    Money.useCurrency(currency);
+  }
+
+  AppCurrency get currency =>
+      AppCurrency.fromCode(_store.budgetSettings.getById(currencyKey)?.value ?? '') ?? AppCurrency.euro;
 
   int get autoLogoffMinutes => int.tryParse(_store.meta(autoLogoffKey) ?? '') ?? autoLogoffDefault;
 
@@ -38,5 +47,31 @@ class SettingsService extends PlatformNotifier {
     _log.info('Auto log off set to $parsed minutes');
     notifyListeners();
     return const OpResult.ok();
+  }
+
+  OpResult<void> setCurrency(String code) {
+    final chosen = AppCurrency.fromCode(code.trim().toUpperCase());
+    if (chosen == null) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.invalidValue,
+        message: SettingsStrings.currencyUnknown(code, AppCurrency.codes),
+        detail: 'Currency rejected: unknown code "$code"',
+      );
+    }
+    final result = runWrite(
+      _log,
+      'Currency choice ${chosen.code}',
+      () => _store.budgetSettings.save(BudgetSetting(key: currencyKey, value: chosen.code)),
+    );
+    if (result.ok) refreshCurrency();
+    return result;
+  }
+
+  void refreshCurrency() {
+    final saved = currency;
+    if (saved == Money.currency) return;
+    Money.useCurrency(saved);
+    notifyListeners();
   }
 }

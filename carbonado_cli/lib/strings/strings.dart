@@ -126,6 +126,7 @@ class CliStrings {
   // Settings
   // ---------------------------------------------------------------------------
 
+  static String currencySet(String code) => 'Currency set to $code. The amounts are not converted.';
   static String autoLogoffSet(int minutes) => 'Auto log off set to $minutes minutes.';
   static String autoLoggedOff(int minutes) => 'Logged off after $minutes minutes without use.';
 
@@ -297,7 +298,9 @@ class CliStrings {
   static const importDiscardDuplicatesDescription = 'Remove the possible duplicates of an account, or of all accounts';
   static const importPostDescription =
       'Post a staged row as a transaction, with its category or transfer account, notes and budget month';
-  static const settingsGroupDescription = 'Settings of this device';
+  static const settingsGroupDescription = 'Settings of the budget and of this device';
+  static const settingsCurrencyDescription = 'Set the currency of the budget, without converting the amounts';
+  static const paramCurrency = 'Currency code';
   static const settingsAutoLogoffDescription = 'Set the minutes without use before the prompt logs off';
 
   static const sessionGroupDescription = 'Login session';

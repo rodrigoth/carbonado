@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:carbonado_domain/api/language_service.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
+import 'package:carbonado_domain/dto/app_currency.dart';
 import 'package:carbonado_domain/dto/app_language.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_settings_section.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/confirm_dialog.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
@@ -101,6 +103,22 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                       ),
                       SectionCard(
+                        icon: Icons.payments_outlined,
+                        color: cardColor,
+                        title: loc.settings_currency,
+                        trailing: '',
+                        child: _SettingField(
+                          hint: loc.settings_currencyHint,
+                          field: FormDropdownField<AppCurrency>(
+                            label: loc.settings_currency,
+                            value: _settings.currency,
+                            items: AppCurrency.values,
+                            labelOf: (currency) => currency.label,
+                            onChanged: _onCurrencyChosen,
+                          ),
+                        ),
+                      ),
+                      SectionCard(
                         icon: Icons.timer_outlined,
                         color: cardColor,
                         title: loc.settings_autoLogoff,
@@ -161,6 +179,21 @@ class _SettingsViewState extends State<SettingsView> {
 
   void _onLanguageChosen(AppLanguage language) =>
       showOpResult(context, _languageService.setLanguage(language.code));
+
+  Future<void> _onCurrencyChosen(AppCurrency currency) async {
+    if (currency == _settings.currency) return;
+
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: loc.settings_currencyChangeTitle(currency.label),
+      message: loc.settings_currencyChangeMessage,
+      confirmLabel: loc.settings_currencyChange,
+    );
+    if (!confirmed || !mounted) return;
+
+    showOpResult(context, _settings.setCurrency(currency.code), successMessage: loc.settings_currencySaved);
+  }
 
   void _onAutoLogoffSaved() {
     final loc = AppLocalizations.of(context)!;

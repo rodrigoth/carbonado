@@ -17,6 +17,7 @@ import 'package:carbonado_domain/dto/ai/ai_usage.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -36,7 +37,7 @@ class AiChatService {
       'You answer questions about the personal budget of the user in the Carbonado app. '
       'Use the functions to read the budget, and never guess an amount. '
       'You can only read: you cannot change the budget. '
-      'Amounts are in euros. In the budget functions, the actual amount of a debt, expense or saving category is '
+      'In the budget functions, the actual amount of a debt, expense or saving category is '
       'positive when money was spent or saved. A category can also be a savings account. '
       'A budget month can differ from the calendar month of a transaction. '
       'To list the transactions behind a budget amount, filter them by month, not by dates. '
@@ -122,7 +123,7 @@ class AiChatService {
     final instructions = AiMessage(
       role: AiRole.system,
       content:
-          'Today is $today. $_instructions '
+          'Today is $today. Amounts are in ${Money.currency.code}. $_instructions '
           'Always answer in ${AiStrings.answerLanguage}, unless the question is in another language.',
     );
     final turn = [question];

@@ -71,6 +71,7 @@ SettingsService openSessionDependencies(LocalStore store) {
       SyncStatusController(
         SyncService(store, getIt<VaultService>(), getIt<WebDavAccountService>(), logService),
         getIt<WebDavAccountService>(),
+        settings,
       ),
     );
   return settings;

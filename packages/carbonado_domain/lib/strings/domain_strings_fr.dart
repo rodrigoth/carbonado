@@ -423,6 +423,10 @@ class DomainStringsFr implements DomainStrings {
       'La langue « $value » ne fait pas partie de ${validValues.join(', ')}.';
 
   @override
+  String settingsCurrencyUnknown(String value, List<String> validValues) =>
+      'La devise « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
+  @override
   String settingsAutoLogoffRange(String value, int min, int max) =>
       'La déconnexion automatique « $value » n’est pas valide. Saisissez un nombre de minutes de $min à $max.';
 
@@ -528,5 +532,5 @@ class DomainStringsFr implements DomainStrings {
   };
 
   @override
-  Map<String, String> get historySettingNames => const {'currency': 'devise'};
+  Map<String, String> get historySettingNames => const {'currency': 'devise', 'budget_currency': 'devise'};
 }
