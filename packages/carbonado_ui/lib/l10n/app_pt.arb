@@ -62,6 +62,8 @@
   "aiChat_usage": "Uso desta resposta",
   "aiChat_tokens": "Texto enviado: {input} tokens, dos quais {cached} reutilizados de um envio anterior\nTexto recebido: {output} tokens\n\nUm token é um pequeno trecho de texto. Os provedores geralmente cobram por token.",
   "aiChat_notice": "O modelo só pode ler seu budget. Verifique as respostas: ele pode errar.",
+  "aiChat_report": "Denunciar conteúdo impróprio",
+  "aiChat_reportNotice": "Abre uma página pública no GitHub. As respostas vêm do provedor que você escolheu, não do Carbonado. Não inclua dados privados.",
   "changePassword_title": "Alterar senha",
   "changePassword_current": "Senha atual",
   "changePassword_done": "Senha alterada.",

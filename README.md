@@ -82,11 +82,12 @@ Ask questions about your budget, for example "How much did I spend on groceries 
 3. Ask your questions in **AI chat**, or with `ai/ask` in the CLI.
 
 - **Read-only:** the model cannot change your budget.
-- **Privacy:** Carbonado does not check how a provider uses or keeps your data. Read its privacy policy first. With an `http://` address outside your computer, the data and the key are not encrypted on the network.
+- **Privacy:** see the [privacy policy](PRIVACY.md). Carbonado does not check how a provider uses or keeps your data. Read its privacy policy first. With an `http://` address outside your computer, the data and the key are not encrypted on the network.
 - **Data sent to the provider:** your questions, the current conversation and the data needed for the answer. This is the names and balances of accounts, the categories, the planned and real amounts, the net worth, and the transactions with their date, budget month, amount and payee.
 - **Data not sent:** your notes, the change history, the staged imports and your password.
 - **Conversation:** it is not saved. It disappears with a new conversation, at logout or when the app closes.
 - **API key:** it is saved in the encrypted database of the device and is not synced. A new URL removes the key.
+- **Report:** **Report inappropriate content** opens a public issue form on GitHub. Nothing is filled in or sent for you.
 - **Cost:** the provider can bill each question. The limits in **Settings** reduce the cost of a question.
 
 Without a provider and a model, no budget data is sent.

@@ -211,6 +211,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aiChat_notice => 'O modelo só pode ler seu budget. Verifique as respostas: ele pode errar.';
 
   @override
+  String get aiChat_report => 'Denunciar conteúdo impróprio';
+
+  @override
+  String get aiChat_reportNotice => 'Abre uma página pública no GitHub. As respostas vêm do provedor que você escolheu, não do Carbonado. Não inclua dados privados.';
+
+  @override
   String get changePassword_title => 'Alterar senha';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_answer.dart';
 import 'package:carbonado_domain/dto/ai/ai_provider.dart';
@@ -21,6 +22,7 @@ class AiChatContent extends StatelessWidget {
   static const double progressSize = 16;
   static const double progressStroke = 2;
   static const double usageIconSize = 16;
+  static const double reportIconSize = 16;
 
   const AiChatContent({super.key});
 
@@ -295,6 +297,7 @@ class _QuestionForm extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
+        const _ReportLink(),
       ],
     );
   }
@@ -304,5 +307,40 @@ class _QuestionForm extends StatelessWidget {
     if (result == null || result.code == OpErrorCode.cancelled || !context.mounted) return;
 
     showOpResult(context, result);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Report link
+// ---------------------------------------------------------------------------
+
+class _ReportLink extends StatelessWidget {
+  static final Uri _reportUrl = Uri.parse('https://github.com/rodrigoth/carbonado/issues/new?template=ai_answer.yml');
+
+  const _ReportLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
+    return Row(
+      spacing: ViewSettings.titleGap,
+      children: [
+        TextButton.icon(
+          onPressed: () => launchUrl(_reportUrl),
+          icon: const Icon(Icons.flag_outlined, size: AiChatContent.reportIconSize),
+          label: Text(loc.aiChat_report, style: const TextStyle(fontSize: ViewSettings.labelFontSize)),
+        ),
+        Expanded(
+          child: Text(
+            loc.aiChat_reportNotice,
+            style: TextStyle(
+              fontSize: ViewSettings.labelFontSize,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

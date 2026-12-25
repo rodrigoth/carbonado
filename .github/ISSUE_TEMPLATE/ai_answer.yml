@@ -1,0 +1,31 @@
+name: Inappropriate AI content
+description: The AI chat gave a harmful or offensive answer.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Remove amounts, account names and other private data first.
+
+        The answers come from the provider and model you chose. Carbonado does not control them. Report the content to the provider too.
+  - type: textarea
+    id: answer
+    attributes:
+      label: What was inappropriate
+      description: Describe the content, or quote the part that is a problem.
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and model
+      placeholder: Mistral, mistral-large-latest
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Carbonado version
+      description: Shown in the status bar at the bottom of the window and on the login screen.
+    validations:
+      required: true

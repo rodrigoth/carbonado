@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- **Report inappropriate content** in the **AI chat** page opens a form on GitHub.
+- A [privacy policy](PRIVACY.md) explains which data is stored and sent.
+
 ## [1.5.0] - 2026-12-25
 
 - Carbonado can be built as a snap, with the GUI and the CLI (`carbonado.cli`).

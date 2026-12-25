@@ -70,6 +70,8 @@
   "aiChat_tokens": "Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. Providers usually bill by token.",
   "@aiChat_tokens": {"placeholders": {"input": {"type": "int"}, "cached": {"type": "int"}, "output": {"type": "int"}}},
   "aiChat_notice": "The model can only read your budget. Check its answers: it can be wrong.",
+  "aiChat_report": "Report inappropriate content",
+  "aiChat_reportNotice": "Opens a public page on GitHub. The answers come from the provider you chose, not from Carbonado. Leave out private data.",
   "changePassword_title": "Change password",
   "changePassword_current": "Current password",
   "changePassword_done": "Password changed.",

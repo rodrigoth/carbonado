@@ -466,6 +466,18 @@ abstract class AppLocalizations {
   /// **'The model can only read your budget. Check its answers: it can be wrong.'**
   String get aiChat_notice;
 
+  /// No description provided for @aiChat_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report inappropriate content'**
+  String get aiChat_report;
+
+  /// No description provided for @aiChat_reportNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a public page on GitHub. The answers come from the provider you chose, not from Carbonado. Leave out private data.'**
+  String get aiChat_reportNotice;
+
   /// No description provided for @changePassword_title.
   ///
   /// In en, this message translates to:
