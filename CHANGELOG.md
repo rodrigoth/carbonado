@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.0] - 2026-12-25
 
 - Carbonado can be built as a snap, with the GUI and the CLI (`carbonado.cli`).
 - The GUI is available in English, French and Brazilian Portuguese. Choose the language in **Settings**. The first launch uses the system language, or English.
