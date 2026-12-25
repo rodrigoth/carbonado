@@ -16,28 +16,26 @@ import 'package:carbonado_domain/dto/ai/ai_usage.dart';
 class AiChatClient {
   static const Duration _connectionTimeout = Duration(seconds: 30);
 
-  final Uri? _url;
   HttpClient? _http;
-
-  AiChatClient({this._url});
 
   Future<AiReply> send({
     required AiProvider provider,
-    required String apiKey,
+    required String? apiKey,
     required String model,
     required List<AiMessage> messages,
     required List<AiLookup> lookups,
     required Duration timeout,
   }) async {
-    final url = _url ?? Uri.parse(provider.chatUrl);
+    final url = provider.chatUrl;
     final body = jsonEncode({
       'model': model,
       'messages': [for (final message in messages) message.toJson()],
       'tools': [for (final lookup in lookups) lookup.toJson()],
     });
+    final secrets = [?apiKey, for (final message in messages) message.content];
     final http = _http = AiHttp.open(_connectionTimeout);
     try {
-      return _parse(await _post(http, url, apiKey, body).timeout(timeout));
+      return _parse(await _post(http, url, apiKey, body, secrets).timeout(timeout));
     } finally {
       http.close(force: true);
     }
@@ -49,16 +47,13 @@ class AiChatClient {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  Future<String> _post(HttpClient http, Uri url, String apiKey, String body) async {
+  Future<String> _post(HttpClient http, Uri url, String? apiKey, String body, List<String> secrets) async {
     final request = await http.postUrl(url);
     request.headers.contentType = ContentType.json;
-    AiHttp.addKey(request, apiKey);
+    if (apiKey != null) AiHttp.addKey(request, apiKey);
     request.add(utf8.encode(body));
     final response = await request.close();
-    if (AiHttp.refusedStatuses.contains(response.statusCode)) throw AiKeyRefusedException(response.statusCode);
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('POST returned ${response.statusCode}', uri: url);
-    }
+    if (response.statusCode != HttpStatus.ok) throw await AiHttp.failure(response, url, secrets: secrets);
     return utf8.decodeStream(response);
   }
 
@@ -70,6 +65,10 @@ class AiChatClient {
           role: AiRole.assistant,
           content: _content(message['content']),
           toolCalls: _toolCalls(message['tool_calls']),
+          reasoningContent: switch (message['reasoning_content']) {
+            final String reasoning => reasoning,
+            _ => null,
+          },
         ),
         usage: _usage(json['usage']),
       );
@@ -93,7 +92,7 @@ class AiChatClient {
           'id': final String id,
           'function': {'name': final String name, 'arguments': final String arguments},
         })
-          AiToolCall(id: id, name: name, arguments: arguments)
+          AiToolCall(id: id, name: name, arguments: arguments, extraContent: call['extra_content'])
         else
           throw const FormatException('The reply has an unreadable tool call'),
   ];

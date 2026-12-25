@@ -23,6 +23,7 @@ import 'package:carbonado_domain/command/command_path.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_message.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
+import 'package:carbonado_domain/dto/ai/ai_preset.dart';
 import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/dto/ai/ai_reply.dart';
 import 'package:carbonado_domain/dto/ai/ai_usage.dart';
@@ -77,7 +78,7 @@ class _FakeClient extends AiChatClient {
   @override
   Future<AiReply> send({
     required AiProvider provider,
-    required String apiKey,
+    required String? apiKey,
     required String model,
     required List<AiMessage> messages,
     required List<AiLookup> lookups,
@@ -120,7 +121,9 @@ void main() {
     store = LocalStore.inMemory();
     catalog = _FakeCatalog();
     models = AiModelService(store, log, catalog: catalog);
-    settings = AiSettingsService(store, models, log);
+    settings = AiSettingsService(store, models, log)
+      ..addProvider(name: 'Mistral', url: AiPreset.mistral.url)
+      ..addProvider(name: 'Scaleway', url: AiPreset.scaleway.url);
     login = _Login();
     console = _Console();
     client = _FakeClient();
@@ -153,11 +156,11 @@ void main() {
     for (final row in (result.output! as TableOutput).rows) row.cells,
   ];
 
-  test('models shows the list of the chosen provider, its date and the link to the prices', () async {
+  String textOf(CommandRunResult result) => (result.output! as MessageOutput).text;
+
+  test('models shows the list of the chosen provider and its date', () async {
     final downloadedMs = DateTime(2026, 12, 21, 10).millisecondsSinceEpoch;
-    models
-      ..save(AiProvider.scaleway, AiModelList(downloadedMs: downloadedMs, models: const ['large', 'small']))
-      ..save(AiProvider.mistral, AiModelList(downloadedMs: downloadedMs, models: const ['other']));
+    models.save(settings.provider!, AiModelList(downloadedMs: downloadedMs, models: const ['large', 'small']));
 
     final result = await run('/ai/models');
 
@@ -165,45 +168,93 @@ void main() {
       ['large'],
       ['small'],
     ]);
-    expect(
-      (result.output! as TableOutput).note,
-      CliStrings.aiModelsNote('2026-12-21', AiProvider.scaleway.pricesUrl),
-    );
+    expect((result.output! as TableOutput).note, CliStrings.aiModelsNote('2026-12-21'));
   });
 
-  test('providers shows the retention, the policy and the chosen provider', () async {
-    settings.setProvider('ovhcloud');
+  test('providers shows the URLs, the chosen provider and the privacy message', () async {
+    settings.setProvider('Mistral');
 
     final result = await run('/ai/providers');
 
-    expect([for (final row in rowsOf(result)) row.take(3).toList()], [
-      ['scaleway', CliStrings.aiZeroRetentionByDefault, ''],
-      ['ovhcloud', CliStrings.aiZeroRetentionByDefault, CliStrings.aiProviderChosen],
-      ['mistral', CliStrings.aiZeroRetentionOnRequest, ''],
+    expect(rowsOf(result), [
+      ['Mistral', AiPreset.mistral.url, CliStrings.aiProviderChosen],
+      ['Scaleway', AiPreset.scaleway.url, ''],
     ]);
-    expect(rowsOf(result).last.skip(3), [AiProvider.mistral.policyCheckedOn, AiProvider.mistral.policyUrl]);
-    expect((result.output! as TableOutput).note, CliStrings.aiRetentionWarning('Mistral'));
+    expect((result.output! as TableOutput).note, AiStrings.privacy(settings.provider!));
   });
 
-  test('provider changes the provider, with a warning when it keeps data', () async {
-    String textOf(CommandRunResult result) => (result.output! as MessageOutput).text;
+  test('provider changes the provider and shows the privacy message', () async {
+    final text = textOf(await run('/ai/provider Mistral'));
 
-    final mistral = textOf(await run('/ai/provider mistral'));
-    expect(settings.provider, AiProvider.mistral);
-    expect(mistral, contains(CliStrings.aiRetentionWarning('Mistral')));
-
-    expect(textOf(await run('/ai/provider scaleway')), CliStrings.aiProviderSet('Scaleway'));
-    expect(settings.provider, AiProvider.scaleway);
+    expect(settings.provider!.name, 'Mistral');
+    expect(text, contains(CliStrings.aiProviderSet('Mistral')));
+    expect(text, contains(AiStrings.privacy(settings.provider!)));
   });
 
   test('provider refuses an unknown name', () async {
     expect((await run('/ai/provider other')).status, isNot(CommandRunStatus.ok));
-    expect(settings.provider, AiProvider.scaleway);
+    expect(settings.provider!.name, 'Scaleway');
+  });
+
+  test('presets shows the known providers', () async {
+    expect(rowsOf(await run('/ai/presets')), [
+      for (final preset in AiPreset.values) [preset.label, preset.url],
+    ]);
+  });
+
+  test('add-provider adds a provider, chooses it and shows the privacy message', () async {
+    final text = textOf(await run('/ai/add-provider "My server" http://192.168.1.20:11434/v1'));
+
+    expect(settings.provider!.name, 'My server');
+    expect(text, contains(AiStrings.privacy(settings.provider!)));
+  });
+
+  test('add-provider refuses an invalid URL', () async {
+    expect((await run('/ai/add-provider Other example.com')).message, AiStrings.providerUrlInvalid);
+    expect(settings.provider!.name, 'Scaleway');
+  });
+
+  test('edit-provider changes only the given values', () async {
+    expect(
+      textOf(await run('/ai/edit-provider Scaleway --name Cloud')),
+      contains(CliStrings.aiProviderUpdated('Cloud')),
+    );
+    expect(settings.provider!.url, AiPreset.scaleway.url);
+
+    final text = textOf(await run('/ai/edit-provider Cloud --url http://api.example.com/v1'));
+    expect(settings.provider!.name, 'Cloud');
+    expect(settings.provider!.url, 'http://api.example.com/v1');
+    expect(text, contains(AiStrings.privacy(settings.provider!)));
+  });
+
+  test('remove-provider names the provider that replaces the chosen one', () async {
+    final text = textOf(await run('/ai/remove-provider Scaleway'));
+
+    expect(text, contains(CliStrings.aiProviderRemoved('Scaleway')));
+    expect(text, contains(CliStrings.aiProviderSet('Mistral')));
+    expect(text, contains(AiStrings.privacy(settings.provider!)));
+  });
+
+  test('remove-provider of another provider keeps the chosen one', () async {
+    expect(textOf(await run('/ai/remove-provider Mistral')), CliStrings.aiProviderRemoved('Mistral'));
+    expect(settings.provider!.name, 'Scaleway');
+  });
+
+  test('without a provider, the commands fail with a message', () async {
+    await run('/ai/remove-provider Scaleway');
+    await run('/ai/remove-provider Mistral');
+    expect(settings.providers, isEmpty);
+
+    for (final line in ['/ai/models', '/ai/refresh', '/ai/key', '/ai/remove-key', '/ai/use small', '/ai/ask "Hi?"']) {
+      expect((await run(line)).message, AiStrings.providerMissing, reason: line);
+    }
+    expect(((await run('/ai/providers')).output! as TableOutput).note, CliStrings.aiNoProviders);
+    expect((await run('/ai/status')).status, CommandRunStatus.ok);
   });
 
   test('key is saved for the chosen provider only', () async {
     console.secret = 'secret';
-    await run('/ai/provider mistral');
+    await run('/ai/provider Mistral');
 
     final result = await run('/ai/key');
 
@@ -214,7 +265,7 @@ void main() {
   });
 
   test('refresh shows the downloaded models', () async {
-    models.save(AiProvider.scaleway, const AiModelList(downloadedMs: 0, models: []));
+    models.save(settings.provider!, const AiModelList(downloadedMs: 0, models: []));
 
     expect(rowsOf(await run('/ai/refresh')).single.first, 'downloaded');
   });
@@ -255,18 +306,27 @@ void main() {
   test('an agent session cannot change the provider, the model or the limits', () async {
     login.isAgent = true;
 
-    for (final line in ['/ai/provider mistral', '/ai/use downloaded', '/ai/limit rounds 5']) {
+    for (final line in [
+      '/ai/provider Mistral',
+      '/ai/add-provider Other https://api.example.com',
+      '/ai/edit-provider Scaleway --url https://api.example.com',
+      '/ai/remove-provider Mistral',
+      '/ai/use downloaded',
+      '/ai/limit rounds 5',
+    ]) {
       expect((await run(line)).message, CliStrings.aiSettingsAgentRefused);
     }
-    expect(settings.provider, AiProvider.scaleway);
+    expect(settings.providers, hasLength(2));
+    expect(settings.provider!.url, AiPreset.scaleway.url);
     expect(settings.modelId, isNull);
     expect(settings.limit(AiLimit.rounds), AiLimit.rounds.defaultValue);
   });
 
   group('chat', () {
-    setUp(() async {
-      settings.setApiKey('secret');
-      await settings.setModel('downloaded');
+    setUp(() {
+      settings
+        ..setApiKey('secret')
+        ..setModel('downloaded');
     });
 
     test('ask shows the answer and the tokens', () async {
@@ -294,8 +354,8 @@ void main() {
     });
   });
 
-  test('ask without a key fails with a message', () async {
-    expect((await run('/ai/ask "Combien ?"')).message, AiStrings.apiKeyMissing('Scaleway'));
+  test('ask without a model fails with a message', () async {
+    expect((await run('/ai/ask "Combien ?"')).message, AiStrings.modelMissing);
   });
 
   test('key without input fails', () async {
@@ -309,7 +369,7 @@ void main() {
     List<String> valuesOf(CommandRunResult result) => [
       for (final field in (result.output! as FieldsOutput).fields) field.value,
     ];
-    const provider = ['Scaleway', CliStrings.aiZeroRetentionByDefault];
+    final provider = ['Scaleway', AiPreset.scaleway.url];
     expect(valuesOf(await run('/ai/status')), [
       ...provider,
       CliStrings.aiNotSet,
@@ -342,10 +402,11 @@ void main() {
     expect(result.message, AiStrings.limitRange('50', 1, 20));
   });
 
-  test('use refuses a model that is not in the list', () async {
-    final result = await run('/ai/use other');
+  test('use saves a typed model, with a warning when it is not in the list', () async {
+    models.save(settings.provider!, const AiModelList(downloadedMs: 0, models: ['small']));
 
-    expect(result.status, isNot(CommandRunStatus.ok));
-    expect(result.message, AiStrings.modelNotFound('other'));
+    expect(textOf(await run('/ai/use small')), CliStrings.aiModelSet('small'));
+    expect(textOf(await run('/ai/use other')), contains(AiStrings.modelNotInList('other')));
+    expect(settings.modelId, 'other');
   });
 }

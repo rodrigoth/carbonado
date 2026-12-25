@@ -11,12 +11,10 @@ import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 class AiCatalog {
   static const Duration _timeout = Duration(seconds: 30);
 
-  final Uri? _url;
-
-  AiCatalog({this._url});
+  const AiCatalog();
 
   Future<List<String>> download(AiProvider provider, String? apiKey) async {
-    final url = _url ?? Uri.parse(provider.modelsUrl);
+    final url = provider.modelsUrl;
     final http = AiHttp.open(_timeout);
     try {
       return _parse(await _get(http, url, apiKey).timeout(_timeout));
@@ -35,15 +33,12 @@ class AiCatalog {
     final request = await http.getUrl(url);
     if (apiKey != null) AiHttp.addKey(request, apiKey);
     final response = await request.close();
-    if (AiHttp.refusedStatuses.contains(response.statusCode)) throw AiKeyRefusedException(response.statusCode);
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('GET returned ${response.statusCode}', uri: url);
-    }
+    if (response.statusCode != HttpStatus.ok) throw await AiHttp.failure(response, url, secrets: [?apiKey]);
     return utf8.decodeStream(response);
   }
 
   static List<String> _parse(String body) {
-    if (jsonDecode(body) case {'data': final List<dynamic> entries}) {
+    if (jsonDecode(body) case {'data': final List<dynamic> entries} || final List<dynamic> entries) {
       final ids = {
         for (final entry in entries)
           if (entry case {'id': final String id} when _canChat(entry)) id,
@@ -56,6 +51,7 @@ class AiCatalog {
   static bool _canChat(Map<dynamic, dynamic> entry) => switch (entry) {
     {'max_completion_tokens': 0} => false,
     {'capabilities': {'function_calling': false}} => false,
+    {'supported_parameters': final List<dynamic> parameters} => parameters.contains('tools'),
     _ => true,
   };
 }

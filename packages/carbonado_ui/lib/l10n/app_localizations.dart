@@ -193,8 +193,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiHint.
   ///
   /// In en, this message translates to:
-  /// **'Ask questions about your budget. Each question is billed by {provider} on your key, and the budget data needed for the answer is sent to {provider}. These settings are used on this device only.'**
-  String settings_aiHint(String provider);
+  /// **'Ask questions about your budget with any OpenAI-compatible provider, in the cloud or on your own computer.\nThe provider can bill each question.\nThese settings are used on this device only.'**
+  String get settings_aiHint;
 
   /// No description provided for @settings_aiProvider.
   ///
@@ -202,52 +202,82 @@ abstract class AppLocalizations {
   /// **'Provider'**
   String get settings_aiProvider;
 
-  /// No description provided for @settings_aiProviderOption.
-  ///
-  /// In en, this message translates to:
-  /// **'{provider} — {retention}'**
-  String settings_aiProviderOption(String provider, String retention);
-
   /// No description provided for @settings_aiProviderSaved.
   ///
   /// In en, this message translates to:
   /// **'Provider saved.'**
   String get settings_aiProviderSaved;
 
-  /// No description provided for @settings_aiZeroRetentionByDefault.
+  /// No description provided for @settings_aiProvidersEmpty.
   ///
   /// In en, this message translates to:
-  /// **'zero data retention by default'**
-  String get settings_aiZeroRetentionByDefault;
+  /// **'No provider is saved.'**
+  String get settings_aiProvidersEmpty;
 
-  /// No description provided for @settings_aiZeroRetentionOnRequest.
+  /// No description provided for @settings_aiProviderAdd.
   ///
   /// In en, this message translates to:
-  /// **'zero data retention on request'**
-  String get settings_aiZeroRetentionOnRequest;
+  /// **'Add a provider'**
+  String get settings_aiProviderAdd;
 
-  /// No description provided for @settings_aiRetentionWarning.
+  /// No description provided for @settings_aiProviderEdit.
   ///
   /// In en, this message translates to:
-  /// **'{provider} keeps your questions and budget data for 30 days, unless it has accepted a zero retention request for your account. It can also train its models on them, unless you opt out in your {provider} account.'**
-  String settings_aiRetentionWarning(String provider);
+  /// **'Edit the provider'**
+  String get settings_aiProviderEdit;
 
-  /// No description provided for @settings_aiPolicy.
+  /// No description provided for @settings_aiProviderPreset.
   ///
   /// In en, this message translates to:
-  /// **'Data policy checked on {date}: {url}'**
-  String settings_aiPolicy(String date, String url);
+  /// **'Fill in from a known provider'**
+  String get settings_aiProviderPreset;
 
-  /// No description provided for @settings_aiPrices.
+  /// No description provided for @settings_aiProviderName.
   ///
   /// In en, this message translates to:
-  /// **'Prices: {url}'**
-  String settings_aiPrices(String url);
+  /// **'Name'**
+  String get settings_aiProviderName;
+
+  /// No description provided for @settings_aiProviderUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get settings_aiProviderUrl;
+
+  /// No description provided for @settings_aiProviderUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A new URL removes the saved API key and model.'**
+  String get settings_aiProviderUrlHint;
+
+  /// No description provided for @settings_aiProviderRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the provider'**
+  String get settings_aiProviderRemoveTitle;
+
+  /// No description provided for @settings_aiProviderRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider}, its API key and its model are removed from this device.'**
+  String settings_aiProviderRemoveMessage(String provider);
+
+  /// No description provided for @settings_aiProviderRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider removed.'**
+  String get settings_aiProviderRemoved;
+
+  /// No description provided for @settings_aiModelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Model name'**
+  String get settings_aiModelName;
 
   /// No description provided for @settings_aiKey.
   ///
   /// In en, this message translates to:
-  /// **'{provider} API key (secret key)'**
+  /// **'{provider} API key (optional for a local server)'**
   String settings_aiKey(String provider);
 
   /// No description provided for @settings_aiKeyPresent.
@@ -277,7 +307,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiKeyRemoveMessage.
   ///
   /// In en, this message translates to:
-  /// **'The chat will not work with {provider} until you add a key again. The key itself stays active at {provider}.'**
+  /// **'{provider} may refuse your questions until you add a key again. The key itself stays active at {provider}.'**
   String settings_aiKeyRemoveMessage(String provider);
 
   /// No description provided for @settings_aiKeyRemoved.
@@ -301,7 +331,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiModelsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Update the list to choose a model.'**
+  /// **'Update the list to choose a model, or type its name.'**
   String get settings_aiModelsEmpty;
 
   /// No description provided for @settings_aiModelsRefresh.
@@ -391,8 +421,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiChat_setup.
   ///
   /// In en, this message translates to:
-  /// **'To use the chat, add a {provider} API key and choose a model in the settings.'**
-  String aiChat_setup(String provider);
+  /// **'To use the chat, add an AI provider and choose a model in the settings.'**
+  String get aiChat_setup;
 
   /// No description provided for @aiChat_openSettings.
   ///
@@ -427,14 +457,14 @@ abstract class AppLocalizations {
   /// No description provided for @aiChat_tokens.
   ///
   /// In en, this message translates to:
-  /// **'Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. {provider} bills by token.'**
-  String aiChat_tokens(String provider, int input, int cached, int output);
+  /// **'Text sent: {input} tokens, {cached} of them reused from an earlier request\nText received: {output} tokens\n\nA token is a small piece of text. Providers usually bill by token.'**
+  String aiChat_tokens(int input, int cached, int output);
 
   /// No description provided for @aiChat_notice.
   ///
   /// In en, this message translates to:
-  /// **'The budget data needed for the answer is sent to {provider}. The model can only read your budget. Check its answers: it can be wrong.'**
-  String aiChat_notice(String provider);
+  /// **'The model can only read your budget. Check its answers: it can be wrong.'**
+  String get aiChat_notice;
 
   /// No description provided for @changePassword_title.
   ///

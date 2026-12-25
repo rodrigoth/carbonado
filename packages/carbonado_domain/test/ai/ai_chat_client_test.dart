@@ -25,11 +25,11 @@ void main() {
         onDone: closed.complete,
       ),
     );
-    final client = AiChatClient(url: Uri.parse('http://${server.address.host}:${server.port}/'));
+    final client = AiChatClient();
 
     final failure = expectLater(
       client.send(
-        provider: AiProvider.scaleway,
+        provider: AiProvider(id: 'id', name: 'Server', url: 'http://${server.address.host}:${server.port}'),
         apiKey: 'key',
         model: 'model',
         messages: const [],

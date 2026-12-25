@@ -26,7 +26,7 @@ class AiChatController extends ChangeNotifier {
   // State
   // ---------------------------------------------------------------------------
 
-  late AiProvider _provider = _settings.provider;
+  late AiProvider? _provider = _settings.provider;
   final List<AiChatEntry> _entries = [];
   String? _pendingQuestion;
   bool _ready = false;
@@ -36,7 +36,7 @@ class AiChatController extends ChangeNotifier {
   // Basic getters
   // ---------------------------------------------------------------------------
 
-  AiProvider get provider => _provider;
+  AiProvider? get provider => _provider;
 
   List<AiChatEntry> get entries => _entries;
 
@@ -73,9 +73,9 @@ class AiChatController extends ChangeNotifier {
       if (busy) _chat.cancel();
       _chat.clear();
       _entries.clear();
-      _provider = _settings.provider;
     }
-    _ready = _settings.apiKey != null && _settings.modelId != null;
+    _provider = _settings.provider;
+    _ready = _settings.modelId != null;
     notifyListeners();
   }
 

@@ -23,7 +23,7 @@ class AiModelService {
   final AiCatalog _catalog;
   bool _closed = false;
 
-  AiModelService(this._store, this._log, {AiCatalog? catalog}) : _catalog = catalog ?? AiCatalog();
+  AiModelService(this._store, this._log, {AiCatalog? catalog}) : _catalog = catalog ?? const AiCatalog();
 
   void close() => _closed = true;
 
@@ -43,12 +43,12 @@ class AiModelService {
           detail: 'AI model list not saved: the session is closed',
         );
       }
-      return save(provider, AiModelList(downloadedMs: DateTime.now().millisecondsSinceEpoch, models: models));
+      return save(provider, AiModelList(downloadedMs: DateTime.now().millisecondsSinceEpoch, models: models, url: provider.url));
     } on AiKeyRefusedException catch (error) {
       return _failed(
         provider,
-        apiKey == null ? AiStrings.apiKeyMissing(provider.label) : AiStrings.apiKeyRefused(provider.label),
-        'the server returned ${error.statusCode}',
+        apiKey == null ? AiStrings.apiKeyMissing(provider.name) : AiStrings.apiKeyRefused(provider.name),
+        '$error',
       );
     } on IOException catch (error) {
       return _failed(provider, AiStrings.modelsDownloadFailed, '$error');
@@ -61,25 +61,29 @@ class AiModelService {
 
   AiModelList? saved(AiProvider provider) {
     final text = _store.meta(_keyOf(provider));
-    return text == null ? null : AiModelList.decode(text);
+    if (text == null) return null;
+    final list = AiModelList.decode(text);
+    return list.url == null || list.url == provider.url ? list : null;
   }
 
   OpResult<AiModelList> save(AiProvider provider, AiModelList list) =>
-      runWrite(_log, 'AI model list save of ${provider.label} (${list.models.length} models)', () {
+      runWrite(_log, 'AI model list save of ${provider.name} (${list.models.length} models)', () {
         _store.setMeta(_keyOf(provider), list.encode());
         return list;
       });
+
+  void remove(AiProvider provider) => _store.removeMeta(_keyOf(provider));
 
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
 
-  static String _keyOf(AiProvider provider) => '${_modelsKey}_${provider.name}';
+  static String _keyOf(AiProvider provider) => '${_modelsKey}_${provider.id}';
 
   OpResult<AiModelList> _failed(AiProvider provider, String message, String reason) => failWithLog(
     _log,
     code: OpErrorCode.serviceFailure,
     message: message,
-    detail: 'AI model list download of ${provider.label} failed: $reason',
+    detail: 'AI model list download of ${provider.name} failed: $reason',
   );
 }

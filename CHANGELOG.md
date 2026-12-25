@@ -5,6 +5,9 @@
 - The GUI is available in English, French and Brazilian Portuguese. Choose the language in **Settings**. The first launch uses the system language, or English.
 - Amounts follow the language of the GUI. The CLI shows them in the English format, like `€1,234.56`.
 - Choose the currency of the budget in **Settings** or with `settings/currency`: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar. The amounts are not converted. The currency is synced with your other devices.
+- The **AI chat** works with any OpenAI-compatible provider, in the cloud or on your own computer. Add, edit and remove providers in **Settings** or with the `ai/` commands. The API key is optional, and a model name can be typed. Saved keys and models are kept.
+- A privacy message replaces the data retention and the address of the prices of each provider. Carbonado does not check how a provider uses your data.
+- In the CLI, `ai/provider` uses the provider names as shown by `ai/providers`, like `Mistral`.
 - The window can be placed on one half of the screen.
 - All dates in the GUI use `YYYY-MM-DD`, except the titles written in words.
 - The AI chat answers in the language of the app. In the CLI, it answers in English. A question in another language gets its answer in that language.

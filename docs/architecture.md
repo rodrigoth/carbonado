@@ -52,7 +52,7 @@ widgets/*_dialog.dart             Forms of the module
 
 ### carbonado_domain
 
-- `ai/`: Scaleway catalog and chat client, and the read-only lookups the model can request (`AiLookups`).
+- `ai/`: model list and chat client for OpenAI-compatible providers, and the read-only lookups the model can request (`AiLookups`).
 - `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
 - `auth/`: login with a password or an agent token (`LoginService`).
 - `vault/`: key slots that lock the master key, and block encryption.

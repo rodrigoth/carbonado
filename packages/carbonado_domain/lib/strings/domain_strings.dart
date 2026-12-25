@@ -123,7 +123,9 @@ abstract class DomainStrings {
   String get aiAnswerLanguage;
   String get aiModelsDownloadFailed;
   String aiApiKeyRequired(String provider);
-  String aiModelNotFound(String id);
+  String get aiModelRequired;
+  String aiModelNotInList(String id);
+  String aiModelWithoutLookups(String id);
   String get aiQuestionRequired;
   String aiApiKeyMissing(String provider);
   String get aiModelMissing;
@@ -132,7 +134,13 @@ abstract class DomainStrings {
   String get aiTooManyLookups;
   String get aiChatTimeout;
   String get aiChatCancelled;
-  String aiProviderUnknown(String value, List<String> validValues);
+  String get aiProviderMissing;
+  String aiProviderUnknown(String name);
+  String aiProviderNameInvalid(int maxLength);
+  String aiProviderNameUsed(String name);
+  String get aiProviderUrlInvalid;
+  String aiPrivacy(String provider, String url);
+  String get aiPrivacyExposed;
   String aiLimitUnknown(String value, List<String> validValues);
   String aiLimitRange(String value, int min, int max);
   Map<String, String> get historyFieldLabels;

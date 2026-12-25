@@ -12,23 +12,27 @@ import 'package:test/test.dart';
 
 void main() {
   late HttpServer server;
-  late AiCatalog catalog;
+  const catalog = AiCatalog();
+  late AiProvider provider;
   late String body;
   late int status;
   late List<String?> authorizations;
+  late List<String> paths;
 
   setUp(() async {
     status = HttpStatus.ok;
     authorizations = [];
+    paths = [];
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0)
       ..listen((request) {
+        paths.add(request.uri.path);
         authorizations.add(request.headers.value(HttpHeaders.authorizationHeader));
         request.response
           ..statusCode = status
           ..write(body)
           ..close();
       });
-    catalog = AiCatalog(url: Uri.parse('http://${server.address.host}:${server.port}/'));
+    provider = AiProvider(id: 'id', name: 'Server', url: 'http://${server.address.host}:${server.port}/v1');
   });
 
   tearDown(() => server.close(force: true));
@@ -40,7 +44,7 @@ void main() {
       {'id': 'small'},
     ]);
 
-    expect(await catalog.download(AiProvider.scaleway, 'secret'), ['large', 'small']);
+    expect(await catalog.download(provider, 'secret'), ['large', 'small']);
   });
 
   test('leaves out the models that cannot write text or use lookups', () async {
@@ -55,9 +59,25 @@ void main() {
         'id': 'mistral-embedding',
         'capabilities': {'function_calling': false},
       },
+      {
+        'id': 'openrouter-chat',
+        'supported_parameters': ['tools', 'temperature'],
+      },
+      {
+        'id': 'openrouter-image',
+        'supported_parameters': ['temperature'],
+      },
     ]);
 
-    expect(await catalog.download(AiProvider.mistral, 'secret'), ['mistral-chat', 'ovhcloud-chat']);
+    expect(await catalog.download(provider, 'secret'), ['mistral-chat', 'openrouter-chat', 'ovhcloud-chat']);
+  });
+
+  test('reads a list without a "data" field', () async {
+    body = jsonEncode([
+      {'id': 'model'},
+    ]);
+
+    expect(await catalog.download(provider, 'secret'), ['model']);
   });
 
   test('sends the key only when there is one', () async {
@@ -65,27 +85,32 @@ void main() {
       {'id': 'model'},
     ]);
 
-    await catalog.download(AiProvider.ovhcloud, null);
-    await catalog.download(AiProvider.ovhcloud, 'secret');
+    await catalog.download(provider, null);
+    await catalog.download(provider, 'secret');
 
     expect(authorizations, [null, 'Bearer secret']);
+    expect(paths, ['/v1/models', '/v1/models']);
   });
 
   test('refuses an unreadable or empty list', () async {
     for (final content in ['not json', '[]', '{}', _list([])]) {
       body = content;
 
-      await expectLater(catalog.download(AiProvider.mistral, 'secret'), throwsFormatException, reason: content);
+      await expectLater(catalog.download(provider, 'secret'), throwsFormatException, reason: content);
     }
   });
 
   test('reports a refused key and a server error', () async {
     body = '';
     status = HttpStatus.unauthorized;
-    await expectLater(catalog.download(AiProvider.mistral, 'secret'), throwsA(isA<AiKeyRefusedException>()));
+    await expectLater(catalog.download(provider, 'secret'), throwsA(isA<AiKeyRefusedException>()));
 
     status = HttpStatus.internalServerError;
-    await expectLater(catalog.download(AiProvider.mistral, 'secret'), throwsA(isA<HttpException>()));
+    body = '{"error": {"message": "Model store\\n offline for secret"}}';
+    await expectLater(
+      catalog.download(provider, 'secret'),
+      throwsA(isA<AiRequestException>().having((error) => error.reason, 'reason', 'Model store offline for ***')),
+    );
   });
 }
 

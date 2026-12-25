@@ -21,7 +21,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 - A desktop GUI and a command-line interface that share the same data.
 - A GUI in English, French and Brazilian Portuguese.
 - A currency for the budget: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar.
-- An optional AI chat, with your own Scaleway key, to ask questions about your budget. It cannot change anything.
+- An optional AI chat, with the provider of your choice or a local model, to ask questions about your budget. It cannot change anything.
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
 - Runs on Windows, installed from an MSIX package, and on Linux, from a deb package.
 
@@ -75,20 +75,21 @@ A device can already have its own data, protected by another password. In this c
 
 ## AI chat
 
-Ask questions about your budget, for example "How much did I spend on groceries this month?". The chat is optional and uses the models of [Scaleway](https://www.scaleway.com) with your own API key.
+Ask questions about your budget, for example "How much did I spend on groceries this month?". The chat is optional and works with any provider that has an OpenAI-compatible API, in the cloud or on your own computer.
 
-1. Create an API key in the Scaleway console, with access to the Generative APIs.
-2. In **Settings**, save the secret key and choose a model.
+1. In **Settings**, add a provider: a name and its base URL. Common providers, such as OpenAI, Anthropic, Google Gemini, Mistral, OpenRouter or Ollama, can be filled in for you.
+2. Save the API key of the provider, if it needs one. Choose a model from the list, or type its name. The model must support function calling.
 3. Ask your questions in **AI chat**, or with `ai/ask` in the CLI.
 
 - **Read-only:** the model cannot change your budget.
-- **Data sent to Scaleway:** your questions, the current conversation and the data needed for the answer. This is the names and balances of accounts, the categories, the planned and real amounts, the net worth, and the transactions with their date, budget month, amount and payee.
+- **Privacy:** Carbonado does not check how a provider uses or keeps your data. Read its privacy policy first. With an `http://` address outside your computer, the data and the key are not encrypted on the network.
+- **Data sent to the provider:** your questions, the current conversation and the data needed for the answer. This is the names and balances of accounts, the categories, the planned and real amounts, the net worth, and the transactions with their date, budget month, amount and payee.
 - **Data not sent:** your notes, the change history, the staged imports and your password.
 - **Conversation:** it is not saved. It disappears with a new conversation, at logout or when the app closes.
-- **API key:** it is saved in the encrypted database of the device and is not synced.
-- **Cost:** Scaleway bills each question on your key. The limits in **Settings** reduce the cost of a question.
+- **API key:** it is saved in the encrypted database of the device and is not synced. A new URL removes the key.
+- **Cost:** the provider can bill each question. The limits in **Settings** reduce the cost of a question.
 
-Without an API key, no budget data is sent to Scaleway.
+Without a provider and a model, no budget data is sent.
 
 ## AI agents
 
@@ -97,7 +98,7 @@ AI agents and scripts can work on your budget through the CLI.
 - Create an agent token in the GUI or in the CLI. The token is shown only once.
 - The agent passes the token with `--token-file <file>` or the `CARBONADO_TOKEN` environment variable. No password is needed.
 - Changes made with a token are recorded as agent changes in the history, so you can see what an agent did.
-- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, or change its key, model or limits.
+- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, or change its providers, key, model or limits.
 - You can revoke a token at any time.
 - Tokens reach your other devices through sync. Sync both devices before using a new token on another device, and after revoking one.
 

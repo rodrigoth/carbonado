@@ -163,6 +163,7 @@ class FormIntegerField extends StatelessWidget {
   final TextEditingController controller;
   final int maxDigits;
   final String? hint;
+  final double width;
 
   const FormIntegerField({
     super.key,
@@ -170,6 +171,7 @@ class FormIntegerField extends StatelessWidget {
     required this.controller,
     required this.maxDigits,
     this.hint,
+    this.width = ViewSettings.shortFieldWidth,
   });
 
   @override
@@ -178,7 +180,7 @@ class FormIntegerField extends StatelessWidget {
       label: label,
       controller: controller,
       hint: hint,
-      width: ViewSettings.shortFieldWidth,
+      width: width,
       allowedPattern: RegExp('^\\d{0,$maxDigits}\$'),
       keyboardType: TextInputType.number,
     );

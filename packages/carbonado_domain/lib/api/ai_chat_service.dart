@@ -29,6 +29,16 @@ class _CancelledException implements Exception {
 }
 
 // ---------------------------------------------------------------------------
+// Lookups refused by the server
+// ---------------------------------------------------------------------------
+
+class _LookupsRefusedException implements Exception {
+  final AiRequestException cause;
+
+  const _LookupsRefusedException(this.cause);
+}
+
+// ---------------------------------------------------------------------------
 // Read-only chat about the budget (conversation kept in memory only)
 // ---------------------------------------------------------------------------
 
@@ -80,8 +90,8 @@ class AiChatService {
     if (text.isEmpty) {
       return _rejected(OpErrorCode.invalidValue, AiStrings.questionRequired, 'the question is empty');
     }
-    if (apiKey == null) {
-      return _rejected(OpErrorCode.notFound, AiStrings.apiKeyMissing(provider.label), 'no API key is saved');
+    if (provider == null) {
+      return _rejected(OpErrorCode.notFound, AiStrings.providerMissing, 'no provider is chosen');
     }
     if (model == null) return _rejected(OpErrorCode.notFound, AiStrings.modelMissing, 'no model is chosen');
 
@@ -97,7 +107,13 @@ class AiChatService {
         detail: 'AI question cancelled',
       );
     } on AiKeyRefusedException catch (error) {
-      return _failed(provider, AiStrings.apiKeyRefused(provider.label), 'the server returned ${error.statusCode}');
+      return _failed(
+        provider,
+        apiKey == null ? AiStrings.apiKeyMissing(provider.name) : AiStrings.apiKeyRefused(provider.name),
+        '$error',
+      );
+    } on _LookupsRefusedException catch (error) {
+      return _failed(provider, AiStrings.modelWithoutLookups(model), '${error.cause}');
     } on IOException catch (error) {
       return _failed(provider, AiStrings.chatFailed, '$error');
     } on TimeoutException {
@@ -115,7 +131,7 @@ class AiChatService {
 
   Future<OpResult<AiAnswer>> _answer(
     AiProvider provider,
-    String apiKey,
+    String? apiKey,
     String model,
     AiMessage question,
   ) async {
@@ -138,14 +154,19 @@ class AiChatService {
     for (var round = 0; ; round++) {
       final reply = await Future.any([
         cancellation.future,
-        _client.send(
-          provider: provider,
-          apiKey: apiKey,
-          model: model,
-          messages: [instructions, ..._conversation, ...turn],
-          lookups: AiLookup.values,
-          timeout: maxTime - elapsed.elapsed,
-        ),
+        _client
+            .send(
+              provider: provider,
+              apiKey: apiKey,
+              model: model,
+              messages: [instructions, ..._conversation, ...turn],
+              lookups: AiLookup.values,
+              timeout: maxTime - elapsed.elapsed,
+            )
+            .onError<AiRequestException>(
+              (error, _) => throw _LookupsRefusedException(error),
+              test: (error) => round == 0 && error.refusesToolsOf(model),
+            ),
       ]);
       usage += reply.usage;
       _log.info(
@@ -184,6 +205,6 @@ class AiChatService {
     _log,
     code: OpErrorCode.serviceFailure,
     message: message,
-    detail: 'AI question to ${provider.label} failed: $reason',
+    detail: 'AI question to ${provider.name} failed: $reason',
   );
 }

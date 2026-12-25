@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
@@ -279,7 +280,9 @@ class AiStrings {
   static String get answerLanguage => DomainStrings.current.aiAnswerLanguage;
   static String get modelsDownloadFailed => DomainStrings.current.aiModelsDownloadFailed;
   static String apiKeyRequired(String provider) => DomainStrings.current.aiApiKeyRequired(provider);
-  static String modelNotFound(String id) => DomainStrings.current.aiModelNotFound(id);
+  static String get modelRequired => DomainStrings.current.aiModelRequired;
+  static String modelNotInList(String id) => DomainStrings.current.aiModelNotInList(id);
+  static String modelWithoutLookups(String id) => DomainStrings.current.aiModelWithoutLookups(id);
   static String get questionRequired => DomainStrings.current.aiQuestionRequired;
   static String apiKeyMissing(String provider) => DomainStrings.current.aiApiKeyMissing(provider);
   static String get modelMissing => DomainStrings.current.aiModelMissing;
@@ -288,8 +291,15 @@ class AiStrings {
   static String get tooManyLookups => DomainStrings.current.aiTooManyLookups;
   static String get chatTimeout => DomainStrings.current.aiChatTimeout;
   static String get chatCancelled => DomainStrings.current.aiChatCancelled;
-  static String providerUnknown(String value, List<String> validValues) =>
-      DomainStrings.current.aiProviderUnknown(value, validValues);
+  static String get providerMissing => DomainStrings.current.aiProviderMissing;
+  static String providerUnknown(String name) => DomainStrings.current.aiProviderUnknown(name);
+  static String providerNameInvalid(int maxLength) => DomainStrings.current.aiProviderNameInvalid(maxLength);
+  static String providerNameUsed(String name) => DomainStrings.current.aiProviderNameUsed(name);
+  static String get providerUrlInvalid => DomainStrings.current.aiProviderUrlInvalid;
+  static String privacy(AiProvider provider) => [
+    DomainStrings.current.aiPrivacy(provider.name, provider.url),
+    if (provider.isExposed) DomainStrings.current.aiPrivacyExposed,
+  ].join('\n');
   static String limitUnknown(String value, List<String> validValues) =>
       DomainStrings.current.aiLimitUnknown(value, validValues);
   static String limitRange(String value, int min, int max) => DomainStrings.current.aiLimitRange(value, min, max);

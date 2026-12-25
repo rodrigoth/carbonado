@@ -433,13 +433,23 @@ class DomainStringsEn implements DomainStrings {
   String get aiAnswerLanguage => 'English';
 
   @override
-  String get aiModelsDownloadFailed => 'The list of AI models could not be downloaded. Check the network and try again.';
+  String get aiModelsDownloadFailed =>
+      'The list of AI models could not be downloaded. Check the network and the provider URL, or type the model name.';
 
   @override
   String aiApiKeyRequired(String provider) => 'Enter the $provider API key.';
 
   @override
-  String aiModelNotFound(String id) => 'The AI model "$id" is not in the list. Choose a model from the list.';
+  String get aiModelRequired =>
+      'Enter the name of the model.';
+
+  @override
+  String aiModelNotInList(String id) =>
+      'The AI model "$id" is not in the list of the provider. Check its name.';
+
+  @override
+  String aiModelWithoutLookups(String id) =>
+      '"$id" cannot look up your budget. Choose a model that supports function calling.';
 
   @override
   String get aiQuestionRequired => 'Enter a question.';
@@ -466,8 +476,32 @@ class DomainStringsEn implements DomainStrings {
   String get aiChatCancelled => 'Question cancelled.';
 
   @override
-  String aiProviderUnknown(String value, List<String> validValues) =>
-      'The AI provider "$value" is not one of ${validValues.join(', ')}.';
+  String get aiProviderMissing =>
+      'No AI provider is saved. Add one first.';
+
+  @override
+  String aiProviderUnknown(String name) =>
+      'There is no AI provider named "$name".';
+
+  @override
+  String aiProviderNameInvalid(int maxLength) =>
+      'Enter a provider name of 1 to $maxLength characters.';
+
+  @override
+  String aiProviderNameUsed(String name) =>
+      'An AI provider named "$name" already exists.';
+
+  @override
+  String get aiProviderUrlInvalid =>
+      'Enter the base URL of the provider, for example https://api.example.com/v1.';
+
+  @override
+  String aiPrivacy(String provider, String url) =>
+      'Your questions and the budget data needed for the answers are sent to $provider ($url).\nCarbonado does not check how this provider uses or keeps your data.\nRead its privacy policy first.';
+
+  @override
+  String get aiPrivacyExposed =>
+      'This address uses http://, so your data and your API key are not encrypted on the network.';
 
   @override
   String aiLimitUnknown(String value, List<String> validValues) =>

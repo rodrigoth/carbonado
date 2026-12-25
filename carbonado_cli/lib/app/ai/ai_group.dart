@@ -15,7 +15,8 @@ import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/command/command_results.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
-import 'package:carbonado_domain/dto/ai/ai_provider.dart';
+import 'package:carbonado_domain/dto/ai/ai_preset.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,12 @@ CommandGroup buildAiGroup({
   required LoginService login,
   required ShellConsole console,
 }) {
+  final providerParam = CommandParam.choice(
+    name: 'provider',
+    description: CliStrings.paramAiProvider,
+    valuesProvider: () => [for (final provider in settings.providers) provider.name],
+  );
+
   return CommandGroup(
     id: 'ai',
     description: CliStrings.aiGroupDescription,
@@ -66,36 +73,109 @@ CommandGroup buildAiGroup({
       CommandDescriptor(
         id: 'providers',
         description: CliStrings.aiProvidersDescription,
-        handler: (args, context) async => OpResult.okData(_providersTable(settings.provider)),
+        handler: (args, context) async => OpResult.okData(_providersTable(settings)),
       ),
       CommandDescriptor(
         id: 'provider',
         description: CliStrings.aiProviderDescription,
-        params: [
-          CommandParam.choice(name: 'provider', description: CliStrings.paramAiProvider, choices: AiProvider.names),
+        params: [providerParam],
+        handler: (args, context) async {
+          if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
+          return _providerSet(settings.setProvider(args.text('provider')), settings);
+        },
+      ),
+      CommandDescriptor(
+        id: 'presets',
+        description: CliStrings.aiPresetsDescription,
+        handler: (args, context) async => OpResult.okData(
+          TableOutput(
+            columns: const [CliStrings.columnProvider, CliStrings.columnUrl],
+            rows: [
+              for (final preset in AiPreset.values) CommandTableRow([preset.label, preset.url]),
+            ],
+          ),
+        ),
+      ),
+      CommandDescriptor(
+        id: 'add-provider',
+        description: CliStrings.aiAddProviderDescription,
+        params: const [
+          CommandParam.text(name: 'name', description: CliStrings.paramAiProviderName),
+          CommandParam.text(name: 'url', description: CliStrings.paramAiProviderUrl),
         ],
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
-          final result = settings.setProvider(args.text('provider'));
-          return messageResult(result, _providerSet(settings.provider));
+          return _providerSet(settings.addProvider(name: args.text('name'), url: args.text('url')), settings);
+        },
+      ),
+      CommandDescriptor(
+        id: 'edit-provider',
+        description: CliStrings.aiEditProviderDescription,
+        params: [
+          providerParam,
+          const CommandParam.text(name: 'name', description: CliStrings.paramAiProviderName, isRequired: false),
+          const CommandParam.text(name: 'url', description: CliStrings.paramAiProviderUrl, isRequired: false),
+        ],
+        handler: (args, context) async {
+          if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
+          final provider = args.text('provider');
+          final name = args.optionalText('name') ?? provider;
+          final result = settings.updateProvider(provider, name: name, url: args.optionalText('url'));
+          if (!result.ok) return failureOf(result);
+          final updated = settings.providers.firstWhere((provider) => provider.name == name.trim());
+          return OpResult.okData(
+            MessageOutput([CliStrings.aiProviderUpdated(updated.name), AiStrings.privacy(updated)].join('\n')),
+          );
+        },
+      ),
+      CommandDescriptor(
+        id: 'remove-provider',
+        description: CliStrings.aiRemoveProviderDescription,
+        params: [providerParam],
+        destructiveWhen: (_) => true,
+        handler: (args, context) async {
+          if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
+          final provider = args.text('provider');
+          final before = settings.provider;
+          final result = settings.removeProvider(provider);
+          final after = settings.provider;
+          return messageResult(
+            result,
+            [
+              CliStrings.aiProviderRemoved(provider),
+              if (after != null && after != before) ...[
+                CliStrings.aiProviderSet(after.name),
+                AiStrings.privacy(after),
+              ],
+            ].join('\n'),
+          );
         },
       ),
       CommandDescriptor(
         id: 'models',
         description: CliStrings.aiModelsDescription,
-        handler: (args, context) async => _modelsResult(await models.load(settings.provider, settings.apiKey), settings.provider),
+        handler: (args, context) async {
+          final provider = settings.provider;
+          if (provider == null) return _noProvider();
+          return _modelsResult(await models.load(provider, settings.apiKey));
+        },
       ),
       CommandDescriptor(
         id: 'refresh',
         description: CliStrings.aiRefreshDescription,
-        handler: (args, context) async => _modelsResult(await models.refresh(settings.provider, settings.apiKey), settings.provider),
+        handler: (args, context) async {
+          final provider = settings.provider;
+          if (provider == null) return _noProvider();
+          return _modelsResult(await models.refresh(provider, settings.apiKey));
+        },
       ),
       CommandDescriptor(
         id: 'key',
         description: CliStrings.aiKeyDescription,
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiKeyAgentRefused);
-          final provider = settings.provider.label;
+          final provider = settings.provider?.name;
+          if (provider == null) return _noProvider();
           final apiKey = await console.readSecret(CliStrings.aiKeyPrompt(provider)) ?? '';
           return messageResult(settings.setApiKey(apiKey), CliStrings.aiKeySaved(provider));
         },
@@ -106,7 +186,9 @@ CommandGroup buildAiGroup({
         destructiveWhen: (_) => true,
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiKeyAgentRefused);
-          return messageResult(settings.removeApiKey(), CliStrings.aiKeyRemoved(settings.provider.label));
+          final provider = settings.provider?.name;
+          if (provider == null) return _noProvider();
+          return messageResult(settings.removeApiKey(), CliStrings.aiKeyRemoved(provider));
         },
       ),
       CommandDescriptor(
@@ -116,7 +198,8 @@ CommandGroup buildAiGroup({
         handler: (args, context) async {
           if (login.isAgent) return _agentRefused(CliStrings.aiSettingsAgentRefused);
           final model = args.text('model');
-          return messageResult(await settings.setModel(model), CliStrings.aiModelSet(model));
+          final result = settings.setModel(model);
+          return messageResult(result, [CliStrings.aiModelSet(model), ?result.warning].join(' '));
         },
       ),
       CommandDescriptor(
@@ -138,8 +221,8 @@ CommandGroup buildAiGroup({
         description: CliStrings.aiStatusDescription,
         handler: (args, context) async => OpResult.okData(
           FieldsOutput([
-            CommandField(label: CliStrings.columnProvider, value: settings.provider.label),
-            CommandField(label: CliStrings.columnRetention, value: _retentionLabel(settings.provider)),
+            CommandField(label: CliStrings.columnProvider, value: settings.provider?.name ?? CliStrings.aiNotSet),
+            CommandField(label: CliStrings.columnUrl, value: settings.provider?.url ?? CliStrings.aiNotSet),
             CommandField(
               label: CliStrings.aiKeyLabel,
               value: settings.apiKey == null ? CliStrings.aiNotSet : CliStrings.aiKeySet,
@@ -161,44 +244,33 @@ String _limitLabel(AiLimit limit) => switch (limit) {
   AiLimit.seconds => CliStrings.aiSecondLimitLabel,
 };
 
-String _retentionLabel(AiProvider provider) => switch (provider.retention) {
-  AiRetention.zeroByDefault => CliStrings.aiZeroRetentionByDefault,
-  AiRetention.zeroOnRequest => CliStrings.aiZeroRetentionOnRequest,
-};
+OpResult<CommandOutput> _providerSet(OpResult<void> result, AiSettingsService settings) {
+  final provider = settings.provider;
+  if (!result.ok || provider == null) return failureOf(result);
+  return OpResult.okData(
+    MessageOutput([CliStrings.aiProviderSet(provider.name), AiStrings.privacy(provider)].join('\n')),
+  );
+}
 
-String _providerSet(AiProvider provider) => [
-  CliStrings.aiProviderSet(provider.label),
-  if (provider.retention == AiRetention.zeroOnRequest) CliStrings.aiRetentionWarning(provider.label),
-].join('\n');
+TableOutput _providersTable(AiSettingsService settings) {
+  final chosen = settings.provider;
+  return TableOutput(
+    columns: const [CliStrings.columnProvider, CliStrings.columnUrl, CliStrings.columnStatus],
+    rows: [
+      for (final provider in settings.providers)
+        CommandTableRow([provider.name, provider.url, provider == chosen ? CliStrings.aiProviderChosen : '']),
+    ],
+    note: chosen == null ? CliStrings.aiNoProviders : AiStrings.privacy(chosen),
+  );
+}
 
-TableOutput _providersTable(AiProvider chosen) => TableOutput(
-  columns: const [
-    CliStrings.columnProvider,
-    CliStrings.columnRetention,
-    CliStrings.columnStatus,
-    CliStrings.columnPolicyChecked,
-    CliStrings.columnPolicy,
-  ],
-  rows: [
-    for (final provider in AiProvider.values)
-      CommandTableRow([
-        provider.name,
-        _retentionLabel(provider),
-        provider == chosen ? CliStrings.aiProviderChosen : '',
-        provider.policyCheckedOn,
-        provider.policyUrl,
-      ]),
-  ],
-  note: [
-    for (final provider in AiProvider.values)
-      if (provider.retention == AiRetention.zeroOnRequest) CliStrings.aiRetentionWarning(provider.label),
-  ].join('\n'),
-);
+OpResult<CommandOutput> _noProvider() =>
+    OpResult.fail(code: OpErrorCode.notFound, message: AiStrings.providerMissing);
 
 OpResult<CommandOutput> _agentRefused(String message) =>
     OpResult.fail(code: OpErrorCode.notAllowed, message: message);
 
-OpResult<CommandOutput> _modelsResult(OpResult<AiModelList> result, AiProvider provider) {
+OpResult<CommandOutput> _modelsResult(OpResult<AiModelList> result) {
   final list = result.data;
   if (list == null) return failureOf(result);
   final date = DayDate.format(HistoryService.dayOf(list.downloadedMs));
@@ -208,7 +280,7 @@ OpResult<CommandOutput> _modelsResult(OpResult<AiModelList> result, AiProvider p
       rows: [
         for (final model in list.models) CommandTableRow([model]),
       ],
-      note: CliStrings.aiModelsNote(date, provider.pricesUrl),
+      note: CliStrings.aiModelsNote(date),
     ),
   );
 }

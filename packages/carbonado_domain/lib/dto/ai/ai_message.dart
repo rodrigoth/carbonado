@@ -11,13 +11,21 @@ class AiMessage {
   final String content;
   final List<AiToolCall> toolCalls;
   final String? toolCallId;
+  final String? reasoningContent;
 
-  const AiMessage({required this.role, required this.content, this.toolCalls = const [], this.toolCallId});
+  const AiMessage({
+    required this.role,
+    required this.content,
+    this.toolCalls = const [],
+    this.toolCallId,
+    this.reasoningContent,
+  });
 
   Map<String, dynamic> toJson() => {
     'role': role.name,
     'content': content,
     if (toolCalls.isNotEmpty) 'tool_calls': [for (final call in toolCalls) call.toJson()],
     'tool_call_id': ?toolCallId,
+    'reasoning_content': ?reasoningContent,
   };
 }

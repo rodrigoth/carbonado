@@ -36,12 +36,13 @@ class _FakeCatalog extends AiCatalog {
     downloads++;
     await wait;
     if (error case final error?) throw error;
-    return ['${provider.name}-model'];
+    return ['${provider.id}-model'];
   }
 }
 
 void main() {
-  const provider = AiProvider.scaleway;
+  const provider = AiProvider(id: 'scaleway', name: 'Scaleway', url: 'http://127.0.0.1:1');
+  const other = AiProvider(id: 'other', name: 'Other', url: 'http://127.0.0.1:2');
   const apiKey = 'secret';
   const downloaded = 'scaleway-model';
   const list = AiModelList(downloadedMs: 1700000000000, models: ['large', 'small']);
@@ -144,16 +145,26 @@ void main() {
   });
 
   test('keeps one list per provider', () async {
-    await service.load(AiProvider.scaleway, apiKey);
-    await service.load(AiProvider.mistral, apiKey);
+    await service.load(provider, apiKey);
+    await service.load(other, apiKey);
 
-    expect(service.saved(AiProvider.scaleway)!.models, ['scaleway-model']);
-    expect(service.saved(AiProvider.mistral)!.models, ['mistral-model']);
-    expect(service.saved(AiProvider.ovhcloud), isNull);
+    expect(service.saved(provider)!.models, ['scaleway-model']);
+    expect(service.saved(other)!.models, ['other-model']);
+
+    service.remove(provider);
+    expect(service.saved(provider), isNull);
+    expect(service.saved(other)!.models, ['other-model']);
+  });
+
+  test('ignores a list downloaded from the previous URL of the provider', () async {
+    await service.refresh(provider, apiKey);
+
+    expect(service.saved(AiProvider(id: provider.id, name: provider.name, url: other.url)), isNull);
+    expect(service.saved(provider)!.models.single, downloaded);
   });
 
   test('a refused download asks for a key or reports the refused one', () async {
-    catalog.error = const AiKeyRefusedException(401);
+    catalog.error = const AiKeyRefusedException(statusCode: 401, reason: 'no access');
 
     expect((await service.refresh(provider, null)).message, AiStrings.apiKeyMissing('Scaleway'));
     expect((await service.refresh(provider, apiKey)).message, AiStrings.apiKeyRefused('Scaleway'));
@@ -161,7 +172,7 @@ void main() {
 
   test('never logs the key', () async {
     final log = _RecordingLog();
-    final service = AiModelService(store, log, catalog: AiCatalog(url: Uri.parse('http://127.0.0.1:1/')));
+    final service = AiModelService(store, log, catalog: const AiCatalog());
 
     final result = await service.refresh(provider, '$apiKey\nbroken');
 

@@ -447,27 +447,36 @@ class DomainStringsPt implements DomainStrings {
 
   @override
   String get aiModelsDownloadFailed =>
-      'Não foi possível baixar a lista de modelos de IA. Verifique a rede e tente novamente.';
+      'Não foi possível baixar a lista de modelos de IA. Verifique a rede e a URL do provedor ou digite o nome do modelo.';
 
   @override
-  String aiApiKeyRequired(String provider) => 'Digite a chave de API da $provider.';
+  String aiApiKeyRequired(String provider) => 'Digite a chave de API de $provider.';
 
   @override
-  String aiModelNotFound(String id) => 'O modelo de IA “$id” não está na lista. Escolha um modelo da lista.';
+  String get aiModelRequired =>
+      'Digite o nome do modelo.';
+
+  @override
+  String aiModelNotInList(String id) =>
+      'O modelo de IA “$id” não está na lista do provedor. Verifique o nome.';
+
+  @override
+  String aiModelWithoutLookups(String id) =>
+      '“$id” não consegue consultar seu budget. Escolha um modelo compatível com chamada de funções.';
 
   @override
   String get aiQuestionRequired => 'Digite uma pergunta.';
 
   @override
   String aiApiKeyMissing(String provider) =>
-      'Nenhuma chave de API da $provider está salva neste dispositivo. Adicione uma primeiro.';
+      'Nenhuma chave de API de $provider está salva neste dispositivo. Adicione uma primeiro.';
 
   @override
   String get aiModelMissing => 'Nenhum modelo de IA foi escolhido. Escolha um modelo primeiro.';
 
   @override
   String aiApiKeyRefused(String provider) =>
-      'A $provider recusou a chave de API. Verifique a chave e as permissões dela.';
+      '$provider recusou a chave de API. Verifique a chave e as permissões dela.';
 
   @override
   String get aiChatFailed =>
@@ -484,8 +493,32 @@ class DomainStringsPt implements DomainStrings {
   String get aiChatCancelled => 'Pergunta cancelada.';
 
   @override
-  String aiProviderUnknown(String value, List<String> validValues) =>
-      'O provedor de IA “$value” não é um destes: ${validValues.join(', ')}.';
+  String get aiProviderMissing =>
+      'Nenhum provedor de IA está salvo. Adicione um primeiro.';
+
+  @override
+  String aiProviderUnknown(String name) =>
+      'Nenhum provedor de IA se chama “$name”.';
+
+  @override
+  String aiProviderNameInvalid(int maxLength) =>
+      'Digite um nome de provedor com 1 a $maxLength caracteres.';
+
+  @override
+  String aiProviderNameUsed(String name) =>
+      'Já existe um provedor de IA chamado “$name”.';
+
+  @override
+  String get aiProviderUrlInvalid =>
+      'Digite a URL base do provedor, por exemplo https://api.example.com/v1.';
+
+  @override
+  String aiPrivacy(String provider, String url) =>
+      'Suas perguntas e os dados do budget necessários para as respostas são enviados a $provider ($url).\nO Carbonado não verifica como esse provedor usa ou guarda seus dados.\nLeia antes a política de privacidade dele.';
+
+  @override
+  String get aiPrivacyExposed =>
+      'Este endereço usa http://, então seus dados e sua chave de API não são criptografados na rede.';
 
   @override
   String aiLimitUnknown(String value, List<String> validValues) =>

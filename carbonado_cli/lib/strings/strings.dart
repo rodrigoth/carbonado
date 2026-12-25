@@ -143,7 +143,7 @@ class CliStrings {
   static const aiRemoveKeyDescription = 'Remove the API key of the chosen provider from this device';
   static const aiUseDescription = 'Choose the model for the budget chat';
   static const aiStatusDescription = 'Show the chosen provider and model, the limits and whether an API key is saved';
-  static const paramModel = 'Model name from ai/models';
+  static const paramModel = 'Model name, for example from ai/models';
   static String aiKeyPrompt(String provider) => '$provider API key: ';
   static String aiKeySaved(String provider) => '$provider API key saved.';
   static String aiKeyRemoved(String provider) => '$provider API key removed.';
@@ -171,20 +171,22 @@ class CliStrings {
   static const aiNotSet = 'not set';
   static String aiModelSet(String model) => 'Model set to $model.';
   static const columnProvider = 'Provider';
-  static const columnRetention = 'Data retention';
-  static const columnPolicyChecked = 'Policy checked';
-  static const columnPolicy = 'Policy';
+  static const columnUrl = 'URL';
   static const aiProviderChosen = 'chosen';
-  static const aiProvidersDescription = 'List the AI providers and how they keep your data';
-  static const aiProviderDescription = 'Choose the AI provider. Each one has its own API key and model';
+  static const aiProvidersDescription = 'List the saved AI providers';
+  static const aiProviderDescription = 'Choose a saved AI provider. Each one has its own API key and model';
   static const paramAiProvider = 'Provider name from ai/providers';
-  static const aiZeroRetentionByDefault = 'Zero retention by default';
-  static const aiZeroRetentionOnRequest = 'Zero retention on request';
-  static String aiRetentionWarning(String provider) =>
-      '$provider keeps your questions and budget data for 30 days, unless it has accepted a zero retention request '
-      'for your account. It can also train its models on them, unless you opt out in your $provider account.';
+  static const aiPresetsDescription = 'List the names and URLs of known AI providers';
+  static const aiAddProviderDescription = 'Add an OpenAI-compatible AI provider and choose it';
+  static const aiEditProviderDescription = 'Change the name or the URL of an AI provider. A new URL removes its API key and model';
+  static const aiRemoveProviderDescription = 'Remove an AI provider with its API key and model';
+  static const paramAiProviderName = 'Provider name';
+  static const paramAiProviderUrl = 'Base URL, for example https://api.example.com/v1';
+  static const aiNoProviders = 'No AI provider is saved. Add one with ai/add-provider.';
+  static String aiProviderUpdated(String provider) => 'Provider $provider updated.';
+  static String aiProviderRemoved(String provider) => 'Provider $provider removed.';
   static String aiProviderSet(String provider) => 'Provider set to $provider.';
-  static String aiModelsNote(String date, String pricesUrl) => 'List downloaded on $date. Prices: $pricesUrl';
+  static String aiModelsNote(String date) => 'List downloaded on $date.';
 
   // ---------------------------------------------------------------------------
   // History

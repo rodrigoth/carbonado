@@ -1,58 +1,43 @@
-// ---------------------------------------------------------------------------
-// Retention of the questions and answers by a provider
-// ---------------------------------------------------------------------------
-
-enum AiRetention { zeroByDefault, zeroOnRequest }
+import 'dart:io';
 
 // ---------------------------------------------------------------------------
-// Providers of the AI chat
+// Provider of the AI chat with an OpenAI-compatible API
 // ---------------------------------------------------------------------------
 
-enum AiProvider {
-  scaleway(
-    label: 'Scaleway',
-    apiUrl: 'https://api.scaleway.ai/v1',
-    pricesUrl: 'https://www.scaleway.com/en/pricing/model-as-a-service/',
-    retention: AiRetention.zeroByDefault,
-    policyUrl: 'https://www.scaleway.com/en/docs/generative-apis/security/data-privacy/',
-    policyCheckedOn: '2026-12-22',
-  ),
-  ovhcloud(
-    label: 'OVHcloud',
-    apiUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
-    pricesUrl: 'https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/',
-    retention: AiRetention.zeroByDefault,
-    policyUrl: 'https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities',
-    policyCheckedOn: '2026-12-22',
-  ),
-  mistral(
-    label: 'Mistral',
-    apiUrl: 'https://api.mistral.ai/v1',
-    pricesUrl: 'https://mistral.ai/pricing/',
-    retention: AiRetention.zeroOnRequest,
-    policyUrl: 'https://legal.mistral.ai/terms/privacy-policy',
-    policyCheckedOn: '2026-12-22',
+class AiProvider {
+  static const int nameMaxLength = 30;
+  static const String _idField = 'id';
+  static const String _nameField = 'name';
+  static const String _urlField = 'url';
+  static const String _localHost = 'localhost';
+
+  final String id;
+  final String name;
+  final String url;
+
+  const AiProvider({required this.id, required this.name, required this.url});
+
+  factory AiProvider.fromJson(Map<String, dynamic> json) => AiProvider(
+    id: json[_idField] as String,
+    name: json[_nameField] as String,
+    url: json[_urlField] as String,
   );
 
-  final String label;
-  final String apiUrl;
-  final String pricesUrl;
-  final AiRetention retention;
-  final String policyUrl;
-  final String policyCheckedOn;
+  Uri get chatUrl => Uri.parse('$url/chat/completions');
 
-  const AiProvider({
-    required this.label,
-    required this.apiUrl,
-    required this.pricesUrl,
-    required this.retention,
-    required this.policyUrl,
-    required this.policyCheckedOn,
-  });
+  Uri get modelsUrl => Uri.parse('$url/models');
 
-  String get chatUrl => '$apiUrl/chat/completions';
+  bool get isExposed {
+    final uri = Uri.parse(url);
+    final isThisComputer = uri.host == _localHost || (InternetAddress.tryParse(uri.host)?.isLoopback ?? false);
+    return uri.isScheme('http') && !isThisComputer;
+  }
 
-  String get modelsUrl => '$apiUrl/models';
+  Map<String, dynamic> toJson() => {_idField: id, _nameField: name, _urlField: url};
 
-  static List<String> get names => [for (final provider in values) provider.name];
+  @override
+  bool operator ==(Object other) => other is AiProvider && other.id == id && other.url == url;
+
+  @override
+  int get hashCode => Object.hash(id, url);
 }

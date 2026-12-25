@@ -59,45 +59,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_ai => 'AI chat';
 
   @override
-  String settings_aiHint(String provider) {
-    return 'Ask questions about your budget. Each question is billed by $provider on your key, and the budget data needed for the answer is sent to $provider. These settings are used on this device only.';
-  }
+  String get settings_aiHint => 'Ask questions about your budget with any OpenAI-compatible provider, in the cloud or on your own computer.\nThe provider can bill each question.\nThese settings are used on this device only.';
 
   @override
   String get settings_aiProvider => 'Provider';
 
   @override
-  String settings_aiProviderOption(String provider, String retention) {
-    return '$provider — $retention';
-  }
-
-  @override
   String get settings_aiProviderSaved => 'Provider saved.';
 
   @override
-  String get settings_aiZeroRetentionByDefault => 'zero data retention by default';
+  String get settings_aiProvidersEmpty => 'No provider is saved.';
 
   @override
-  String get settings_aiZeroRetentionOnRequest => 'zero data retention on request';
+  String get settings_aiProviderAdd => 'Add a provider';
 
   @override
-  String settings_aiRetentionWarning(String provider) {
-    return '$provider keeps your questions and budget data for 30 days, unless it has accepted a zero retention request for your account. It can also train its models on them, unless you opt out in your $provider account.';
+  String get settings_aiProviderEdit => 'Edit the provider';
+
+  @override
+  String get settings_aiProviderPreset => 'Fill in from a known provider';
+
+  @override
+  String get settings_aiProviderName => 'Name';
+
+  @override
+  String get settings_aiProviderUrl => 'Base URL';
+
+  @override
+  String get settings_aiProviderUrlHint => 'A new URL removes the saved API key and model.';
+
+  @override
+  String get settings_aiProviderRemoveTitle => 'Remove the provider';
+
+  @override
+  String settings_aiProviderRemoveMessage(String provider) {
+    return '$provider, its API key and its model are removed from this device.';
   }
 
   @override
-  String settings_aiPolicy(String date, String url) {
-    return 'Data policy checked on $date: $url';
-  }
+  String get settings_aiProviderRemoved => 'Provider removed.';
 
   @override
-  String settings_aiPrices(String url) {
-    return 'Prices: $url';
-  }
+  String get settings_aiModelName => 'Model name';
 
   @override
   String settings_aiKey(String provider) {
-    return '$provider API key (secret key)';
+    return '$provider API key (optional for a local server)';
   }
 
   @override
@@ -114,7 +121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settings_aiKeyRemoveMessage(String provider) {
-    return 'The chat will not work with $provider until you add a key again. The key itself stays active at $provider.';
+    return '$provider may refuse your questions until you add a key again. The key itself stays active at $provider.';
   }
 
   @override
@@ -129,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settings_aiModelsEmpty => 'Update the list to choose a model.';
+  String get settings_aiModelsEmpty => 'Update the list to choose a model, or type its name.';
 
   @override
   String get settings_aiModelsRefresh => 'Update the list';
@@ -178,9 +185,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChat_empty => 'Ask a question about your budget, for example: “How much did I spend on groceries this month?”';
 
   @override
-  String aiChat_setup(String provider) {
-    return 'To use the chat, add a $provider API key and choose a model in the settings.';
-  }
+  String get aiChat_setup => 'To use the chat, add an AI provider and choose a model in the settings.';
 
   @override
   String get aiChat_openSettings => 'Open the settings';
@@ -198,14 +203,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChat_usage => 'Usage of this answer';
 
   @override
-  String aiChat_tokens(String provider, int input, int cached, int output) {
-    return 'Text sent: $input tokens, $cached of them reused from an earlier request\nText received: $output tokens\n\nA token is a small piece of text. $provider bills by token.';
+  String aiChat_tokens(int input, int cached, int output) {
+    return 'Text sent: $input tokens, $cached of them reused from an earlier request\nText received: $output tokens\n\nA token is a small piece of text. Providers usually bill by token.';
   }
 
   @override
-  String aiChat_notice(String provider) {
-    return 'The budget data needed for the answer is sent to $provider. The model can only read your budget. Check its answers: it can be wrong.';
-  }
+  String get aiChat_notice => 'The model can only read your budget. Check its answers: it can be wrong.';
 
   @override
   String get changePassword_title => 'Change password';

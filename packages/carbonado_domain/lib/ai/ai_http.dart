@@ -7,8 +7,31 @@ import 'dart:io';
 
 class AiKeyRefusedException implements Exception {
   final int statusCode;
+  final String reason;
 
-  const AiKeyRefusedException(this.statusCode);
+  const AiKeyRefusedException({required this.statusCode, required this.reason});
+
+  @override
+  String toString() => 'the server returned $statusCode: $reason';
+}
+
+// ---------------------------------------------------------------------------
+// Request refused by the server
+// ---------------------------------------------------------------------------
+
+class AiRequestException extends HttpException {
+  static final RegExp _toolsPattern = RegExp('tool|function', caseSensitive: false);
+
+  final int statusCode;
+  final String reason;
+
+  AiRequestException({required this.statusCode, required this.reason, super.uri})
+    : super('the server returned $statusCode: $reason');
+
+  bool refusesToolsOf(String model) =>
+      statusCode < HttpStatus.internalServerError &&
+      statusCode != HttpStatus.tooManyRequests &&
+      _toolsPattern.hasMatch(reason.replaceAll(model, ''));
 }
 
 // ---------------------------------------------------------------------------
@@ -16,8 +39,12 @@ class AiKeyRefusedException implements Exception {
 // ---------------------------------------------------------------------------
 
 class AiHttp {
-  static const Set<int> refusedStatuses = {HttpStatus.unauthorized, HttpStatus.forbidden};
+  static const Set<int> _refusedStatuses = {HttpStatus.unauthorized, HttpStatus.forbidden};
   static const String _bearer = 'Bearer';
+  static const String _hiddenText = '***';
+  static const String _unknownReason = 'no readable reason';
+  static const int _reasonMaxLength = 300;
+  static final RegExp _blanks = RegExp(r'\s+');
   static final SecurityContext _context = SecurityContext(withTrustedRoots: true)
     ..setTrustedCertificatesBytes(utf8.encode(_googleRootR4));
 
@@ -26,6 +53,38 @@ class AiHttp {
 
   static void addKey(HttpClientRequest request, String apiKey) =>
       request.headers.set(HttpHeaders.authorizationHeader, '$_bearer $apiKey');
+
+  static Future<Exception> failure(HttpClientResponse response, Uri url, {required List<String> secrets}) async {
+    final body = await utf8.decodeStream(response);
+    final hidden = secrets
+        .where((secret) => secret.isNotEmpty)
+        .fold(_reasonOf(body), (reason, secret) => reason.replaceAll(secret, _hiddenText))
+        .replaceAll(_blanks, ' ');
+    final reason = hidden.length > _reasonMaxLength ? hidden.substring(0, _reasonMaxLength) : hidden;
+    final statusCode = response.statusCode;
+    return _refusedStatuses.contains(statusCode)
+        ? AiKeyRefusedException(statusCode: statusCode, reason: reason)
+        : AiRequestException(statusCode: statusCode, reason: reason, uri: url);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  static String _reasonOf(String body) {
+    try {
+      return switch (jsonDecode(body)) {
+        {'error': {'message': final String message}} => message,
+        [{'error': {'message': final String message}}] => message,
+        {'error': final String message} => message,
+        {'message': final String message} => message,
+        {'detail': final String message} => message,
+        _ => _unknownReason,
+      };
+    } on FormatException {
+      return _unknownReason;
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Public root certificate

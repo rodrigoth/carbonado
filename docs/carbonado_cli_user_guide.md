@@ -92,7 +92,7 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 | `tokens/list`           | Lists the agent tokens.                                                                   |
 | `tokens/revoke <id>`    | Revokes an agent token.                                                                   |
 
-Agent sessions cannot use the `tokens` commands, `session/password`, `session/recovery-code`, `ai/ask`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
+Agent sessions cannot use the `tokens` commands, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
 
 ---
 
@@ -326,29 +326,47 @@ The interactive shell logs off after this time without a command. The default is
 
 ### AI chat
 
-| Command                     | What it does                                                                  |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| `ai/ask "<question>"`       | Asks a question about the budget.                                             |
-| `ai/new`                    | Starts a new conversation.                                                    |
-| `ai/models`                 | Lists the Scaleway models and their prices before tax per million tokens.     |
-| `ai/refresh`                | Downloads the list again.                                                     |
-| `ai/key`                    | Asks for the Scaleway API key and saves it.                                   |
-| `ai/remove-key`             | Removes the API key from the device.                                          |
-| `ai/use <model>`            | Chooses the chat model.                                                       |
-| `ai/limit <limit> <number>` | Changes a chat limit.                                                         |
-| `ai/status`                 | Shows the model, the limits and whether a key is saved.                       |
+| Command                         | What it does                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ai/ask "<question>"`           | Asks a question about the budget.                                                                    |
+| `ai/new`                        | Starts a new conversation.                                                                           |
+| `ai/providers`                  | Lists the saved providers.                                                                           |
+| `ai/presets`                    | Lists the names and URLs of known providers.                                                         |
+| `ai/add-provider <name> <url>`  | Adds a provider and chooses it.                                                                      |
+| `ai/provider <name>`            | Chooses a saved provider.                                                                            |
+| `ai/edit-provider <provider>`   | Changes the name with `--name` or the URL with `--url`. A new URL removes the API key and the model. |
+| `ai/remove-provider <provider>` | Removes a provider with its API key and model.                                                       |
+| `ai/models`                     | Lists the models of the chosen provider.                                                             |
+| `ai/refresh`                    | Downloads the list again.                                                                            |
+| `ai/key`                        | Asks for the API key of the chosen provider and saves it.                                            |
+| `ai/remove-key`                 | Removes the API key from the device.                                                                 |
+| `ai/use <model>`                | Chooses the chat model. The name can be missing from the list.                                       |
+| `ai/limit <limit> <number>`     | Changes a chat limit.                                                                                |
+| `ai/status`                     | Shows the provider, the model, the limits and whether a key is saved.                                |
 
-The chat can read the budget, but not change it. It first needs an API key and a model:
+The chat can read the budget, but not change it. It works with any provider that has an OpenAI-compatible API. It first needs a provider and a model:
 
 ```text
+ai/add-provider Mistral https://api.mistral.ai/v1
 ai/key
 ai/use <model>
 ai/ask "How much did I spend on groceries this month?"
 ```
 
+A local server, such as Ollama, usually needs no key:
+
+```text
+ai/add-provider Ollama http://localhost:11434/v1
+ai/use <model>
+```
+
+The model must support function calling.
+
 The chat answers in English, unless the question is in another language.
 
-Scaleway bills each question on your key. The data needed for the answer is sent to Scaleway: names and balances of accounts, categories, planned and real amounts, net worth, and transactions with their date, budget month and payee. Notes are not sent. The conversation is not saved: it ends with the session or with `ai/new`. Check the answers, the model can be wrong.
+The provider can bill each question. The data needed for the answer is sent to the provider: names and balances of accounts, categories, planned and real amounts, net worth, and transactions with their date, budget month and payee. Notes are not sent. The conversation is not saved: it ends with the session or with `ai/new`. Check the answers, the model can be wrong.
+
+Carbonado does not check how a provider uses or keeps your data. Read its privacy policy first. With an `http://` address outside your computer, the data and the key are not encrypted on the network.
 
 To answer, the model requests lookups in the budget. It can request several in each round. `ai/limit` changes the limits:
 
@@ -361,9 +379,9 @@ To answer, the model requests lookups in the budget. It can request several in e
 
 Higher limits can cost more. If a question goes over `lookups`, `rounds` or `seconds`, it stops without an answer. The count and the total of the transactions always cover all the ones found.
 
-The model list is saved on the device and stays available offline. `ai/models` downloads it if it is empty. `Prices from` is the download date. `Cached input` is the price of input tokens already in the cache; it is empty when Scaleway does not give one.
+The model list is saved on the device and stays available offline. `ai/models` downloads it if it is empty.
 
-The API key, the chosen model and the limits are saved in the encrypted database of the device. They are not synced. The key is never shown.
+The providers, their API keys and models, and the limits are saved in the encrypted database of the device. They are not synced. The key is never shown.
 
 ---
 

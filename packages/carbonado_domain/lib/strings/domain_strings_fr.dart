@@ -438,14 +438,23 @@ class DomainStringsFr implements DomainStrings {
   String get aiAnswerLanguage => 'French';
 
   @override
-  String get aiModelsDownloadFailed => 'La liste des modèles d’IA n’a pas pu être téléchargée. Vérifiez le réseau et réessayez.';
+  String get aiModelsDownloadFailed =>
+      'La liste des modèles d’IA n’a pas pu être téléchargée. Vérifiez le réseau et l’URL du fournisseur, ou saisissez le nom du modèle.';
 
   @override
   String aiApiKeyRequired(String provider) => 'Saisissez la clé API $provider.';
 
   @override
-  String aiModelNotFound(String id) =>
-      'Le modèle d’IA « $id » n’est pas dans la liste. Choisissez un modèle de la liste.';
+  String get aiModelRequired =>
+      'Saisissez le nom du modèle.';
+
+  @override
+  String aiModelNotInList(String id) =>
+      'Le modèle d’IA « $id » n’est pas dans la liste du fournisseur. Vérifiez son nom.';
+
+  @override
+  String aiModelWithoutLookups(String id) =>
+      '« $id » ne peut pas faire de recherches dans votre budget. Choisissez un modèle compatible avec l’appel de fonctions.';
 
   @override
   String get aiQuestionRequired => 'Saisissez une question.';
@@ -472,8 +481,32 @@ class DomainStringsFr implements DomainStrings {
   String get aiChatCancelled => 'Question annulée.';
 
   @override
-  String aiProviderUnknown(String value, List<String> validValues) =>
-      'Le fournisseur d’IA « $value » ne fait pas partie de ${validValues.join(', ')}.';
+  String get aiProviderMissing =>
+      'Aucun fournisseur d’IA n’est enregistré. Ajoutez-en un d’abord.';
+
+  @override
+  String aiProviderUnknown(String name) =>
+      'Aucun fournisseur d’IA ne s’appelle « $name ».';
+
+  @override
+  String aiProviderNameInvalid(int maxLength) =>
+      'Saisissez un nom de fournisseur de 1 à $maxLength caractères.';
+
+  @override
+  String aiProviderNameUsed(String name) =>
+      'Un fournisseur d’IA nommé « $name » existe déjà.';
+
+  @override
+  String get aiProviderUrlInvalid =>
+      'Saisissez l’URL de base du fournisseur, par exemple https://api.example.com/v1.';
+
+  @override
+  String aiPrivacy(String provider, String url) =>
+      'Vos questions et les données du budget utiles aux réponses sont envoyées à $provider ($url).\nCarbonado ne vérifie pas comment ce fournisseur utilise ou conserve vos données.\nLisez d’abord sa politique de confidentialité.';
+
+  @override
+  String get aiPrivacyExposed =>
+      'Cette adresse utilise http:// : vos données et votre clé API ne sont pas chiffrées sur le réseau.';
 
   @override
   String aiLimitUnknown(String value, List<String> validValues) =>

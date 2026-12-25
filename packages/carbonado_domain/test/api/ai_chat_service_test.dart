@@ -29,21 +29,19 @@ final class _RecordingLog implements LogService {
 
 final class _Client extends AiChatClient {
   int aborts = 0;
-  final List<AiProvider> providers = [];
+  final List<String> providers = [];
   void Function()? onSend;
-
-  _Client({super.url});
 
   @override
   Future<AiReply> send({
     required AiProvider provider,
-    required String apiKey,
+    required String? apiKey,
     required String model,
     required List<AiMessage> messages,
     required List<AiLookup> lookups,
     required Duration timeout,
   }) {
-    providers.add(provider);
+    providers.add(provider.name);
     onSend?.call();
     return super.send(
       provider: provider,
@@ -100,9 +98,11 @@ void main() {
     log = _RecordingLog();
     store = LocalStore.inMemory();
     AccountService(store, log).create(name: 'Visa', startDate: '2026-01-01', initialBalanceCents: 123456);
-    settings = AiSettingsService(store, AiModelService(store, log), log)..setApiKey(apiKey);
-    store.setMeta(AiSettingsService.modelKey, 'small');
-    client = _Client(url: Uri.parse('http://${server.address.host}:${server.port}/'));
+    settings = AiSettingsService(store, AiModelService(store, log), log)
+      ..addProvider(name: 'Server', url: 'http://${server.address.host}:${server.port}')
+      ..setApiKey(apiKey)
+      ..setModel('small');
+    client = _Client();
     chat = AiChatService(store, settings, log, client: client);
   });
 
@@ -289,22 +289,132 @@ void main() {
     expect((await chat.ask('Hi?')).ok, isTrue);
   });
 
-  test('refuses an empty question, a missing key and a missing model without a request', () async {
+  test('refuses an empty question, a missing model and a missing provider without a request', () async {
     expectFailure(await chat.ask(' '), OpErrorCode.invalidValue, AiStrings.questionRequired);
 
-    store.removeMeta(AiSettingsService.modelKey);
+    settings.addProvider(name: 'Other', url: 'http://${server.address.host}:${server.port}/other');
     expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.modelMissing);
 
-    settings.removeApiKey();
-    expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.apiKeyMissing('Scaleway'));
+    settings
+      ..removeProvider('Other')
+      ..removeProvider('Server');
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.notFound, AiStrings.providerMissing);
 
     expect(requests, isEmpty);
+  });
+
+  test('asks a server without a key', () async {
+    settings.removeApiKey();
+    replies = [_text('Answer')];
+
+    expect((await chat.ask('Hi?')).ok, isTrue);
+    expect(authorizations, [null]);
+
+    status = HttpStatus.unauthorized;
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.apiKeyMissing('Server'));
+  });
+
+  test('reports a model that cannot use the lookups and logs the reason of the server', () async {
+    status = HttpStatus.badRequest;
+    replies = [
+      {
+        'error': {'message': 'small does not support tools'},
+      },
+    ];
+
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.modelWithoutLookups('small'));
+    expect(log.lines.last, contains('small does not support tools'));
+  });
+
+  test('does not blame the lookups for a model name with "tool" or a busy server', () async {
+    settings.setModel('my-tool-model');
+    status = HttpStatus.notFound;
+    replies = [
+      {'error': 'model "my-tool-model" not found'},
+    ];
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
+
+    status = HttpStatus.tooManyRequests;
+    replies = [
+      {'error': 'Rate limit on tool calls'},
+    ];
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
+  });
+
+  test('hides the key and the question that the server repeats in its error', () async {
+    status = HttpStatus.badRequest;
+    replies = [
+      [
+        {
+          'error': {'message': 'Bad input "private question" for $apiKey'},
+        },
+      ],
+    ];
+
+    await chat.ask('private question');
+    expect(log.lines.last, contains('Bad input "***" for ***'));
+
+    status = HttpStatus.forbidden;
+    replies = [
+      {'message': 'Model not in your plan, $apiKey'},
+    ];
+    await chat.ask('Hi?');
+    expect(log.lines.last, contains('403: Model not in your plan, ***'));
+  });
+
+  test('reports another refusal of the server as a failed answer and logs its reason', () async {
+    status = HttpStatus.notFound;
+    replies = [
+      {'error': 'model not found'},
+    ];
+
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
+    expect(log.lines.last, contains('model not found'));
+  });
+
+  test('sends back the reasoning and the extra content of a reply', () async {
+    const extraContent = {
+      'google': {'thought_signature': 'signature'},
+    };
+    replies = [
+      _reply({
+        'role': 'assistant',
+        'content': null,
+        'reasoning_content': 'Look first',
+        'tool_calls': [
+          {..._toolCall('call-1', 'accounts', '{}'), 'extra_content': extraContent},
+        ],
+      }),
+      _reply({'role': 'assistant', 'content': 'Answer', 'reasoning_content': 'Then answer'}),
+      _text('Next'),
+    ];
+
+    expect((await chat.ask('Balance?')).data!.text, 'Answer');
+    await chat.ask('Next?');
+
+    final lookup = messagesOf(1)[2];
+    expect(lookup['reasoning_content'], 'Look first');
+    expect(((lookup['tool_calls'] as List<dynamic>).single as Map<String, dynamic>)['extra_content'], extraContent);
+    expect(messagesOf(2)[2]['reasoning_content'], 'Then answer');
+  });
+
+  test('starts a new conversation when the URL of the provider changes', () async {
+    replies = [_text('Answer')];
+    await chat.ask('First?');
+
+    settings
+      ..updateProvider('Server', url: 'http://${server.address.host}:${server.port}/new')
+      ..setModel('small');
+    await chat.ask('Second?');
+
+    expect(rolesOf(1), ['system', 'user']);
+    expect(authorizations.last, isNull);
   });
 
   test('reports a refused key, a server error and an unreadable reply', () async {
     replies = [_text('ignored')];
     status = HttpStatus.unauthorized;
-    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.apiKeyRefused('Scaleway'));
+    expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.apiKeyRefused('Server'));
 
     status = HttpStatus.internalServerError;
     expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
@@ -314,40 +424,40 @@ void main() {
     expectFailure(await chat.ask('Hi?'), OpErrorCode.serviceFailure, AiStrings.chatFailed);
   });
 
-  void useMistral() {
+  void useOther() {
     settings
-      ..setProvider(AiProvider.mistral.name)
-      ..setApiKey('mistral-secret');
-    store.setMeta('${AiSettingsService.modelKey}_${AiProvider.mistral.name}', 'medium');
+      ..addProvider(name: 'Other', url: 'http://${server.address.host}:${server.port}')
+      ..setApiKey('other-secret')
+      ..setModel('medium');
   }
 
   test('starts a new conversation with the key and the model of the new provider', () async {
     replies = [_text('Answer')];
     await chat.ask('First?');
-    useMistral();
+    useOther();
 
     expect((await chat.ask('Second?')).ok, isTrue);
 
-    expect(client.providers, [AiProvider.scaleway, AiProvider.mistral]);
+    expect(client.providers, ['Server', 'Other']);
     expect(rolesOf(1), ['system', 'user']);
     expect(messagesOf(1).last['content'], 'Second?');
     expect(requests[1]['model'], 'medium');
-    expect(authorizations, ['Bearer $apiKey', 'Bearer mistral-secret']);
+    expect(authorizations, ['Bearer $apiKey', 'Bearer other-secret']);
   });
 
   test('finishes a question with its provider when the provider changes', () async {
     replies = [_call('accounts'), _text('Answer'), _text('Other')];
     client.onSend = () {
       client.onSend = null;
-      useMistral();
+      useOther();
     };
 
     expect((await chat.ask('First?')).ok, isTrue);
-    expect(client.providers, [AiProvider.scaleway, AiProvider.scaleway]);
+    expect(client.providers, ['Server', 'Server']);
     expect(authorizations, ['Bearer $apiKey', 'Bearer $apiKey']);
 
     await chat.ask('Second?');
-    expect(client.providers.last, AiProvider.mistral);
+    expect(client.providers.last, 'Other');
     expect(rolesOf(2), ['system', 'user']);
   });
 
@@ -356,7 +466,7 @@ void main() {
     late Future<OpResult<AiAnswer>> second;
     client.onSend = () {
       client.onSend = null;
-      useMistral();
+      useOther();
       second = chat.ask('Second?');
     };
 

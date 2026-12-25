@@ -59,45 +59,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_ai => 'Chat IA';
 
   @override
-  String settings_aiHint(String provider) {
-    return 'Posez des questions sur votre budget. Chaque question est facturée par $provider sur votre clé, et les données du budget utiles à la réponse sont envoyées à $provider. Ces paramètres sont utilisés uniquement sur cet appareil.';
-  }
+  String get settings_aiHint => 'Posez des questions sur votre budget avec n’importe quel fournisseur compatible OpenAI, dans le cloud ou sur votre ordinateur.\nLe fournisseur peut facturer chaque question.\nCes paramètres sont utilisés uniquement sur cet appareil.';
 
   @override
   String get settings_aiProvider => 'Fournisseur';
 
   @override
-  String settings_aiProviderOption(String provider, String retention) {
-    return '$provider — $retention';
-  }
-
-  @override
   String get settings_aiProviderSaved => 'Fournisseur enregistré.';
 
   @override
-  String get settings_aiZeroRetentionByDefault => 'aucune conservation des données par défaut';
+  String get settings_aiProvidersEmpty => 'Aucun fournisseur n’est enregistré.';
 
   @override
-  String get settings_aiZeroRetentionOnRequest => 'aucune conservation des données sur demande';
+  String get settings_aiProviderAdd => 'Ajouter un fournisseur';
 
   @override
-  String settings_aiRetentionWarning(String provider) {
-    return '$provider conserve vos questions et les données du budget pendant 30 jours, sauf s’il a accepté une demande de non-conservation pour votre compte. Il peut aussi les utiliser pour entraîner ses modèles, sauf si vous le refusez dans votre compte $provider.';
+  String get settings_aiProviderEdit => 'Modifier le fournisseur';
+
+  @override
+  String get settings_aiProviderPreset => 'Remplir avec un fournisseur connu';
+
+  @override
+  String get settings_aiProviderName => 'Nom';
+
+  @override
+  String get settings_aiProviderUrl => 'URL de base';
+
+  @override
+  String get settings_aiProviderUrlHint => 'Une nouvelle URL supprime la clé API et le modèle enregistrés.';
+
+  @override
+  String get settings_aiProviderRemoveTitle => 'Supprimer le fournisseur';
+
+  @override
+  String settings_aiProviderRemoveMessage(String provider) {
+    return '$provider, sa clé API et son modèle sont supprimés de cet appareil.';
   }
 
   @override
-  String settings_aiPolicy(String date, String url) {
-    return 'Politique de données vérifiée le $date : $url';
-  }
+  String get settings_aiProviderRemoved => 'Fournisseur supprimé.';
 
   @override
-  String settings_aiPrices(String url) {
-    return 'Prix : $url';
-  }
+  String get settings_aiModelName => 'Nom du modèle';
 
   @override
   String settings_aiKey(String provider) {
-    return 'Clé API $provider (clé secrète)';
+    return 'Clé API $provider (facultative pour un serveur local)';
   }
 
   @override
@@ -114,7 +121,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String settings_aiKeyRemoveMessage(String provider) {
-    return 'Le chat ne fonctionnera plus avec $provider tant que vous n’ajouterez pas de clé. La clé reste active chez $provider.';
+    return '$provider peut refuser vos questions tant que vous n’ajouterez pas de clé. La clé reste active chez $provider.';
   }
 
   @override
@@ -129,7 +136,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get settings_aiModelsEmpty => 'Actualisez la liste pour choisir un modèle.';
+  String get settings_aiModelsEmpty => 'Actualisez la liste pour choisir un modèle, ou saisissez son nom.';
 
   @override
   String get settings_aiModelsRefresh => 'Actualiser la liste';
@@ -178,9 +185,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiChat_empty => 'Posez une question sur votre budget, par exemple : « Combien ai-je dépensé en courses ce mois-ci ? »';
 
   @override
-  String aiChat_setup(String provider) {
-    return 'Pour utiliser le chat, ajoutez une clé API $provider et choisissez un modèle dans les paramètres.';
-  }
+  String get aiChat_setup => 'Pour utiliser le chat, ajoutez un fournisseur d’IA et choisissez un modèle dans les paramètres.';
 
   @override
   String get aiChat_openSettings => 'Ouvrir les paramètres';
@@ -198,14 +203,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiChat_usage => 'Utilisation pour cette réponse';
 
   @override
-  String aiChat_tokens(String provider, int input, int cached, int output) {
-    return 'Texte envoyé : $input tokens, dont $cached réutilisés d’un envoi précédent\nTexte reçu : $output tokens\n\nUn token est un petit morceau de texte. $provider facture au token.';
+  String aiChat_tokens(int input, int cached, int output) {
+    return 'Texte envoyé : $input tokens, dont $cached réutilisés d’un envoi précédent\nTexte reçu : $output tokens\n\nUn token est un petit morceau de texte. Les fournisseurs facturent en général au token.';
   }
 
   @override
-  String aiChat_notice(String provider) {
-    return 'Les données du budget utiles à la réponse sont envoyées à $provider. Le modèle peut seulement lire votre budget. Vérifiez ses réponses : il peut se tromper.';
-  }
+  String get aiChat_notice => 'Le modèle peut seulement lire votre budget. Vérifiez ses réponses : il peut se tromper.';
 
   @override
   String get changePassword_title => 'Changer le mot de passe';
