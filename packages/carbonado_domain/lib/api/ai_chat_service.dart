@@ -45,7 +45,11 @@ class AiChatService {
       'In French, use the terms of the app: planned = prévu, actual = réel, carry-over = report, leftover = reste, '
       'transaction = opération, payee = bénéficiaire, transfer = virement, net worth = patrimoine net, '
       'income = revenu, debt = dette, expense = dépense, saving = épargne. '
-      'Answer briefly, in plain text. Always answer in French, unless the question is in another language.';
+      'In Brazilian Portuguese, use the terms of the app: budget = budget, planned = previsto, actual = realizado, '
+      'carry-over = saldo anterior, leftover = sobra, transaction = transação, payee = beneficiário, '
+      'transfer = transferência, net worth = patrimônio líquido, income = receita, debt = dívida, '
+      'expense = despesa, saving = poupança. '
+      'Answer briefly, in plain text.';
 
   final AiSettingsService _settings;
   final LogService _log;
@@ -115,7 +119,12 @@ class AiChatService {
     AiMessage question,
   ) async {
     final today = DayDate.format(HistoryService.dayOf(DateTime.now().millisecondsSinceEpoch));
-    final instructions = AiMessage(role: AiRole.system, content: 'Today is $today. $_instructions');
+    final instructions = AiMessage(
+      role: AiRole.system,
+      content:
+          'Today is $today. $_instructions '
+          'Always answer in ${AiStrings.answerLanguage}, unless the question is in another language.',
+    );
     final turn = [question];
     final maxRounds = _settings.limit(AiLimit.rounds);
     final maxLookups = _settings.limit(AiLimit.lookups);

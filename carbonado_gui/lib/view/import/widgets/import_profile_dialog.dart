@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/import_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/import_profile.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_ui/view/common/form_dialog.dart';
@@ -63,7 +64,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
     text: (_profile?.notesColumns ?? const []).join(_columnSeparator),
   );
   late ImportEncoding _encoding = _profile?.encoding ?? _detected?.encoding ?? ImportEncoding.utf8;
-  late String _decimalSeparator = _profile?.decimalSeparator ?? ImportProfile.commaSeparator;
+  late String _decimalSeparator = _profile?.decimalSeparator ?? Money.decimalSeparator;
   late bool _invertSign = _profile?.invertSign ?? false;
   List<List<String>> _sample = const [];
   String? _sampleError;

@@ -12,14 +12,13 @@ class Money {
   static final RegExp inputPattern = RegExp('^-?\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
   static final RegExp positiveInputPattern = RegExp('^\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
   static const String _negativeSign = '-';
-  static const String _locale = 'fr';
+  static const String _defaultLocale = 'en_GB';
   static const String _euroSymbol = '€';
-  static const String _decimalSeparator = ',';
-  static final NumberFormat _currencyFormat = NumberFormat.currency(
-    locale: _locale,
-    symbol: _euroSymbol,
-    decimalDigits: _centsWidth,
-  );
+  static NumberFormat _currencyFormat = _formatOf(_defaultLocale);
+
+  static String get decimalSeparator => _currencyFormat.symbols.DECIMAL_SEP;
+
+  static void useLocale(String locale) => _currencyFormat = _formatOf(locale);
 
   static int? parseToCents(String value) {
     final match = _pattern.firstMatch(value.trim());
@@ -36,8 +35,11 @@ class Money {
     final sign = cents < 0 ? _negativeSign : '';
     final absolute = cents.abs();
     final fraction = (absolute % centsPerUnit).toString().padLeft(_centsWidth, '0');
-    return '$sign${absolute ~/ centsPerUnit}$_decimalSeparator$fraction';
+    return '$sign${absolute ~/ centsPerUnit}$decimalSeparator$fraction';
   }
 
   static String formatCurrency(int cents) => _currencyFormat.format(cents / centsPerUnit);
+
+  static NumberFormat _formatOf(String locale) =>
+      NumberFormat.currency(locale: locale, symbol: _euroSymbol, decimalDigits: _centsWidth);
 }

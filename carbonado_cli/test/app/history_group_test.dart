@@ -80,7 +80,7 @@ void main() {
     final newest = (await rows('/history/list --limit 1')).single;
 
     expect(newest[_sourceColumn], 'agent');
-    expect(newest[_whatColumn], 'Changed account "Checking": starting balance: 1\u202F000,00\u00A0€ → 1\u202F250,50\u00A0€');
+    expect(newest[_whatColumn], 'Changed account "Checking": starting balance: €1,000.00 → €1,250.50');
   });
 
   test('list filters by source and table', () async {
@@ -133,7 +133,7 @@ void main() {
 
     expect(
       created[_whatColumn],
-      'Added transaction "Cafe" of 2026-11-17: account: Visa · category: Dining · amount: -12,80\u00A0€',
+      'Added transaction "Cafe" of 2026-11-17: account: Visa · category: Dining · amount: -€12.80',
     );
   });
 

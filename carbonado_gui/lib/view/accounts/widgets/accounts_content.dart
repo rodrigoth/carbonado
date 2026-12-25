@@ -194,7 +194,7 @@ class _AccountTileState extends State<_AccountTile> {
         _buildStatRow(context, loc.accounts_unreconciledLabel, stats.unreconciledCount.toString()),
         if (lastImported != null) ...[
           const SizedBox(height: ViewSettings.categoryTileTextGap),
-          _buildStatRow(context, loc.accounts_lastImportedLabel, DayDate.formatFr(lastImported)),
+          _buildStatRow(context, loc.accounts_lastImportedLabel, DayDate.format(lastImported)),
         ],
         const SizedBox(height: ViewSettings.categoryTileTextGap),
         TableText(

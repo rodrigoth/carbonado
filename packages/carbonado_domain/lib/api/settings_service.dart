@@ -1,9 +1,6 @@
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
-import 'package:carbonado_domain/strings/domain_strings.dart';
-import 'package:carbonado_domain/strings/domain_strings_en.dart';
-import 'package:carbonado_domain/strings/domain_strings_fr.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 import 'package:carbonado_platform/notifier/platform_notifier.dart';
@@ -13,8 +10,6 @@ import 'package:carbonado_platform/notifier/platform_notifier.dart';
 // ---------------------------------------------------------------------------
 
 class SettingsService extends PlatformNotifier {
-  static const String english = 'en';
-  static const String french = 'fr';
   static const String autoLogoffKey = 'auto_logoff';
   static const int autoLogoffDefault = 10;
   static const int autoLogoffMin = 1;
@@ -23,11 +18,8 @@ class SettingsService extends PlatformNotifier {
 
   final LocalStore _store;
   final LogService _log;
-  final String language;
 
-  SettingsService(this._store, this._log, {this.language = french}) {
-    applyStrings(language);
-  }
+  SettingsService(this._store, this._log);
 
   int get autoLogoffMinutes => int.tryParse(_store.meta(autoLogoffKey) ?? '') ?? autoLogoffDefault;
 
@@ -46,12 +38,5 @@ class SettingsService extends PlatformNotifier {
     _log.info('Auto log off set to $parsed minutes');
     notifyListeners();
     return const OpResult.ok();
-  }
-
-  static void applyStrings(String code) {
-    DomainStrings.current = switch (code) {
-      french => const DomainStringsFr(),
-      _ => const DomainStringsEn(),
-    };
   }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:carbonado_domain/api/language_service.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
+import 'package:carbonado_domain/dto/app_language.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_settings_section.dart';
@@ -32,6 +34,7 @@ class _SettingsViewState extends State<SettingsView> {
   static const int autoLogoffDigits = 3;
 
   final SettingsService _settings = GetIt.instance<SettingsService>();
+  final LanguageService _languageService = GetIt.instance<LanguageService>();
   final ScrollController _scrollController = ScrollController();
   late final TextEditingController _autoLogoffController = TextEditingController(
     text: '${_settings.autoLogoffMinutes}',
@@ -81,6 +84,22 @@ class _SettingsViewState extends State<SettingsView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: ViewSettings.categorySectionGap,
                     children: [
+                      SectionCard(
+                        icon: Icons.language,
+                        color: cardColor,
+                        title: loc.settings_language,
+                        trailing: '',
+                        child: _SettingField(
+                          hint: loc.settings_languageHint,
+                          field: FormDropdownField<AppLanguage>(
+                            label: loc.settings_language,
+                            value: _languageService.language,
+                            items: AppLanguage.values,
+                            labelOf: (language) => language.label,
+                            onChanged: _onLanguageChosen,
+                          ),
+                        ),
+                      ),
                       SectionCard(
                         icon: Icons.timer_outlined,
                         color: cardColor,
@@ -139,6 +158,9 @@ class _SettingsViewState extends State<SettingsView> {
   void _onSettingsChanged() {
     if (mounted) setState(() {});
   }
+
+  void _onLanguageChosen(AppLanguage language) =>
+      showOpResult(context, _languageService.setLanguage(language.code));
 
   void _onAutoLogoffSaved() {
     final loc = AppLocalizations.of(context)!;

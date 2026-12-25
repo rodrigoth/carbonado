@@ -103,9 +103,9 @@ void main() {
       await message('/accounts/create Visa 2026-10-01 --closing-day 23');
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '1\u202F200,50\u00A0€', '1\u202F200,50\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Savings', CliStrings.offBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Visa', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', '23'],
+        ['Checking', CliStrings.onBudgetLabel, '€1,200.50', '€1,200.50', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Savings', CliStrings.offBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Visa', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '23'],
       ]);
     });
 
@@ -136,8 +136,8 @@ void main() {
       );
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '0,00\u00A0€', '-15,00\u00A0€', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', ''],
-        ['Savings', CliStrings.onBudgetLabel, '0,00\u00A0€', '0,00\u00A0€', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Checking', CliStrings.onBudgetLabel, '€0.00', '-€15.00', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', ''],
+        ['Savings', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', ''],
       ]);
     });
 
@@ -161,7 +161,7 @@ void main() {
       await message('/accounts/create Checking 2026-10-01');
 
       expect(await message('/accounts/update Checking --name Main --balance 50'), CliStrings.accountUpdated('Main'));
-      expect((await rows('/accounts/list')).single.take(3), ['Main', CliStrings.onBudgetLabel, '50,00\u00A0€']);
+      expect((await rows('/accounts/list')).single.take(3), ['Main', CliStrings.onBudgetLabel, '€50.00']);
     });
 
     test('create and update set show in budget', () async {
@@ -217,9 +217,9 @@ void main() {
 
     test('net-worth shows on budget, off budget and total', () async {
       expect(await fields('/accounts/net-worth'), {
-        CliStrings.columnOnBudget: '800,00\u00A0€',
-        CliStrings.columnOffBudget: '700,00\u00A0€',
-        CliStrings.columnTotal: '1\u202F500,00\u00A0€',
+        CliStrings.columnOnBudget: '€800.00',
+        CliStrings.columnOffBudget: '€700.00',
+        CliStrings.columnTotal: '€1,500.00',
       });
     });
 
@@ -227,9 +227,9 @@ void main() {
       final months = await rows('/accounts/net-worth-year 2026');
 
       expect(months, hasLength(12));
-      expect(months.first, ['2026-01', '0,00\u00A0€', '0,00\u00A0€', '0,00\u00A0€']);
-      expect(months[9], ['2026-10', '1\u202F000,00\u00A0€', '500,00\u00A0€', '1\u202F500,00\u00A0€']);
-      expect(months[10], ['2026-11', '800,00\u00A0€', '700,00\u00A0€', '1\u202F500,00\u00A0€']);
+      expect(months.first, ['2026-01', '€0.00', '€0.00', '€0.00']);
+      expect(months[9], ['2026-10', '€1,000.00', '€500.00', '€1,500.00']);
+      expect(months[10], ['2026-11', '€800.00', '€700.00', '€1,500.00']);
     });
 
     test('an invalid year passes the domain error', () async {
@@ -249,7 +249,7 @@ void main() {
       );
 
       expect(await rows('/categories/list'), [
-        ['Groceries', 'expense', CliStrings.yesLabel, 'Market', '0', '', '', '0,00\u00A0€'],
+        ['Groceries', 'expense', CliStrings.yesLabel, 'Market', '0', '', '', '€0.00'],
       ]);
     });
 
@@ -303,7 +303,7 @@ void main() {
 
       final transaction = onlyTransaction();
       expect(await rows('/transactions/list Visa'), [
-        [transaction.id, '2026-11-24', '2026-12', 'Market', 'Groceries', '', '-45,30\u00A0€', ''],
+        [transaction.id, '2026-11-24', '2026-12', 'Market', 'Groceries', '', '-€45.30', ''],
       ]);
     });
 
@@ -342,8 +342,8 @@ void main() {
 
       final checking = await rows('/transactions/list Checking');
       final savings = await rows('/transactions/list Savings');
-      expect(checking.single.sublist(4), ['Emergency', 'Savings', '-200,00\u00A0€', '']);
-      expect(savings.single.sublist(4), ['', 'Checking', '200,00\u00A0€', '']);
+      expect(checking.single.sublist(4), ['Emergency', 'Savings', '-€200.00', '']);
+      expect(savings.single.sublist(4), ['', 'Checking', '€200.00', '']);
     });
 
     test('update changes the amount by id', () async {
@@ -393,7 +393,7 @@ void main() {
       await expectFailure(
         '/accounts/reconcile Checking 890 2026-11-30',
         CommandRunStatus.preconditionFailed,
-        CliStrings.reconcileMismatch('890,00\u00A0€', '900,00\u00A0€', '-10,00\u00A0€'),
+        CliStrings.reconcileMismatch('€890.00', '€900.00', '-€10.00'),
       );
       expect(onlyTransaction().isReconciled, isFalse);
     });
@@ -401,7 +401,7 @@ void main() {
     test('--adjust adds the difference and reports it', () async {
       expect(
         await message('/accounts/reconcile Checking 890 2026-11-30 --adjust true'),
-        '${CliStrings.accountReconciled('Checking', '2026-11-30', 1)} ${CliStrings.adjustmentAdded('-10,00\u00A0€')}',
+        '${CliStrings.accountReconciled('Checking', '2026-11-30', 1)} ${CliStrings.adjustmentAdded('-€10.00')}',
       );
 
       final adjustment = (await rows('/transactions/list Checking')).last;
@@ -411,10 +411,10 @@ void main() {
         ReconciliationStrings.adjustmentPayee,
         CategoryStrings.systemEnvelope,
         '',
-        '-10,00\u00A0€',
+        '-€10.00',
         CliStrings.yesLabel,
       ]);
-      expect((await fields('/budget/summary 2026-11'))[CliStrings.adjustmentsLabel], '-10,00\u00A0€');
+      expect((await fields('/budget/summary 2026-11'))[CliStrings.adjustmentsLabel], '-€10.00');
     });
 
     test('an invalid balance is refused', () async {
@@ -495,7 +495,7 @@ void main() {
       expect(await message('/plans/set Savings 2026-11 300'), CliStrings.planSet('Savings', '2026-11'));
       expect(
         await rows('/budget/categories 2026-11'),
-        contains(equals(['Savings', 'saving', '300,00\u00A0€', '200,00\u00A0€', '100,00\u00A0€'])),
+        contains(equals(['Savings', 'saving', '€300.00', '€200.00', '€100.00'])),
       );
     });
 
@@ -524,34 +524,34 @@ void main() {
 
     test('categories shows planned, real and remaining with totals', () async {
       expect(await rows('/budget/categories 2026-11'), [
-        ['Salary', 'income', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
-        ['Loan', 'debt', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
-        ['Groceries', 'expense', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
-        ['Emergency', 'saving', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
-        ['Savings', 'saving', '0,00\u00A0€', '0,00\u00A0€', '0,00\u00A0€'],
-        [CliStrings.totalLabel('income'), '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
-        [CliStrings.totalLabel('debt'), '', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
-        [CliStrings.totalLabel('expense'), '', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
-        [CliStrings.totalLabel('saving'), '', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
+        ['Salary', 'income', '€0.00', '€2,500.00', '€2,500.00'],
+        ['Loan', 'debt', '€0.00', '€100.00', '-€100.00'],
+        ['Groceries', 'expense', '€300.00', '€12.50', '€287.50'],
+        ['Emergency', 'saving', '€0.00', '€200.00', '-€200.00'],
+        ['Savings', 'saving', '€0.00', '€0.00', '€0.00'],
+        [CliStrings.totalLabel('income'), '', '€0.00', '€2,500.00', '€2,500.00'],
+        [CliStrings.totalLabel('debt'), '', '€0.00', '€100.00', '-€100.00'],
+        [CliStrings.totalLabel('expense'), '', '€300.00', '€12.50', '€287.50'],
+        [CliStrings.totalLabel('saving'), '', '€0.00', '€200.00', '-€200.00'],
       ]);
     });
 
     test('summary shows carry in and leftover', () async {
       expect(await fields('/budget/summary 2026-11'), {
         CliStrings.monthLabel: '2026-11',
-        CliStrings.carryInLabel: '1\u202F000,00\u00A0€',
-        CliStrings.startingBalancesLabel: '0,00\u00A0€',
-        CliStrings.incomeLabel: '2\u202F500,00\u00A0€',
-        CliStrings.debtLabel: '100,00\u00A0€',
-        CliStrings.expensesLabel: '12,50\u00A0€',
-        CliStrings.savingsLabel: '200,00\u00A0€',
-        CliStrings.adjustmentsLabel: '0,00\u00A0€',
-        CliStrings.leftoverLabel: '3\u202F187,50\u00A0€',
+        CliStrings.carryInLabel: '€1,000.00',
+        CliStrings.startingBalancesLabel: '€0.00',
+        CliStrings.incomeLabel: '€2,500.00',
+        CliStrings.debtLabel: '€100.00',
+        CliStrings.expensesLabel: '€12.50',
+        CliStrings.savingsLabel: '€200.00',
+        CliStrings.adjustmentsLabel: '€0.00',
+        CliStrings.leftoverLabel: '€3,187.50',
       });
     });
 
     test('the next month carries in the leftover', () async {
-      expect((await fields('/budget/summary 2026-12'))[CliStrings.carryInLabel], '3\u202F187,50\u00A0€');
+      expect((await fields('/budget/summary 2026-12'))[CliStrings.carryInLabel], '€3,187.50');
     });
 
     test('an invalid month passes the domain error', () async {
@@ -560,14 +560,14 @@ void main() {
 
     test('year shows the months with amounts and the totals', () async {
       expect(await rows('/budget/year 2026'), [
-        ['Salary', 'income', '2026-11', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
-        ['Loan', 'debt', '2026-11', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
-        ['Groceries', 'expense', '2026-11', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
-        ['Emergency', 'saving', '2026-11', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
-        [CliStrings.totalLabel('income'), '', '', '0,00\u00A0€', '2\u202F500,00\u00A0€', '2\u202F500,00\u00A0€'],
-        [CliStrings.totalLabel('debt'), '', '', '0,00\u00A0€', '100,00\u00A0€', '-100,00\u00A0€'],
-        [CliStrings.totalLabel('expense'), '', '', '300,00\u00A0€', '12,50\u00A0€', '287,50\u00A0€'],
-        [CliStrings.totalLabel('saving'), '', '', '0,00\u00A0€', '200,00\u00A0€', '-200,00\u00A0€'],
+        ['Salary', 'income', '2026-11', '€0.00', '€2,500.00', '€2,500.00'],
+        ['Loan', 'debt', '2026-11', '€0.00', '€100.00', '-€100.00'],
+        ['Groceries', 'expense', '2026-11', '€300.00', '€12.50', '€287.50'],
+        ['Emergency', 'saving', '2026-11', '€0.00', '€200.00', '-€200.00'],
+        [CliStrings.totalLabel('income'), '', '', '€0.00', '€2,500.00', '€2,500.00'],
+        [CliStrings.totalLabel('debt'), '', '', '€0.00', '€100.00', '-€100.00'],
+        [CliStrings.totalLabel('expense'), '', '', '€300.00', '€12.50', '€287.50'],
+        [CliStrings.totalLabel('saving'), '', '', '€0.00', '€200.00', '-€200.00'],
       ]);
     });
 

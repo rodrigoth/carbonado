@@ -143,8 +143,8 @@ void main() {
       await createSetup();
 
       expect(await rows('/import/preview Checking $bankFile'), [
-        ['2', '2026-11-05', 'Market', 'weekly', '-12,50\u00A0€', ''],
-        ['3', '2026-11-06', 'Transfer', '', '-100,00\u00A0€', ''],
+        ['2', '2026-11-05', 'Market', 'weekly', '-€12.50', ''],
+        ['3', '2026-11-06', 'Transfer', '', '-€100.00', ''],
         ['4', '', '', '', '', ImportStrings.lineDateInvalid('bad')],
       ]);
       expect(await rows('/import/list'), isEmpty);
@@ -184,8 +184,8 @@ void main() {
       expect(
         [for (final row in listed) row.skip(1).toList()],
         [
-          ['Checking', '2026-11-05', 'Market', '-12,50\u00A0€', CliStrings.importPossibleDuplicate('2026-11-07', 'Typed')],
-          ['Checking', '2026-11-06', 'Transfer', '-100,00\u00A0€', ''],
+          ['Checking', '2026-11-05', 'Market', '-€12.50', CliStrings.importPossibleDuplicate('2026-11-07', 'Typed')],
+          ['Checking', '2026-11-06', 'Transfer', '-€100.00', ''],
         ],
       );
       expect(listed.first.first, hasLength(8));

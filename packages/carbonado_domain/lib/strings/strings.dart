@@ -263,6 +263,8 @@ class ImportStrings {
 // ---------------------------------------------------------------------------
 
 class SettingsStrings {
+  static String languageUnknown(String value, List<String> validValues) =>
+      DomainStrings.current.settingsLanguageUnknown(value, validValues);
   static String autoLogoffRange(String value, int min, int max) =>
       DomainStrings.current.settingsAutoLogoffRange(value, min, max);
 }
@@ -272,6 +274,7 @@ class SettingsStrings {
 // ---------------------------------------------------------------------------
 
 class AiStrings {
+  static String get answerLanguage => DomainStrings.current.aiAnswerLanguage;
   static String get modelsDownloadFailed => DomainStrings.current.aiModelsDownloadFailed;
   static String apiKeyRequired(String provider) => DomainStrings.current.aiApiKeyRequired(provider);
   static String modelNotFound(String id) => DomainStrings.current.aiModelNotFound(id);

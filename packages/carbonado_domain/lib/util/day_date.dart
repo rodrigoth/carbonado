@@ -27,11 +27,6 @@ class DayDate {
     return '${_pad(date.year, _yearWidth)}-${_pad(date.month, _partWidth)}-${_pad(date.day, _partWidth)}';
   }
 
-  static String formatFr(int ms) {
-    final date = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
-    return '${_pad(date.day, _partWidth)}/${_pad(date.month, _partWidth)}/${_pad(date.year, _yearWidth)}';
-  }
-
   static int daysSince(int ms) {
     final now = DateTime.now();
     final today = DateTime.utc(now.year, now.month, now.day);

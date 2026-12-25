@@ -1,142 +1,143 @@
 # Carbonado
 
-Un outil de budget personnel pour planifier chaque mois et le comparer avec vos dépenses réelles.
+A personal budget tool to plan each month and compare it with what you really spend.
 
-## Qu'est-ce que Carbonado
+## What is Carbonado
 
-Carbonado repose sur la méthode des enveloppes.
+Carbonado is based on the envelope method.
 
-Contrairement au budget base zéro, Carbonado ne vous demande pas d'affecter chaque centime de vos revenus avant le début du mois. Vous prévoyez un montant pour chaque catégorie et le comparez avec ce que vous dépensez réellement. Le solde de fin de mois, positif ou négatif, est reporté sur le mois suivant.
+Unlike zero-based budgeting, Carbonado does not ask you to assign every cent of your income before the month starts. You plan an amount for each category and compare it with what you really spend. The balance at the end of the month, positive or negative, is carried over to the next month.
 
-Les catégories n'ont pas leur propre solde. Chaque mois fonctionne comme une seule enveloppe : seul le solde total du mois est reporté, et chaque catégorie repart de zéro le mois suivant.
+Categories do not have their own balance. Each month works as a single envelope: only the total balance of the month is carried over, and each category starts again from zero the next month.
 
-## Fonctionnalités
+## Features
 
-- Vues mensuelle et annuelle des montants prévus et réels.
-- Import CSV avec des paramètres enregistrés par compte.
-- Rapprochement des comptes avec le solde d'un relevé bancaire.
-- Un historique de chaque modification des comptes, catégories, prévisions, transactions et paramètres.
-- Une base de données locale chiffrée, déverrouillée par un mot de passe. Un code de récupération permet de réinitialiser un mot de passe perdu.
-- Synchronisation facultative entre appareils via un serveur WebDAV : votre propre NAS ou un fournisseur en ligne. Les données sont chiffrées, le serveur ne peut pas les lire.
-- Une interface graphique de bureau et une interface en ligne de commande qui partagent les mêmes données.
-- Un chat IA facultatif, avec votre propre clé Scaleway, pour poser des questions sur votre budget. Il ne peut rien modifier.
-- Des jetons d'agent pour les agents IA et les scripts, dont les modifications sont signalées dans l'historique.
-- Fonctionne sous Windows, installé à partir d'un paquet MSIX, et sous Linux, à partir d'un paquet deb.
+- Monthly and yearly views of planned and real amounts.
+- CSV import with settings saved per account.
+- Account reconciliation with the balance of a bank statement.
+- A history of every change to accounts, categories, plans, transactions and settings.
+- An encrypted local database, unlocked by a password. A recovery code can reset a lost password.
+- Optional sync between devices through a WebDAV server: your own NAS or an online provider. The data is encrypted, and the server cannot read it.
+- A desktop GUI and a command-line interface that share the same data.
+- A GUI in English, French and Brazilian Portuguese.
+- An optional AI chat, with your own Scaleway key, to ask questions about your budget. It cannot change anything.
+- Agent tokens for AI agents and scripts, whose changes are marked in the history.
+- Runs on Windows, installed from an MSIX package, and on Linux, from a deb package.
 
-## Fonctionnement
+## How it works
 
-1. **Ajoutez vos comptes.** Chaque compte, par exemple un compte bancaire, des espèces ou une carte de crédit, a un solde initial. Les comptes courants comptent dans votre budget. Les placements sont suivis mais n'affectent pas le budget. Un virement vers ou depuis un placement peut avoir une catégorie, et compte alors dans le budget.
-2. **Définissez un jour de clôture si besoin.** Tout compte peut avoir un jour de clôture. Les transactions datées après le jour de clôture comptent pour le mois suivant. Utilisez-le pour les cartes de crédit.
-3. **Créez des catégories.** Chaque catégorie est de l'un des quatre types : revenu, dette (comme les remboursements de prêt), dépense ou épargne.
-4. **Planifiez chaque mois.** Définissez un montant prévu pour chaque catégorie. Les prévisions sont seulement des objectifs et ne déplacent pas d'argent.
-5. **Enregistrez les transactions.** Saisissez-les à la main ou importez un fichier CSV de votre banque. Les paramètres d'import sont enregistrés par compte. Les transactions sans catégorie, comme les virements entre comptes courants, ne modifient pas le budget.
-6. **Comparez prévu et réel.** Pour chaque catégorie, Carbonado affiche le montant prévu, le montant réel et ce qui reste. Une vue annuelle présente les mêmes chiffres mois par mois.
-7. **Reportez le reste.** Le reste est ce qui demeure du mois après les revenus et les dépenses réels :
+1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. Investments are tracked but do not affect the budget. A transfer to or from an investment can have a category, and then counts in the budget.
+2. **Set a closing day if needed.** Any account can have a closing day. Transactions dated after the closing day count for the next month. Use it for credit cards.
+3. **Create categories.** Each category has one of four types: income, debt (like loan repayments), expense or saving.
+4. **Plan each month.** Set a planned amount for each category. Plans are only targets and do not move money.
+5. **Record transactions.** Type them by hand or import a CSV file from your bank. The import settings are saved per account. Transactions without a category, like transfers between current accounts, do not change the budget.
+6. **Compare planned and real.** For each category, Carbonado shows the planned amount, the real amount and what remains. A yearly view shows the same figures month by month.
+7. **Carry over the leftover.** The leftover is what stays from the month after the real income and spending:
 
    ```text
-   Reste = report + soldes initiaux + revenus − dettes − dépenses − épargne + ajustements
+   Leftover = carry in + starting balances + income − debt − expenses − savings + adjustments
    ```
 
-   - **Report :** le reste du mois précédent.
-   - **Soldes initiaux :** les soldes initiaux des comptes courants ouverts ce mois-ci.
-   - **Ajustements :** les corrections que vous choisissez d'ajouter lorsqu'un compte courant ne correspond pas au relevé bancaire lors du rapprochement.
+   - **Carry in:** the leftover of the previous month.
+   - **Starting balances:** the initial balances of the current accounts opened that month.
+   - **Adjustments:** the corrections you choose to add when a current account does not match the bank statement during reconciliation.
 
-   Le reste devient le report du mois suivant. Un reste négatif est reporté comme un solde négatif.
+   The leftover becomes the carry in of the next month. A negative leftover is carried over as a negative balance.
 
-## Plusieurs appareils
+## Several devices
 
-Vous pouvez utiliser le même budget sur plusieurs appareils. Les appareils se synchronisent via un dossier WebDAV accessible à tous, par exemple sur Nextcloud ou un NAS.
+You can use the same budget on several devices. The devices sync through a WebDAV folder that all of them can reach, for example on Nextcloud or a NAS.
 
-- Chaque appareil garde une copie locale complète et fonctionne hors ligne.
-- La synchronisation est manuelle. Appuyez sur **Synchroniser maintenant** pour envoyer et recevoir les modifications.
-- Les données sur le serveur sont chiffrées. Le serveur ne peut pas lire votre budget.
-- Les modifications sont fusionnées champ par champ. Lorsque deux appareils modifient le même champ, la modification la plus récente l'emporte. Gardez l'horloge des appareils à l'heure.
+- Each device keeps a full local copy and works offline.
+- Sync is manual. Press **Sync now** to send and receive changes.
+- The data on the server is encrypted. The server cannot read your budget.
+- Changes are merged field by field. When two devices change the same field, the newest change wins. Keep the clocks of the devices correct.
 
-### Ajouter un nouvel appareil
+### Add a new device
 
-Sur le nouvel appareil, choisissez **Rejoindre mes données existantes** à la connexion. Saisissez le compte WebDAV et le mot de passe que vous utilisez sur votre autre appareil.
+On the new device, choose **Join my existing data** at login. Enter the WebDAV account and the password you use on your other device.
 
-Un appareil peut déjà avoir ses propres données, protégées par un autre mot de passe. Dans ce cas, **Synchroniser maintenant** propose **Rejoindre ces données**. Saisissez le mot de passe de votre autre appareil :
+A device can already have its own data, protected by another password. In this case, **Sync now** offers **Join this data**. Enter the password of your other device:
 
-- L'appareil garde ses données et les envoie au serveur à la prochaine synchronisation.
-- Il utilise ensuite le mot de passe de votre autre appareil.
-- Son ancien mot de passe, son code de récupération et ses jetons d'agent ne fonctionnent plus.
+- The device keeps its data and sends it to the server on the next sync.
+- It then uses the password of your other device.
+- Its old password, recovery code and agent tokens stop working.
 
-## Interface en ligne de commande
+## Command-line interface
 
-`carbonado-cli` permet de travailler sur le même budget depuis un terminal. Il utilise les mêmes données et les mêmes règles que l'interface graphique. Consultez le [guide utilisateur du CLI](docs/carbonado_cli_user_guide.md).
+`carbonado-cli` lets you work on the same budget from a terminal. It uses the same data and the same rules as the GUI. See the [CLI user guide](docs/carbonado_cli_user_guide.md).
 
-- **Shell interactif :** les commandes sont organisées comme des dossiers. Parcourez-les avec `cd` et `ls`, ou exécutez un chemin complet comme `/budget/summary 2026-12`.
-- **Mode script :** exécutez les commandes d'un fichier avec `--script <file>`, ou envoyez des commandes par l'entrée standard.
-- **Rejoindre à la première connexion :** `--join <address> --join-user <user>` configure un nouvel appareil depuis WebDAV. Il demande le mot de passe d'application WebDAV et votre mot de passe. Avec un jeton d'agent, le jeton remplace le mot de passe. Ajoutez `--join-certificate <fingerprint>` pour faire confiance à un certificat de serveur par son empreinte SHA-256.
-- **Dossier de données :** `--data-dir <folder>` utilise une base de données dans un autre dossier.
+- **Interactive shell:** commands are organized like folders. Browse them with `cd` and `ls`, or run a full path like `/budget/summary 2026-12`.
+- **Script mode:** run the commands of a file with `--script <file>`, or send commands through standard input.
+- **Join at first login:** `--join <address> --join-user <user>` sets up a new device from WebDAV. It asks for the WebDAV app password and your password. With an agent token, the token replaces the password. Add `--join-certificate <fingerprint>` to trust a server certificate by its SHA-256 fingerprint.
+- **Data folder:** `--data-dir <folder>` uses a database in another folder.
 
-## Chat IA
+## AI chat
 
-Posez des questions sur votre budget, par exemple « Combien ai-je dépensé en courses ce mois-ci ? ». Le chat est facultatif et utilise les modèles de [Scaleway](https://www.scaleway.com) avec votre propre clé API.
+Ask questions about your budget, for example "How much did I spend on groceries this month?". The chat is optional and uses the models of [Scaleway](https://www.scaleway.com) with your own API key.
 
-1. Créez une clé API dans la console Scaleway, avec accès aux Generative APIs.
-2. Dans **Paramètres**, enregistrez la clé secrète et choisissez un modèle.
-3. Posez vos questions dans **Chat IA**, ou avec `ai/ask` dans le CLI.
+1. Create an API key in the Scaleway console, with access to the Generative APIs.
+2. In **Settings**, save the secret key and choose a model.
+3. Ask your questions in **AI chat**, or with `ai/ask` in the CLI.
 
-- **Lecture seule :** le modèle ne peut pas modifier votre budget.
-- **Données envoyées à Scaleway :** vos questions, la conversation en cours et les données utiles à la réponse. Ce sont les noms et soldes des comptes, les catégories, les montants prévus et réels, le patrimoine, et les opérations avec leur date, leur mois budgétaire, leur montant et leur bénéficiaire.
-- **Données non envoyées :** vos notes, l'historique des modifications, les imports en attente et votre mot de passe.
-- **Conversation :** elle n'est pas enregistrée. Elle disparaît avec une nouvelle conversation, à la déconnexion ou à la fermeture de l'application.
-- **Clé API :** elle est enregistrée dans la base chiffrée de l'appareil et n'est pas synchronisée.
-- **Coût :** Scaleway facture chaque question sur votre clé. Les limites dans **Paramètres** réduisent le coût d'une question.
+- **Read-only:** the model cannot change your budget.
+- **Data sent to Scaleway:** your questions, the current conversation and the data needed for the answer. This is the names and balances of accounts, the categories, the planned and real amounts, the net worth, and the transactions with their date, budget month, amount and payee.
+- **Data not sent:** your notes, the change history, the staged imports and your password.
+- **Conversation:** it is not saved. It disappears with a new conversation, at logout or when the app closes.
+- **API key:** it is saved in the encrypted database of the device and is not synced.
+- **Cost:** Scaleway bills each question on your key. The limits in **Settings** reduce the cost of a question.
 
-Sans clé API, aucune donnée du budget n'est envoyée à Scaleway.
+Without an API key, no budget data is sent to Scaleway.
 
-## Agents IA
+## AI agents
 
-Les agents IA et les scripts peuvent travailler sur votre budget via le CLI.
+AI agents and scripts can work on your budget through the CLI.
 
-- Créez un jeton d'agent dans l'interface graphique ou dans le CLI. Le jeton n'est affiché qu'une fois.
-- L'agent transmet le jeton avec `--token-file <file>` ou la variable d'environnement `CARBONADO_TOKEN`. Aucun mot de passe n'est nécessaire.
-- Les modifications faites avec un jeton sont enregistrées comme modifications d'agent dans l'historique, pour que vous puissiez voir ce qu'un agent a fait.
-- Les sessions d'agent ne peuvent pas changer le mot de passe, créer un code de récupération, gérer les jetons, poser des questions au chat IA ni modifier sa clé, son modèle ou ses limites.
-- Vous pouvez révoquer un jeton à tout moment.
-- Les jetons atteignent vos autres appareils par la synchronisation. Synchronisez les deux appareils avant d'utiliser un nouveau jeton sur un autre appareil, et après en avoir révoqué un.
+- Create an agent token in the GUI or in the CLI. The token is shown only once.
+- The agent passes the token with `--token-file <file>` or the `CARBONADO_TOKEN` environment variable. No password is needed.
+- Changes made with a token are recorded as agent changes in the history, so you can see what an agent did.
+- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, or change its key, model or limits.
+- You can revoke a token at any time.
+- Tokens reach your other devices through sync. Sync both devices before using a new token on another device, and after revoking one.
 
 ---
 
 ## Installation
 
-### Paquet MSIX
+### MSIX package
 
-`tool/build-msix.ps1` génère `dist\carbonado-<version>.msix` avec l'interface graphique et le CLI. La version provient de `AppVersion.current` dans `packages/carbonado_platform/lib/config/app_version.dart`.
+`tool/build-msix.ps1` builds `dist\carbonado-<version>.msix` with the GUI and the CLI. The version comes from `AppVersion.current` in `packages/carbonado_platform/lib/config/app_version.dart`.
 
-1. Exécutez `./tool/new-msix-certificate.ps1 <folder>` une fois, en tant qu'administrateur. Il crée `carbonado-msix.pfx` et l'approuve sur ce PC. Gardez le `.pfx` en dehors du dépôt et signez chaque version avec lui.
-2. Exécutez `./tool/build-msix.ps1 <folder>\carbonado-msix.pfx`. Le mot de passe du certificat provient de `MSIX_CERT_PASSWORD`, ou d'une invite.
-3. Ouvrez le `.msix` pour installer ou mettre à jour Carbonado.
-4. Exécutez `carbonado-cli` dans un terminal pour utiliser le CLI.
+1. Run `./tool/new-msix-certificate.ps1 <folder>` once, as administrator. It creates `carbonado-msix.pfx` and trusts it on this PC. Keep the `.pfx` outside the repository and sign every version with it.
+2. Run `./tool/build-msix.ps1 <folder>\carbonado-msix.pfx`. The certificate password comes from `MSIX_CERT_PASSWORD`, or from a prompt.
+3. Open the `.msix` to install or update Carbonado.
+4. Run `carbonado-cli` in a terminal to use the CLI.
 
-L'application installée garde ses données dans `%LOCALAPPDATA%\Packages\org.carbonadobudget.carbonado_<id>\LocalCache\Roaming\carbonado\carbonado`. Les mises à jour les conservent. La désinstallation les supprime.
+The installed app keeps its data in `%LOCALAPPDATA%\Packages\org.carbonadobudget.carbonado_<id>\LocalCache\Roaming\carbonado\carbonado`. Updates keep it. Uninstalling deletes it.
 
-`tool/generate-icons.py` génère l'icône de l'application Windows, le logo MSIX et le logo de connexion à partir de `assets/logo/carbonado.svg`.
+`tool/generate-icons.py` generates the Windows app icon, the MSIX logo and the login logo from `assets/logo/carbonado.svg`.
 
-### Paquet deb
+### deb package
 
-`tool/build-deb.sh` génère `dist/carbonado_<version>_amd64.deb` avec l'interface graphique et le CLI. Il nécessite Ubuntu 22.04, Debian 12 ou une version plus récente.
+`tool/build-deb.sh` builds `dist/carbonado_<version>_amd64.deb` with the GUI and the CLI. It needs Ubuntu 22.04, Debian 12 or a newer version.
 
-1. Exécutez `./tool/build-deb.sh`. Les prérequis sont ceux de l'[exécution depuis les sources](#exécuter-depuis-les-sources).
-2. Exécutez `sudo apt install ./dist/carbonado_<version>_amd64.deb` pour installer ou mettre à jour Carbonado.
-3. Lancez **Carbonado** depuis le menu des applications, ou `carbonado-cli` dans un terminal.
+1. Run `./tool/build-deb.sh`. The requirements are the same as to [run from source](#run-from-source).
+2. Run `sudo apt install ./dist/carbonado_<version>_amd64.deb` to install or update Carbonado.
+3. Start **Carbonado** from the applications menu, or `carbonado-cli` in a terminal.
 
-L'application installée garde ses données dans `~/.local/share/carbonado/carbonado`. La désinstallation les conserve.
+The installed app keeps its data in `~/.local/share/carbonado/carbonado`. Uninstalling keeps it.
 
-Chaque release GitHub contient le deb et sa somme de contrôle. Téléchargez les deux fichiers dans le même dossier, puis vérifiez le deb :
+Each GitHub release contains the deb and its checksum. Download both files to the same folder, then check the deb:
 
 ```bash
 sha256sum -c carbonado_<version>_amd64.deb.sha256
 ```
 
-### Dépôt APT
+### APT repository
 
-Chaque release Gitea publie aussi le deb dans le registre de paquets Debian du serveur, qui le signe. Le secret `PACKAGES_TOKEN` du dépôt contient un jeton d'accès Gitea avec la permission d'écriture sur les paquets.
+Each Gitea release also publishes the deb to the Debian package registry of the server, which signs it. The `PACKAGES_TOKEN` secret of the repository contains a Gitea access token with write permission on packages.
 
-Sur chaque PC, ajoutez la clé et le dépôt une seule fois. Remplacez `<gitea>` par l'adresse du serveur et `<owner>` par le propriétaire du dépôt :
+On each PC, add the key and the repository once. Replace `<gitea>` with the server address and `<owner>` with the repository owner:
 
 ```bash
 sudo curl -fsS <gitea>/api/packages/<owner>/debian/repository.key -o /etc/apt/keyrings/carbonado.asc
@@ -145,124 +146,124 @@ sudo apt update
 sudo apt install carbonado
 ```
 
-Ensuite, `sudo apt upgrade` met à jour Carbonado.
+After that, `sudo apt upgrade` updates Carbonado.
 
-### Exécuter depuis les sources
+### Run from source
 
-Prérequis sous Windows : Flutter et Visual Studio avec la charge de travail **Desktop development with C++**.
+Requirements on Windows: Flutter and Visual Studio with the **Desktop development with C++** workload.
 
-Prérequis sous Linux : Flutter et les paquets de compilation. Sous Ubuntu ou Debian :
+Requirements on Linux: Flutter and the build packages. On Ubuntu or Debian:
 
 ```bash
 sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev
 ```
 
-Sous Windows :
+On Windows:
 
-- `./tool/run-gui.ps1` lance l'interface graphique. `--seed` ajoute d'abord des données de démonstration à la base de développement.
-- `./tool/run-cli.ps1` lance le CLI.
-- `flutter build windows --release` dans `carbonado_gui/` génère `carbonado_gui\build\windows\x64\runner\Release\carbonado.exe`.
+- `./tool/run-gui.ps1` starts the GUI. `--seed` first adds demo data to the development database.
+- `./tool/run-cli.ps1` starts the CLI.
+- `flutter build windows --release` in `carbonado_gui/` builds `carbonado_gui\build\windows\x64\runner\Release\carbonado.exe`.
 
-Sous Linux :
+On Linux:
 
-- `./tool/run-gui.sh` lance l'interface graphique, avec les mêmes options.
-- `./tool/run-cli.sh` lance le CLI.
-- `flutter build linux --release` dans `carbonado_gui/` génère `carbonado_gui/build/linux/x64/release/bundle/carbonado`.
+- `./tool/run-gui.sh` starts the GUI, with the same options.
+- `./tool/run-cli.sh` starts the CLI.
+- `flutter build linux --release` in `carbonado_gui/` builds `carbonado_gui/build/linux/x64/release/bundle/carbonado`.
 
-Les exécutions depuis les sources gardent leurs données dans `%APPDATA%\carbonado\carbonado-dev`. Les versions release hors MSIX utilisent `%APPDATA%\carbonado\carbonado`. Sous Linux, `$XDG_DATA_HOME` remplace `%APPDATA%`, avec `~/.local/share` par défaut.
+Runs from source keep their data in `%APPDATA%\carbonado\carbonado-dev`. Release builds outside MSIX use `%APPDATA%\carbonado\carbonado`. On Linux, `$XDG_DATA_HOME` replaces `%APPDATA%`, with `~/.local/share` as the default.
 
 ---
 
 ## Architecture
 
-### Structure du dépôt
+### Repository structure
 
 ```text
 carbonado/
- ├── carbonado_gui/                 # Application graphique Flutter
- ├── carbonado_cli/                 # Application CLI en Dart pur
+ ├── carbonado_gui/                 # Flutter GUI app
+ ├── carbonado_cli/                 # Pure Dart CLI app
  │
  ├── packages/
- │     ├── carbonado_domain/        # Logique métier en Dart pur (cœur)
- │     ├── carbonado_platform/      # Interfaces et services d'abstraction de la plateforme
- │     └── carbonado_ui/            # Composants d'interface et navigation Flutter partagés
+ │     ├── carbonado_domain/        # Pure Dart business logic (core)
+ │     ├── carbonado_platform/      # Platform abstraction interfaces and services
+ │     └── carbonado_ui/            # Shared Flutter UI components and navigation
  │
- ├── assets/logo/                   # Source SVG du logo
- ├── docs/                          # Documentation utilisateur et développeur
- ├── packaging/linux/               # Entrée de menu Linux
- └── tool/                          # Scripts d'outillage de l'espace de travail
+ ├── assets/logo/                   # SVG source of the logo
+ ├── docs/                          # User and developer documentation
+ ├── packaging/linux/               # Linux menu entry
+ └── tool/                          # Workspace tooling scripts
 ```
 
-### Description des projets
+### Projects
 
 #### carbonado_gui
 
-Une application de bureau Flutter (`lib/main.dart`). Fournit l'écran de connexion, la structure de navigation et les pages du budget.
+A Flutter desktop app (`lib/main.dart`). Provides the login screen, the navigation shell and the budget pages.
 
-Dépend de `carbonado_domain`, `carbonado_platform` et `carbonado_ui`.
+Depends on `carbonado_domain`, `carbonado_platform` and `carbonado_ui`.
 
 #### carbonado_cli
 
-Une application en ligne de commande en Dart pur. Consultez [Interface en ligne de commande](#interface-en-ligne-de-commande).
+A pure Dart command-line app. See [Command-line interface](#command-line-interface).
 
-Dépend de `carbonado_domain` et `carbonado_platform`.
+Depends on `carbonado_domain` and `carbonado_platform`.
 
 #### carbonado_domain
 
-Logique métier indépendante du framework : connexion et emplacements de clés, services, définitions de l'arborescence des commandes, base de données locale chiffrée, dépôts, synchronisation et modèles du domaine.
+Framework-independent business logic: login and key slots, services, command tree definitions, encrypted local database, repositories, sync and domain models.
 
-Dépend de `carbonado_platform`. Ce paquet n'introduit aucune dépendance à Flutter ni à l'interface.
+Depends on `carbonado_platform`. This package adds no dependency on Flutter or the UI.
 
 #### carbonado_platform
 
-Interfaces et implémentations des services de plateforme :
+Interfaces and implementations of the platform services:
 - `ApplicationPaths`
 - `AppVersion`
 - `SystemUserName`
 - `PlatformNotifier`
 - `LogService`
 
-Utilisé par `carbonado_domain`, `carbonado_gui` et `carbonado_cli`.
+Used by `carbonado_domain`, `carbonado_gui` and `carbonado_cli`.
 
 #### carbonado_ui
 
-Code Flutter partagé : les widgets, dialogues et champs de formulaire des pages, les traductions, les couleurs d'état et la navigation (`PageNavController`, `PageNavigator`). Une autre application, comme une version Android, peut le réutiliser.
+Shared Flutter code: the widgets, dialogs and form fields of the pages, the translations, the status colors and the navigation (`PageNavController`, `PageNavigator`). Another app, such as an Android version, can reuse it.
 
-Dépend de `carbonado_domain`. Utilisé par `carbonado_gui`.
+Depends on `carbonado_domain`. Used by `carbonado_gui`.
 
-### Objectifs d'architecture
+### Architecture goals
 
-- La logique métier reste en Dart pur (`carbonado_domain`) pour pouvoir être testée sans Flutter.
-- Les services propres à la plateforme sont isolés dans `carbonado_platform`.
-- Les widgets et la navigation Flutter partagés se trouvent dans `carbonado_ui`.
-- L'interface graphique et le CLI partagent les mêmes couches domaine et plateforme, et peuvent être développés et testés indépendamment.
-
----
-
-## Problèmes et contributions
-
-Signalez les bugs et les idées dans les [GitHub Issues](https://github.com/rodrigoth/carbonado/issues).
-
-Le projet n'accepte pas de pull requests ni d'autres contributions.
+- The business logic stays in pure Dart (`carbonado_domain`) so it can be tested without Flutter.
+- Platform-specific services are isolated in `carbonado_platform`.
+- Shared Flutter widgets and navigation are in `carbonado_ui`.
+- The GUI and the CLI share the same domain and platform layers, and can be developed and tested independently.
 
 ---
 
-## Avertissement
+## Issues and contributions
 
-Carbonado est un outil de suivi budgétaire personnel. Il ne fournit pas de conseils financiers, comptables ou fiscaux.
+Report bugs and ideas in the [GitHub Issues](https://github.com/rodrigoth/carbonado/issues).
 
-- Les montants affichés peuvent contenir des erreurs. Vérifiez vos soldes et vos transactions avec les relevés officiels de votre banque.
-- Les réponses du chat IA peuvent être fausses. Vérifiez-les dans l'application.
-- Vous êtes responsable de vos données, de vos sauvegardes et des décisions que vous prenez à partir de l'application.
-- Vous êtes responsable des modifications faites par les agents IA et les scripts auxquels vous donnez un jeton.
-- **Si vous perdez à la fois votre mot de passe et votre code de récupération, vos données ne peuvent pas être récupérées.** Personne, y compris les auteurs, ne peut les déchiffrer ni réinitialiser l'accès. Conservez le code de récupération en lieu sûr.
-
-Carbonado est fourni « en l'état », sans aucune garantie. Dans les limites permises par la loi, les auteurs ne sont pas responsables des pertes ou dommages liés à son utilisation. Consultez les articles 15 et 16 de la [LICENSE](LICENSE).
+The project does not accept pull requests or other contributions.
 
 ---
 
-## Licence
+## Disclaimer
 
-Carbonado est distribué sous la licence GNU General Public License v3.0 ou ultérieure (`GPL-3.0-or-later`). Consultez [LICENSE](LICENSE).
+Carbonado is a personal budget tool. It does not give financial, accounting or tax advice.
 
-Vous êtes libre de créer un fork, mais ne le publiez pas sous le nom Carbonado.
+- The amounts shown can contain errors. Check your balances and transactions against the official statements from your bank.
+- The answers of the AI chat can be wrong. Check them in the app.
+- You are responsible for your data, your backups and the decisions you make from the app.
+- You are responsible for the changes made by the AI agents and scripts you give a token to.
+- **If you lose both your password and your recovery code, your data cannot be recovered.** Nobody, including the authors, can decrypt it or reset the access. Keep the recovery code in a safe place.
+
+Carbonado is provided "as is", without any warranty. To the extent permitted by law, the authors are not liable for losses or damages related to its use. See sections 15 and 16 of the [LICENSE](LICENSE).
+
+---
+
+## License
+
+Carbonado is distributed under the GNU General Public License v3.0 or later (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
+
+You are free to create a fork, but do not publish it under the name Carbonado.

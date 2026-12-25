@@ -1,46 +1,53 @@
 # Changelog
 
+## [Unreleased]
+
+- The GUI is available in English, French and Brazilian Portuguese. Choose the language in **Settings**. The first launch uses the system language, or English.
+- Amounts follow the language of the GUI. The CLI shows them in the English format, like `€1,234.56`.
+- All dates in the GUI use `YYYY-MM-DD`, except the titles written in words.
+- The AI chat answers in the language of the app. In the CLI, it answers in English. A question in another language gets its answer in that language.
+
 ## [1.4.0] - 2026-12-24
 
-- L’interface et le CLI fonctionnent aussi sous Linux, à partir d’un paquet deb.
-- Le **Chat IA** fonctionne avec Scaleway, OVHcloud ou Mistral, chacun avec sa clé API et son modèle. La conservation des données de chaque fournisseur est affichée.
-- Les prix des modèles sont remplacés par l’adresse des prix officiels.
-- Correction : le **Restant** des catégories de revenus a le bon signe, dans l’interface et le CLI. Il est positif quand vous recevez plus que prévu et négatif quand vous recevez moins.
-- Correction : les comptes créés avec la version 1.0.0 sont gardés lors d’une reconstruction et reçus sur les autres appareils.
+- The GUI and the CLI also run on Linux, from a deb package.
+- The **AI chat** works with Scaleway, OVHcloud or Mistral, each with its own API key and model. The data retention of each provider is shown.
+- The model prices are replaced by the address of the official prices.
+- Fix: the **Remaining** of income categories has the correct sign, in the GUI and the CLI. It is positive when you receive more than planned and negative when you receive less.
+- Fix: accounts created with version 1.0.0 are kept in a rebuild and received on the other devices.
 
 ## [1.3.0] - 2026-12-21
 
-- Un chat IA facultatif répond aux questions sur le budget, dans la page **Chat IA** et avec `ai/ask`. Il utilise les modèles de Scaleway avec votre propre clé API, et ne peut pas modifier le budget.
-- Les données utiles à la réponse sont envoyées à Scaleway, sans vos notes. Sans clé API, rien n’est envoyé.
-- **Paramètres** et les commandes `ai/` règlent la clé API, le modèle et les limites d’une question.
-- Les sessions d’agent ne peuvent pas utiliser le chat ni modifier ses réglages.
-- L’avertissement s’affiche dans l’interface et le CLI.
-- Le CLI garde les retours à la ligne dans les tableaux et retire les caractères de contrôle.
+- An optional AI chat answers questions about the budget, in the **AI chat** page and with `ai/ask`. It uses the models of Scaleway with your own API key, and cannot change the budget.
+- The data needed for the answer is sent to Scaleway, without your notes. Without an API key, nothing is sent.
+- **Settings** and the `ai/` commands set the API key, the model and the limits of a question.
+- Agent sessions cannot use the chat or change its settings.
+- The disclaimer is shown in the GUI and the CLI.
+- The CLI keeps line breaks in tables and removes control characters.
 
 ## [1.2.2] - 2026-12-21
 
-- Correction des tests sous Windows. L’application ne change pas.
+- Fix the tests on Windows. The app does not change.
 
 ## [1.2.1] - 2026-12-21
 
-- La base de données est refermée quand son ouverture échoue.
+- The database is closed when opening it fails.
 
 ## [1.2.0] - 2026-12-21
 
-- Une ligne importée peut être liée à une transaction choisie du même compte, dans l’interface et avec `import/link`.
-- Une ligne que la banque a modifiée est signalée comme doublon possible.
-- Une liaison prend la date de la ligne et remplit la description et les notes vides. Une transaction rapprochée ne change pas.
-- Changer la date d’un côté d’un virement ne change plus la date de l’autre côté.
-- La carte du compte et `accounts/list` affichent la date de la dernière transaction importée.
-- Deux comptes du même type ne peuvent plus avoir le même nom.
-- Les groupes de comptes sont renommés **Comptes courants** et **Placements** dans l’interface et le CLI.
+- An imported row can be linked to a chosen transaction of the same account, in the GUI and with `import/link`.
+- A row that the bank changed is marked as a possible duplicate.
+- A link takes the date of the row and fills in an empty description and empty notes. A reconciled transaction does not change.
+- Changing the date of one side of a transfer no longer changes the date of the other side.
+- The account card and `accounts/list` show the date of the last imported transaction.
+- Two accounts of the same type can no longer have the same name.
+- The account groups are renamed **Current accounts** and **Investments** in the GUI and the CLI.
 
 ## [1.1.1] - 2026-12-19
 
-- Une catégorie dont toutes les prévisions valent 0 peut être supprimée.
+- A category whose plans are all 0 can be deleted.
 
 ## [1.1.0] - 2026-12-19
 
-- Les placements sont des lignes d'épargne du budget. Les virements sans catégorie vers eux y comptent.
-- Le réglage **Afficher dans le budget** masque la ligne d'un placement.
-- La base de données passe à la version 2.
+- Investments are saving lines of the budget. Transfers without a category to them count there.
+- The **Show in budget** setting hides the line of an investment.
+- The database moves to version 2.

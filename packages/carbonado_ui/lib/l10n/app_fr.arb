@@ -3,6 +3,8 @@
   "statusBar_version": "Version",
   "nav_settings": "Paramètres",
   "nav_groupApp": "Application",
+  "settings_language": "Langue",
+  "settings_languageHint": "Utilisée pour les textes et les montants de cet appareil. La ligne de commande reste en anglais.",
   "settings_autoLogoff": "Déconnexion automatique",
   "settings_autoLogoffHint": "Minutes sans utilisation avant que l’application se déconnecte. Utilisée uniquement sur cet appareil.",
   "settings_autoLogoffMinutes": "Minutes",

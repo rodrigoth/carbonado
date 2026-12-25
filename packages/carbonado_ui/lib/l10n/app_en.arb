@@ -3,6 +3,8 @@
   "statusBar_version": "Version",
   "nav_settings": "Settings",
   "nav_groupApp": "App",
+  "settings_language": "Language",
+  "settings_languageHint": "Used for the texts and amounts of this device. The command line stays in English.",
   "settings_autoLogoff": "Auto log off",
   "settings_autoLogoffHint": "Minutes without use before the app logs off. Used on this device only.",
   "settings_autoLogoffMinutes": "Minutes",

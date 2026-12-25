@@ -18,6 +18,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nav_groupApp => 'Application';
 
   @override
+  String get settings_language => 'Langue';
+
+  @override
+  String get settings_languageHint => 'Utilisée pour les textes et les montants de cet appareil. La ligne de commande reste en anglais.';
+
+  @override
   String get settings_autoLogoff => 'Déconnexion automatique';
 
   @override

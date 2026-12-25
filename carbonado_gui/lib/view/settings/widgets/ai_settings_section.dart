@@ -87,7 +87,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
           ),
           _HintText(
             loc.settings_aiPolicy(
-              DayDate.formatFr(DayDate.parseToMs(provider.policyCheckedOn)!),
+              provider.policyCheckedOn,
               provider.policyUrl,
             ),
           ),
@@ -118,7 +118,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
           _HintText(
             list == null
                 ? loc.settings_aiModelsEmpty
-                : loc.settings_aiModelsDate(DayDate.formatFr(HistoryService.dayOf(list.downloadedMs))),
+                : loc.settings_aiModelsDate(DayDate.format(HistoryService.dayOf(list.downloadedMs))),
           ),
           _HintText(loc.settings_aiPrices(provider.pricesUrl)),
           Wrap(

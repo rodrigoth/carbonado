@@ -1,0 +1,1523 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get statusBar_version => 'Versão';
+
+  @override
+  String get nav_settings => 'Configurações';
+
+  @override
+  String get nav_groupApp => 'Aplicativo';
+
+  @override
+  String get settings_language => 'Idioma';
+
+  @override
+  String get settings_languageHint => 'Usado nos textos e valores deste dispositivo. A linha de comando continua em inglês.';
+
+  @override
+  String get settings_autoLogoff => 'Logoff automático';
+
+  @override
+  String get settings_autoLogoffHint => 'Minutos sem uso até o aplicativo encerrar a sessão. Usado somente neste dispositivo.';
+
+  @override
+  String get settings_autoLogoffMinutes => 'Minutos';
+
+  @override
+  String get settings_autoLogoffSaved => 'Logoff automático salvo.';
+
+  @override
+  String get settings_ai => 'Chat com IA';
+
+  @override
+  String settings_aiHint(String provider) {
+    return 'Faça perguntas sobre seu budget. Cada pergunta é cobrada pela $provider na sua chave, e os dados do budget necessários para a resposta são enviados à $provider. Estas configurações são usadas somente neste dispositivo.';
+  }
+
+  @override
+  String get settings_aiProvider => 'Provedor';
+
+  @override
+  String settings_aiProviderOption(String provider, String retention) {
+    return '$provider — $retention';
+  }
+
+  @override
+  String get settings_aiProviderSaved => 'Provedor salvo.';
+
+  @override
+  String get settings_aiZeroRetentionByDefault => 'sem retenção de dados por padrão';
+
+  @override
+  String get settings_aiZeroRetentionOnRequest => 'sem retenção de dados mediante solicitação';
+
+  @override
+  String settings_aiRetentionWarning(String provider) {
+    return 'A $provider guarda suas perguntas e os dados do budget por 30 dias, a menos que tenha aceitado um pedido de retenção zero para sua conta. Ela também pode treinar seus modelos com eles, a menos que você recuse isso na sua conta $provider.';
+  }
+
+  @override
+  String settings_aiPolicy(String date, String url) {
+    return 'Política de dados verificada em $date: $url';
+  }
+
+  @override
+  String settings_aiPrices(String url) {
+    return 'Preços: $url';
+  }
+
+  @override
+  String settings_aiKey(String provider) {
+    return 'Chave de API da $provider (chave secreta)';
+  }
+
+  @override
+  String get settings_aiKeyPresent => 'Uma chave de API está salva.';
+
+  @override
+  String get settings_aiKeySaved => 'Chave de API salva.';
+
+  @override
+  String get settings_aiKeyRemove => 'Remover a chave';
+
+  @override
+  String get settings_aiKeyRemoveTitle => 'Remover a chave de API';
+
+  @override
+  String settings_aiKeyRemoveMessage(String provider) {
+    return 'O chat não funcionará com a $provider até você adicionar uma chave novamente. A chave continua ativa na $provider.';
+  }
+
+  @override
+  String get settings_aiKeyRemoved => 'Chave de API removida.';
+
+  @override
+  String get settings_aiModel => 'Modelo';
+
+  @override
+  String settings_aiModelsDate(String date) {
+    return 'Lista baixada em $date.';
+  }
+
+  @override
+  String get settings_aiModelsEmpty => 'Atualize a lista para escolher um modelo.';
+
+  @override
+  String get settings_aiModelsRefresh => 'Atualizar a lista';
+
+  @override
+  String get settings_aiModelsRefreshed => 'Lista de modelos atualizada.';
+
+  @override
+  String get settings_aiModelSaved => 'Modelo salvo.';
+
+  @override
+  String settings_aiLimitRange(String label, int min, int max) {
+    return '$label ($min a $max)';
+  }
+
+  @override
+  String get settings_aiLimitTransactions => 'Transações por consulta';
+
+  @override
+  String get settings_aiLimitLookups => 'Consultas por pergunta';
+
+  @override
+  String get settings_aiLimitRounds => 'Rodadas por pergunta';
+
+  @override
+  String get settings_aiLimitSeconds => 'Segundos por pergunta';
+
+  @override
+  String get settings_aiLimitsHint => 'Para responder, o modelo consulta o budget, várias vezes se necessário. Limites maiores podem custar mais.';
+
+  @override
+  String settings_aiLimitInvalid(String label) {
+    return 'Valor inválido: $label. Nenhum limite foi alterado.';
+  }
+
+  @override
+  String get settings_aiLimitsSaved => 'Limites salvos.';
+
+  @override
+  String get nav_aiChat => 'Chat com IA';
+
+  @override
+  String get aiChat_new => 'Nova conversa';
+
+  @override
+  String get aiChat_empty => 'Faça uma pergunta sobre seu budget, por exemplo: “Quanto gastei com supermercado este mês?”';
+
+  @override
+  String aiChat_setup(String provider) {
+    return 'Para usar o chat, adicione uma chave de API da $provider e escolha um modelo nas configurações.';
+  }
+
+  @override
+  String get aiChat_openSettings => 'Abrir as configurações';
+
+  @override
+  String get aiChat_question => 'Sua pergunta';
+
+  @override
+  String get aiChat_send => 'Enviar';
+
+  @override
+  String get aiChat_waiting => 'O modelo está consultando seu budget…';
+
+  @override
+  String get aiChat_usage => 'Uso desta resposta';
+
+  @override
+  String aiChat_tokens(String provider, int input, int cached, int output) {
+    return 'Texto enviado: $input tokens, dos quais $cached reutilizados de um envio anterior\nTexto recebido: $output tokens\n\nUm token é um pequeno trecho de texto. A $provider cobra por token.';
+  }
+
+  @override
+  String aiChat_notice(String provider) {
+    return 'Os dados do budget necessários para a resposta são enviados à $provider. O modelo só pode ler seu budget. Verifique as respostas: ele pode errar.';
+  }
+
+  @override
+  String get changePassword_title => 'Alterar senha';
+
+  @override
+  String get changePassword_current => 'Senha atual';
+
+  @override
+  String get changePassword_done => 'Senha alterada.';
+
+  @override
+  String get history_tableBudgetSettings => 'Configuração';
+
+  @override
+  String get appbar_dialog_logout_title => 'Confirmar saída';
+
+  @override
+  String get appbar_dialog_logout_message => 'Tem certeza de que deseja sair?';
+
+  @override
+  String get appbar_dialog_logout => 'Sair';
+
+  @override
+  String get login_close => 'Fechar';
+
+  @override
+  String get login_title => 'Carbonado';
+
+  @override
+  String get login_button_loggingIn => 'Desbloqueando...';
+
+  @override
+  String get login_button_login => 'Desbloquear';
+
+  @override
+  String login_footer_copyright(int year) {
+    return '© $year Carbonado';
+  }
+
+  @override
+  String get common_cancel => 'Cancelar';
+
+  @override
+  String get common_close => 'Fechar';
+
+  @override
+  String get nav_groupBudget => 'Budget';
+
+  @override
+  String get nav_groupManage => 'Gerenciar';
+
+  @override
+  String get nav_groupData => 'Dados';
+
+  @override
+  String get nav_dashboard => 'Painel';
+
+  @override
+  String get nav_budget => 'Budget mensal';
+
+  @override
+  String get nav_transactions => 'Transações';
+
+  @override
+  String get nav_accounts => 'Contas';
+
+  @override
+  String get nav_categories => 'Categorias';
+
+  @override
+  String get nav_history => 'Histórico';
+
+  @override
+  String get common_save => 'Salvar';
+
+  @override
+  String get common_edit => 'Editar';
+
+  @override
+  String get common_delete => 'Excluir';
+
+  @override
+  String get common_yes => 'Sim';
+
+  @override
+  String get common_no => 'Não';
+
+  @override
+  String get common_actionFailed => 'A ação falhou. Consulte o log para mais detalhes.';
+
+  @override
+  String get categoryType_income => 'Receita';
+
+  @override
+  String get categoryType_debt => 'Dívida';
+
+  @override
+  String get categoryType_expense => 'Despesa';
+
+  @override
+  String get categoryType_saving => 'Poupança';
+
+  @override
+  String get field_name => 'Nome';
+
+  @override
+  String get field_type => 'Tipo';
+
+  @override
+  String get field_recurrent => 'Copiar a previsão para o mês seguinte';
+
+  @override
+  String get field_initialBalance => 'Saldo inicial';
+
+  @override
+  String get field_startDate => 'Data de início';
+
+  @override
+  String get field_onBudget => 'Conta corrente';
+
+  @override
+  String get field_showInBudget => 'Mostrar no budget';
+
+  @override
+  String get field_closingDay => 'Dia de fechamento';
+
+  @override
+  String get field_closingDayHint => 'De 1 a 31, opcional';
+
+  @override
+  String get field_statementBalance => 'Saldo do extrato';
+
+  @override
+  String get field_statementDate => 'Data do extrato';
+
+  @override
+  String get field_amount => 'Valor';
+
+  @override
+  String get field_amountHint => 'Negativo é saída de dinheiro, ex.: -12,50';
+
+  @override
+  String get field_transferAmountHint => 'Valor positivo, ex.: 100,00';
+
+  @override
+  String get field_date => 'Data';
+
+  @override
+  String get field_category => 'Categoria';
+
+  @override
+  String get field_note => 'Nota';
+
+  @override
+  String get field_icon => 'Ícone';
+
+  @override
+  String get field_color => 'Cor';
+
+  @override
+  String get field_payee => 'Beneficiário';
+
+  @override
+  String get field_notes => 'Notas';
+
+  @override
+  String get field_budgetMonth => 'Mês do budget';
+
+  @override
+  String get field_budgetMonthHint => 'Conforme a data';
+
+  @override
+  String get field_budgetMonthPick => 'Escolher um mês';
+
+  @override
+  String get field_budgetMonthClear => 'Usar a data';
+
+  @override
+  String get monthPicker_previousYear => 'Ano anterior';
+
+  @override
+  String get monthPicker_nextYear => 'Próximo ano';
+
+  @override
+  String get field_from => 'Conta de origem';
+
+  @override
+  String get field_to => 'Conta de destino';
+
+  @override
+  String get column_recurrent => 'Recorrente';
+
+  @override
+  String get column_category => 'Categoria';
+
+  @override
+  String get column_planned => 'Previsto';
+
+  @override
+  String get column_real => 'Realizado';
+
+  @override
+  String get column_remaining => 'Restante';
+
+  @override
+  String get column_over => 'Excedente';
+
+  @override
+  String get column_progress => 'Progresso';
+
+  @override
+  String get column_when => 'Quando';
+
+  @override
+  String get column_who => 'Quem';
+
+  @override
+  String get column_what => 'O quê';
+
+  @override
+  String get budget_previousMonth => 'Mês anterior';
+
+  @override
+  String get budget_nextMonth => 'Próximo mês';
+
+  @override
+  String get budget_copyPlans => 'Copiar as previsões do mês passado';
+
+  @override
+  String budget_plansCopied(int count) {
+    return 'Previsões copiadas: $count.';
+  }
+
+  @override
+  String get budget_carryIn => 'Saldo anterior';
+
+  @override
+  String get budget_startingBalances => 'Saldos iniciais';
+
+  @override
+  String get budget_income => 'Receitas';
+
+  @override
+  String get budget_debt => 'Dívidas';
+
+  @override
+  String get budget_expenses => 'Despesas';
+
+  @override
+  String get budget_savings => 'Poupança';
+
+  @override
+  String get budget_adjustments => 'Ajustes';
+
+  @override
+  String get budget_leftover => 'Sobra';
+
+  @override
+  String get budget_leftoverFormula => 'Saldo anterior + saldos iniciais + receitas − dívidas − despesas − poupança + ajustes';
+
+  @override
+  String get budget_noCategories => 'Nenhuma categoria deste tipo.';
+
+  @override
+  String budget_sectionTitle(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String budget_sectionTotals(String planned, String real, String remaining) {
+    return 'Previsto $planned · Realizado $real · Restante $remaining';
+  }
+
+  @override
+  String budget_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get transactions_add => 'Adicionar transação';
+
+  @override
+  String transactions_addTo(String account) {
+    return 'Adicionar transação em $account';
+  }
+
+  @override
+  String get transactions_addTransfer => 'Adicionar transferência';
+
+  @override
+  String get transactions_edit => 'Editar transação';
+
+  @override
+  String get transactions_delete => 'Excluir transação';
+
+  @override
+  String get transactions_deleteConfirm => 'Excluir esta transação?';
+
+  @override
+  String get transactions_deleteTransferConfirm => 'Excluir esta transferência? Os dois lados serão excluídos.';
+
+  @override
+  String get transactions_created => 'Transação criada.';
+
+  @override
+  String get transactions_transferCreated => 'Transferência criada.';
+
+  @override
+  String get transactions_updated => 'Transação atualizada.';
+
+  @override
+  String get transactions_deleted => 'Transação excluída.';
+
+  @override
+  String get transactions_unlock => 'Desbloquear';
+
+  @override
+  String get transactions_unlocked => 'Transação desbloqueada.';
+
+  @override
+  String get transactions_locked => 'Conciliada. Desbloqueie-a para alterar o valor ou a data, ou para excluí-la.';
+
+  @override
+  String get transactions_lockedNotice => 'Esta transação está conciliada. O valor e a data estão bloqueados.';
+
+  @override
+  String get transactions_noAccount => 'Crie uma conta primeiro.';
+
+  @override
+  String get transactions_empty => 'Nenhuma transação.';
+
+  @override
+  String get transactions_noMatch => 'Nenhuma transação corresponde aos filtros.';
+
+  @override
+  String get transactions_search => 'Pesquisar transações';
+
+  @override
+  String get transactions_allYears => 'Todos os anos';
+
+  @override
+  String get transactions_allMonths => 'Todos os meses';
+
+  @override
+  String get transactions_allAccounts => 'Todas as contas';
+
+  @override
+  String get transactions_allCategories => 'Todas as categorias';
+
+  @override
+  String get transactions_balance => 'Saldo';
+
+  @override
+  String transactions_unreconciled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count a conciliar',
+      one: '1 a conciliar',
+      zero: 'Tudo conciliado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transactions_reconciledThrough(String date) {
+    return 'Conciliada até $date';
+  }
+
+  @override
+  String transactions_transferTo(String account) {
+    return 'Transferência para $account';
+  }
+
+  @override
+  String transactions_transferFrom(String account) {
+    return 'Transferência de $account';
+  }
+
+  @override
+  String transactions_budgetMonth(String month) {
+    return 'Budget de $month';
+  }
+
+  @override
+  String get accounts_add => 'Adicionar conta';
+
+  @override
+  String get accounts_edit => 'Editar conta';
+
+  @override
+  String get accounts_delete => 'Excluir conta';
+
+  @override
+  String accounts_deleteConfirm(String name) {
+    return 'Excluir a conta “$name”?';
+  }
+
+  @override
+  String get accounts_created => 'Conta criada.';
+
+  @override
+  String get accounts_updated => 'Conta atualizada.';
+
+  @override
+  String get accounts_deleted => 'Conta excluída.';
+
+  @override
+  String get accounts_reconcile => 'Conciliar';
+
+  @override
+  String accounts_reconcileTitle(String name) {
+    return 'Conciliar $name';
+  }
+
+  @override
+  String accounts_reconcileMismatch(String statement, String account, String difference) {
+    return 'Os saldos não coincidem. Extrato $statement, conta $account, diferença $difference. Corrija as transações ou adicione um ajuste.';
+  }
+
+  @override
+  String get accounts_addAdjustment => 'Adicionar ajuste';
+
+  @override
+  String accounts_reconciled(String name, int count) {
+    return '$name: conta conciliada. Transações bloqueadas: $count.';
+  }
+
+  @override
+  String accounts_reconciledAdjusted(String name, int count, String amount) {
+    return '$name: conta conciliada. Transações bloqueadas: $count. Ajuste adicionado: $amount.';
+  }
+
+  @override
+  String get accounts_onBudgetSection => 'Contas correntes';
+
+  @override
+  String get accounts_offBudgetSection => 'Investimentos';
+
+  @override
+  String accounts_sectionTitle(String group, int count) {
+    return '$group ($count)';
+  }
+
+  @override
+  String accounts_total(String amount) {
+    return '$amount no total';
+  }
+
+  @override
+  String get accounts_search => 'Pesquisar contas';
+
+  @override
+  String get accounts_sortName => 'Ordenar por nome';
+
+  @override
+  String get accounts_sortBalance => 'Ordenar por saldo';
+
+  @override
+  String get accounts_sortLastUsed => 'Ordenar por último uso';
+
+  @override
+  String get accounts_reconciledThroughLabel => 'Conciliada até';
+
+  @override
+  String get accounts_unreconciledLabel => 'A conciliar';
+
+  @override
+  String get accounts_lastImportedLabel => 'Última importação';
+
+  @override
+  String accounts_closesOn(int day) {
+    return 'Fecha no dia $day';
+  }
+
+  @override
+  String accounts_transactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transações',
+      one: '1 transação',
+      zero: 'Nenhuma transação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accounts_lastUsed(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'usada há $days dias',
+      one: 'usada ontem',
+      zero: 'usada hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accounts_usage(String transactions, String lastUsed) {
+    return '$transactions · $lastUsed';
+  }
+
+  @override
+  String get categories_add => 'Adicionar categoria';
+
+  @override
+  String get categories_edit => 'Editar categoria';
+
+  @override
+  String get categories_delete => 'Excluir categoria';
+
+  @override
+  String categories_deleteConfirm(String name) {
+    return 'Excluir a categoria “$name”?';
+  }
+
+  @override
+  String categories_sectionTitle(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get categories_search => 'Pesquisar categorias';
+
+  @override
+  String get categories_sortName => 'Ordenar por nome';
+
+  @override
+  String get categories_sortAverage => 'Ordenar por média';
+
+  @override
+  String get categories_sortLastUsed => 'Ordenar por último uso';
+
+  @override
+  String get categories_monthlyAverageLabel => 'Média / mês';
+
+  @override
+  String get categories_yearToDateLabel => 'Este ano';
+
+  @override
+  String categories_transactions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transações',
+      one: '1 transação',
+      zero: 'Nenhuma transação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categories_lastUsed(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'usada há $days dias',
+      one: 'usada ontem',
+      zero: 'usada hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categories_usage(String transactions, String lastUsed) {
+    return '$transactions · $lastUsed';
+  }
+
+  @override
+  String categories_yearToDate(String amount) {
+    return '$amount este ano';
+  }
+
+  @override
+  String get categories_created => 'Categoria criada.';
+
+  @override
+  String get categories_updated => 'Categoria atualizada.';
+
+  @override
+  String get categories_deleted => 'Categoria excluída.';
+
+  @override
+  String get history_allSources => 'Todos';
+
+  @override
+  String get history_allItems => 'Tudo';
+
+  @override
+  String get history_today => 'Hoje';
+
+  @override
+  String get history_yesterday => 'Ontem';
+
+  @override
+  String history_when(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get history_sourceUser => 'Você';
+
+  @override
+  String get history_sourceAgent => 'Agente';
+
+  @override
+  String get history_tableAccounts => 'Conta';
+
+  @override
+  String get history_tableImportProfiles => 'Mapeamento de colunas';
+
+  @override
+  String get history_tableCategories => 'Categoria';
+
+  @override
+  String get history_tablePlans => 'Previsão';
+
+  @override
+  String get history_tableTransactions => 'Transação';
+
+  @override
+  String get history_empty => 'Nenhuma alteração ainda.';
+
+  @override
+  String history_itemTitle(String item) {
+    return 'Alterações de $item';
+  }
+
+  @override
+  String login_hint(String name) {
+    return 'Que bom ter você de volta, $name.';
+  }
+
+  @override
+  String get agentTokens_title => 'Tokens de agente';
+
+  @override
+  String get agentTokens_intro => 'Os agentes usam um token para executar o carbonado-cli. As alterações deles são registradas como agente. Em outro dispositivo, sincronize os dois antes de usar um novo token ou depois de revogar um.';
+
+  @override
+  String get agentTokens_nameHint => 'Nome do agente';
+
+  @override
+  String get agentTokens_create => 'Criar';
+
+  @override
+  String get agentTokens_empty => 'Nenhum token de agente ainda.';
+
+  @override
+  String get agentTokens_copyNow => 'Copie o token agora. Ele não será mostrado novamente.';
+
+  @override
+  String get agentTokens_copy => 'Copiar token';
+
+  @override
+  String get agentTokens_copied => 'Token copiado.';
+
+  @override
+  String agentTokens_created(String created) {
+    return 'Criado em $created';
+  }
+
+  @override
+  String get agentTokens_revoke => 'Revogar';
+
+  @override
+  String get agentTokens_revokeTitle => 'Revogar o token?';
+
+  @override
+  String agentTokens_revokeMessage(String name) {
+    return '$name não poderá mais usar o carbonado-cli.';
+  }
+
+  @override
+  String get nav_import => 'Importar arquivo';
+
+  @override
+  String get field_delimiter => 'Separador de colunas';
+
+  @override
+  String get field_encoding => 'Codificação';
+
+  @override
+  String get field_skipLines => 'Linhas de cabeçalho a ignorar';
+
+  @override
+  String get field_dateColumn => 'Coluna da data';
+
+  @override
+  String get field_dateFormat => 'Formato de data';
+
+  @override
+  String get field_dateFormatHint => 'Ex.: dd/MM/yyyy';
+
+  @override
+  String get field_amountColumn => 'Coluna do valor';
+
+  @override
+  String get field_amountColumnHint => 'Negativo é saída de dinheiro';
+
+  @override
+  String get field_decimalSeparator => 'Separador decimal';
+
+  @override
+  String get field_invertSign => 'Inverter os valores';
+
+  @override
+  String get field_payeeColumns => 'Colunas do beneficiário';
+
+  @override
+  String get field_notesColumns => 'Colunas das notas';
+
+  @override
+  String get field_columnsHint => 'Ex.: 2,3';
+
+  @override
+  String get field_transferAccount => 'Conta de transferência';
+
+  @override
+  String get column_date => 'Data';
+
+  @override
+  String get column_payee => 'Descrição';
+
+  @override
+  String get column_notes => 'Notas';
+
+  @override
+  String get column_amount => 'Valor';
+
+  @override
+  String get column_duplicates => 'Duplicatas';
+
+  @override
+  String get import_selectAccount => 'Escolher uma conta';
+
+  @override
+  String get import_profile => 'Mapeamento de colunas';
+
+  @override
+  String import_profileTitle(String account) {
+    return 'Mapeamento de colunas de $account';
+  }
+
+  @override
+  String get import_profileSaved => 'Mapeamento de colunas salvo.';
+
+  @override
+  String get import_stage => 'Importar CSV';
+
+  @override
+  String get import_noAccount => 'Crie uma conta primeiro.';
+
+  @override
+  String get import_empty => 'Nenhuma linha pendente. Importe um arquivo CSV.';
+
+  @override
+  String import_rowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas',
+      one: '1 linha',
+      zero: 'Nenhuma linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_staged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novas linhas pendentes.',
+      one: '1 nova linha pendente.',
+      zero: 'Nenhuma linha nova.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_alreadyImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count já importadas, marcadas na lista.',
+      one: '1 já importada, marcada na lista.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_refreshedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas que já estavam na lista foram atualizadas.',
+      one: '1 linha que já estava na lista foi atualizada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_linesSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível ler $count linhas.',
+      one: 'Não foi possível ler 1 linha.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_link => 'Vincular à transação existente';
+
+  @override
+  String get import_linked => 'Linha vinculada à transação existente.';
+
+  @override
+  String get import_linkTitle => 'Vincular a uma transação';
+
+  @override
+  String get import_linkTransaction => 'Transação';
+
+  @override
+  String get import_linkChoose => 'Escolha uma transação.';
+
+  @override
+  String get import_linkHint => 'A transação recebe a data desta linha, e também a descrição e as notas se estiverem vazias. Uma transação conciliada não muda.';
+
+  @override
+  String import_linkOption(String date, String payee, String amount) {
+    return '$date $payee $amount';
+  }
+
+  @override
+  String get import_discard => 'Descartar';
+
+  @override
+  String get import_discardConfirm => 'Remover esta linha da lista? Ela voltará se você importar o arquivo novamente.';
+
+  @override
+  String get import_discarded => 'Linha descartada.';
+
+  @override
+  String import_discardDuplicates(int count) {
+    return 'Descartar duplicatas ($count)';
+  }
+
+  @override
+  String get import_noCategory => 'Sem categoria';
+
+  @override
+  String get import_noTransfer => 'Não é uma transferência';
+
+  @override
+  String get import_noSample => 'Importe um arquivo para ver as primeiras linhas aqui.';
+
+  @override
+  String get import_dateColumnRequired => 'Informe a coluna da data.';
+
+  @override
+  String get import_encodingUtf8 => 'UTF-8';
+
+  @override
+  String get import_encodingLatin1 => 'Latin-1';
+
+  @override
+  String get import_csvFiles => 'Arquivos CSV';
+
+  @override
+  String get import_allFiles => 'Todos os arquivos';
+
+  @override
+  String get import_saveAndImport => 'Salvar e importar';
+
+  @override
+  String get import_discardAll => 'Descartar tudo';
+
+  @override
+  String import_discardAllConfirm(int count, String account) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remover todas as $count linhas de $account da lista? Elas voltarão se você importar o arquivo novamente.',
+      one: 'Remover a única linha de $account da lista? Ela voltará se você importar o arquivo novamente.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String import_discardedAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas descartadas.',
+      one: '1 linha descartada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_sectionFile => 'Arquivo';
+
+  @override
+  String get import_sectionColumns => 'Colunas';
+
+  @override
+  String get import_amountColumnRequired => 'Informe a coluna do valor.';
+
+  @override
+  String get import_possibleDuplicate => 'Possível duplicata';
+
+  @override
+  String import_duplicateOf(String date, String payee) {
+    return '$date $payee';
+  }
+
+  @override
+  String get import_post => 'Lançar';
+
+  @override
+  String get import_postTitle => 'Lançar transação';
+
+  @override
+  String get import_posted => 'Transação lançada.';
+
+  @override
+  String get dashboard_year => 'Ano';
+
+  @override
+  String get dashboard_yearTotals => 'Totais do ano';
+
+  @override
+  String dashboard_planned(String amount) {
+    return 'Previsto $amount';
+  }
+
+  @override
+  String get dashboard_monthlyTrend => 'Evolução mensal';
+
+  @override
+  String get dashboard_trendLegend => 'As barras mais claras são meses previstos';
+
+  @override
+  String get dashboard_savingsRate => 'Taxa de poupança';
+
+  @override
+  String get dashboard_noIncome => 'Nenhuma receita ainda';
+
+  @override
+  String get dashboard_expenseCategories => 'Principais categorias de despesas';
+
+  @override
+  String get dashboard_noExpenses => 'Nenhuma despesa este ano.';
+
+  @override
+  String get dashboard_overBudget => 'Acima do budget';
+
+  @override
+  String get dashboard_noOverBudget => 'Nenhuma categoria está acima do budget.';
+
+  @override
+  String get dashboard_netWorth => 'Patrimônio líquido';
+
+  @override
+  String get dashboard_netWorthLegend => 'Saldo total no fim de cada mês';
+
+  @override
+  String get dashboard_attention => 'Requer atenção';
+
+  @override
+  String get dashboard_stagedRows => 'Linhas de importação pendentes';
+
+  @override
+  String dashboard_stagedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas a lançar',
+      one: '1 linha a lançar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get login_password => 'Senha';
+
+  @override
+  String get login_confirmPassword => 'Confirmar senha';
+
+  @override
+  String get login_newPassword => 'Nova senha';
+
+  @override
+  String get login_forgotPassword => 'Esqueceu a senha?';
+
+  @override
+  String get login_back => 'Voltar';
+
+  @override
+  String get login_working => 'Aguarde...';
+
+  @override
+  String get login_setup_hint => 'Crie uma senha para proteger seus dados.';
+
+  @override
+  String get login_setup_name => 'Seu nome';
+
+  @override
+  String get login_setup_button => 'Criar senha';
+
+  @override
+  String get login_setup_warning => 'Se você esquecer a senha e perder o código de recuperação, não será possível recuperar seus dados.';
+
+  @override
+  String get login_recover_hint => 'Digite seu código de recuperação e escolha uma nova senha.';
+
+  @override
+  String get login_missingPassword_hint => 'Seus dados estão aqui, mas o arquivo de senha está faltando. Digite seu código de recuperação e escolha uma nova senha ou acesse seus dados pelo WebDAV.';
+
+  @override
+  String get login_recover_code => 'Código de recuperação';
+
+  @override
+  String get login_recover_button => 'Definir nova senha';
+
+  @override
+  String get login_code_title => 'Seu código de recuperação';
+
+  @override
+  String get login_code_hint => 'Guarde este código. Ele é a única forma de recuperar o acesso se você esquecer a senha.';
+
+  @override
+  String get login_code_copy => 'Copiar';
+
+  @override
+  String get login_code_copied => 'Código de recuperação copiado.';
+
+  @override
+  String get login_code_save => 'Salvar';
+
+  @override
+  String get login_code_saved => 'Código de recuperação salvo.';
+
+  @override
+  String get login_code_saveFailed => 'Não foi possível salvar o arquivo.';
+
+  @override
+  String login_code_fileContent(String code) {
+    return 'Código de recuperação do Carbonado: $code';
+  }
+
+  @override
+  String login_code_confirm(int count) {
+    return 'Digite os últimos $count caracteres do código';
+  }
+
+  @override
+  String get disclaimer_title => 'Aviso legal';
+
+  @override
+  String get disclaimer_open => 'Ler o aviso legal';
+
+  @override
+  String get disclaimer_purpose => 'O Carbonado é uma ferramenta de budget pessoal. Ele não oferece consultoria financeira, contábil ou tributária.';
+
+  @override
+  String get disclaimer_balances => 'Os valores mostrados podem conter erros. Confira seus saldos e transações com os extratos oficiais do seu banco.';
+
+  @override
+  String get disclaimer_aiChat => 'As respostas do chat com IA podem estar erradas. Confira-as no aplicativo.';
+
+  @override
+  String get disclaimer_responsibility => 'Você é responsável pelos seus dados, pelos seus backups e pelas decisões que toma com base no aplicativo.';
+
+  @override
+  String get disclaimer_agents => 'Você é responsável pelas alterações feitas pelos agentes de IA e scripts aos quais fornece um token.';
+
+  @override
+  String get disclaimer_recovery => 'Se você perder a senha e o código de recuperação, não será possível recuperar seus dados. Ninguém, nem mesmo os autores, pode descriptografá-los ou redefinir o acesso. Guarde o código de recuperação em um lugar seguro.';
+
+  @override
+  String get disclaimer_warranty => 'O Carbonado é fornecido “no estado em que se encontra”, sem nenhuma garantia. Na medida permitida por lei, os autores não se responsabilizam por perdas ou danos relacionados ao seu uso. Consulte as seções 15 e 16 da GNU General Public License v3.0.';
+
+  @override
+  String get recoveryCode_title => 'Código de recuperação';
+
+  @override
+  String recoveryCode_made(String date) {
+    return 'Seu código de recuperação foi criado em $date.';
+  }
+
+  @override
+  String get recoveryCode_hint => 'Um novo código substitui o atual. O código antigo deixa de funcionar aqui agora e, nos seus outros dispositivos, após a próxima sincronização.';
+
+  @override
+  String get recoveryCode_make => 'Criar um novo código';
+
+  @override
+  String get recoveryCode_saveButton => 'Salvar o novo código';
+
+  @override
+  String get recoveryCode_done => 'Novo código de recuperação salvo.';
+
+  @override
+  String get login_code_continue => 'Continuar';
+
+  @override
+  String get nav_sync => 'Sincronização';
+
+  @override
+  String get sync_now => 'Sincronizar agora';
+
+  @override
+  String get sync_running => 'Sincronizando...';
+
+  @override
+  String get sync_cancelling => 'Cancelando...';
+
+  @override
+  String sync_finished(int received, int sent) {
+    return 'Sincronização concluída. Alterações recebidas: $received. Alterações enviadas: $sent.';
+  }
+
+  @override
+  String get sync_pending => 'Alterações a enviar';
+
+  @override
+  String get sync_devicesWithChanges => 'Dispositivos com alterações';
+
+  @override
+  String get sync_device => 'Este dispositivo';
+
+  @override
+  String get sync_account => 'Conta WebDAV';
+
+  @override
+  String get sync_accountHint => 'Uma pasta WebDAV acessível a todos os seus dispositivos, por exemplo no Nextcloud ou em um NAS. Use uma senha de aplicativo, não sua senha principal.';
+
+  @override
+  String get sync_preset => 'Provedor';
+
+  @override
+  String get sync_address => 'Endereço do servidor';
+
+  @override
+  String get sync_user => 'Nome de usuário';
+
+  @override
+  String get sync_appPassword => 'Senha de aplicativo';
+
+  @override
+  String get sync_certificate => 'Certificado confiável';
+
+  @override
+  String get sync_saveAccount => 'Salvar conta';
+
+  @override
+  String get sync_accountSaved => 'Conta WebDAV salva.';
+
+  @override
+  String get sync_changeAccount => 'Alterar';
+
+  @override
+  String get sync_removeAccount => 'Remover';
+
+  @override
+  String get sync_removeAccountTitle => 'Remover a conta WebDAV?';
+
+  @override
+  String get sync_removeAccountMessage => 'Este dispositivo deixa de sincronizar. Os dados no servidor e neste dispositivo são mantidos.';
+
+  @override
+  String get sync_accountRemoved => 'Conta WebDAV removida.';
+
+  @override
+  String get sync_otherKey => 'Dados de outra senha';
+
+  @override
+  String get sync_otherKeyWarning => 'Este servidor contém dados protegidos por outra senha. Digite a senha do seu outro dispositivo para acessá-los. Este dispositivo passará a usar essa senha. A senha, o código de recuperação e os tokens de agente atuais dele deixarão de funcionar. Os dados dele são mantidos e enviados na próxima sincronização.';
+
+  @override
+  String get sync_otherKeyPassword => 'Senha do seu outro dispositivo';
+
+  @override
+  String get sync_otherKeyButton => 'Acessar estes dados';
+
+  @override
+  String get sync_otherKeyDone => 'Este dispositivo agora usa a senha do seu outro dispositivo.';
+
+  @override
+  String get sync_statusSynced => 'Sincronizado';
+
+  @override
+  String get sync_statusUnsynced => 'Não sincronizado';
+
+  @override
+  String get sync_statusOff => 'Sincronização desativada';
+
+  @override
+  String get sync_statusRejected => 'Acesso recusado';
+
+  @override
+  String get sync_statusRejectedDetails => 'O servidor recusou o acesso da sincronização. Abra Sincronização para atualizar a conta.';
+
+  @override
+  String get sync_statusUnreachable => 'Servidor inacessível';
+
+  @override
+  String get sync_statusUnreachableDetails => 'O servidor não respondeu. As verificações ficam pausadas até uma sincronização ser concluída.';
+
+  @override
+  String sync_statusDetails(int pending, int devices) {
+    return 'Alterações a enviar: $pending. Dispositivos com alterações: $devices.';
+  }
+
+  @override
+  String get certificate_title => 'Certificado não confiável';
+
+  @override
+  String certificate_message(String fingerprint) {
+    return 'Este sistema não confia no certificado do servidor. Compare a impressão digital SHA-256 dele com o certificado no servidor:\n\n$fingerprint';
+  }
+
+  @override
+  String get certificate_trust => 'Confiar';
+
+  @override
+  String get sync_preset_nextcloud => 'Nextcloud';
+
+  @override
+  String get sync_preset_koofr => 'Koofr';
+
+  @override
+  String get sync_preset_kdrive => 'kDrive';
+
+  @override
+  String get sync_preset_pcloudEu => 'pCloud (Europa)';
+
+  @override
+  String get sync_preset_pcloudUs => 'pCloud (Estados Unidos)';
+
+  @override
+  String get sync_preset_synology => 'NAS Synology';
+
+  @override
+  String get login_join => 'Acessar meus dados existentes';
+
+  @override
+  String get login_join_hint => 'Informe sua conta WebDAV e a senha que você usa no seu outro dispositivo.';
+
+  @override
+  String get login_join_button => 'Acessar';
+
+  @override
+  String get sync_server => 'Arquivos do servidor';
+
+  @override
+  String get sync_serverHint => 'Use estas opções após mudar de servidor ou quando um dispositivo informar alterações que não puderam ser lidas. “Reparar armazenamento” envia o que este dispositivo tem e que falta no servidor. “Verificação completa” baixa tudo e repara os arquivos danificados.';
+
+  @override
+  String get sync_repair => 'Reparar armazenamento';
+
+  @override
+  String get sync_check => 'Verificação completa';
+
+  @override
+  String sync_repairFinished(int checked, int uploaded) {
+    return 'Reparo concluído. Blocos verificados: $checked. Blocos enviados: $uploaded.';
+  }
+
+  @override
+  String sync_checkFinished(int checked, int uploaded, int notRepaired) {
+    return 'Verificação completa concluída. Blocos verificados: $checked. Reenviados: $uploaded. Não reparados: $notRepaired.';
+  }
+
+  @override
+  String get sync_stepKeys => 'Verificando as chaves';
+
+  @override
+  String get sync_stepHeads => 'Lendo o servidor';
+
+  @override
+  String get sync_stepDownload => 'Baixando blocos';
+
+  @override
+  String get sync_stepUpload => 'Enviando blocos';
+
+  @override
+  String get sync_stepRepair => 'Verificando os blocos no servidor';
+
+  @override
+  String get sync_stepCheck => 'Verificando todos os blocos';
+
+  @override
+  String sync_progressCount(String step, int done, int total) {
+    return '$step: $done de $total';
+  }
+
+  @override
+  String get sync_local => 'Banco de dados local';
+
+  @override
+  String get sync_localHint => 'Reconstrói o banco de dados local deste dispositivo a partir das alterações armazenadas. Use se os dados deste dispositivo parecerem incorretos.';
+
+  @override
+  String get sync_rebuild => 'Reconstruir banco de dados local';
+
+  @override
+  String get sync_rebuildNone => 'O banco de dados local corresponde às alterações armazenadas. Não há nada a reconstruir.';
+
+  @override
+  String get sync_rebuildTitle => 'Substituir o banco de dados local?';
+
+  @override
+  String sync_rebuildMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count valores do banco de dados local diferem das alterações armazenadas.',
+      one: '1 valor do banco de dados local difere das alterações armazenadas.',
+    );
+    return '$_temp0 Substituir aplica os valores das alterações.';
+  }
+
+  @override
+  String get sync_rebuildConfirm => 'Substituir';
+
+  @override
+  String get sync_rebuildDone => 'Banco de dados local reconstruído.';
+}

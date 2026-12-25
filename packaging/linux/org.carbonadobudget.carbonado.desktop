@@ -3,6 +3,7 @@ Type=Application
 Name=Carbonado
 Comment=Personal budget
 Comment[fr]=Budget personnel
+Comment[pt_BR]=Budget pessoal
 Exec=carbonado
 Icon=org.carbonadobudget.carbonado
 Terminal=false

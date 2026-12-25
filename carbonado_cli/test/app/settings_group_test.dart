@@ -45,7 +45,7 @@ void main() {
     runner = CommandRunner(
       registry: CommandRegistry.build(
         core: [
-          buildSettingsGroup(settings: SettingsService(store, log, language: SettingsService.english)),
+          buildSettingsGroup(settings: SettingsService(store, log)),
         ],
       ),
       access: _Access(),

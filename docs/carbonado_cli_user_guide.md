@@ -1,128 +1,128 @@
-# Guide utilisateur de la ligne de commande Carbonado
+# Carbonado command line user guide
 
-La ligne de commande Carbonado permet d'utiliser Carbonado depuis un terminal. Les groupes de commandes fonctionnent comme des dossiers, et chaque commande est un élément d'un dossier.
+The Carbonado command line lets you use Carbonado from a terminal. Command groups work like folders, and each command is an item in a folder.
 
-La ligne de commande a deux modes :
-- **Shell interactif :** tapez les commandes une par une et voyez le résultat immédiatement.
-- **Mode script :** exécutez un fichier texte, une commande par ligne, du début à la fin.
+The command line has two modes:
+- **Interactive shell:** type commands one by one and see the result immediately.
+- **Script mode:** run a text file, one command per line, from start to end.
 
-La ligne de commande est toujours en anglais. L'application de bureau est toujours en français.
+The command line is always in English. The language chosen in the desktop app does not change it.
 
 ---
 
-## 1. Démarrer la ligne de commande
+## 1. Start the command line
 
-Lancez l'exécutable du CLI depuis un terminal :
+Start the CLI executable from a terminal:
 
 ```text
 carbonado-cli
 ```
 
-Pour le lancer depuis le code source, utilisez `tool/run-cli.ps1` sous Windows ou `tool/run-cli.sh` sous Linux, à la racine du dépôt. Ils acceptent les mêmes options :
+To start it from the source code, use `tool/run-cli.ps1` on Windows or `tool/run-cli.sh` on Linux, at the root of the repository. They accept the same options:
 
 ```powershell
 ./tool/run-cli.ps1
 ./tool/run-cli.ps1 --script november.txt
 ```
 
-La base de données est stockée dans le dossier de données de l'utilisateur. Utilisez `--data-dir <folder>` pour la stocker dans un autre dossier.
+The database is stored in the user data folder. Use `--data-dir <folder>` to store it in another folder.
 
-Le programme affiche une bannière avec l'avertissement et demande votre mot de passe Carbonado.
+The program shows a banner with the disclaimer and asks for your Carbonado password.
 
-Au premier lancement, il demande votre nom et un nouveau mot de passe, puis affiche une seule fois un code de récupération. Enregistrez le code de récupération, puis tapez ses 4 derniers caractères pour confirmer. C'est le seul moyen de revenir si vous oubliez le mot de passe. L'application de bureau utilise le même mot de passe.
+At the first launch, it asks for your name and a new password, then shows a recovery code once. Save the recovery code, then type its last 4 characters to confirm. It is the only way back in if you forget the password. The desktop app uses the same password.
 
-Si les données sont dans le dossier mais que leur fichier de mot de passe manque, il demande le code de récupération et un nouveau mot de passe. Il affiche ensuite un nouveau code de récupération à confirmer.
+If the data is in the folder but its password file is missing, it asks for the recovery code and a new password. It then shows a new recovery code to confirm.
 
-Pour rejoindre des données existantes, démarrez avec `--join` et `--join-user`. Cela ne fonctionne que si l'appareil n'a pas encore de mot de passe. Le CLI demande le mot de passe d'application WebDAV, puis votre mot de passe Carbonado. Avec un jeton d'agent, le jeton remplace le mot de passe.
+To join existing data, start with `--join` and `--join-user`. This only works if the device has no password yet. The CLI asks for the WebDAV app password, then your Carbonado password. With an agent token, the token replaces the password.
 
-Les agents se connectent avec un jeton. Voir [Lancer un agent](#lancer-un-agent).
+Agents log in with a token. See [Run an agent](#run-an-agent).
 
-### Options de démarrage
+### Startup options
 
-| Option                             | Ce qu'elle fait                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------- |
-| `--script <file>`                  | Exécute les commandes d'un fichier. Voir Mode script.                     |
-| `--token-file <file>`              | Se connecte avec le jeton d'agent contenu dans le fichier.                |
-| `--data-dir <folder>`              | Utilise la base de données d'un autre dossier.                            |
-| `--join <address>`                 | Adresse WebDAV du dossier à rejoindre. Exige `--join-user`.               |
-| `--join-user <user>`               | Nom d'utilisateur sur le serveur WebDAV, avec `--join`.                   |
-| `--join-certificate <fingerprint>` | Empreinte SHA-256 du certificat du serveur à approuver, avec `--join`.    |
-| `--debug`                          | Écrit les messages du journal sur la sortie d'erreur.                     |
-| `--version`                        | Affiche la version et l'avertissement, puis quitte.                       |
-| `-h`, `--help`                     | Affiche l'aide et quitte.                                                 |
-
----
-
-## 2. Se déplacer
-
-| Commande         | Ce qu'elle fait                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `ls`             | Affiche les dossiers et les commandes du dossier actuel.                                                                 |
-| `cd <folder>`    | Ouvre un dossier. `cd ..` remonte d'un niveau, `cd /` va à la racine et `cd -` revient au dossier précédent.             |
-| `pwd`            | Affiche le dossier actuel.                                                                                               |
-| `tree`           | Affiche l'arborescence sous le dossier actuel.                                                                           |
-| `help`           | Liste les commandes intégrées.                                                                                           |
-| `help .`         | Décrit le dossier actuel et son contenu.                                                                                 |
-| `help <command>` | Affiche ce que fait une commande et les paramètres qu'elle accepte.                                                      |
-| `find <text>`    | Cherche un mot dans tous les dossiers et commandes, et affiche le chemin complet de chaque résultat.                     |
-| `status`         | Affiche l'état de la session et le type de connexion : mot de passe ou jeton d'agent.                                    |
-| `exit` ou `quit` | Ferme le programme.                                                                                                      |
+| Option                             | What it does                                                       |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `--script <file>`                  | Runs the commands of a file. See Script mode.                      |
+| `--token-file <file>`              | Logs in with the agent token in the file.                          |
+| `--data-dir <folder>`              | Uses the database of another folder.                               |
+| `--join <address>`                 | WebDAV address of the folder to join. Needs `--join-user`.         |
+| `--join-user <user>`               | User name on the WebDAV server, with `--join`.                     |
+| `--join-certificate <fingerprint>` | SHA-256 fingerprint of the server certificate to trust, with `--join`. |
+| `--debug`                          | Writes the log messages to the error output.                       |
+| `--version`                        | Shows the version and the disclaimer, then exits.                  |
+| `-h`, `--help`                     | Shows the help and exits.                                          |
 
 ---
 
-## 3. Exécuter des commandes
+## 2. Move around
 
-- Tapez le nom de la commande et ses arguments, séparés par des espaces.
-- Les arguments peuvent être passés par position ou par nom d'option.
-- Mettez entre guillemets les valeurs qui contiennent des espaces.
-- Passez `?` à la place d'une valeur pour lister les choix possibles, sans exécuter la commande.
-- Les commandes destructrices demandent une confirmation (`[y/N]`). Passez `--yes` pour l'ignorer. Ce sont : `accounts/delete`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` et `sync/rebuild`.
-- Les résultats s'affichent en tableaux. Un message ou une erreur est une ligne `Result` dans un tableau `Field` et `Value`. Les exemples ci-dessous montrent les messages sur une seule ligne courte.
-
----
-
-## 4. Commandes de session
-
-| Commande                | Ce qu'elle fait                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| `session/logout`        | Ferme la session actuelle et revient à la connexion.                                     |
-| `session/password`      | Change le mot de passe. Demande l'actuel et le nouveau.                                  |
-| `session/recovery-code` | Affiche la date du code actuel et en crée un nouveau. Demande le mot de passe actuel. Tapez les 4 derniers caractères du nouveau code pour confirmer. L'ancien code ne fonctionne plus. |
-| `tokens/create <name>`  | Crée un jeton d'agent. Le jeton n'est affiché qu'une fois.                               |
-| `tokens/list`           | Liste les jetons d'agent.                                                                |
-| `tokens/revoke <id>`    | Révoque un jeton d'agent.                                                                |
-
-Les sessions d'agent ne peuvent pas utiliser les commandes `tokens`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/key`, `ai/remove-key`, `ai/use` ni `ai/limit`.
+| Command          | What it does                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `ls`             | Shows the folders and commands of the current folder.                                                     |
+| `cd <folder>`    | Opens a folder. `cd ..` goes up one level, `cd /` goes to the root and `cd -` goes back to the previous folder. |
+| `pwd`            | Shows the current folder.                                                                                 |
+| `tree`           | Shows the tree under the current folder.                                                                  |
+| `help`           | Lists the built-in commands.                                                                              |
+| `help .`         | Describes the current folder and its content.                                                             |
+| `help <command>` | Shows what a command does and the parameters it accepts.                                                  |
+| `find <text>`    | Searches for a word in all folders and commands, and shows the full path of each result.                  |
+| `status`         | Shows the session state and the login type: password or agent token.                                      |
+| `exit` or `quit` | Closes the program.                                                                                       |
 
 ---
 
-## 5. Commandes du budget
+## 3. Run commands
 
-### Valeurs
+- Type the name of the command and its arguments, separated by spaces.
+- Arguments can be passed by position or by option name.
+- Put values that contain spaces in quotes.
+- Pass `?` instead of a value to list the possible choices, without running the command.
+- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/delete`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
+- Results are shown in tables. A message or an error is a `Result` row in a table with `Field` and `Value`. The examples below show the messages on a single short line.
 
-| Valeur      | Format                                                                                   | Exemple              |
-| ----------- | ---------------------------------------------------------------------------------------- | -------------------- |
-| Date        | `YYYY-MM-DD`                                                                             | `2026-11-05`         |
-| Mois        | `YYYY-MM`                                                                                | `2026-11`            |
-| Montant     | Jusqu'à deux décimales, avec `.` ou `,`. Négatif pour une sortie, positif pour une entrée. | `-12.50`, `2500`     |
-| Compte      | Nom du compte. `?` liste les noms.                                                       | `Checking`           |
-| Catégorie   | Nom de la catégorie. `?` liste les noms.                                                 | `Groceries`          |
-| Transaction | ID de la transaction, affiché par `transactions/list`.                                   | `85afe844f1eca01b…`  |
+---
 
-Les paramètres facultatifs sont indiqués `[entre crochets]`. Passez-les par position ou par nom, par exemple `--payee ACME` ou `--payee=ACME`.
+## 4. Session commands
 
-### Comptes
+| Command                 | What it does                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `session/logout`        | Closes the current session and goes back to the login.                                    |
+| `session/password`      | Changes the password. Asks for the current one and the new one.                           |
+| `session/recovery-code` | Shows the date of the current code and makes a new one. Asks for the current password. Type the last 4 characters of the new code to confirm. The old code stops working. |
+| `tokens/create <name>`  | Creates an agent token. The token is shown only once.                                     |
+| `tokens/list`           | Lists the agent tokens.                                                                   |
+| `tokens/revoke <id>`    | Revokes an agent token.                                                                   |
 
-| Commande                                                                  | Ce qu'elle fait                                                        |
+Agent sessions cannot use the `tokens` commands, `session/password`, `session/recovery-code`, `ai/ask`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
+
+---
+
+## 5. Budget commands
+
+### Values
+
+| Value       | Format                                                                             | Example              |
+| ----------- | ---------------------------------------------------------------------------------- | -------------------- |
+| Date        | `YYYY-MM-DD`                                                                       | `2026-11-05`         |
+| Month       | `YYYY-MM`                                                                          | `2026-11`            |
+| Amount      | Up to two decimals, with `.` or `,`. Negative is money out, positive is money in.  | `-12.50`, `2500`     |
+| Account     | Name of the account. `?` lists the names.                                          | `Checking`           |
+| Category    | Name of the category. `?` lists the names.                                         | `Groceries`          |
+| Transaction | ID of the transaction, shown by `transactions/list`.                               | `85afe844f1eca01b…`  |
+
+Optional parameters are shown `[in brackets]`. Pass them by position or by name, for example `--payee ACME` or `--payee=ACME`.
+
+### Accounts
+
+| Command                                                                   | What it does                                                           |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `accounts/list`                                                           | Liste les comptes avec le solde, la note, les transactions, la dernière utilisation et les transactions non rapprochées. |
-| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note] [--show-in-budget]` | Crée un compte. `on-budget` et `--show-in-budget` valent `true` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
-| `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget]` | Change le nom, le solde initial, la note ou l'affichage dans le budget. |
-| `accounts/set-closing-day <account> [closing-day]`                        | Définit le jour de clôture d'une carte de crédit. Sans jour, il est effacé. |
-| `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compare le compte avec un relevé. Voir Rapprochement.                  |
-| `accounts/delete <account>`                                               | Supprime un compte. Un compte avec des transactions ne peut pas être supprimé. |
-| `accounts/net-worth`                                                      | Affiche le patrimoine actuel des comptes courants et des placements.                     |
-| `accounts/net-worth-year <year>`                                          | Affiche le patrimoine à la fin de chaque mois d'une année.             |
+| `accounts/list`                                                           | Lists the accounts with their balance, note, transactions, last use and unreconciled transactions. |
+| `accounts/create <name> <start-date> [balance] [on-budget] [closing-day] [--note] [--show-in-budget]` | Creates an account. `on-budget` and `--show-in-budget` are `true` by default. The name and the note can have up to 30 characters. |
+| `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget]` | Changes the name, the initial balance, the note or whether it shows in the budget. |
+| `accounts/set-closing-day <account> [closing-day]`                        | Sets the closing day of a credit card. Without a day, it is cleared.   |
+| `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compares the account with a statement. See Reconciliation.             |
+| `accounts/delete <account>`                                               | Deletes an account. An account with transactions cannot be deleted.    |
+| `accounts/net-worth`                                                      | Shows the current net worth of current accounts and investments.       |
+| `accounts/net-worth-year <year>`                                          | Shows the net worth at the end of each month of a year.                |
 
 ```text
 carbonado> accounts/create Checking 2026-10-01 1000.00
@@ -133,26 +133,26 @@ carbonado> accounts/create Savings 2026-10-01 500 false
 Account Savings created.
 carbonado> accounts/list
 
-Name      Budget  Initial balance  Balance     Start       Note  Transactions  Last used  Unreconciled  Closing day
---------  ------  ---------------  ----------  ----------  ----  ------------  ---------  ------------  -----------
-Checking  on      1 000,00 €       1 000,00 €  2026-10-01        0                        0
-Visa      on      0,00 €           0,00 €      2026-10-01        0                        0             23
-Savings   off     500,00 €         500,00 €    2026-10-01        0                        0
+Name      Budget  Initial balance  Balance    Start       Note  Transactions  Last used  Unreconciled  Closing day
+--------  ------  ---------------  ---------  ----------  ----  ------------  ---------  ------------  -----------
+Checking  on      €1,000.00        €1,000.00  2026-10-01        0                        0
+Visa      on      €0.00            €0.00      2026-10-01        0                        0             23
+Savings   off     €500.00          €500.00    2026-10-01        0                        0
 ```
 
-Chaque placement est une ligne d'épargne du budget. `--show-in-budget false` la masque.
+Each investment is a saving line of the budget. `--show-in-budget false` hides it.
 
-### Catégories
+### Categories
 
-| Commande                                         | Ce qu'elle fait                                                                        |
+| Command                                          | What it does                                                                           |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `categories/list [--month]`                      | Liste les catégories avec leur utilisation : transactions, dernière utilisation, moyenne par mois sur les 12 derniers mois et total de l'année. `--month` vaut le mois actuel par défaut. |
-| `categories/create <name> <type> [recurrent] [--note]` | Crée une catégorie. Le type est `income`, `debt`, `expense` ou `saving`. `recurrent` vaut `false` par défaut. Le nom et la note ont jusqu'à 30 caractères. |
-| `categories/update <category> [--name] [--recurrent] [--note]` | Change le nom, l'indicateur récurrent ou la note.                     |
-| `categories/rename <category> <name>`            | Renomme une catégorie.                                                                 |
-| `categories/delete <category>`                   | Supprime une catégorie. Une catégorie utilisée par des transactions ou des prévisions ne peut pas être supprimée. |
+| `categories/list [--month]`                      | Lists the categories with their usage: transactions, last use, average per month over the last 12 months and total of the year. `--month` is the current month by default. |
+| `categories/create <name> <type> [recurrent] [--note]` | Creates a category. The type is `income`, `debt`, `expense` or `saving`. `recurrent` is `false` by default. The name and the note can have up to 30 characters. |
+| `categories/update <category> [--name] [--recurrent] [--note]` | Changes the name, the recurrent flag or the note.                        |
+| `categories/rename <category> <name>`            | Renames a category.                                                                    |
+| `categories/delete <category>`                   | Deletes a category. A category used by transactions or plans cannot be deleted.        |
 
-La System Envelope est cachée. Elle n'est pas listée et ne peut pas être modifiée, supprimée ni planifiée.
+The System Envelope is hidden. It is not listed and cannot be changed, deleted or planned.
 
 ```text
 carbonado> categories/create Groceries expense true
@@ -167,19 +167,19 @@ Category Emergency updated.
 
 ### Transactions
 
-| Commande                                                                               | Ce qu'elle fait                                                 |
+| Command                                                                                | What it does                                                    |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `transactions/list <account>`                                                          | Liste les transactions d'un compte.                             |
-| `transactions/create <account> <amount> <date> [category] [payee] [notes] [month]`     | Crée une transaction.                                           |
-| `transactions/transfer <from> <to> <amount> <date> [category] [payee] [notes] [month]` | Déplace un montant positif d'un compte à un autre.              |
-| `transactions/update <id> [--amount] [--date] [--category] [--payee] [--notes] [--month]` | Modifie une transaction. Les deux côtés d'un virement changent ensemble, sauf la date : elle change seulement du côté modifié. |
-| `transactions/unlock <id>`                                                             | Déverrouille une transaction rapprochée. Les deux côtés d'un virement sont déverrouillés. |
-| `transactions/delete <id>`                                                             | Supprime une transaction. Les deux côtés d'un virement sont supprimés. |
+| `transactions/list <account>`                                                          | Lists the transactions of an account.                           |
+| `transactions/create <account> <amount> <date> [category] [payee] [notes] [month]`     | Creates a transaction.                                          |
+| `transactions/transfer <from> <to> <amount> <date> [category] [payee] [notes] [month]` | Moves a positive amount from one account to another.            |
+| `transactions/update <id> [--amount] [--date] [--category] [--payee] [--notes] [--month]` | Changes a transaction. Both sides of a transfer change together, except the date: it changes only on the edited side. |
+| `transactions/unlock <id>`                                                             | Unlocks a reconciled transaction. Both sides of a transfer are unlocked. |
+| `transactions/delete <id>`                                                             | Deletes a transaction. Both sides of a transfer are deleted.    |
 
-- Les transactions des comptes courants ont besoin d'une catégorie. Les transactions des placements n'en ont pas.
-- Un virement entre un compte courant et un placement compte sur sa catégorie, ou sinon sur la ligne du placement. Les autres virements n'ont pas de catégorie.
-- Le mois du budget vient de la date et du jour de clôture du compte. Passez `--month` pour le choisir.
-- Les transactions rapprochées ne peuvent changer ni de montant ni de date, et ne peuvent pas être supprimées. Déverrouillez-les d'abord.
+- Transactions of current accounts need a category. Transactions of investments do not have one.
+- A transfer between a current account and an investment counts on its category, or otherwise on the line of the investment. Other transfers have no category.
+- The budget month comes from the date and the closing day of the account. Pass `--month` to choose it.
+- Reconciled transactions cannot change amount or date, and cannot be deleted. Unlock them first.
 
 ```text
 carbonado> transactions/create Checking 2500 2026-10-25 Salary --payee ACME --month 2026-11
@@ -194,38 +194,38 @@ carbonado> transactions/update 4c13e14ac85c2ceb5fddc55388b912d0 --amount -47.80
 Transaction 4c13e14ac85c2ceb5fddc55388b912d0 updated.
 carbonado> transactions/list Visa
 
-Id                                Date        Month    Payee   Category   Transfer  Amount    Reconciled
---------------------------------  ----------  -------  ------  ---------  --------  --------  ----------
-4c13e14ac85c2ceb5fddc55388b912d0  2026-11-24  2026-12  Market  Groceries            -47,80 €
+Id                                Date        Month    Payee   Category   Transfer  Amount   Reconciled
+--------------------------------  ----------  -------  ------  ---------  --------  -------  ----------
+4c13e14ac85c2ceb5fddc55388b912d0  2026-11-24  2026-12  Market  Groceries            -€47.80
 ```
 
-Le jour de clôture de Visa est le 23, donc l'achat du 2026-11-24 compte en 2026-12.
+The closing day of Visa is the 23rd, so the purchase of 2026-11-24 counts in 2026-12.
 
-### Rapprochement
+### Reconciliation
 
-Le rapprochement vérifie un compte par rapport à votre relevé bancaire. Il utilise la date de la transaction, pas le mois du budget.
+Reconciliation checks an account against your bank statement. It uses the transaction date, not the budget month.
 
-- Le solde du compte est le solde initial plus toutes les transactions jusqu'à la date du relevé.
-- Si les soldes correspondent, toutes les transactions jusqu'à cette date sont verrouillées.
-- S'ils diffèrent, rien n'est verrouillé et la commande échoue avec le code de sortie 4. Corrigez les transactions, ou passez `--adjust true`.
-- `--adjust true` ajoute un `Reconciliation Adjustment` verrouillé pour la différence, daté du jour du relevé. Les comptes courants utilisent la catégorie System Envelope.
-- Ajouter une transaction, ou en déplacer une, à une date antérieure ou égale à la date du dernier relevé affiche un avertissement.
+- The account balance is the initial balance plus all transactions up to the statement date.
+- If the balances match, all transactions up to that date are locked.
+- If they differ, nothing is locked and the command fails with exit code 4. Fix the transactions, or pass `--adjust true`.
+- `--adjust true` adds a locked `Reconciliation Adjustment` for the difference, dated on the statement day. Current accounts use the System Envelope category.
+- Adding a transaction, or moving one, to a date on or before the last statement date shows a warning.
 
 ```text
 carbonado> accounts/reconcile Checking 640.00 2026-11-30
-The balances do not match. Statement 640,00 €, account 650,00 €, difference -10,00 €. Fix the transactions, or run again with --adjust true.
+The balances do not match. Statement €640.00, account €650.00, difference -€10.00. Fix the transactions, or run again with --adjust true.
 carbonado> accounts/reconcile Checking 650.00 2026-11-30
 Account Checking reconciled through 2026-11-30. Transactions locked: 3.
 carbonado> accounts/reconcile Savings 1000.00 2026-11-30 --adjust true
-Account Savings reconciled through 2026-11-30. Transactions locked: 2. Adjustment added: 351,00 €.
+Account Savings reconciled through 2026-11-30. Transactions locked: 2. Adjustment added: €351.00.
 ```
 
-### Prévisions
+### Plans
 
-| Commande                                  | Ce qu'elle fait                                                                     |
+| Command                                   | What it does                                                                        |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `plans/set <category> <month> <amount>`   | Définit le montant prévu d'une catégorie ou d'un placement pour un mois.   |
-| `plans/copy <from> <to>`                  | Copie les prévisions des catégories récurrentes et des placements vers un autre mois. Les prévisions existantes restent. |
+| `plans/set <category> <month> <amount>`   | Sets the planned amount of a category or an investment for a month.                 |
+| `plans/copy <from> <to>`                  | Copies the plans of recurrent categories and investments to another month. Existing plans stay. |
 
 ```text
 carbonado> plans/set Groceries 2026-11 300
@@ -236,63 +236,63 @@ Plans copied from 2026-11 to 2026-12: 1.
 
 ### Budget
 
-| Commande                      | Ce qu'elle fait                                                       |
+| Command                       | What it does                                                          |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `budget/categories <month>`   | Affiche les montants prévus, réels et restants par catégorie, avec les totaux. |
-| `budget/summary <month>`      | Affiche le report, les totaux, les ajustements et le solde d'un mois. |
-| `budget/year <year>`          | Affiche les montants prévus, réels et restants par catégorie et par mois, avec les totaux. |
-| `budget/years`                | Liste les années qui ont des prévisions ou des transactions.          |
+| `budget/categories <month>`   | Shows the planned, real and remaining amounts per category, with the totals. |
+| `budget/summary <month>`      | Shows the carry in, the totals, the adjustments and the balance of a month. |
+| `budget/year <year>`          | Shows the planned, real and remaining amounts per category and month, with the totals. |
+| `budget/years`                | Lists the years that have plans or transactions.                      |
 
 ```text
 carbonado> budget/categories 2026-11
 
-Category       Type     Planned   Real        Remaining
--------------  -------  --------  ----------  -----------
-Salary         income   0,00 €    2 500,00 €  -2 500,00 €
-Groceries      expense  300,00 €  12,50 €     287,50 €
-Emergency      saving   0,00 €    200,00 €    -200,00 €
-Savings        saving   0,00 €    0,00 €      0,00 €
-Total income            0,00 €    2 500,00 €  -2 500,00 €
-Total debt              0,00 €    0,00 €      0,00 €
-Total expense           300,00 €  12,50 €     287,50 €
-Total saving            0,00 €    200,00 €    -200,00 €
+Category       Type     Planned  Real       Remaining
+-------------  -------  -------  ---------  ---------
+Salary         income   €0.00    €2,500.00  €2,500.00
+Groceries      expense  €300.00  €12.50     €287.50
+Emergency      saving   €0.00    €200.00    -€200.00
+Savings        saving   €0.00    €0.00      €0.00
+Total income            €0.00    €2,500.00  €2,500.00
+Total debt              €0.00    €0.00      €0.00
+Total expense           €300.00  €12.50     €287.50
+Total saving            €0.00    €200.00    -€200.00
 
 carbonado> budget/summary 2026-11
 
 Field              Value
------------------  ----------
+-----------------  ---------
 Month              2026-11
-Carry in           1 000,00 €
-Starting balances  0,00 €
-Income             2 500,00 €
-Debt               0,00 €
-Expenses           12,50 €
-Savings            200,00 €
-Adjustments        0,00 €
-Leftover           3 287,50 €
+Carry in           €1,000.00
+Starting balances  €0.00
+Income             €2,500.00
+Debt               €0.00
+Expenses           €12.50
+Savings            €200.00
+Adjustments        €0.00
+Leftover           €3,287.50
 ```
 
 ### Import
 
-Les fichiers CSV des banques et des cartes passent d'abord par une zone d'attente. Enregistrez chaque ligne avec sa catégorie, ou rejetez-la.
+CSV files from banks and cards first go through a staging area. Post each row with its category, or discard it.
 
-| Commande | Ce qu'elle fait |
-| -------- | --------------- |
-| `import/profile <account> <delimiter> <date-column> <date-format> <amount> [--payee] [--notes] [--decimal] [--encoding] [--skip] [--invert]` | Définit la correspondance des colonnes des fichiers CSV du compte. Les colonnes commencent à 1. Dans la colonne du montant, négatif est une sortie. `--decimal` vaut `,` ou `.`, par défaut `,`. `--encoding` vaut `utf8` ou `latin1`, par défaut `utf8`. `--skip` est le nombre de lignes d'en-tête, par défaut 1. `--invert true` inverse les montants, pour les fichiers où les sorties sont positives. |
-| `import/preview <account> <file>` | Montre comment le fichier est lu, avec les lignes illisibles. Rien n'est mis en attente. |
-| `import/stage <account> <file>` | Ajoute les lignes du fichier à la zone d'attente. Les lignes déjà importées ou liées sont ajoutées et signalées. Les lignes déjà en attente sont relues avec le profil actuel. |
-| `import/list [account]` | Liste les lignes en attente avec leur catégorie et les doublons possibles. |
-| `import/post <id> [category] [--transfer] [--notes] [--month]` | Enregistre une ligne comme transaction avec sa catégorie, ou comme virement vers un autre compte. `--month` vaut par défaut le mois de la date. La ligne quitte la zone d'attente. |
-| `import/link <id> [transaction]` | Lie une ligne à une transaction du même compte, par défaut sa correspondance possible. La transaction prend la date de la ligne, et sa description et ses notes si elles sont vides. Une transaction rapprochée ne change pas. La ligne quitte la zone d'attente. |
-| `import/discard <id>` | Retire une ligne de la zone d'attente. Importer à nouveau le fichier la ramène. |
-| `import/discard-all [account]` | Retire toutes les lignes en attente du compte, ou de tous les comptes. Importer à nouveau le fichier les ramène. |
-| `import/discard-duplicates [account]` | Retire les doublons possibles du compte, ou de tous les comptes. Importer à nouveau le fichier les ramène. |
+| Command | What it does |
+| ------- | ------------ |
+| `import/profile <account> <delimiter> <date-column> <date-format> <amount> [--payee] [--notes] [--decimal] [--encoding] [--skip] [--invert]` | Sets the column mapping of the CSV files of the account. Columns start at 1. In the amount column, negative is money out. `--decimal` is `,` or `.`, by default `,`. `--encoding` is `utf8` or `latin1`, by default `utf8`. `--skip` is the number of header lines, by default 1. `--invert true` inverts the amounts, for files where money out is positive. |
+| `import/preview <account> <file>` | Shows how the file is read, with the unreadable lines. Nothing is staged. |
+| `import/stage <account> <file>` | Adds the rows of the file to the staging area. Rows already imported or linked are added and marked. Rows already staged are read again with the current profile. |
+| `import/list [account]` | Lists the staged rows with their category and possible duplicates. |
+| `import/post <id> [category] [--transfer] [--notes] [--month]` | Posts a row as a transaction with its category, or as a transfer to another account. `--month` is the month of the date by default. The row leaves the staging area. |
+| `import/link <id> [transaction]` | Links a row to a transaction of the same account, by default its possible match. The transaction takes the date of the row, and its description and notes if they are empty. A reconciled transaction does not change. The row leaves the staging area. |
+| `import/discard <id>` | Removes a row from the staging area. Importing the file again brings it back. |
+| `import/discard-all [account]` | Removes all staged rows of the account, or of all accounts. Importing the file again brings them back. |
+| `import/discard-duplicates [account]` | Removes the possible duplicates of the account, or of all accounts. Importing the file again brings them back. |
 
-Les ID des lignes peuvent être raccourcis à leurs premiers caractères, comme dans `import/list`.
+Row IDs can be shortened to their first characters, as in `import/list`.
 
-La colonne Match affiche :
+The Match column shows:
 
-- **possible duplicate :** la même ligne CSV a déjà été importée, ou une transaction du même compte a le même montant, à 3 jours près.
+- **possible duplicate:** the same CSV line was already imported, or a transaction of the same account has the same amount, within 3 days.
 
 ```text
 carbonado> import/profile Checking ; 1 dd/MM/yyyy 3 --payee 2
@@ -303,149 +303,151 @@ Staged 3 new rows.
 
 carbonado> import/list Checking
 
-Id        Account   Date        Payee    Amount      Match
---------  --------  ----------  -------  ----------  -----
-973b93c8  Checking  2026-11-05  MERCADO  -12,50 €
-949d71fd  Checking  2026-11-06  CAFE     -3,50 €
-17cdfcf9  Checking  2026-11-07  SALARIO  2 500,00 €
+Id        Account   Date        Payee    Amount     Match
+--------  --------  ----------  -------  ---------  -----
+973b93c8  Checking  2026-11-05  MERCADO  -€12.50
+949d71fd  Checking  2026-11-06  CAFE     -€3.50
+17cdfcf9  Checking  2026-11-07  SALARIO  €2,500.00
 
 carbonado> import/post 973b93c8 Groceries
 Transaction 0dc8937035080d4d15190880377f0e5e created.
 ```
 
-### Paramètres
+### Settings
 
-Les montants sont toujours en euros, au format français. La déconnexion automatique se règle par appareil.
+Amounts are always in euros, in the English format. Auto log off is set per device.
 
-| Commande                         | Ce qu'elle fait                                                     |
+| Command                          | What it does                                                        |
 | -------------------------------- | ------------------------------------------------------------------- |
-| `settings/auto-logoff <minutes>` | Définit le nombre de minutes sans activité avant la déconnexion. De 1 à 120. |
+| `settings/auto-logoff <minutes>` | Sets the number of minutes without activity before the log off. From 1 to 120. |
 
-Le shell interactif se déconnecte après ce délai sans commande. Par défaut, 10 minutes. Les sessions avec un jeton d'agent et les scripts ne se déconnectent pas.
+The interactive shell logs off after this time without a command. The default is 10 minutes. Sessions with an agent token and scripts do not log off.
 
-### Chat IA
+### AI chat
 
-| Commande                    | Ce qu'elle fait                                                               |
+| Command                     | What it does                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------- |
-| `ai/ask "<question>"`       | Pose une question sur le budget.                                              |
-| `ai/new`                    | Commence une nouvelle conversation.                                           |
-| `ai/models`                 | Liste les modèles de Scaleway et leurs prix hors taxes par million de tokens. |
-| `ai/refresh`                | Télécharge de nouveau la liste.                                               |
-| `ai/key`                    | Demande la clé API Scaleway et l'enregistre.                                  |
-| `ai/remove-key`             | Supprime la clé API de l'appareil.                                            |
-| `ai/use <model>`            | Choisit le modèle du chat.                                                    |
-| `ai/limit <limit> <number>` | Change une limite du chat.                                                    |
-| `ai/status`                 | Affiche le modèle, les limites et indique si une clé est enregistrée.         |
+| `ai/ask "<question>"`       | Asks a question about the budget.                                             |
+| `ai/new`                    | Starts a new conversation.                                                    |
+| `ai/models`                 | Lists the Scaleway models and their prices before tax per million tokens.     |
+| `ai/refresh`                | Downloads the list again.                                                     |
+| `ai/key`                    | Asks for the Scaleway API key and saves it.                                   |
+| `ai/remove-key`             | Removes the API key from the device.                                          |
+| `ai/use <model>`            | Chooses the chat model.                                                       |
+| `ai/limit <limit> <number>` | Changes a chat limit.                                                         |
+| `ai/status`                 | Shows the model, the limits and whether a key is saved.                       |
 
-Le chat peut lire le budget, mais pas le modifier. Il faut d'abord une clé API et un modèle :
+The chat can read the budget, but not change it. It first needs an API key and a model:
 
 ```text
 ai/key
 ai/use <model>
-ai/ask "Combien ai-je dépensé en courses ce mois-ci ?"
+ai/ask "How much did I spend on groceries this month?"
 ```
 
-Chaque question est facturée par Scaleway sur votre clé. Les données utiles à la réponse sont envoyées à Scaleway : noms et soldes des comptes, catégories, montants prévus et réels, patrimoine, et transactions avec leur date, leur mois budgétaire et leur bénéficiaire. Les notes ne sont pas envoyées. La conversation n'est pas enregistrée : elle se termine avec la session ou avec `ai/new`. Vérifiez les réponses, le modèle peut se tromper.
+The chat answers in English, unless the question is in another language.
 
-Pour répondre, le modèle demande des recherches dans le budget. Il peut en demander plusieurs à chaque tour. `ai/limit` change les limites :
+Scaleway bills each question on your key. The data needed for the answer is sent to Scaleway: names and balances of accounts, categories, planned and real amounts, net worth, and transactions with their date, budget month and payee. Notes are not sent. The conversation is not saved: it ends with the session or with `ai/new`. Check the answers, the model can be wrong.
 
-| Limite         | Par défaut | Valeurs   | Ce qu'elle limite                                              |
-| -------------- | ---------- | --------- | -------------------------------------------------------------- |
-| `transactions` | 100        | 10 à 1000 | Transactions envoyées par recherche, les plus récentes d'abord |
-| `lookups`      | 20         | 1 à 100   | Recherches par question                                        |
-| `rounds`       | 8          | 1 à 20    | Tours de recherches par question                               |
-| `seconds`      | 120        | 10 à 600  | Durée totale d'une question, en secondes                       |
+To answer, the model requests lookups in the budget. It can request several in each round. `ai/limit` changes the limits:
 
-Des limites plus hautes peuvent coûter plus cher. Si une question dépasse `lookups`, `rounds` ou `seconds`, elle s'arrête sans réponse. Le nombre et le total des transactions portent toujours sur toutes celles trouvées.
+| Limit          | Default | Values     | What it limits                                   |
+| -------------- | ------- | ---------- | ------------------------------------------------ |
+| `transactions` | 100     | 10 to 1000 | Transactions sent per lookup, newest first       |
+| `lookups`      | 20      | 1 to 100   | Lookups per question                             |
+| `rounds`       | 8       | 1 to 20    | Rounds of lookups per question                   |
+| `seconds`      | 120     | 10 to 600  | Total time of a question, in seconds             |
 
-La liste des modèles est enregistrée sur l'appareil et reste disponible hors ligne. `ai/models` la télécharge si elle est vide. `Prices from` est la date du téléchargement. `Cached input` est le prix des tokens d'entrée déjà en cache ; il est vide quand Scaleway n'en indique pas.
+Higher limits can cost more. If a question goes over `lookups`, `rounds` or `seconds`, it stops without an answer. The count and the total of the transactions always cover all the ones found.
 
-La clé API, le modèle choisi et les limites sont enregistrés dans la base chiffrée de l'appareil. Ils ne sont pas synchronisés. La clé n'est jamais affichée.
+The model list is saved on the device and stays available offline. `ai/models` downloads it if it is empty. `Prices from` is the download date. `Cached input` is the price of input tokens already in the cache; it is empty when Scaleway does not give one.
+
+The API key, the chosen model and the limits are saved in the encrypted database of the device. They are not synced. The key is never shown.
 
 ---
 
-## 6. Synchronisation
+## 6. Sync
 
-Synchronise les données avec vos autres appareils via un serveur WebDAV.
+Syncs the data with your other devices through a WebDAV server.
 
-| Commande                                        | Ce qu'elle fait                                                                     |
+| Command                                         | What it does                                                                        |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `sync/account <address> <user> [--certificate]` | Vérifie et enregistre le compte WebDAV. Demande le mot de passe d'application. `--certificate` est l'empreinte SHA-256 d'un certificat de serveur à approuver. |
-| `sync/remove-account`                           | Supprime le compte WebDAV enregistré.                                               |
-| `sync/presets`                                  | Liste les modèles d'adresse des fournisseurs connus.                                |
-| `sync/status`                                   | Affiche le serveur, cet appareil et les modifications à synchroniser.               |
-| `sync/run`                                      | Envoie et reçoit les modifications maintenant.                                      |
-| `sync/repair`                                   | Envoie au serveur les modifications qui y manquent, y compris celles des autres appareils. |
-| `sync/check`                                    | Télécharge toutes les modifications du serveur et répare les fichiers endommagés.   |
-| `sync/rebuild-preview`                          | Compte les valeurs de la base locale qui diffèrent des modifications enregistrées.  |
-| `sync/rebuild`                                  | Reconstruit la base locale à partir des modifications enregistrées.                 |
+| `sync/account <address> <user> [--certificate]` | Checks and saves the WebDAV account. Asks for the app password. `--certificate` is the SHA-256 fingerprint of a server certificate to trust. |
+| `sync/remove-account`                           | Removes the saved WebDAV account.                                                   |
+| `sync/presets`                                  | Lists the address templates of known providers.                                     |
+| `sync/status`                                   | Shows the server, this device and the changes to sync.                              |
+| `sync/run`                                      | Sends and receives changes now.                                                     |
+| `sync/repair`                                   | Uploads the changes missing on the server, including those of other devices.        |
+| `sync/check`                                    | Downloads all changes from the server and repairs damaged files.                    |
+| `sync/rebuild-preview`                          | Counts the values of the local database that differ from the stored changes.        |
+| `sync/rebuild`                                  | Rebuilds the local database from the stored changes.                                |
 
 ---
 
-## 7. Historique
+## 7. History
 
-Carbonado garde chaque modification pour toujours : quand, qui, l'élément, le champ, et la valeur avant et après. Utilisez-le pour voir ce qu'un agent a modifié.
+Carbonado keeps every change forever: when, who, the item, the field, and the value before and after. Use it to see what an agent changed.
 
-| Commande                                       | Ce qu'elle fait                                                     |
+| Command                                        | What it does                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------- |
-| `history/list [--source] [--table] [--limit]`  | Liste les derniers enregistrements, du plus récent au plus ancien. 50 par défaut. |
-| `history/item <id>`                            | Liste toutes les modifications d'un élément, de la plus ancienne à la plus récente. |
+| `history/list [--source] [--table] [--limit]`  | Lists the latest saves, from newest to oldest. 50 by default.       |
+| `history/item <id>`                            | Lists all changes of an item, from oldest to newest.                |
 
-- `--source` vaut `user` ou `agent`.
-- `--table` vaut `accounts`, `import_profiles`, `categories`, `category_periods`, `transactions` ou `budget_settings`.
-- Une ligne par élément enregistré. `Added` liste ses champs. `Changed` liste les champs modifiés, avant → après.
-- La colonne `Id` affiche les 8 premiers caractères de l'ID de l'élément. `history/item` accepte ce début ou l'ID complet.
-- Les montants, dates, comptes et catégories s'affichent comme vous les saisissez.
+- `--source` is `user` or `agent`.
+- `--table` is `accounts`, `import_profiles`, `categories`, `category_periods`, `transactions` or `budget_settings`.
+- One line per saved item. `Added` lists its fields. `Changed` lists the changed fields, before → after.
+- The `Id` column shows the first 8 characters of the item ID. `history/item` accepts this start or the full ID.
+- Accounts and categories are shown by name, and dates as you type them.
 
-### Lancer un agent
+### Run an agent
 
-Un agent IA se connecte avec un jeton d'agent. Chaque modification faite dans une session avec un jeton est marquée `agent`.
+An AI agent logs in with an agent token. Each change made in a session with a token is marked `agent`.
 
-1. Créez un jeton avec `tokens/create <name>`, ou dans l'application, depuis le menu utilisateur, **Jetons d'agent**.
-2. Copiez le jeton. Il n'est affiché qu'une fois.
-3. Donnez-le à l'agent dans un fichier avec `--token-file`, ou dans la variable d'environnement `CARBONADO_TOKEN`.
+1. Create a token with `tokens/create <name>`, or in the app, from the user menu, **Agent tokens**.
+2. Copy the token. It is shown only once.
+3. Give it to the agent in a file with `--token-file`, or in the `CARBONADO_TOKEN` environment variable.
 
 ```powershell
 ./tool/run-cli.ps1 --token-file $env:APPDATA\carbonado\agent.token --script agent_task.txt
 $env:CARBONADO_TOKEN = '<token>'; carbonado-cli --script agent_task.txt
 ```
 
-Chaque jeton déverrouille les données avec son propre emplacement de clé. Un appareil déjà joint reçoit un nouveau jeton à son prochain `sync/run`. S'il ne peut plus se connecter, démarrez avec un nouveau dossier de données et faites à nouveau `--join`.
+Each token unlocks the data with its own key slot. A device that already joined receives a new token at its next `sync/run`. If it can no longer log in, start with a new data folder and use `--join` again.
 
-Révoquez un jeton avec `tokens/revoke <id>` quand l'agent n'en a plus besoin.
+Revoke a token with `tokens/revoke <id>` when the agent no longer needs it.
 
 ```text
 carbonado> history/list --source agent
 
 When                 Who    Id        What
--------------------  -----  --------  ------------------------------------------------------------------------------------------
-2026-11-17 20:58:15  agent  fbb951b8  Added transaction "Cafe" of 2026-11-17: account: Visa · category: Dining · amount: -12,80 €
-2026-11-17 20:58:14  agent  e8b1942d  Changed transaction "Market" of 2026-11-14: amount: -54,20 € → -45,20 €
+-------------------  -----  --------  -----------------------------------------------------------------------------------------
+2026-11-17 20:58:15  agent  fbb951b8  Added transaction "Cafe" of 2026-11-17: account: Visa · category: Dining · amount: -€12.80
+2026-11-17 20:58:14  agent  e8b1942d  Changed transaction "Market" of 2026-11-14: amount: -€54.20 → -€45.20
 2026-11-17 20:58:14  agent  25d19534  Changed transaction of 2026-11-05: category: Groceries → Dining
 ```
 
 ---
 
-## 8. Mode script
+## 8. Script mode
 
-Exécutez un fichier de script avec `--script` :
+Run a script file with `--script`:
 
 ```text
 carbonado-cli --script <file>
 ```
 
-Ou envoyez les commandes par l'entrée standard (`stdin`) :
+Or send the commands through standard input (`stdin`):
 
 ```bash
 cat commands.txt | carbonado-cli
 ```
 
-- Le mode script demande le mot de passe, ou se connecte avec un jeton d'agent.
-- Les lignes qui commencent par `#` et les lignes vides sont ignorées.
-- Les commandes destructrices exigent `--yes` en mode script.
-- L'exécution s'arrête à la première commande qui échoue.
+- Script mode asks for the password, or logs in with an agent token.
+- Lines that start with `#` and empty lines are ignored.
+- Destructive commands need `--yes` in script mode.
+- The run stops at the first command that fails.
 
-Exemple de script `november.txt` :
+Example script `november.txt`:
 
 ```text
 # Plan November and record the first expenses
@@ -460,12 +462,12 @@ budget/summary 2026-11
 carbonado-cli --script november.txt
 ```
 
-### Codes de sortie
+### Exit codes
 
-| Code | Signification                                                                                     |
+| Code | Meaning                                                                                           |
 | ---- | ------------------------------------------------------------------------------------------------- |
-| 0    | Succès.                                                                                           |
-| 1    | L'exécution de la commande a échoué.                                                              |
-| 2    | Syntaxe invalide, commande inconnue, ou confirmation `--yes` manquante en mode script.            |
-| 3    | Échec de la connexion.                                                                            |
-| 4    | Action refusée. Par exemple : une commande de jetons dans une session d'agent, des soldes différents au rapprochement, ou un certificat non approuvé. |
+| 0    | Success.                                                                                          |
+| 1    | The command failed.                                                                               |
+| 2    | Invalid syntax, unknown command, or missing `--yes` confirmation in script mode.                  |
+| 3    | Login failed.                                                                                     |
+| 4    | Action refused. For example: a token command in an agent session, different balances in a reconciliation, or an untrusted certificate. |

@@ -18,7 +18,7 @@ Core domain layer for Carbonado. Contains pure-Dart services, models, the local 
 | `lib/entities/` | Synced domain entities. |
 | `lib/repository/` | SQLite repositories, the block writer, the block and history queries, and the `LocalStore` entry point. |
 | `lib/sync/` | Block format (`Block`), device clock (`SyncClock`), WebDAV client (`WebDavClient`), and manual sync (`SyncService`). |
-| `lib/strings/` | User-facing domain strings in English and French. |
+| `lib/strings/` | User-facing domain strings in English, French and Brazilian Portuguese. |
 | `lib/util/` | Date and money parsing, CSV reading, and id generation. |
 
 ---

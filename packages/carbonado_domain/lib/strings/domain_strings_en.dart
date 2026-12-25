@@ -414,12 +414,19 @@ class DomainStringsEn implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
+  String settingsLanguageUnknown(String value, List<String> validValues) =>
+      'The language "$value" is not one of ${validValues.join(', ')}.';
+
+  @override
   String settingsAutoLogoffRange(String value, int min, int max) =>
       'The auto log off "$value" is not valid. Enter a number of minutes from $min to $max.';
 
   // ---------------------------------------------------------------------------
   // AI
   // ---------------------------------------------------------------------------
+
+  @override
+  String get aiAnswerLanguage => 'English';
 
   @override
   String get aiModelsDownloadFailed => 'The list of AI models could not be downloaded. Check the network and try again.';

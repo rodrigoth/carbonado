@@ -1,85 +1,87 @@
-# Vue d'ensemble de l'architecture de Carbonado
+# Carbonado architecture overview
 
-Architecture de Carbonado au niveau du système.
+System-level architecture of Carbonado.
 
-## Structure du dépôt
+## Repository structure
 
 ```text
 root/
- ├── carbonado_gui/            # Interface graphique de bureau Flutter
- ├── carbonado_cli/            # CLI en Dart pur
+ ├── carbonado_gui/            # Flutter desktop GUI
+ ├── carbonado_cli/            # Pure Dart CLI
  ├── packages/
- │     ├── carbonado_domain/   # Logique métier, base de données locale, moteur de synchronisation
- │     ├── carbonado_platform/ # Abstractions de plateforme et intégrations au système
- │     └── carbonado_ui/       # Widgets et navigation Flutter partagés
- ├── tool/                     # Scripts de l'espace de travail
- └── docs/                     # Documentation de contexte et documentation utilisateur
+ │     ├── carbonado_domain/   # Business logic, local database, sync engine
+ │     ├── carbonado_platform/ # Platform abstractions and system integrations
+ │     └── carbonado_ui/       # Shared Flutter widgets and navigation
+ ├── tool/                     # Workspace scripts
+ └── docs/                     # Context and user documentation
 ```
 
-## Objectifs et contraintes du produit
+## Product goals and constraints
 
-- **Public :** d'abord les utilisateurs non techniques (pas de serveur ni de Docker, un compte WebDAV choisi dans une liste de fournisseurs). Le CLI sert les utilisateurs avancés et les agents IA.
-- **Plateforme :** Flutter desktop sous Windows et Linux. Le cœur en Dart pur est réutilisable sur d'autres systèmes.
-- **Installation :** droits de l'utilisateur uniquement. Les données sont dans le dossier de données de l'utilisateur.
-- **Synchronisation :** manuelle uniquement, depuis le bouton de synchronisation de l'interface graphique ou une commande du CLI.
-- **Langue :** l'interface graphique est en français. Le CLI passe `language: english` à `SettingsService` pour ses textes.
-- **Montants :** toujours en euros, au format français (`1 234,56 €`), dans l'interface graphique et le CLI.
+- **Audience:** non-technical users first (no server or Docker, a WebDAV account chosen from a list of providers). The CLI serves advanced users and AI agents.
+- **Platform:** Flutter desktop on Windows and Linux. The pure Dart core can be reused on other systems.
+- **Installation:** user rights only. The data is in the user data folder.
+- **Sync:** manual only, from the sync button of the GUI or a CLI command.
+- **Language:** the GUI is in English, French or Brazilian Portuguese (`AppLanguage`). `LanguageService` saves the choice in the `language` file next to `app.db`, so the login screen can read it. Without a choice, it uses the system language, or English. The CLI is always in English.
+- **Amounts:** always in euros. `Money` uses the format of the language: `€1,234.56`, `1 234,56 €` or `€ 1.234,56`. The CLI uses the English format.
+- **Dates:** `YYYY-MM-DD` in every language, in the GUI and the CLI. Titles written in words follow the language.
 
-## Paquets
+## Packages
 
 ### carbonado_gui
 
-`lib/main.dart`. La connexion, la structure de navigation et une page par module : `dashboard`, `budget`, `transactions`, `ai_chat`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`.
+`lib/main.dart`. The login, the navigation shell and one page per module: `dashboard`, `budget`, `transactions`, `ai_chat`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`.
 
-Chaque module se trouve dans `lib/view/<module>/` :
+Each module is in `lib/view/<module>/`:
 
 ```text
-<module>_controller.dart          ChangeNotifier, créé par la vue avec Provider
-<module>_view.dart                Mise en page : en-tête et contenu
+<module>_controller.dart          ChangeNotifier, created by the view with Provider
+<module>_view.dart                Layout: header and content
 widgets/<module>_header_bar.dart
 widgets/<module>_content.dart
-widgets/*_dialog.dart             Formulaires du module
+widgets/*_dialog.dart             Forms of the module
 ```
 
-- Les widgets, dialogues et traductions partagés viennent de `carbonado_ui`.
-- Les pages restent actives. Chaque contrôleur se recharge quand sa page est affichée.
+- Shared widgets, dialogs and translations come from `carbonado_ui`.
+- Pages stay alive. Each controller reloads when its page is shown.
+- A language change recreates the pages and keeps the current one open.
 
 ### carbonado_cli
 
-`bin/carbonado_cli.dart`, compilé avec `dart compile exe`. Un REPL interactif et un mode script, avec la même base de données et les mêmes services que l'interface graphique.
+`bin/carbonado_cli.dart`, compiled with `dart compile exe`. An interactive REPL and a script mode, with the same database and services as the GUI.
 
 ### carbonado_domain
 
-- `ai/` : catalogue et client de chat de Scaleway, et recherches en lecture seule que le modèle peut demander (`AiLookups`).
-- `api/` : services pour l'interface graphique et le CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) et le type de résultat `OpResult`.
-- `auth/` : connexion avec un mot de passe ou un jeton d'agent (`LoginService`).
-- `vault/` : emplacements de clés qui verrouillent la clé maître, et le chiffrement par blocs.
-- `command/` : descripteurs typés de l'arborescence des commandes, liaison des arguments, contrôles d'accès et modèles de sortie. Utilisé par le CLI.
-- `core/` : configuration et constantes du domaine.
-- `database/` : schéma et connexion SQLite (`AppDatabase`).
-- `dto/` : résultats typés des services (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`).
-- `entities/` : entités du domaine synchronisées.
-- `repository/` : dépôts SQLite, l'écrivain de blocs et le point d'entrée `LocalStore`.
-- `strings/` : textes affichés à l'utilisateur en anglais et en français, aussi utilisés par les descriptions de l'historique.
-- `sync/` : horloge de l'appareil (`SyncClock`), client WebDAV, moteur de synchronisation manuelle (`SyncService`).
-- `util/` : lecture des dates et des montants, lecture CSV, génération d'identifiants.
+- `ai/`: Scaleway catalog and chat client, and the read-only lookups the model can request (`AiLookups`).
+- `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
+- `auth/`: login with a password or an agent token (`LoginService`).
+- `vault/`: key slots that lock the master key, and block encryption.
+- `command/`: typed descriptors of the command tree, argument binding, access checks and output models. Used by the CLI.
+- `core/`: domain configuration and constants.
+- `database/`: SQLite schema and connection (`AppDatabase`).
+- `dto/`: typed service results (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`).
+- `entities/`: synced domain entities.
+- `repository/`: SQLite repositories, the block writer and the `LocalStore` entry point.
+- `strings/`: texts shown to the user in English, French and Brazilian Portuguese, also used by the history descriptions.
+- `sync/`: device clock (`SyncClock`), WebDAV client, manual sync engine (`SyncService`).
+- `util/`: date and amount parsing, CSV reading, ID generation.
 
 ### carbonado_platform
 
-- `ApplicationPaths` : dossier de données sous `%APPDATA%` sous Windows, `$XDG_DATA_HOME` ou `~/.local/share` sous Linux.
-- `SystemUserName` : nom complet de l'utilisateur Windows ou Linux, ou son identifiant de connexion s'il n'en a pas. Nom par défaut au premier lancement.
+- `ApplicationPaths`: data folder under `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` on Linux.
+- `SystemUserName`: full name of the Windows or Linux user, or the login name if there is none. Default name at first launch.
 - `LogService`, `PlatformNotifier`.
-- `AppVersion` : le seul endroit où la version est écrite. L'interface graphique, le CLI et les builds la lisent.
+- `AppVersion`: the only place where the version is written. The GUI, the CLI and the builds read it.
 
 ### carbonado_ui
 
-Code Flutter partagé, pour qu'une autre application (comme Android) puisse le réutiliser :
-- `lib/view/common/` : widgets, dialogues, champs de formulaire, libellés et `ViewSettings` partagés par les pages.
-- `lib/widgets/` : barre de panneau, liste déroulante, boutons, bouton bascule, messages snack.
-- `lib/l10n/` : traductions en anglais et en français (`AppLocalizations`). Après la modification d'un fichier `.arb`, exécutez `flutter gen-l10n` dans `packages/carbonado_ui`.
-- Couleurs d'état et navigation (`PageNavController`, `PageNavigator`).
+Shared Flutter code, so that another app (such as Android) can reuse it:
+- `lib/view/common/`: widgets, dialogs, form fields, labels and `ViewSettings` shared by the pages.
+- `lib/widgets/`: panel bar, dropdown, buttons, toggle button, snack messages.
+- `lib/l10n/`: translations in English, French and Brazilian Portuguese (`AppLocalizations`). After editing an `.arb` file, run `flutter gen-l10n` in `packages/carbonado_ui`.
+- Status colors and navigation (`PageNavController`, `PageNavigator`).
 
-## Règles de dépendance
+## Dependency rules
 
 ```text
 carbonado_gui    -> carbonado_ui, carbonado_domain, carbonado_platform
@@ -88,61 +90,61 @@ carbonado_ui     -> carbonado_domain
 carbonado_domain -> carbonado_platform
 ```
 
-- `carbonado_domain` et `carbonado_platform` restent en Dart pur.
-- `carbonado_cli` ne dépend jamais de Flutter ni de `carbonado_ui`.
+- `carbonado_domain` and `carbonado_platform` stay pure Dart.
+- `carbonado_cli` never depends on Flutter or `carbonado_ui`.
 
-## Base de données locale (`app.db`)
+## Local database (`app.db`)
 
-- Chemin : `%APPDATA%\carbonado\carbonado\app.db` pour les builds release, `%APPDATA%\carbonado\carbonado-dev\app.db` pour les builds debug. Sous Linux, `~/.local/share` remplace `%APPDATA%`.
-- Chiffrée avec la clé maître (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), sélectionné par le define utilisateur `hooks` dans le `pubspec.yaml` racine.
-- `LoginService` ouvre `LocalStore` après le déverrouillage et le ferme à la déconnexion. Pendant ce temps, il garde un verrou exclusif sur `app.db.lock`. Une deuxième connexion de l'interface graphique ou du CLI est refusée avec `VaultStrings.databaseInUse`.
-- Données de démonstration : `dart run tool/seed_dev_data.dart <folder>` depuis `carbonado_cli` (le dossier doit contenir `keys/`), ou `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` sous Linux) pour `carbonado-dev` (pas avec `--release`).
-- **Tables du domaine :** `accounts`, `import_profiles` (id = id du compte), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, pour que deux appareils qui planifient le même mois écrivent la même ligne), `transactions`, `budget_settings` (une ligne par paramètre partagé, id = clé ; ancienne devise, plus utilisée).
-  - Les montants sont des centimes entiers. Les dates sont des millisecondes à minuit UTC. Les services prennent des dates `YYYY-MM-DD` et des mois `YYYY-MM`.
-  - `accounts.reconciled_through` est la date du dernier relevé rapproché.
-  - `deleted` (`0`/`1`) est un marqueur de suppression logique.
-  - `transactions.import_fingerprint` est le SHA-256 de la ligne CSV source. Il est synchronisé, donc un fichier importé sur deux appareils est détecté.
-- **`blocks` :** une ligne par bloc de chaque appareil : hash, ID de l'appareil, index, hash parent, horodatage, auteur (`user`/`agent`), indicateur d'envoi pour les blocs propres, et `content`. Les blocs sont l'historique et les données de synchronisation, conservés pour toujours.
-- **Tables locales :** `local_meta` (ID de l'appareil, déconnexion automatique) et `staged_transactions` (lignes importées jusqu'à leur enregistrement, leur liaison ou leur rejet ; les lignes rejetées sont supprimées et ne sont jamais dans un bloc).
-- **Version du schéma :** `PRAGMA user_version`, actuellement 1. `AppDatabase` exécute les migrations manquantes dans l'ordre et refuse une version plus élevée sans toucher au fichier.
-- **Écritures :** chaque transaction SQLite qui modifie les tables du domaine ajoute un bloc dans la même transaction. Son horodatage vient de `SyncClock`, toujours postérieur à tout horodatage vu par l'appareil.
-- **Auteur :** `LocalStore` prend un `ChangeSource` qui signe chaque bloc. L'interface graphique utilise `user`. Le CLI utilise `agent` avec un jeton d'agent, sinon `user`.
-- **Démarrage :** `LocalStore` ouvre `app.db`, charge l'ID de l'appareil, crée les dépôts et crée la System Envelope si elle manque.
-- **Pas de clés étrangères :** la synchronisation livre les lignes dans n'importe quel ordre. Les services vérifient les références lors des écritures locales et refusent de supprimer les comptes ou catégories utilisés.
+- Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`.
+- Encrypted with the master key (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), selected by the `hooks` user define in the root `pubspec.yaml`.
+- `LoginService` opens `LocalStore` after the unlock and closes it at logout. Meanwhile, it holds an exclusive lock on `app.db.lock`. A second login from the GUI or the CLI is refused with `VaultStrings.databaseInUse`.
+- Demo data: `dart run tool/seed_dev_data.dart <folder>` from `carbonado_cli` (the folder must contain `keys/`), or `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` on Linux) for `carbonado-dev` (not with `--release`).
+- **Domain tables:** `accounts`, `import_profiles` (id = account id), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, so two devices that plan the same month write the same row), `transactions`, `budget_settings` (one row per shared setting, id = key; old currency, no longer used).
+  - Amounts are integer cents. Dates are milliseconds at UTC midnight. Services take `YYYY-MM-DD` dates and `YYYY-MM` months.
+  - `accounts.reconciled_through` is the date of the last reconciled statement.
+  - `deleted` (`0`/`1`) is a soft delete marker.
+  - `transactions.import_fingerprint` is the SHA-256 of the source CSV line. It is synced, so a file imported on two devices is detected.
+- **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data, kept forever.
+- **Local tables:** `local_meta` (device ID, auto log off) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
+- **Schema version:** `PRAGMA user_version`, currently 1. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
+- **Writes:** each SQLite transaction that changes the domain tables adds a block in the same transaction. Its timestamp comes from `SyncClock`, always later than any timestamp seen by the device.
+- **Author:** `LocalStore` takes a `ChangeSource` that signs each block. The GUI uses `user`. The CLI uses `agent` with an agent token, otherwise `user`.
+- **Startup:** `LocalStore` opens `app.db`, loads the device ID, creates the repositories and creates the System Envelope if it is missing.
+- **No foreign keys:** sync delivers rows in any order. The services check references on local writes and refuse to delete accounts or categories in use.
 
-## Emplacements de clés (`keys/`)
+## Key slots (`keys/`)
 
-Un emplacement chiffre la clé maître avec un secret : mot de passe, code de récupération ou jeton d'agent.
+A slot encrypts the master key with a secret: password, recovery code or agent token.
 
-### Fichiers
+### Files
 
-- Un fichier `keys/<slot id>.json` par emplacement, en local à côté de `app.db` et à la racine WebDAV. `<slot id>` : 32 caractères hexadécimaux aléatoires, identique sur tous les appareils.
-- Contenu : la clé maître de 32 octets, chiffrée en XChaCha20-Poly1305 avec une clé dérivée du secret. Un mauvais secret échoue à la vérification du tag.
-  - **Mot de passe :** Argon2id (64 Mio, 3 itérations). Contient aussi le nom de la personne.
-  - **Récupération :** HKDF-SHA-256, code de 24 caractères.
-  - **Agent :** HKDF-SHA-256, un par jeton. Format du jeton : `cbd_<slot id>.<secret>`.
-- Signature HMAC-SHA-256 (clé dérivée de la clé maître). Un fichier mal signé, ou dont le nom ne correspond pas à son ID, est ignoré. `keyId` distingue les clés maîtres.
-- La synchronisation échange les fichiers : le `updatedMs` le plus récent l'emporte. Une suppression écrit un fichier signé sans emplacement.
+- One `keys/<slot id>.json` file per slot, locally next to `app.db` and at the WebDAV root. `<slot id>`: 32 random hexadecimal characters, the same on all devices.
+- Content: the 32-byte master key, encrypted in XChaCha20-Poly1305 with a key derived from the secret. A wrong secret fails the tag check.
+  - **Password:** Argon2id (64 MiB, 3 iterations). Also contains the name of the person.
+  - **Recovery:** HKDF-SHA-256, 24-character code.
+  - **Agent:** HKDF-SHA-256, one per token. Token format: `cbd_<slot id>.<secret>`.
+- HMAC-SHA-256 signature (key derived from the master key). A file with a wrong signature, or whose name does not match its ID, is ignored. `keyId` tells master keys apart.
+- Sync exchanges the files: the newest `updatedMs` wins. A deletion writes a signed file without a slot.
 
-### Opérations
+### Operations
 
-- **Premier lancement :** crée les emplacements et affiche le code de récupération une fois. Si `app.db` existe sans mot de passe, demande le code de récupération ou une jonction.
-- **Déverrouillage :** le mot de passe ouvre l'emplacement de mot de passe le plus récent, pour qu'un ancien fichier revenu par la synchronisation ne fonctionne pas. La clé maître reste en mémoire jusqu'à la déconnexion.
-- **Récupération :** remplace les emplacements de mot de passe et de récupération de la clé.
-- **Nouveau code de récupération :** demande le mot de passe et remplace les autres emplacements de récupération.
-- **Changement de mot de passe :** remplace l'emplacement de mot de passe sous le même ID. Rien n'est rechiffré.
-- **Jonction (`LoginService.join`) :** ouvre un emplacement du serveur avec un mot de passe ou un jeton, puis chiffre ou rechiffre `app.db` avec cette clé.
-- **Autres appareils :** un nouveau mot de passe, un nouveau jeton ou une révocation ne les atteint qu'à leur prochaine synchronisation. Jusque-là, ils acceptent l'ancien mot de passe et le jeton révoqué.
-- Une copie d'un fichier d'emplacement avec son secret donne toujours la clé maître.
+- **First launch:** creates the slots and shows the recovery code once. If `app.db` exists without a password, asks for the recovery code or a join.
+- **Unlock:** the password opens the newest password slot, so an old file brought back by sync does not work. The master key stays in memory until logout.
+- **Recovery:** replaces the password and recovery slots of the key.
+- **New recovery code:** asks for the password and replaces the other recovery slots.
+- **Password change:** replaces the password slot under the same ID. Nothing is encrypted again.
+- **Join (`LoginService.join`):** opens a slot of the server with a password or a token, then encrypts or re-encrypts `app.db` with this key.
+- **Other devices:** a new password, a new token or a revocation reaches them only at their next sync. Until then, they accept the old password and the revoked token.
+- A copy of a slot file with its secret always gives the master key.
 
-## Compte WebDAV
+## WebDAV account
 
-- Adresse du serveur, utilisateur et mot de passe d'application, enregistrés dans `webdav_account.json` à côté de `app.db`, chiffrés avec `VaultKeys.accountKey`. Jamais dans `app.db`, `keys/` ni sur le serveur. Lu et enregistré seulement quand la base est déverrouillée ; la jonction l'enregistre après sa réussite.
-- Préréglages : Nextcloud, Koofr, kDrive, pCloud, Synology (`WebDavPreset`).
-- Un certificat de serveur non approuvé est affiché par son empreinte SHA-256. Une fois confirmé, le compte garde l'empreinte et n'approuve que ce certificat.
-- La configuration vérifie qu'un deuxième `PUT` avec `If-None-Match: *` est refusé. Les serveurs qui l'acceptent (comme Koofr) sont gardés avec un avertissement, et la synchronisation lit chaque chemin de bloc avant de l'envoyer.
+- Server address, user and app password, saved in `webdav_account.json` next to `app.db`, encrypted with `VaultKeys.accountKey`. Never in `app.db`, `keys/` or on the server. Read and saved only when the database is unlocked; the join saves it after it succeeds.
+- Presets: Nextcloud, Koofr, kDrive, pCloud, Synology (`WebDavPreset`).
+- An untrusted server certificate is shown by its SHA-256 fingerprint. Once confirmed, the account keeps the fingerprint and trusts only this certificate.
+- The setup checks that a second `PUT` with `If-None-Match: *` is refused. Servers that accept it (like Koofr) are kept with a warning, and sync reads each block path before uploading it.
 
-## Structure WebDAV
+## WebDAV structure
 
 ```text
 <webdav root>/
@@ -152,44 +154,44 @@ Un emplacement chiffre la clé maître avec un secret : mot de passe, code de r�
  └── keys/<slot id>.json
 ```
 
-- Chaque appareil écrit seulement ses propres fichiers sur le serveur : ses blocs, dans `blocks/<device id>/`, et sa tête, dans `heads/`. Les blocs d'un appareil forment sa chaîne : chacun pointe vers le précédent par son hash parent.
-- Exception : **Réparer le stockage**. Chaque appareil garde une copie des blocs de tous les appareils. La réparation renvoie au serveur ceux qui y manquent, y compris les blocs des autres appareils, et met à jour leur tête.
-- **Tête :** fichier vide nommé avec l'ID de l'appareil, le dernier index et le dernier hash. Un seul listage de `heads/` donne tous les appareils. Avec deux têtes, l'index le plus élevé l'emporte et la plus ancienne est supprimée à la prochaine synchronisation.
-- **Fichier de bloc :** contenu compressé en gzip, puis chiffré avec XChaCha20-Poly1305 (clé de synchronisation dérivée de la clé maître). 1000 blocs par dossier : le bloc 1234 de `pc` est `blocks/pc/1/1234.blk`.
-- **Fichier pack :** un dossier complet en JSON (format, ID de l'appareil, dossier, contenus dans l'ordre des index), compressé et chiffré comme un bloc. Le dossier 1 de `pc` est `blocks/pc/1.pack`.
+- Each device writes only its own files on the server: its blocks, in `blocks/<device id>/`, and its head, in `heads/`. The blocks of a device form its chain: each one points to the previous one by its parent hash.
+- Exception: **Repair storage**. Each device keeps a copy of the blocks of all devices. The repair sends the ones missing on the server again, including the blocks of other devices, and updates their head.
+- **Head:** empty file named with the device ID, the last index and the last hash. A single listing of `heads/` gives all devices. With two heads, the higher index wins and the older one is deleted at the next sync.
+- **Block file:** content compressed with gzip, then encrypted with XChaCha20-Poly1305 (sync key derived from the master key). 1000 blocks per folder: block 1234 of `pc` is `blocks/pc/1/1234.blk`.
+- **Pack file:** a full folder as JSON (format, device ID, folder, contents in index order), compressed and encrypted like a block. Folder 1 of `pc` is `blocks/pc/1.pack`.
 
-## Blocs et fusion
+## Blocks and merge
 
-- Un bloc par transaction SQLite qui modifie les tables du domaine. Contenu : format, ID de l'appareil, index, hash parent, horodatage, auteur et modifications (table, ID de ligne, colonne, valeur).
-- Le contenu est écrit une seule fois sous une forme fixe (ordre des champs, format des nombres, encodage), stocké tel quel et jamais modifié. L'envoi et la réparation chiffrent le contenu stocké.
-- **Hash :** SHA-256 du contenu entier, jamais d'une partie. **Hash parent :** hash du bloc précédent de l'appareil ; le premier bloc n'en a pas.
-- **Fusion :** l'heure d'un champ est l'horodatage du bloc le plus récent qui l'a modifié. La valeur la plus récente l'emporte ; en cas d'égalité, l'ID de l'appareil départage. L'ordre de fusion n'a pas d'importance, et fusionner à nouveau un bloc connu ne change rien. La fusion et l'historique lisent les modifications dans `blocks.content` avec les fonctions JSON de SQLite.
+- One block per SQLite transaction that changes the domain tables. Content: format, device ID, index, parent hash, timestamp, author and changes (table, row ID, column, value).
+- The content is written once in a fixed form (field order, number format, encoding), stored as is and never changed. Upload and repair encrypt the stored content.
+- **Hash:** SHA-256 of the whole content, never of a part. **Parent hash:** hash of the previous block of the device; the first block has none.
+- **Merge:** the time of a field is the timestamp of the newest block that changed it. The newest value wins; on a tie, the device ID decides. The merge order does not matter, and merging a known block again changes nothing. The merge and the history read the changes in `blocks.content` with the JSON functions of SQLite.
 
-## Déroulement de la synchronisation (`SyncService.run`)
+## Sync steps (`SyncService.run`)
 
-1. **Clés :** échanger `keys/`. Refuser un serveur dont les clés ouvrent d'autres données.
-2. **Têtes :** lister `heads/` pour connaître le dernier bloc de chaque appareil.
-3. **Réception :** télécharger les blocs manquants des autres appareils, vérifier leurs hash, puis les appliquer dans l'ordre.
-4. **Envoi :** envoyer les blocs propres en attente, puis la nouvelle tête. Une tête n'est jamais écrite avant ses blocs.
-5. **Pack :** regrouper chaque dossier de 1000 blocs complet en un seul fichier, puis supprimer le dossier.
+1. **Keys:** exchange `keys/`. Refuse a server whose keys open other data.
+2. **Heads:** list `heads/` to know the last block of each device.
+3. **Download:** download the missing blocks of the other devices, check their hashes, then apply them in order.
+4. **Upload:** upload the pending own blocks, then the new head. A head is never written before its blocks.
+5. **Pack:** group each full folder of 1000 blocks into a single file, then delete the folder.
 
-Cas particuliers :
+Special cases:
 
-- **Sauvegarde restaurée :** l'appareil restaure une ancienne copie de `app.db`, qui s'arrête au bloc 100 alors que le serveur en a déjà 120 de cet appareil. Les blocs 101 à 120 sont téléchargés avant tout envoi, avec un avertissement.
-- **Fork :** deux copies de la même base (dossier copié au lieu de rejoindre) écrivent chacune un bloc 101. Le serveur refuse le second. Cette copie passe ses blocs non envoyés à un nouvel ID d'appareil et relance la synchronisation. Les deux modifications sont gardées.
+- **Restored backup:** the device restores an old copy of `app.db`, which stops at block 100 while the server already has 120 of this device. Blocks 101 to 120 are downloaded before any upload, with a warning.
+- **Fork:** two copies of the same database (folder copied instead of joined) each write a block 101. The server refuses the second one. That copy moves its unsent blocks to a new device ID and restarts the sync. Both changes are kept.
 
-Compteurs : **modifications en attente** (pas encore envoyées), **modifications reçues** (lors de la dernière synchronisation) et **appareils avec des modifications** (à recevoir).
+Counters: **pending changes** (not sent yet), **received changes** (in the last sync) and **devices with changes** (to receive).
 
-## Erreurs de synchronisation
+## Sync errors
 
-- Bloc ou pack manquant ou endommagé : cet appareil est ignoré avec un avertissement et réessayé à la prochaine synchronisation.
-- Format plus récent, table ou colonne inconnue, ou nom de tête inconnu : cet appareil est ignoré, ses blocs ne sont pas enregistrés, et l'avertissement de mise à jour s'affiche.
-- Erreur réseau ou délai dépassé : la synchronisation s'arrête. Les blocs déjà appliqués restent.
+- Missing or damaged block or pack: this device is skipped with a warning and tried again at the next sync.
+- Newer format, unknown table or column, or unknown head name: this device is skipped, its blocks are not saved, and the update warning is shown.
+- Network error or timeout: the sync stops. The blocks already applied stay.
 
-## Réparation et reconstruction
+## Repair and rebuild
 
-- **Vérification des blocs propres :** chaque synchronisation liste le dossier propre actuel et renvoie les blocs manquants depuis `blocks`.
-- **Réparer le stockage :** envoie chaque bloc de `blocks` absent du serveur, de n'importe quel appareil (les blocs en pack comptent comme présents), rechiffré avec le même hash. Écrit une tête quand le serveur n'en a pas ou en a une plus basse. Une réparation depuis un appareil complet remplit un nouveau serveur.
-- **Vérification complète :** télécharge et vérifie chaque bloc. Renvoie les blocs endommagés que cet appareil possède, et réécrit un pack endommagé quand il a le dossier entier.
-- **Reconstruire la base de données locale :** reconstruit les tables du domaine à partir du contenu des blocs, affiche les différences et remplace les tables après confirmation.
-- **Base de données locale perdue :** rejoindre à nouveau avec un mot de passe ou un jeton d'agent.
+- **Check of own blocks:** each sync lists the current own folder and sends the missing blocks again from `blocks`.
+- **Repair storage:** uploads each block of `blocks` missing on the server, from any device (packed blocks count as present), encrypted again with the same hash. Writes a head when the server has none or a lower one. A repair from a complete device fills a new server.
+- **Full check:** downloads and checks each block. Uploads again the damaged blocks this device has, and writes a damaged pack again when it has the whole folder.
+- **Rebuild local database:** rebuilds the domain tables from the content of the blocks, shows the differences and replaces the tables after confirmation.
+- **Lost local database:** join again with a password or an agent token.

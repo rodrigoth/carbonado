@@ -419,12 +419,19 @@ class DomainStringsFr implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
+  String settingsLanguageUnknown(String value, List<String> validValues) =>
+      'La langue « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
+  @override
   String settingsAutoLogoffRange(String value, int min, int max) =>
       'La déconnexion automatique « $value » n’est pas valide. Saisissez un nombre de minutes de $min à $max.';
 
   // ---------------------------------------------------------------------------
   // AI
   // ---------------------------------------------------------------------------
+
+  @override
+  String get aiAnswerLanguage => 'French';
 
   @override
   String get aiModelsDownloadFailed => 'La liste des modèles d’IA n’a pas pu être téléchargée. Vérifiez le réseau et réessayez.';

@@ -10,6 +10,7 @@ import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/api/language_service.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/api/rebuild_service.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
@@ -37,6 +38,7 @@ Future<void> setupDependencies(DomainConfig config, LogService logService) async
   final accounts = WebDavAccountService(vault, logService);
   getIt
     ..registerSingleton<DomainConfig>(config)
+    ..registerSingleton<LanguageService>(LanguageService(logService))
     ..registerSingleton<VaultService>(vault)
     ..registerSingleton<WebDavAccountService>(accounts)
     ..registerSingleton<AgentTokenService>(AgentTokenService(vault, logService))

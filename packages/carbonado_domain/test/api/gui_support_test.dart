@@ -92,6 +92,6 @@ void main() {
     expect(lines, hasLength(2));
     expect(lines.first.item, 'transaction "Market" of 2026-11-05');
     expect(lines.first.text, allOf(startsWith('Added'), contains('account: Checking'), contains('category: Groceries')));
-    expect(lines.last.text, 'Changed transaction "Market" of 2026-11-05: amount: -10,00\u00A0€ → -20,00\u00A0€');
+    expect(lines.last.text, 'Changed transaction "Market" of 2026-11-05: amount: -€10.00 → -€20.00');
   });
 }

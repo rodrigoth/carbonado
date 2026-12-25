@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_domain/api/language_service.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
 import 'package:carbonado_domain/auth/login_service.dart';
+import 'package:carbonado_domain/dto/app_language.dart';
 import 'package:carbonado_gui/bootstrap/app_window.dart';
 import 'package:carbonado_gui/bootstrap/bootstrap_dependencies.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
@@ -35,7 +36,10 @@ class _AppRootState extends State<AppRoot> {
   // State
   // ---------------------------------------------------------------------------
 
+  static const String _localeSeparator = '_';
+
   final loginService = GetIt.instance<LoginService>();
+  final _languageService = GetIt.instance<LanguageService>();
   SettingsService? _settings;
   AutoLogoffTimer? _autoLogoff;
 
@@ -47,13 +51,13 @@ class _AppRootState extends State<AppRoot> {
   void initState() {
     super.initState();
     loginService.addListener(_onAuthStateChanged);
-    Intl.defaultLocale = SettingsService.french;
-    SettingsService.applyStrings(SettingsService.french);
+    _languageService.addListener(_onLanguageChanged);
   }
 
   @override
   void dispose() {
     loginService.removeListener(_onAuthStateChanged);
+    _languageService.removeListener(_onLanguageChanged);
     _autoLogoff?.dispose();
     super.dispose();
   }
@@ -64,11 +68,13 @@ class _AppRootState extends State<AppRoot> {
 
   @override
   Widget build(BuildContext context) {
+    final language = _languageService.language;
+
     return MaterialApp(
       navigatorKey: widget.navigatorKey,
       debugShowCheckedModeBanner: false,
-      locale: const Locale(SettingsService.french),
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: _localeOf(language),
+      supportedLocales: AppLanguage.values.map(_localeOf),
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
@@ -83,6 +89,13 @@ class _AppRootState extends State<AppRoot> {
   // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
+
+  static Locale _localeOf(AppLanguage language) {
+    final [languageCode, countryCode] = language.locale.split(_localeSeparator);
+    return Locale(languageCode, countryCode);
+  }
+
+  void _onLanguageChanged() => setState(() {});
 
   void _onAuthStateChanged() => unawaited(_applyAuthState());
 

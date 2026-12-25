@@ -56,6 +56,8 @@ class _AppShellBodyState extends State<AppShellBody> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context);
+
     return PageView.builder(
       controller: widget.nav.pageController,
       physics: const NeverScrollableScrollPhysics(),
@@ -65,7 +67,7 @@ class _AppShellBodyState extends State<AppShellBody> {
 
         return Padding(
           padding: const EdgeInsets.all(8),
-          child: _KeepAlivePage(child: Builder(builder: page.builder)),
+          child: _KeepAlivePage(key: ValueKey(locale), child: Builder(builder: page.builder)),
         );
       },
     );
@@ -104,7 +106,7 @@ class _AppShellBodyState extends State<AppShellBody> {
 class _KeepAlivePage extends StatefulWidget {
   final Widget child;
 
-  const _KeepAlivePage({required this.child});
+  const _KeepAlivePage({super.key, required this.child});
 
   @override
   State<_KeepAlivePage> createState() => _KeepAlivePageState();

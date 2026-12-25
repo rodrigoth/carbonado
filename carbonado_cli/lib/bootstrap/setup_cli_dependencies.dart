@@ -70,7 +70,7 @@ ShellSession openShellSession(LocalStore store) {
   final logService = getIt<LogService>();
   final login = getIt<LoginService>();
   final console = getIt<ShellConsole>();
-  final settings = SettingsService(store, logService, language: SettingsService.english);
+  final settings = SettingsService(store, logService);
   final aiModels = AiModelService(store, logService);
   final aiSettings = AiSettingsService(store, aiModels, logService);
 
