@@ -8,7 +8,7 @@ import 'package:window_manager/window_manager.dart';
 // ---------------------------------------------------------------------------
 
 abstract final class AppWindow {
-  static const _mainMinimumSize = Size(1100, 700);
+  static const _mainMinimumSize = Size(760, 700);
   static final _resizableLogin = Platform.isLinux;
 
   static Future<void> fitLogin(Size size) async {
