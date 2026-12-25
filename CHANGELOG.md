@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.1] - 2026-12-25
 
 - **Report inappropriate content** in the **AI chat** page opens a form on GitHub.
 - A [privacy policy](PRIVACY.md) explains which data is stored and sent.
