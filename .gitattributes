@@ -1,3 +1,4 @@
 * text=auto eol=crlf
 *.sh text eol=lf
 *.desktop text eol=lf
+snap/snapcraft.yaml text eol=lf

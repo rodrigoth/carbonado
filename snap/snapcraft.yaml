@@ -1,0 +1,73 @@
+name: carbonado
+title: Carbonado
+adopt-info: carbonado
+summary: Personal budget
+description: |
+  Plan each month and compare it with what you really spend.
+
+  - Monthly and yearly views of planned and real amounts.
+  - CSV import and account reconciliation.
+  - An encrypted database on your computer, unlocked by a password.
+  - Optional encrypted sync between your devices through your own WebDAV server.
+  - An optional AI chat, with the provider of your choice or a local model.
+  - The `carbonado.cli` command, with the same data as the desktop app.
+
+  Carbonado has no cryptocurrency, no bank connection and no payments.
+
+  Data leaves your computer only if you set up sync or the AI chat. Sync sends encrypted data to your server. The AI chat sends your questions and the budget data needed for the answers to the provider you choose.
+license: GPL-3.0-or-later
+website: https://github.com/rodrigoth/carbonado
+source-code: https://github.com/rodrigoth/carbonado
+issues: https://github.com/rodrigoth/carbonado/issues
+contact: https://github.com/rodrigoth/carbonado/issues
+icon: usr/share/icons/hicolor/scalable/apps/org.carbonadobudget.carbonado.svg
+
+base: core24
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+environment:
+  CARBONADO_DATA_HOME: $SNAP_USER_COMMON
+
+apps:
+  carbonado:
+    command: usr/lib/carbonado/carbonado
+    desktop: usr/share/applications/org.carbonadobudget.carbonado.desktop
+    extensions: [gnome]
+    plugs: [home, network]
+  cli:
+    command: usr/lib/carbonado/cli/bin/carbonado_cli
+    plugs: [home, network]
+
+parts:
+  carbonado:
+    plugin: nil
+    source: .
+    source-type: git
+    source-depth: 1
+    build-packages: [clang, cmake, curl, git, ninja-build, pkg-config, unzip, xz-utils]
+    build-environment:
+      - FLUTTER_VERSION: "3.50.3"
+      - PATH: $CRAFT_PART_BUILD/flutter-sdk/bin:$PATH
+    override-build: |
+      app_id=org.carbonadobudget.carbonado
+      app_dir="$CRAFT_PART_INSTALL/usr/lib/carbonado"
+      desktop_dir="$CRAFT_PART_INSTALL/usr/share/applications"
+      icon_dir="$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps"
+
+      if [ ! -d flutter-sdk ]; then
+        git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git flutter-sdk
+      fi
+      flutter pub get --enforce-lockfile
+      (cd carbonado_gui && flutter build linux --release)
+      (cd carbonado_cli && dart build cli -o build/cli)
+
+      mkdir -p "$app_dir" "$desktop_dir" "$icon_dir"
+      cp -r carbonado_gui/build/linux/x64/release/bundle/. "$app_dir"
+      cp -r carbonado_cli/build/cli/bundle "$app_dir/cli"
+      cp "packaging/linux/$app_id.desktop" "$desktop_dir"
+      sed 's/viewBox="[^"]*"/viewBox="56 36 400 400"/' assets/logo/carbonado.svg > "$icon_dir/$app_id.svg"
+
+      craftctl set version="$(sed -nE "s/.*current = '([0-9.]+)'.*/\1/p" packages/carbonado_platform/lib/config/app_version.dart)"

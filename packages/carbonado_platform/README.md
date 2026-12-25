@@ -9,7 +9,7 @@ Platform abstraction interfaces and OS implementations for Carbonado. Pure Dart 
 | Path | Contents |
 | --- | --- |
 | `lib/config/app_version.dart` | `AppVersion` — version shown by the GUI and the CLI. |
-| `lib/config/application_paths.dart` | `ApplicationPaths` — resolves the data folder under `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` on Linux. |
+| `lib/config/application_paths.dart` | `ApplicationPaths` — resolves the data folder under `%APPDATA%` on Windows, `$CARBONADO_DATA_HOME`, `$XDG_DATA_HOME` or `~/.local/share` on Linux. |
 | `lib/logger/log_service.dart` | `LogService` — abstract logging interface (`info`, `warn`, `error`, `debug`, `trace`). |
 | `lib/logger/log_service_composite.dart` | `LogServiceComposite` — forwards log calls to multiple `LogService` instances. |
 | `lib/logger/log_service_null.dart` | `LogServiceNull` — no-op logger implementation. |

@@ -18,6 +18,8 @@ Start the CLI executable from a terminal:
 carbonado-cli
 ```
 
+In the snap, the command is `carbonado.cli`. It cannot open hidden files and folders of the home folder.
+
 To start it from the source code, use `tool/run-cli.ps1` on Windows or `tool/run-cli.sh` on Linux, at the root of the repository. They accept the same options:
 
 ```powershell

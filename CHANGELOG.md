@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Carbonado can be built as a snap, with the GUI and the CLI (`carbonado.cli`).
 - The GUI is available in English, French and Brazilian Portuguese. Choose the language in **Settings**. The first launch uses the system language, or English.
 - Amounts follow the language of the GUI. The CLI shows them in the English format, like `€1,234.56`.
 - Choose the currency of the budget in **Settings** or with `settings/currency`: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar. The amounts are not converted. The currency is synced with your other devices.

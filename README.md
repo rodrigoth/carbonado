@@ -23,7 +23,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 - A currency for the budget: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar.
 - An optional AI chat, with the provider of your choice or a local model, to ask questions about your budget. It cannot change anything.
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
-- Runs on Windows, installed from an MSIX package, and on Linux, from a deb package.
+- Runs on Windows, installed from an MSIX package, and on Linux, from a deb package or a snap.
 
 ## How it works
 
@@ -135,6 +135,21 @@ Each GitHub release contains the deb and its checksum. Download both files to th
 sha256sum -c carbonado_<version>_amd64.deb.sha256
 ```
 
+### Snap package
+
+`tool/build-snap.sh` builds `dist/carbonado_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
+
+1. Run `sudo snap install snapcraft --classic` once.
+2. Run `./tool/build-snap.sh`. Snapcraft downloads Flutter and builds in a container.
+3. Run `sudo snap install --dangerous ./dist/carbonado_<version>_amd64.snap` to install or update Carbonado.
+4. Start **Carbonado** from the applications menu, or `carbonado.cli` in a terminal.
+
+The installed app keeps its data in `~/snap/carbonado/common/carbonado/carbonado`. Updates keep it. Removing the snap deletes it.
+
+The snap does not see the data of the deb package. Use sync to move it.
+
+The snap cannot open hidden files and folders of the home folder, like `~/.config`. This also applies to `--token-file`, `--script` and `--data-dir`.
+
 ### APT repository
 
 Each Gitea release also publishes the deb to the Debian package registry of the server, which signs it. The `PACKAGES_TOKEN` secret of the repository contains a Gitea access token with write permission on packages.
@@ -172,7 +187,7 @@ On Linux:
 - `./tool/run-cli.sh` starts the CLI.
 - `flutter build linux --release` in `carbonado_gui/` builds `carbonado_gui/build/linux/x64/release/bundle/carbonado`.
 
-Runs from source keep their data in `%APPDATA%\carbonado\carbonado-dev`. Release builds outside MSIX use `%APPDATA%\carbonado\carbonado`. On Linux, `$XDG_DATA_HOME` replaces `%APPDATA%`, with `~/.local/share` as the default.
+Runs from source keep their data in `%APPDATA%\carbonado\carbonado-dev`. Release builds outside MSIX use `%APPDATA%\carbonado\carbonado`. On Linux, `$XDG_DATA_HOME` replaces `%APPDATA%`, with `~/.local/share` as the default. `$CARBONADO_DATA_HOME` replaces both.
 
 ---
 
@@ -193,6 +208,7 @@ carbonado/
  ├── assets/logo/                   # SVG source of the logo
  ├── docs/                          # User and developer documentation
  ├── packaging/linux/               # Linux menu entry
+ ├── snap/                          # Snap package definition
  └── tool/                          # Workspace tooling scripts
 ```
 

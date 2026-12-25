@@ -68,7 +68,7 @@ widgets/*_dialog.dart             Forms of the module
 
 ### carbonado_platform
 
-- `ApplicationPaths`: data folder under `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` on Linux.
+- `ApplicationPaths`: data folder under `%APPDATA%` on Windows, `$CARBONADO_DATA_HOME`, `$XDG_DATA_HOME` or `~/.local/share` on Linux. The snap sets `CARBONADO_DATA_HOME` to `$SNAP_USER_COMMON`, which updates do not change.
 - `SystemUserName`: full name of the Windows or Linux user, or the login name if there is none. Default name at first launch.
 - `LogService`, `PlatformNotifier`.
 - `AppVersion`: the only place where the version is written. The GUI, the CLI and the builds read it.
@@ -95,7 +95,7 @@ carbonado_domain -> carbonado_platform
 
 ## Local database (`app.db`)
 
-- Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`.
+- Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`, or `~/snap/carbonado/common` in the snap.
 - Encrypted with the master key (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), selected by the `hooks` user define in the root `pubspec.yaml`.
 - `LoginService` opens `LocalStore` after the unlock and closes it at logout. Meanwhile, it holds an exclusive lock on `app.db.lock`. A second login from the GUI or the CLI is refused with `VaultStrings.databaseInUse`.
 - Demo data: `dart run tool/seed_dev_data.dart <folder>` from `carbonado_cli` (the folder must contain `keys/`), or `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` on Linux) for `carbonado-dev` (not with `--release`).

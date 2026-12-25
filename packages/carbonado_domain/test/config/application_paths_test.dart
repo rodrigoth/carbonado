@@ -9,6 +9,7 @@ import 'package:test/test.dart';
 const _script = 'test/config/print_base_dir.dart';
 const _appData = r'C:\Users\ada\AppData\Roaming';
 const _xdgData = '/data/ada';
+const _dataHome = '/home/ada/snap/carbonado/common';
 const _home = '/home/ada';
 const _product = 'carbonado-dev';
 
@@ -33,6 +34,12 @@ void main() {
 
     expect(base, '$_appData${separator}carbonado$separator$_product');
   }, testOn: 'windows');
+
+  test('the data is in the CARBONADO_DATA_HOME folder', () async {
+    final base = await baseDirWith({'HOME': _home, 'XDG_DATA_HOME': _xdgData, 'CARBONADO_DATA_HOME': _dataHome});
+
+    expect(base, '$_dataHome/carbonado/$_product');
+  }, testOn: 'linux');
 
   test('the data is in the XDG_DATA_HOME folder', () async {
     final base = await baseDirWith({'HOME': _home, 'XDG_DATA_HOME': _xdgData});
