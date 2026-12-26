@@ -74,7 +74,10 @@ class _AppShellBodyState extends State<AppShellBody> {
 
         return Padding(
           padding: const EdgeInsets.all(ViewSettings.shellPadding).copyWith(top: widget.topPadding),
-          child: _KeepAlivePage(key: ValueKey(locale), child: Builder(builder: page.builder)),
+          child: _KeepAlivePage(
+            key: ValueKey(locale),
+            child: FocusTraversalGroup(child: Builder(builder: page.builder)),
+          ),
         );
       },
     );
