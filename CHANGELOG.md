@@ -9,6 +9,7 @@
 - `categories/list` has an **Archived** column.
 - See the performance of an investment in the **Accounts** page or with `accounts/performance` and `accounts/performance-months`: its value, the money put in and the gain, in total and per month.
 - The **Dashboard** shows the gains of your investments per month of the year, also with `accounts/investment-gains`.
+- Fixed an error at log off after opening **Settings** without an AI provider.
 
 ## [1.5.1] - 2026-12-25
 

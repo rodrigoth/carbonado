@@ -39,7 +39,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   final AiSettingsService _settings = GetIt.instance<AiSettingsService>();
   final AiModelService _models = GetIt.instance<AiModelService>();
   final TextEditingController _keyController = TextEditingController();
-  late final TextEditingController _modelController = TextEditingController(text: _settings.modelId);
+  late final TextEditingController _modelController;
   late final Map<AiLimit, TextEditingController> _limitControllers = {
     for (final limit in AiLimit.values) limit: TextEditingController(text: '${_settings.limit(limit)}'),
   };
@@ -49,6 +49,12 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // ---------------------------------------------------------------------------
   // Lifecycle
   // ---------------------------------------------------------------------------
+
+  @override
+  void initState() {
+    super.initState();
+    _modelController = TextEditingController(text: _settings.modelId);
+  }
 
   @override
   void dispose() {
