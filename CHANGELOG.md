@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.6.0] - 2026-12-26
 
 - The **Monthly budget** page and `budget/summary` show the planned leftover: what stays at the end of the month if everything goes as planned.
 - The carry in includes the initial balances of the current accounts opened that month. The separate starting balances are removed from the **Monthly budget** page, `budget/summary` and the AI chat.
