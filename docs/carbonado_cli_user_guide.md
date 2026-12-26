@@ -78,7 +78,7 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 - Arguments can be passed by position or by option name.
 - Put values that contain spaces in quotes.
 - Pass `?` instead of a value to list the possible choices, without running the command.
-- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/delete`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
+- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/delete`, `categories/archive`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
 - Results are shown in tables. A message or an error is a `Result` row in a table with `Field` and `Value`. The examples below show the messages on a single short line.
 
 ---
@@ -152,9 +152,13 @@ Each investment is a saving line of the budget. `--show-in-budget false` hides i
 | `categories/create <name> <type> [recurrent] [--note]` | Creates a category. The type is `income`, `debt`, `expense` or `saving`. `recurrent` is `false` by default. The name and the note can have up to 30 characters. |
 | `categories/update <category> [--name] [--recurrent] [--note]` | Changes the name, the recurrent flag or the note.                        |
 | `categories/rename <category> <name>`            | Renames a category.                                                                    |
+| `categories/archive <category>`                  | Archives a category and removes its plans after the current month.                     |
+| `categories/restore <category>`                  | Restores an archived category. Its removed plans do not come back.                     |
 | `categories/delete <category>`                   | Deletes a category. A category used by transactions or plans cannot be deleted.        |
 
-The System Envelope is hidden. It is not listed and cannot be changed, deleted or planned.
+The System Envelope is hidden. It is not listed and cannot be changed, archived, deleted or planned.
+
+An archived category shows in the budget only in the months and years where it has a planned or real amount. It cannot be used for new transactions, transfers, imports and plans until it is restored. Its transactions keep it.
 
 ```text
 carbonado> categories/create Groceries expense true

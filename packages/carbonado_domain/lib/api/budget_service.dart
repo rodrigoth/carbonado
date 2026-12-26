@@ -42,13 +42,14 @@ class BudgetService {
 
     final lines = [
       for (final category in _userCategories())
-        CategoryLine(
-          categoryId: category.id,
-          name: category.name,
-          type: category.type,
-          plannedCents: planned[category.id] ?? 0,
-          realCents: _realFor(category.type, real[category.id] ?? 0),
-        ),
+        if (!category.archived || (planned[category.id] ?? 0) != 0 || real.containsKey(category.id))
+          CategoryLine(
+            categoryId: category.id,
+            name: category.name,
+            type: category.type,
+            plannedCents: planned[category.id] ?? 0,
+            realCents: _realFor(category.type, real[category.id] ?? 0),
+          ),
       for (final account in _savingAccounts())
         if (account.showInBudget || saved.containsKey(account.id))
           CategoryLine(
@@ -100,19 +101,22 @@ class BudgetService {
 
     final lines = [
       for (final category in _userCategories())
-        YearCategoryLine(
-          categoryId: category.id,
-          name: category.name,
-          type: category.type,
-          months: [
-            for (var month = 1; month <= BudgetMonth.monthsInYear; month++)
-              MonthAmount(
-                month: month,
-                plannedCents: planned[category.id]?[month] ?? 0,
-                realCents: _realFor(category.type, real[category.id]?[month] ?? 0),
-              ),
-          ],
-        ),
+        if (!category.archived ||
+            (planned[category.id]?.values.any((cents) => cents != 0) ?? false) ||
+            real.containsKey(category.id))
+          YearCategoryLine(
+            categoryId: category.id,
+            name: category.name,
+            type: category.type,
+            months: [
+              for (var month = 1; month <= BudgetMonth.monthsInYear; month++)
+                MonthAmount(
+                  month: month,
+                  plannedCents: planned[category.id]?[month] ?? 0,
+                  realCents: _realFor(category.type, real[category.id]?[month] ?? 0),
+                ),
+            ],
+          ),
       for (final account in _savingAccounts())
         if (account.showInBudget || real.containsKey(account.id))
           YearCategoryLine(

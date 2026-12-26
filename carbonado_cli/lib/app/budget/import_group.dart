@@ -176,7 +176,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
           CommandParam.choice(
             name: 'category',
             description: CliStrings.paramCategory,
-            valuesProvider: lookup.categoryNames,
+            valuesProvider: lookup.unarchivedCategoryNames,
             isRequired: false,
           ),
           CommandParam.choice(
@@ -190,7 +190,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         ],
         handler: (args, context) async {
           final categoryName = args.optionalText('category');
-          final category = categoryName == null ? null : lookup.category(categoryName);
+          final category = categoryName == null ? null : lookup.category(categoryName, archived: false);
           if (category != null && !category.ok) {
             return failureOf(category);
           }

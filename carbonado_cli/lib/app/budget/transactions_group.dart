@@ -35,7 +35,7 @@ CommandGroup buildTransactionsGroup({
   final categoryParam = CommandParam.choice(
     name: 'category',
     description: CliStrings.paramCategory,
-    valuesProvider: lookup.categoryNames,
+    valuesProvider: lookup.unarchivedCategoryNames,
     isRequired: false,
   );
 
@@ -228,5 +228,5 @@ CommandGroup buildTransactionsGroup({
 
 OpResult<Category>? _optionalCategory(BudgetLookup lookup, CommandArgs args) {
   final name = args.optionalText('category');
-  return name == null ? null : lookup.category(name);
+  return name == null ? null : lookup.category(name, archived: false);
 }

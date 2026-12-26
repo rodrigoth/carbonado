@@ -38,7 +38,13 @@ class CategoriesController extends ChangeNotifier {
   CategorySort get sort => _sort;
 
   List<Category> ofType(CategoryType type) =>
-      _categories.where((category) => category.type == type && _matches(category)).toList()..sort(_compare);
+      _categories
+          .where((category) => category.type == type && !category.archived && _matches(category))
+          .toList()
+        ..sort(_compare);
+
+  List<Category> get archived =>
+      _categories.where((category) => category.archived && _matches(category)).toList()..sort(_compare);
 
   CategoryStats statsOf(Category category) => _stats[category.id] ?? CategoryStats(categoryId: category.id);
 
@@ -130,6 +136,10 @@ class CategoriesController extends ChangeNotifier {
       note: note,
     ),
   );
+
+  OpResult<Category> archive(Category category) => _reloadAfter(_categoryService.archive(category.id));
+
+  OpResult<Category> restore(Category category) => _reloadAfter(_categoryService.restore(category.id));
 
   OpResult<void> delete(Category category) => _reloadAfter(_categoryService.delete(category.id));
 

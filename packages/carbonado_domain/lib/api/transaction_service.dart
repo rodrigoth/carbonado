@@ -193,7 +193,12 @@ class TransactionService {
     final pairAccount = pair == null ? null : _store.accounts.getById(pair.accountId)!;
     if (categoryId != null) {
       final allowed = pairAccount == null ? account.onBudget : account.onBudget != pairAccount.onBudget;
-      final categoryFailure = _checkCategory<Transaction>(allowed: allowed, mandatory: false, categoryId: categoryId);
+      final categoryFailure = _checkCategory<Transaction>(
+        allowed: allowed,
+        mandatory: false,
+        categoryId: categoryId,
+        currentCategoryId: transaction.categoryId ?? pair?.categoryId,
+      );
       if (categoryFailure != null) {
         return categoryFailure;
       }
@@ -253,7 +258,12 @@ class TransactionService {
   // Validation helpers
   // ---------------------------------------------------------------------------
 
-  OpResult<T>? _checkCategory<T>({required bool allowed, required bool mandatory, required String? categoryId}) {
+  OpResult<T>? _checkCategory<T>({
+    required bool allowed,
+    required bool mandatory,
+    required String? categoryId,
+    String? currentCategoryId,
+  }) {
     if (!allowed && categoryId != null) {
       return _invalid(TransactionStrings.categoryNotAllowed, 'Rejected: category $categoryId not allowed');
     }
@@ -268,6 +278,14 @@ class TransactionService {
           code: OpErrorCode.notFound,
           message: CategoryStrings.notFound,
           detail: 'Rejected: category $categoryId not found or deleted',
+        );
+      }
+      if (category.archived && categoryId != currentCategoryId) {
+        return failWithLog(
+          _log,
+          code: OpErrorCode.notAllowed,
+          message: CategoryStrings.archived,
+          detail: 'Rejected: category $categoryId archived',
         );
       }
     }

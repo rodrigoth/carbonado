@@ -249,6 +249,40 @@ void main() {
       expect(store.categoryPeriods.getById('per_1')!.deleted, isTrue);
     });
 
+    test('archiving removes only the plans after the current month', () {
+      final id = categories.create(name: 'Car insurance', type: 'expense').data!.id;
+      final now = DateTime.now();
+      final current = BudgetMonth(year: now.year, month: now.month);
+      for (final month in [current.previous(), current, current.next()]) {
+        store.categoryPeriods.save(
+          CategoryPeriod(id: '$month', categoryId: id, month: month.month, year: month.year, plannedCents: 5000),
+        );
+      }
+
+      expect(categories.archive(id).data!.archived, isTrue);
+
+      expect(store.categoryPeriods.getAll().map((period) => period.id), ['${current.previous()}', '$current']);
+      expect(categories.listUnarchivedCategories(), isEmpty);
+      expect(categories.listUserCategories().single.id, id);
+    });
+
+    test('a restored category is the same category and can be archived again', () {
+      final id = categories.create(name: 'Gifts', type: 'expense', isRecurrent: true, note: 'December').data!.id;
+      categories.archive(id);
+
+      final restored = categories.restore(id).data!;
+
+      expect([restored.id, restored.name, restored.note], [id, 'Gifts', 'December']);
+      expect([restored.isRecurrent, restored.archived], [true, false]);
+      expect(categories.archive(id).data!.archived, isTrue);
+    });
+
+    test('archive rejects the System Envelope and an unknown category', () {
+      expect(categories.archive(Category.systemEnvelopeId).code, OpErrorCode.notAllowed);
+      expect(categories.archive('missing').code, OpErrorCode.notFound);
+      expect(categories.restore('missing').code, OpErrorCode.notFound);
+    });
+
     test('renames and deletes an unused category', () {
       final id = categories.create(name: 'Fun', type: 'expense').data!.id;
 

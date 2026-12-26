@@ -3,6 +3,7 @@ import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/row_ref.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/sync/block.dart';
 
@@ -111,6 +112,41 @@ void main() {
       expect(laptop.blocks.rebuildDifferences(), isEmpty);
       laptop.blocks.rebuild();
       expect(rowsOf(laptop), rows);
+    });
+
+    test('the archived state arrives, and so does the restore', () {
+      const rent = Category(id: 'cat_1', name: 'Rent', type: CategoryType.expense);
+      pc.categories
+        ..save(rent)
+        ..save(rent.copyWith(archived: true));
+      send(pc, laptop);
+      expect(laptop.categories.getById(rent.id)!.archived, isTrue);
+
+      pc.categories.save(rent);
+      send(pc, laptop);
+      expect(laptop.categories.getById(rent.id)!.archived, isFalse);
+    });
+
+    test('a category from an older version arrives not archived and survives a rebuild', () {
+      const rent = Category(id: 'cat_1', name: 'Rent', type: CategoryType.expense);
+      final values = rent.toJson()
+        ..remove('id')
+        ..remove('archived');
+
+      laptop.blocks.receive([
+        foreignBlock(
+          deviceId: 'old_device',
+          index: 1,
+          ts: 1,
+          changes: [
+            for (final MapEntry(key: column, value: value) in values.entries)
+              BlockChange(table: Tables.categories, rowId: rent.id, column: column, value: value),
+          ],
+        ),
+      ]);
+
+      expect(laptop.categories.getById(rent.id)!.archived, isFalse);
+      expect(laptop.blocks.rebuildDifferences(), isEmpty);
     });
 
     test('receiving writes no block of this device', () {

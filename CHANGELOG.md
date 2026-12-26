@@ -5,6 +5,8 @@
 - The **Monthly budget** page and `budget/summary` show the planned leftover: what stays at the end of the month if everything goes as planned.
 - The carry in includes the initial balances of the current accounts opened that month. The separate starting balances are removed from the **Monthly budget** page, `budget/summary` and the AI chat.
 - The leftover is named **Solde** in French, instead of Reste, and **Saldo** in Portuguese, instead of Sobra.
+- Archive a category that you no longer use, and restore it later, in the **Categories** page or with `categories/archive` and `categories/restore`. An archived category shows only in the months and years where it has a planned or real amount. Archiving removes its planned amounts after the current month.
+- `categories/list` has an **Archived** column.
 
 ## [1.5.1] - 2026-12-25
 

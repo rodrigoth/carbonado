@@ -40,6 +40,7 @@ class CategoryStrings {
   static String get nameEmpty => DomainStrings.current.categoryNameEmpty;
   static String get notFound => DomainStrings.current.categoryNotFound;
   static String get inUse => DomainStrings.current.categoryInUse;
+  static String get archived => DomainStrings.current.categoryArchived;
   static String get systemLocked => DomainStrings.current.categorySystemLocked;
   static String nameTooLong(int maxLength) => DomainStrings.current.categoryNameTooLong(maxLength);
   static String noteTooLong(int maxLength) => DomainStrings.current.categoryNoteTooLong(maxLength);

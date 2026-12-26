@@ -22,6 +22,9 @@ class DomainStringsFr implements DomainStrings {
       'La catégorie est utilisée par des opérations ou des prévisions et ne peut pas être supprimée.';
 
   @override
+  String get categoryArchived => 'La catégorie est archivée. Restaurez-la pour l’utiliser à nouveau.';
+
+  @override
   String get categorySystemLocked => 'La catégorie « System Envelope » ne peut être ni modifiée ni supprimée.';
 
   @override
@@ -543,6 +546,7 @@ class DomainStringsFr implements DomainStrings {
     'payee_columns': 'colonnes du bénéficiaire',
     'notes_columns': 'colonnes des notes',
     'is_recurrent': 'récurrente',
+    'archived': 'archivée',
     'type': 'type',
     'category_id': 'catégorie',
     'planned_cents': 'prévu',

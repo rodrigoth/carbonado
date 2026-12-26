@@ -21,6 +21,9 @@ class DomainStringsPt implements DomainStrings {
   String get categoryInUse => 'A categoria é usada por transações ou previsões e não pode ser excluída.';
 
   @override
+  String get categoryArchived => 'A categoria está arquivada. Restaure-a para usá-la novamente.';
+
+  @override
   String get categorySystemLocked => 'A categoria “System Envelope” não pode ser alterada nem excluída.';
 
   @override
@@ -555,6 +558,7 @@ class DomainStringsPt implements DomainStrings {
     'payee_columns': 'colunas do beneficiário',
     'notes_columns': 'colunas das notas',
     'is_recurrent': 'recorrente',
+    'archived': 'arquivada',
     'type': 'tipo',
     'category_id': 'categoria',
     'planned_cents': 'previsto',

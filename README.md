@@ -29,7 +29,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 
 1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. Investments are tracked but do not affect the budget. A transfer to or from an investment can have a category, and then counts in the budget.
 2. **Set a closing day if needed.** Any account can have a closing day. Transactions dated after the closing day count for the next month. Use it for credit cards.
-3. **Create categories.** Each category has one of four types: income, debt (like loan repayments), expense or saving.
+3. **Create categories.** Each category has one of four types: income, debt (like loan repayments), expense or saving. Archive a category that you no longer use: it keeps its history and shows only in the months where it has a planned or real amount. Restore it to use it again.
 4. **Plan each month.** Set a planned amount for each category. Plans are only targets and do not move money.
 5. **Record transactions.** Type them by hand or import a CSV file from your bank. The import settings are saved per account. Transactions without a category, like transfers between current accounts, do not change the budget.
 6. **Compare planned and real.** For each category, Carbonado shows the planned amount, the real amount and what remains. A yearly view shows the same figures month by month.

@@ -248,7 +248,11 @@ class _TypeSection extends StatelessWidget {
                 category: controller.categoryOf(line),
                 warnWhenOver: isExpense,
               ),
-              _PlannedField(key: ValueKey('${controller.month}:${line.categoryId}'), line: line),
+              _PlannedField(
+                key: ValueKey('${controller.month}:${line.categoryId}'),
+                line: line,
+                enabled: !(controller.categoryOf(line)?.archived ?? false),
+              ),
               MoneyText(line.realCents),
               MoneyText(line.remainingCents, bold: isExpense && line.remainingCents < 0, colorNegative: isExpense),
             ], onTap: () => controller.openTransactions(line)),
@@ -295,8 +299,9 @@ class _AccountCell extends StatelessWidget {
 
 class _PlannedField extends StatefulWidget {
   final CategoryLine line;
+  final bool enabled;
 
-  const _PlannedField({super.key, required this.line});
+  const _PlannedField({super.key, required this.line, required this.enabled});
 
   @override
   State<_PlannedField> createState() => _PlannedFieldState();
@@ -338,6 +343,7 @@ class _PlannedFieldState extends State<_PlannedField> {
       child: TextField(
         controller: _textController,
         focusNode: _focusNode,
+        enabled: widget.enabled,
         textAlign: TextAlign.end,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [patternFormatter(Money.positiveInputPattern)],

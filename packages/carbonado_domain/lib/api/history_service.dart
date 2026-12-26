@@ -25,6 +25,7 @@ class HistoryService {
     'on_budget',
     'show_in_budget',
     'is_recurrent',
+    'archived',
     'is_reconciled',
     'is_system',
     'invert_sign',
@@ -40,7 +41,15 @@ class HistoryService {
     'month',
     'year',
   };
-  static const Set<String> _hiddenOnCreate = {'name', 'payee', 'date_occurred', 'icon_code', 'color_value', 'is_reconciled'};
+  static const Set<String> _hiddenOnCreate = {
+    'name',
+    'payee',
+    'date_occurred',
+    'icon_code',
+    'color_value',
+    'is_reconciled',
+    'archived',
+  };
   static const Set<String> _withoutValues = {'icon_code', 'color_value'};
   static const String _accountColumn = 'account_id';
   static const String _transferAccountColumn = 'transfer_account_id';

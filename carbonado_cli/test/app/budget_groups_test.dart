@@ -249,7 +249,7 @@ void main() {
       );
 
       expect(await rows('/categories/list'), [
-        ['Groceries', 'expense', CliStrings.yesLabel, 'Market', '0', '', '', '€0.00'],
+        ['Groceries', 'expense', CliStrings.yesLabel, '', 'Market', '0', '', '', '€0.00'],
       ]);
     });
 
@@ -270,6 +270,38 @@ void main() {
       final result = await run('/categories/rename "System Envelope" Other');
 
       expect(result.status, CommandRunStatus.usageError);
+    });
+
+    test('an archived category is no longer a choice until it is restored', () async {
+      await message('/categories/create Food expense');
+
+      expect(await message('/categories/archive Food'), CliStrings.categoryArchived('Food'));
+      expect((await rows('/categories/list')).single[3], CliStrings.yesLabel);
+      expect((await run('/plans/set Food 2026-11 900')).status, CommandRunStatus.usageError);
+      expect((await run('/categories/archive Food')).status, CommandRunStatus.usageError);
+
+      expect(await message('/categories/restore Food'), CliStrings.categoryRestored('Food'));
+      expect((await rows('/categories/list')).single[3], '');
+      await message('/plans/set Food 2026-11 900');
+    });
+
+    test('a new category can reuse the name of an archived one', () async {
+      await message('/categories/create Food expense');
+      await message('/categories/archive Food');
+      await message('/categories/create Food expense');
+
+      await message('/plans/set Food 2026-11 900');
+
+      expect(store.categories.getById(store.categoryPeriods.getAll().single.categoryId)!.archived, isFalse);
+
+      await message('/categories/rename Food Meals');
+      await message('/categories/rename Food Groceries');
+
+      final archivedByName = {
+        for (final category in store.categories.getAll())
+          if (!category.isSystem) category.name: category.archived,
+      };
+      expect(archivedByName, {'Meals': false, 'Groceries': true});
     });
 
     test('delete removes an unused category and keeps a planned one', () async {

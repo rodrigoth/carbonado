@@ -24,6 +24,8 @@ class CategoryService {
 
   List<Category> listUserCategories() => list().where((category) => !category.isSystem).toList();
 
+  List<Category> listUnarchivedCategories() => listUserCategories().where((category) => !category.archived).toList();
+
   OpResult<List<CategoryStats>> stats(String month) {
     final budgetMonth = BudgetMonth.tryParse(month);
     if (budgetMonth == null) {
@@ -147,6 +149,39 @@ class CategoryService {
       return _nameTooLong('Category rename $id rejected: name has ${trimmed.length} chars');
     }
     return runWrite(_log, 'Category rename $id', () => _store.categories.save(category.copyWith(name: trimmed)));
+  }
+
+  OpResult<Category> archive(String id) {
+    final category = _active(id);
+    if (category == null) {
+      return _notFound(id);
+    }
+    if (category.isSystem) {
+      return _systemLocked(id);
+    }
+    final now = DateTime.now();
+    final laterPeriods = _store.categoryPeriods.query(
+      'deleted = 0 AND category_id = ? AND year * ${BudgetMonth.monthsInYear} + month > ?',
+      [id, BudgetMonth(year: now.year, month: now.month).sortKey],
+    );
+    return runWrite(
+      _log,
+      'Category archive $id with ${laterPeriods.length} later periods',
+      () => _store.database.transaction(() {
+        for (final period in laterPeriods) {
+          _store.categoryPeriods.softDelete(period.id);
+        }
+        return _store.categories.save(category.copyWith(archived: true));
+      }),
+    );
+  }
+
+  OpResult<Category> restore(String id) {
+    final category = _active(id);
+    if (category == null) {
+      return _notFound(id);
+    }
+    return runWrite(_log, 'Category restore $id', () => _store.categories.save(category.copyWith(archived: false)));
   }
 
   OpResult<void> delete(String id) {

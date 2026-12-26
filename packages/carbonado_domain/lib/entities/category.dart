@@ -27,6 +27,7 @@ class Category {
   final bool isRecurrent;
   final bool isSystem;
   final CategoryType type;
+  final bool archived;
   final bool deleted;
 
   const Category({
@@ -38,6 +39,7 @@ class Category {
     this.isRecurrent = false,
     this.isSystem = false,
     required this.type,
+    this.archived = false,
     this.deleted = false,
   });
 
@@ -61,6 +63,7 @@ class Category {
     'is_recurrent': isRecurrent ? 1 : 0,
     'is_system': isSystem ? 1 : 0,
     'type': type.index,
+    'archived': archived ? 1 : 0,
     'deleted': deleted ? 1 : 0,
   };
 
@@ -73,6 +76,7 @@ class Category {
     isRecurrent: ((json['is_recurrent'] as num?)?.toInt() ?? 0) == 1,
     isSystem: ((json['is_system'] as num?)?.toInt() ?? 0) == 1,
     type: CategoryType.values[(json['type'] as num?)?.toInt() ?? 0],
+    archived: ((json['archived'] as num?)?.toInt() ?? 0) == 1,
     deleted: ((json['deleted'] as num?)?.toInt() ?? 0) == 1,
   );
 
@@ -85,6 +89,7 @@ class Category {
     bool? isRecurrent,
     bool? isSystem,
     CategoryType? type,
+    bool? archived,
     bool? deleted,
   }) => Category(
     id: id ?? this.id,
@@ -95,6 +100,7 @@ class Category {
     isRecurrent: isRecurrent ?? this.isRecurrent,
     isSystem: isSystem ?? this.isSystem,
     type: type ?? this.type,
+    archived: archived ?? this.archived,
     deleted: deleted ?? this.deleted,
   );
 }

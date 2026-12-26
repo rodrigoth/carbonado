@@ -294,6 +294,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_edit => 'Editar';
 
   @override
+  String get common_archive => 'Arquivar';
+
+  @override
   String get common_delete => 'Excluir';
 
   @override
@@ -734,6 +737,20 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get categories_archive => 'Arquivar categoria';
+
+  @override
+  String categories_archiveConfirm(String name) {
+    return 'Arquivar a categoria “$name”? Os valores previstos depois deste mês serão removidos.';
+  }
+
+  @override
+  String get categories_restore => 'Restaurar categoria';
+
+  @override
+  String get categories_archivedSection => 'Arquivadas';
+
+  @override
   String categories_sectionTitle(String type, int count) {
     return '$type ($count)';
   }
@@ -795,6 +812,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get categories_updated => 'Categoria atualizada.';
+
+  @override
+  String get categories_archived => 'Categoria arquivada.';
+
+  @override
+  String get categories_restored => 'Categoria restaurada.';
 
   @override
   String get categories_deleted => 'Categoria excluída.';

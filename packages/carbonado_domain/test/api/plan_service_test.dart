@@ -76,6 +76,14 @@ void main() {
       );
     });
 
+    test('rejects an archived category until it is restored', () {
+      final categories = CategoryService(store, log)..archive(rent);
+      expect(plans.setPlanned(categoryId: rent, month: '2026-11', amountCents: 1).code, OpErrorCode.notAllowed);
+
+      categories.restore(rent);
+      expect(plans.setPlanned(categoryId: rent, month: '2026-11', amountCents: 1).ok, isTrue);
+    });
+
     test('plans an off-budget account', () {
       plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 20000);
 
@@ -108,6 +116,13 @@ void main() {
       plans
         ..setPlanned(categoryId: rent, month: '2026-11', amountCents: 90000)
         ..copyRecurrent(from: '2026-11', to: '2026-12');
+
+      expect(plans.copyRecurrent(from: '2026-11', to: '2026-12').data, isEmpty);
+    });
+
+    test('skips archived categories', () {
+      plans.setPlanned(categoryId: rent, month: '2026-11', amountCents: 90000);
+      store.categories.save(store.categories.getById(rent)!.copyWith(archived: true));
 
       expect(plans.copyRecurrent(from: '2026-11', to: '2026-12').data, isEmpty);
     });

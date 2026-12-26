@@ -21,6 +21,9 @@ class DomainStringsEn implements DomainStrings {
   String get categoryInUse => 'The category is used by transactions or plans and cannot be deleted.';
 
   @override
+  String get categoryArchived => 'The category is archived. Restore it to use it again.';
+
+  @override
   String get categorySystemLocked => 'The System Envelope cannot be changed or deleted.';
 
   @override
@@ -538,6 +541,7 @@ class DomainStringsEn implements DomainStrings {
     'payee_columns': 'payee columns',
     'notes_columns': 'note columns',
     'is_recurrent': 'recurring',
+    'archived': 'archived',
     'type': 'type',
     'category_id': 'category',
     'planned_cents': 'planned',

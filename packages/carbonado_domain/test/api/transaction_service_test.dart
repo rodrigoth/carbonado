@@ -78,6 +78,25 @@ void main() {
       expect(service.create(accountId: savings, amountCents: 100, date: '2026-10-05').ok, isTrue);
     });
 
+    test('rejects an archived category until it is restored', () {
+      final categories = CategoryService(store, log)..archive(saving);
+      OpErrorCode? create() =>
+          service.create(accountId: checking, amountCents: -100, date: '2026-10-05', categoryId: saving).code;
+      OpErrorCode? transfer() => service
+          .createTransfer(
+            fromAccountId: checking,
+            toAccountId: savings,
+            amountCents: 100,
+            date: '2026-10-05',
+            categoryId: saving,
+          )
+          .code;
+
+      expect([create(), transfer()], [OpErrorCode.notAllowed, OpErrorCode.notAllowed]);
+      categories.restore(saving);
+      expect([create(), transfer()], [null, null]);
+    });
+
     test('rejects zero amount, bad date, bad month, unknown account and category', () {
       expect(
         service.create(accountId: checking, amountCents: 0, date: '2026-10-05', categoryId: groceries).code,
@@ -227,6 +246,35 @@ void main() {
 
       expect(updated.budgetMonth, 12);
       expect(updated.notes, 'note');
+    });
+
+    test('keeps an archived category and rejects moving to one', () {
+      final categories = CategoryService(store, log)..archive(groceries);
+
+      expect(service.update(tx.id, payee: 'Market').data!.categoryId, groceries);
+      expect(service.update(tx.id, categoryId: groceries).ok, isTrue);
+      categories.archive(saving);
+      expect(service.update(tx.id, categoryId: saving).code, OpErrorCode.notAllowed);
+    });
+
+    test('keeps the archived category of a transfer edited from either side', () {
+      final pair = service
+          .createTransfer(
+            fromAccountId: checking,
+            toAccountId: savings,
+            amountCents: 100,
+            date: '2026-10-05',
+            categoryId: saving,
+          )
+          .data!;
+      CategoryService(store, log).archive(saving);
+
+      for (final side in pair) {
+        expect(service.update(side.id, categoryId: saving, notes: 'note').ok, isTrue);
+      }
+
+      expect(store.transactions.getById(pair.first.id)!.categoryId, saving);
+      expect(store.transactions.getById(pair.last.id)!.categoryId, isNull);
     });
 
     test('rejects a category on an off-budget transaction', () {

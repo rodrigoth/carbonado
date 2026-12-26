@@ -628,6 +628,12 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get common_edit;
 
+  /// No description provided for @common_archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get common_archive;
+
   /// No description provided for @common_delete.
   ///
   /// In en, this message translates to:
@@ -1378,6 +1384,30 @@ abstract class AppLocalizations {
   /// **'Delete category \"{name}\"?'**
   String categories_deleteConfirm(String name);
 
+  /// No description provided for @categories_archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive category'**
+  String get categories_archive;
+
+  /// No description provided for @categories_archiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive category \"{name}\"? Its planned amounts after this month are removed.'**
+  String categories_archiveConfirm(String name);
+
+  /// No description provided for @categories_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore category'**
+  String get categories_restore;
+
+  /// No description provided for @categories_archivedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get categories_archivedSection;
+
   /// No description provided for @categories_sectionTitle.
   ///
   /// In en, this message translates to:
@@ -1455,6 +1485,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category updated.'**
   String get categories_updated;
+
+  /// No description provided for @categories_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Category archived.'**
+  String get categories_archived;
+
+  /// No description provided for @categories_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Category restored.'**
+  String get categories_restored;
 
   /// No description provided for @categories_deleted.
   ///

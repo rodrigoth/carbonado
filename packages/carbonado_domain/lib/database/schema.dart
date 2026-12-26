@@ -146,3 +146,9 @@ final List<String> schemaV1 = [
 // ---------------------------------------------------------------------------
 
 final List<String> schemaV2 = ['ALTER TABLE ${Tables.accounts} ADD COLUMN show_in_budget INTEGER NOT NULL DEFAULT 1'];
+
+// ---------------------------------------------------------------------------
+// Schema version 3
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV3 = ['ALTER TABLE ${Tables.categories} ADD COLUMN archived INTEGER NOT NULL DEFAULT 0'];

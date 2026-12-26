@@ -74,6 +74,9 @@ void main() {
   YearCategoryLine yearLine(YearOverview overview, String categoryId) =>
       overview.lines.singleWhere((line) => line.categoryId == categoryId);
 
+  void archive(String categoryId) =>
+      store.categories.save(store.categories.getById(categoryId)!.copyWith(archived: true));
+
   void hideSavings() => AccountService(store, log).update(savings, showInBudget: false);
 
   void transferToSavings({required int amountCents, required int month}) {
@@ -391,6 +394,47 @@ void main() {
 
     test('always includes the current year', () {
       expect(budget.years(), contains(DateTime.now().year));
+    });
+  });
+
+  group('archived categories', () {
+    test('show only in the months with a planned or real amount', () {
+      final before = budget.month('2026-10').data!;
+      archive(groceries);
+      archive(saving);
+
+      final october = budget.month('2026-10').data!;
+      expect(line(october, groceries).realCents, 20000);
+      expect(line(october, saving).realCents, 30000);
+      expect(october.leftoverCents, before.leftoverCents);
+      expect(october.plannedLeftoverCents, before.plannedLeftoverCents);
+
+      final november = budget.month('2026-11').data!;
+      expect(november.lines.map((line) => line.categoryId), isNot(contains(groceries)));
+      expect(november.lines.map((line) => line.categoryId), contains(rent));
+      expect(november.carryInCents, before.leftoverCents);
+    });
+
+    test('show with only a planned amount, but not with a zero plan', () {
+      final plans = PlanService(store, log)
+        ..setPlanned(categoryId: groceries, month: '2026-11', amountCents: 100)
+        ..setPlanned(categoryId: groceries, month: '2026-12', amountCents: 0);
+      archive(groceries);
+
+      expect(plans.listYear(2026), hasLength(5));
+      expect(line(budget.month('2026-11').data!, groceries).plannedCents, 100);
+      expect(
+        budget.month('2026-12').data!.lines.map((line) => line.categoryId),
+        isNot(contains(groceries)),
+      );
+    });
+
+    test('show only in the years with a planned or real amount', () {
+      archive(groceries);
+
+      expect(yearLine(budget.year('2026').data!, groceries).realCents, 20000);
+      expect(budget.year('2027').data!.lines.map((line) => line.categoryId), isNot(contains(groceries)));
+      expect(budget.year('2027').data!.lines.map((line) => line.categoryId), contains(rent));
     });
   });
 }

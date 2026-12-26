@@ -21,8 +21,17 @@ final class BudgetLookup {
 
   List<String> categoryNames() => [for (final category in categories.listUserCategories()) category.name];
 
+  List<String> unarchivedCategoryNames() => [
+    for (final category in categories.listUnarchivedCategories()) category.name,
+  ];
+
+  List<String> archivedCategoryNames() => [
+    for (final category in categories.listUserCategories())
+      if (category.archived) category.name,
+  ];
+
   List<String> planLineNames() => [
-    ...categoryNames(),
+    ...unarchivedCategoryNames(),
     for (final account in accounts.list())
       if (!account.onBudget && account.showInBudget) account.name,
   ];
@@ -37,16 +46,20 @@ final class BudgetLookup {
     CliStrings.accountAmbiguous(name),
   );
 
-  OpResult<Category> category(String name) => _single(
-    categories.list().where((category) => category.name == name).toList(),
-    CliStrings.categoryNotFound(name),
-    CliStrings.categoryAmbiguous(name),
-  );
+  OpResult<Category> category(String name, {bool? archived}) {
+    final named = categories.list().where((category) => category.name == name);
+    final wanted = archived ?? named.every((category) => category.archived);
+    return _single(
+      named.where((category) => category.archived == wanted).toList(),
+      CliStrings.categoryNotFound(name),
+      CliStrings.categoryAmbiguous(name),
+    );
+  }
 
   OpResult<String> planLineId(String name) => _single(
     [
       for (final category in categories.list())
-        if (category.name == name) category.id,
+        if (!category.archived && category.name == name) category.id,
       for (final account in accounts.list())
         if (!account.onBudget && account.showInBudget && account.name == name) account.id,
     ],

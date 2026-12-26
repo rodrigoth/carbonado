@@ -49,6 +49,7 @@ CommandGroup buildCategoriesGroup({required CategoryService categories, required
                 CliStrings.columnName,
                 CliStrings.columnType,
                 CliStrings.columnRecurrent,
+                CliStrings.columnArchived,
                 CliStrings.columnNote,
                 CliStrings.columnTransactions,
                 CliStrings.columnLastUsed,
@@ -128,6 +129,51 @@ CommandGroup buildCategoriesGroup({required CategoryService categories, required
         },
       ),
       CommandDescriptor(
+        id: 'archive',
+        description: CliStrings.categoriesArchiveDescription,
+        params: [
+          CommandParam.choice(
+            name: 'category',
+            description: CliStrings.paramCategory,
+            valuesProvider: lookup.unarchivedCategoryNames,
+          ),
+        ],
+        destructiveWhen: (_) => true,
+        handler: (args, context) async {
+          final found = lookup.category(args.text('category'), archived: false);
+          final category = found.data;
+          if (category == null) {
+            return failureOf(found);
+          }
+          return dataResult(
+            categories.archive(category.id),
+            (archived) => CliStrings.categoryArchived(archived.name),
+          );
+        },
+      ),
+      CommandDescriptor(
+        id: 'restore',
+        description: CliStrings.categoriesRestoreDescription,
+        params: [
+          CommandParam.choice(
+            name: 'category',
+            description: CliStrings.paramCategory,
+            valuesProvider: lookup.archivedCategoryNames,
+          ),
+        ],
+        handler: (args, context) async {
+          final found = lookup.category(args.text('category'), archived: true);
+          final category = found.data;
+          if (category == null) {
+            return failureOf(found);
+          }
+          return dataResult(
+            categories.restore(category.id),
+            (restored) => CliStrings.categoryRestored(restored.name),
+          );
+        },
+      ),
+      CommandDescriptor(
         id: 'delete',
         description: CliStrings.categoriesDeleteDescription,
         params: [categoryParam],
@@ -156,6 +202,7 @@ CommandTableRow _categoryRow(Category category, CategoryStats stats) {
     category.name,
     category.type.name,
     category.isRecurrent ? CliStrings.yesLabel : '',
+    category.archived ? CliStrings.yesLabel : '',
     category.note,
     stats.transactionCount.toString(),
     lastUsed == null ? '' : DayDate.format(lastUsed),

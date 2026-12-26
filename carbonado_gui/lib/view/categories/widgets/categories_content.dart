@@ -32,7 +32,10 @@ class CategoriesContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ViewSettings.categorySectionGap,
-            children: [for (final type in CategoryType.values) _TypeSection(type)],
+            children: [
+              for (final type in CategoryType.values) _TypeSection(type),
+              if (controller.archived.isNotEmpty) const _ArchivedSection(),
+            ],
           ),
         ),
       ),
@@ -89,6 +92,28 @@ class _TypeSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Archived section
+// ---------------------------------------------------------------------------
+
+class _ArchivedSection extends StatelessWidget {
+  const _ArchivedSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final categories = context.watch<CategoriesController>().archived;
+
+    return TileSection(
+      tileWidth: ViewSettings.categoryTileWidth,
+      icon: Icons.archive_outlined,
+      title: loc.categories_sectionTitle(loc.categories_archivedSection, categories.length),
+      trailing: '',
+      tiles: [for (final category in categories) _CategoryTile(category)],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Category tile
 // ---------------------------------------------------------------------------
 
@@ -131,6 +156,18 @@ class _CategoryTileState extends State<_CategoryTile> {
               if (_hovering)
                 RowActions([
                   RowAction(icon: Icons.edit_outlined, tooltip: loc.categories_edit, onPressed: _onEditPressed),
+                  if (category.archived)
+                    RowAction(
+                      icon: Icons.unarchive_outlined,
+                      tooltip: loc.categories_restore,
+                      onPressed: _onRestorePressed,
+                    )
+                  else
+                    RowAction(
+                      icon: Icons.archive_outlined,
+                      tooltip: loc.categories_archive,
+                      onPressed: _onArchivePressed,
+                    ),
                   RowAction(icon: Icons.delete_outline, tooltip: loc.common_delete, onPressed: _onDeletePressed),
                 ])
               else if (category.isRecurrent)
@@ -203,6 +240,28 @@ class _CategoryTileState extends State<_CategoryTile> {
       context,
       dialog: CategoryFormDialog(controller: context.read<CategoriesController>(), category: widget.category),
       successMessage: AppLocalizations.of(context)!.categories_updated,
+    );
+  }
+
+  Future<void> _onArchivePressed() async {
+    final controller = context.read<CategoriesController>();
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: loc.categories_archive,
+      message: loc.categories_archiveConfirm(widget.category.name),
+      confirmLabel: loc.common_archive,
+    );
+    if (!mounted || !confirmed) return;
+
+    showOpResult(context, controller.archive(widget.category), successMessage: loc.categories_archived);
+  }
+
+  void _onRestorePressed() {
+    showOpResult(
+      context,
+      context.read<CategoriesController>().restore(widget.category),
+      successMessage: AppLocalizations.of(context)!.categories_restored,
     );
   }
 

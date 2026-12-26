@@ -47,6 +47,7 @@ class CliStrings {
   static const columnClosingDay = 'Closing day';
   static const columnType = 'Type';
   static const columnRecurrent = 'Recurrent';
+  static const columnArchived = 'Archived';
   static const columnId = 'Id';
   static const columnDate = 'Date';
   static const columnMonth = 'Month';
@@ -99,6 +100,8 @@ class CliStrings {
   static String categoryCreated(String name) => 'Category $name created.';
   static String categoryRenamed(String from, String to) => 'Category $from renamed to $to.';
   static String categoryUpdated(String name) => 'Category $name updated.';
+  static String categoryArchived(String name) => 'Category $name archived.';
+  static String categoryRestored(String name) => 'Category $name restored.';
   static String categoryDeleted(String name) => 'Category $name deleted.';
   static String categoryNotFound(String name) => 'No category named $name.';
   static String categoryAmbiguous(String name) => 'More than one category is named $name.';
@@ -273,6 +276,8 @@ class CliStrings {
   static const categoriesCreateDescription = 'Create a category';
   static const categoriesRenameDescription = 'Rename a category';
   static const categoriesUpdateDescription = 'Change the name or the recurrent flag of a category';
+  static const categoriesArchiveDescription = 'Archive a category and remove its plans after the current month';
+  static const categoriesRestoreDescription = 'Restore an archived category';
   static const categoriesDeleteDescription = 'Delete a category';
   static const transactionsGroupDescription = 'Account transactions and transfers';
   static const transactionsListDescription = 'List the transactions of an account';

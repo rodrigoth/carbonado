@@ -63,7 +63,10 @@ class ImportController extends ChangeNotifier {
 
   int get duplicateCount => _lines.where((line) => line.match != null).length;
 
-  List<Category> get categoriesByType => [..._categories]..sort(Category.compareByTypeThenName);
+  List<Category> get categoriesByType => [
+    for (final category in _categories)
+      if (!category.archived) category,
+  ]..sort(Category.compareByTypeThenName);
 
   List<Account> get transferChoices => [
     for (final account in _accounts)

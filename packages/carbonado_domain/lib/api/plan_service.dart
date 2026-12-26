@@ -46,6 +46,14 @@ class PlanService {
         detail: 'Plan rejected: system category $categoryId',
       );
     }
+    if (category?.archived ?? false) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: CategoryStrings.archived,
+        detail: 'Plan rejected: archived category $categoryId',
+      );
+    }
     return runWrite(
       _log,
       'Plan set $categoryId $budgetMonth',
@@ -65,7 +73,7 @@ class PlanService {
 
     final recurrentIds = [
       for (final category in _store.categories.getAll())
-        if (category.isRecurrent && !category.isSystem) category.id,
+        if (category.isRecurrent && !category.isSystem && !category.archived) category.id,
       for (final account in _store.accounts.getAll())
         if (!account.onBudget && account.showInBudget) account.id,
     ];

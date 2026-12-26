@@ -88,6 +88,7 @@ void main() {
     const schemaVersion1 = 1;
     AppDatabase.open(key: testKey, path: path)
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN show_in_budget')
+      ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
       ..db.execute(
         'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
         "color_value, on_budget) VALUES ('acc_1', 'PEA', '', 0, 0, 0, 0, 0, 0)",
@@ -100,5 +101,23 @@ void main() {
 
     expect(database.db.userVersion, AppDatabase.schemaVersion);
     expect(database.db.select('SELECT show_in_budget FROM ${Tables.accounts}').single['show_in_budget'], 1);
+  });
+
+  test('a version 2 database is upgraded and its categories are not archived', () {
+    const schemaVersion2 = 2;
+    AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
+      ..db.execute(
+        'INSERT INTO ${Tables.categories} (id, name, icon_code, color_value, note, is_recurrent, is_system, type, '
+        "deleted) VALUES ('cat_1', 'Rent', 0, 0, '', 0, 0, 0, 0)",
+      )
+      ..db.userVersion = schemaVersion2
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(database.db.select('SELECT archived FROM ${Tables.categories}').single['archived'], 0);
   });
 }

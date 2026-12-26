@@ -10,6 +10,7 @@ abstract class DomainStrings {
   String get categoryNameEmpty;
   String get categoryNotFound;
   String get categoryInUse;
+  String get categoryArchived;
   String get categorySystemLocked;
   String categoryNameTooLong(int maxLength);
   String categoryNoteTooLong(int maxLength);

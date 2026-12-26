@@ -102,11 +102,12 @@ carbonado_domain -> carbonado_platform
 - **Domain tables:** `accounts`, `import_profiles` (id = account id), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, so two devices that plan the same month write the same row), `transactions`, `budget_settings` (one row per shared setting, id = key; `budget_currency` is the currency of the budget, `currency` is an old key that is no longer used).
   - Amounts are integer cents. Dates are milliseconds at UTC midnight. Services take `YYYY-MM-DD` dates and `YYYY-MM` months.
   - `accounts.reconciled_through` is the date of the last reconciled statement.
+  - `categories.archived` (`0`/`1`) hides a category from the choices and from the months and years where it has no planned or real amount.
   - `deleted` (`0`/`1`) is a soft delete marker.
   - `transactions.import_fingerprint` is the SHA-256 of the source CSV line. It is synced, so a file imported on two devices is detected.
 - **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data, kept forever.
 - **Local tables:** `local_meta` (device ID, auto log off) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
-- **Schema version:** `PRAGMA user_version`, currently 1. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
+- **Schema version:** `PRAGMA user_version`, currently 3. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
 - **Writes:** each SQLite transaction that changes the domain tables adds a block in the same transaction. Its timestamp comes from `SyncClock`, always later than any timestamp seen by the device.
 - **Author:** `LocalStore` takes a `ChangeSource` that signs each block. The GUI uses `user`. The CLI uses `agent` with an agent token, otherwise `user`.
 - **Startup:** `LocalStore` opens `app.db`, loads the device ID, creates the repositories and creates the System Envelope if it is missing.

@@ -70,7 +70,7 @@ class TransactionsController extends ChangeNotifier {
 
   List<Category> categoryChoices(String? currentId) => [
     for (final category in _categories)
-      if (!category.isSystem || category.id == currentId) category,
+      if ((!category.isSystem && !category.archived) || category.id == currentId) category,
   ]..sort(Category.compareByTypeThenName);
 
   bool get hasTransactions => _transactions.isNotEmpty;
@@ -81,7 +81,13 @@ class TransactionsController extends ChangeNotifier {
 
   Category? get categoryFilter => categoryById(_categoryFilterId);
 
-  List<Category?> get categoryFilterChoices => [null, ...categoryChoices(_categoryFilterId)];
+  List<Category?> get categoryFilterChoices => [
+    null,
+    ...<Category>[
+      for (final category in _categories)
+        if (!category.isSystem || category.id == _categoryFilterId) category,
+    ]..sort(Category.compareByTypeThenName),
+  ];
 
   int? get yearFilter => _yearFilter;
 

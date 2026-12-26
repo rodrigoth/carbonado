@@ -132,6 +132,7 @@
   "nav_history": "History",
   "common_save": "Save",
   "common_edit": "Edit",
+  "common_archive": "Archive",
   "common_delete": "Delete",
   "common_yes": "Yes",
   "common_no": "No",
@@ -377,6 +378,15 @@
       "name": {"type": "String"}
     }
   },
+  "categories_archive": "Archive category",
+  "categories_archiveConfirm": "Archive category \"{name}\"? Its planned amounts after this month are removed.",
+  "@categories_archiveConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "categories_restore": "Restore category",
+  "categories_archivedSection": "Archived",
   "categories_sectionTitle": "{type} ({count})",
   "@categories_sectionTitle": {
     "placeholders": {
@@ -417,6 +427,8 @@
   },
   "categories_created": "Category created.",
   "categories_updated": "Category updated.",
+  "categories_archived": "Category archived.",
+  "categories_restored": "Category restored.",
   "categories_deleted": "Category deleted.",
   "history_allSources": "Everyone",
   "history_allItems": "Everything",
