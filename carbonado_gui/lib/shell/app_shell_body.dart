@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_gui/navigation/app_page.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
 
 // ---------------------------------------------------------------------------
 // Shell body
@@ -9,8 +10,14 @@ import 'package:carbonado_ui/controller/page_nav_controller.dart';
 class AppShellBody extends StatefulWidget {
   final PageNavController nav;
   final List<AppPage> pages;
+  final double topPadding;
 
-  const AppShellBody({super.key, required this.nav, required this.pages});
+  const AppShellBody({
+    super.key,
+    required this.nav,
+    required this.pages,
+    this.topPadding = ViewSettings.shellPadding,
+  });
 
   @override
   State<AppShellBody> createState() => _AppShellBodyState();
@@ -66,7 +73,7 @@ class _AppShellBodyState extends State<AppShellBody> {
         final page = widget.pages[index];
 
         return Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(ViewSettings.shellPadding).copyWith(top: widget.topPadding),
           child: _KeepAlivePage(key: ValueKey(locale), child: Builder(builder: page.builder)),
         );
       },

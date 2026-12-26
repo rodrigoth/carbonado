@@ -59,6 +59,7 @@ widgets/*_dialog.dart             Forms of the module
 - `command/`: typed descriptors of the command tree, argument binding, access checks and output models. Used by the CLI.
 - `core/`: domain configuration and constants.
 - `database/`: SQLite schema and connection (`AppDatabase`).
+- `demo/`: sample data of the demo (`DemoData`).
 - `dto/`: typed service results (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`).
 - `entities/`: synced domain entities.
 - `repository/`: SQLite repositories, the block writer and the `LocalStore` entry point.
@@ -98,7 +99,8 @@ carbonado_domain -> carbonado_platform
 - Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`, or `~/snap/carbonado/common` in the snap.
 - Encrypted with the master key (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), selected by the `hooks` user define in the root `pubspec.yaml`.
 - `LoginService` opens `LocalStore` after the unlock and closes it at logout. Meanwhile, it holds an exclusive lock on `app.db.lock`. A second login from the GUI or the CLI is refused with `VaultStrings.databaseInUse`.
-- Demo data: `dart run tool/seed_dev_data.dart <folder>` from `carbonado_cli` (the folder must contain `keys/`), or `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` on Linux) for `carbonado-dev` (not with `--release`).
+- Demo: `LoginService.openDemo` opens an in-memory `LocalStore` filled by `DemoData`. It uses no file and no key. `LoginService.isDemo` hides sync, AI, passwords, recovery codes and agent tokens in the GUI and the CLI.
+- Development data: `DemoData` also fills a real database with `dart run tool/seed_dev_data.dart <folder>` from `carbonado_cli` (the folder must contain `keys/`), or `./tool/run-gui.ps1 --seed` (`./tool/run-gui.sh --seed` on Linux) for `carbonado-dev` (not with `--release`). It adds nothing if the folder already has accounts.
 - **Domain tables:** `accounts`, `import_profiles` (id = account id), `categories`, `category_periods` (id = `<category_id>:<YYYY-MM>`, so two devices that plan the same month write the same row), `transactions`, `budget_settings` (one row per shared setting, id = key; `budget_currency` is the currency of the budget, `currency` is an old key that is no longer used).
   - Amounts are integer cents. Dates are milliseconds at UTC midnight. Services take `YYYY-MM-DD` dates and `YYYY-MM` months.
   - `accounts.reconciled_through` is the date of the last reconciled statement.

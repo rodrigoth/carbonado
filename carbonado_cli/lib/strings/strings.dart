@@ -31,6 +31,8 @@ class CliStrings {
   static const loginLabel = 'Login';
   static const passwordLoginLabel = 'password';
   static const agentLoginLabel = 'agent token';
+  static const demoLoginLabel = 'demo';
+  static const demoNotice = 'Demo: your changes are not saved.';
   static const loggedInLabel = 'logged in';
   static const notLoggedIn = 'not logged in';
   static const yesLabel = 'yes';
@@ -477,6 +479,7 @@ class CliStrings {
   static const optionScript = 'Run the command lines in a file.';
   static const optionTokenFile =
       'File with an agent token. Changes are recorded as agent. \$CARBONADO_TOKEN also works.';
+  static const optionDemo = 'Opens a demo with sample data. Nothing is saved and no password is needed.';
   static const optionDataDir = 'Folder for the app database. Default is the user data folder.';
   static const optionJoin = 'WebDAV address of the folder to join on the first login.';
   static const optionJoinUser = 'User name on the WebDAV server, with --join.';

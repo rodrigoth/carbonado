@@ -22,13 +22,15 @@ Future<CliExitCode> runRepl({
   required WebDavAccountService accounts,
   required String? token,
   required JoinRequest? join,
+  required bool demo,
 }) async {
   writeBanner(console);
 
   while (true) {
-    final store = await loginSession(login, accounts, console, token: token, join: join);
+    final store = await loginSession(login, accounts, console, token: token, join: join, demo: demo);
     if (store == null) return CliExitCode.loginFailed;
     final session = openSession(store);
+    if (demo) writeMessage(console, CliStrings.demoNotice);
 
     while (login.isLoggedIn) {
       final String? line;
@@ -46,6 +48,7 @@ Future<CliExitCode> runRepl({
       final result = await session.execute(line, ShellMode.interactive);
       if (result.exitRequested) return CliExitCode.ok;
     }
+    if (demo) return CliExitCode.ok;
   }
 }
 

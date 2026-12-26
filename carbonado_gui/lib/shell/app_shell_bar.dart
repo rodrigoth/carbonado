@@ -37,8 +37,9 @@ class AppShellBar extends StatefulWidget {
   static const double _nameFontSize = 16;
 
   final PageNavController navController;
+  final bool isDemo;
 
-  const AppShellBar({super.key, required this.navController});
+  const AppShellBar({super.key, required this.navController, required this.isDemo});
 
   @override
   State<AppShellBar> createState() => _AppShellBarState();
@@ -82,8 +83,7 @@ class _AppShellBarState extends State<AppShellBar> {
             ),
           ),
           const SizedBox(width: 12),
-          const _LoggedUserMenu(),
-          const SizedBox(width: 8),
+          if (!widget.isDemo) ...[const _LoggedUserMenu(), const SizedBox(width: 8)],
           FilledButton(
             onPressed: _minimizeApp,
             style: FilledButton.styleFrom(

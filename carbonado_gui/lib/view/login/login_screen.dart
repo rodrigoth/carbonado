@@ -10,6 +10,7 @@ import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/shell/app_shell_bar.dart';
 import 'package:carbonado_ui/view/common/certificate_dialog.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
+import 'package:carbonado_gui/view/login/widgets/login_form_parts.dart';
 import 'package:carbonado_gui/view/login/widgets/login_join_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recover_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recovery_code_card.dart';
@@ -51,6 +52,7 @@ class _LoginPageState extends State<LoginPage> {
   late _LoginStep _step = _startStep;
   late final String _systemUserName = SystemUserName.read();
   String _recoveryCode = '';
+  bool _busy = false;
 
   // ---------------------------------------------------------------------------
   // Build
@@ -88,6 +90,15 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 12),
                     _buildStep(),
+                    if (_step == _startStep)
+                      Padding(
+                        padding: const EdgeInsets.only(top: LoginLayout.hintGap),
+                        child: OutlinedButton.icon(
+                          onPressed: _busy ? null : widget.loginService.openDemo,
+                          icon: const Icon(Icons.play_circle_outline),
+                          label: Text(loc.login_demo),
+                        ),
+                      ),
                     const SizedBox(height: 16),
                     Text(
                       loc.login_footer_copyright(DateTime.now().year),
@@ -164,41 +175,50 @@ class _LoginPageState extends State<LoginPage> {
 
   String get _appVersion => '${AppShellBar.appDisplayName} ${AppVersion.current}';
 
+  Future<T> _whileBusy<T>(Future<T> Function() action) async {
+    setState(() => _busy = true);
+    final result = await action();
+    if (mounted) setState(() => _busy = false);
+    return result;
+  }
+
   Future<String?> _create(String name, String password, String confirmPassword) async {
-    final result = await widget.loginService.createPassword(
-      name: name,
-      password: password,
-      confirmPassword: confirmPassword,
+    final result = await _whileBusy(
+      () => widget.loginService.createPassword(name: name, password: password, confirmPassword: confirmPassword),
     );
     return _showRecoveryCode(result.data) ?? result.message;
   }
 
   Future<String?> _recover(String recoveryCode, String newPassword, String confirmPassword) async {
-    final result = await widget.loginService.recover(
-      recoveryCode: recoveryCode,
-      newPassword: newPassword,
-      confirmPassword: confirmPassword,
-      name: _systemUserName,
+    final result = await _whileBusy(
+      () => widget.loginService.recover(
+        recoveryCode: recoveryCode,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+        name: _systemUserName,
+      ),
     );
     return _showRecoveryCode(result.data) ?? result.message;
   }
 
   Future<String?> _unlock(String password) async {
-    final result = await widget.loginService.loginWithPassword(password);
+    final result = await _whileBusy(() => widget.loginService.loginWithPassword(password));
     return result.ok ? null : result.message;
   }
 
   Future<String?> _join(LoginJoinRequest request) async {
-    final result = await withTrustedCertificate(
-      context,
-      widget.accounts,
-      request.address,
-      (certificateSha256) => widget.loginService.join(
-        url: request.address,
-        user: request.user,
-        appPassword: request.appPassword,
-        secret: request.password,
-        certificateSha256: certificateSha256,
+    final result = await _whileBusy(
+      () => withTrustedCertificate(
+        context,
+        widget.accounts,
+        request.address,
+        (certificateSha256) => widget.loginService.join(
+          url: request.address,
+          user: request.user,
+          appPassword: request.appPassword,
+          secret: request.password,
+          certificateSha256: certificateSha256,
+        ),
       ),
     );
     return result == null || result.ok ? null : result.message;

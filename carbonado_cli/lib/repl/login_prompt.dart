@@ -27,7 +27,12 @@ Future<LocalStore?> loginSession(
   ShellConsole console, {
   required String? token,
   required JoinRequest? join,
+  required bool demo,
 }) async {
+  if (demo) {
+    login.openDemo();
+    return login.store;
+  }
   final error = join != null && !login.hasPassword
       ? await _join(login, accounts, console, join, token)
       : token != null

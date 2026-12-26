@@ -32,9 +32,11 @@ class ShellPageFactory {
 
   final PageNavController navController;
 
+  final bool isDemo;
+
   final TransactionsNavigator transactionsNavigator;
 
-  ShellPageFactory({required this.navController})
+  ShellPageFactory({required this.navController, required this.isDemo})
     : transactionsNavigator = TransactionsNavigator(pageNavigator: navController, pageId: transactionsPageId);
 
   List<AppPage> build(AppLocalizations loc) {
@@ -75,14 +77,15 @@ class ShellPageFactory {
           transactionsNavigator: transactionsNavigator,
         ),
       ),
-      AppPage(
-        id: aiChatPageId,
-        label: loc.nav_aiChat,
-        icon: PageIcons.aiChat,
-        order: 25,
-        category: loc.nav_groupBudget,
-        builder: (_) => AiChatView(pageId: aiChatPageId, pageNavController: navController),
-      ),
+      if (!isDemo)
+        AppPage(
+          id: aiChatPageId,
+          label: loc.nav_aiChat,
+          icon: PageIcons.aiChat,
+          order: 25,
+          category: loc.nav_groupBudget,
+          builder: (_) => AiChatView(pageId: aiChatPageId, pageNavController: navController),
+        ),
       AppPage(
         id: importPageId,
         label: loc.nav_import,
@@ -119,14 +122,15 @@ class ShellPageFactory {
         category: loc.nav_groupData,
         builder: (_) => HistoryView(pageId: historyPageId, pageNavController: navController),
       ),
-      AppPage(
-        id: syncPageId,
-        label: loc.nav_sync,
-        icon: PageIcons.sync,
-        order: 50,
-        category: loc.nav_groupData,
-        builder: (_) => SyncView(pageId: syncPageId, pageNavController: navController),
-      ),
+      if (!isDemo)
+        AppPage(
+          id: syncPageId,
+          label: loc.nav_sync,
+          icon: PageIcons.sync,
+          order: 50,
+          category: loc.nav_groupData,
+          builder: (_) => SyncView(pageId: syncPageId, pageNavController: navController),
+        ),
       AppPage(
         id: settingsPageId,
         label: loc.nav_settings,

@@ -37,6 +37,8 @@ class ViewSettings {
   static const double dialogWidth = 420;
   static const double profileDialogWidth = 760;
   static const double performanceDialogWidth = 760;
+  static const double shellPadding = 8;
+  static const EdgeInsets demoBannerPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
   static const double sampleCellMaxWidth = 170;
   static const double sampleCellPadding = 6;
   static const double stagedDateWidth = 100;

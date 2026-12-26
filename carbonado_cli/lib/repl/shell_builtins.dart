@@ -172,7 +172,11 @@ final class ShellBuiltins {
       if (login.isLoggedIn)
         CommandField(
           label: CliStrings.loginLabel,
-          value: login.isAgent ? CliStrings.agentLoginLabel : CliStrings.passwordLoginLabel,
+          value: login.isDemo
+              ? CliStrings.demoLoginLabel
+              : login.isAgent
+              ? CliStrings.agentLoginLabel
+              : CliStrings.passwordLoginLabel,
         ),
     ];
     writeLines(console, renderOutput(FieldsOutput(fields), width: console.width));

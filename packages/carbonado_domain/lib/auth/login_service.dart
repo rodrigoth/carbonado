@@ -9,6 +9,7 @@ import 'package:carbonado_domain/api/webdav_account_service.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/app_database.dart';
 import 'package:carbonado_domain/database/database_encryption.dart';
+import 'package:carbonado_domain/demo/demo_data.dart';
 import 'package:carbonado_domain/dto/shared_key.dart';
 import 'package:carbonado_domain/dto/webdav_account.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -34,6 +35,7 @@ class LoginService extends PlatformNotifier {
   LocalStore? _store;
   RandomAccessFile? _lock;
   bool _agent = false;
+  bool _demo = false;
 
   LoginService(this._vault, this._accounts, this._log, {String? databasePath, this._source = ChangeSource.user})
     : _databasePath = databasePath ?? AppDatabase.defaultPath;
@@ -41,6 +43,8 @@ class LoginService extends PlatformNotifier {
   bool get isLoggedIn => _store != null;
 
   bool get isAgent => _agent;
+
+  bool get isDemo => _demo;
 
   bool get hasPassword => _vault.exists;
 
@@ -89,13 +93,16 @@ class LoginService extends PlatformNotifier {
     required String currentPassword,
     required String newPassword,
     required String confirmPassword,
-  }) => _vault.changePassword(
-    currentPassword: currentPassword,
-    newPassword: newPassword,
-    confirmPassword: confirmPassword,
-  );
+  }) async => _demo
+      ? _notInDemo('Password change')
+      : _vault.changePassword(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+          confirmPassword: confirmPassword,
+        );
 
-  Future<OpResult<String>> newRecoveryCode(String currentPassword) => _vault.newRecoveryCode(currentPassword);
+  Future<OpResult<String>> newRecoveryCode(String currentPassword) async =>
+      _demo ? _notInDemo('New recovery code') : _vault.newRecoveryCode(currentPassword);
 
   OpResult<void> saveNewRecoveryCode() {
     final saved = _vault.savePending();
@@ -119,6 +126,17 @@ class LoginService extends PlatformNotifier {
   Future<OpResult<void>> loginWithToken(String token) async =>
       _openSession(await _vault.unlockWithToken(token), agent: true, action: 'Agent token login');
 
+  void openDemo() {
+    if (isLoggedIn) return;
+
+    final store = LocalStore.inMemory(source: _source);
+    DemoData(store).fill();
+    _store = store;
+    _demo = true;
+    _log.info('Demo opened');
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------------------------
   // Join a WebDAV server
   // ---------------------------------------------------------------------------
@@ -130,6 +148,8 @@ class LoginService extends PlatformNotifier {
     required String secret,
     String? certificateSha256,
   }) async {
+    if (_demo) return _notInDemo('Join');
+
     final checked = await _accounts.check(
       url: url,
       user: user,
@@ -161,6 +181,7 @@ class LoginService extends PlatformNotifier {
     _store?.close();
     _store = null;
     _agent = false;
+    _demo = false;
     _releaseLock();
     _vault.lock();
     _log.info('Logged out');
@@ -223,6 +244,11 @@ class LoginService extends PlatformNotifier {
       _releaseLock();
       return unlocked;
     }
+    if (_demo) {
+      _releaseLock();
+      _vault.lock();
+      return _notInDemo(action);
+    }
     final refused = _lock == null ? _takeLock() : null;
     if (refused != null) {
       _vault.lock();
@@ -276,6 +302,13 @@ class LoginService extends PlatformNotifier {
     _vault.lock();
     return _failed('Database open of $_databasePath', error, message);
   }
+
+  OpResult<T> _notInDemo<T>(String action) => failWithLog(
+    _log,
+    code: OpErrorCode.notAllowed,
+    message: VaultStrings.notInDemo,
+    detail: '$action rejected: the demo is open',
+  );
 
   OpResult<void> _failed(String action, Exception error, String message) {
     _log.error('$action failed: $error');

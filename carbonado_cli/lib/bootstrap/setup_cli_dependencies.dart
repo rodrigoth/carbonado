@@ -79,20 +79,22 @@ ShellSession openShellSession(LocalStore store) {
     extra: [
       ...buildBudgetGroups(store: store, log: logService),
       buildSettingsGroup(settings: settings),
-      buildAiGroup(
-        models: aiModels,
-        settings: aiSettings,
-        chat: AiChatService(store, aiSettings, logService),
-        login: login,
-        console: console,
-      ),
       buildHistoryGroup(history: HistoryService(store, logService)),
-      buildSyncGroup(
-        sync: SyncService(store, getIt<VaultService>(), getIt<WebDavAccountService>(), logService),
-        rebuild: RebuildService(store, logService),
-        accounts: getIt<WebDavAccountService>(),
-        console: console,
-      ),
+      if (!login.isDemo) ...[
+        buildAiGroup(
+          models: aiModels,
+          settings: aiSettings,
+          chat: AiChatService(store, aiSettings, logService),
+          login: login,
+          console: console,
+        ),
+        buildSyncGroup(
+          sync: SyncService(store, getIt<VaultService>(), getIt<WebDavAccountService>(), logService),
+          rebuild: RebuildService(store, logService),
+          accounts: getIt<WebDavAccountService>(),
+          console: console,
+        ),
+      ],
     ],
   );
 

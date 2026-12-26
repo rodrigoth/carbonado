@@ -681,6 +681,9 @@
       "count": {"type": "int"}
     }
   },
+  "login_demo": "Try the demo",
+  "demo_notice": "Demo: your changes are not saved.",
+  "demo_exit": "Exit the demo",
   "login_password": "Password",
   "@login_password": {
     "description": "Password field label"

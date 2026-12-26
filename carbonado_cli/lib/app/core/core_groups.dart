@@ -16,6 +16,6 @@ List<CommandGroup> buildCoreGroups({
 }) {
   return [
     buildSessionGroup(login: login, console: console),
-    buildTokensGroup(tokens: tokens, login: login),
+    if (!login.isDemo) buildTokensGroup(tokens: tokens, login: login),
   ];
 }

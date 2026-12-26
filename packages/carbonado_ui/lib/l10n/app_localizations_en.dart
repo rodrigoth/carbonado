@@ -1229,6 +1229,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get login_demo => 'Try the demo';
+
+  @override
+  String get demo_notice => 'Demo: your changes are not saved.';
+
+  @override
+  String get demo_exit => 'Exit the demo';
+
+  @override
   String get login_password => 'Password';
 
   @override

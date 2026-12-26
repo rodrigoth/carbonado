@@ -1,4 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/navigation/app_page.dart';
 import 'package:carbonado_gui/navigation/shell_page_factory.dart';
@@ -9,6 +11,7 @@ import 'package:carbonado_gui/shell/app_sidebar.dart';
 import 'package:carbonado_gui/shell/sync_status_chip.dart';
 import 'package:carbonado_platform/config/app_version.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
 
 // ---------------------------------------------------------------------------
 // Shell screen
@@ -28,6 +31,7 @@ class _AppShellState extends State<AppShell> {
   // Dependencies
   // ---------------------------------------------------------------------------
 
+  final LoginService _loginService = GetIt.instance<LoginService>();
   late final ShellPageFactory _shellPageFactory;
 
   // ---------------------------------------------------------------------------
@@ -45,7 +49,7 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
 
-    _shellPageFactory = ShellPageFactory(navController: widget.navController);
+    _shellPageFactory = ShellPageFactory(navController: widget.navController, isDemo: _loginService.isDemo);
 
     widget.navController.pageId.value = null;
   }
@@ -73,7 +77,7 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50),
-        child: AppShellBar(navController: widget.navController),
+        child: AppShellBar(navController: widget.navController, isDemo: _loginService.isDemo),
       ),
       body: Row(
         children: [
@@ -90,12 +94,27 @@ class _AppShellState extends State<AppShell> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(color: cs.surfaceContainerLow),
-              child: AppShellBody(nav: widget.navController, pages: _pages),
+              child: Column(
+                children: [
+                  if (_loginService.isDemo) _DemoBanner(onExit: _loginService.logout),
+                  Expanded(
+                    child: AppShellBody(
+                      nav: widget.navController,
+                      pages: _pages,
+                      topPadding: _loginService.isDemo ? _DemoBanner.gapBelow : ViewSettings.shellPadding,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: _StatusBar(version: AppVersion.current, navController: widget.navController),
+      bottomNavigationBar: _StatusBar(
+        version: AppVersion.current,
+        navController: widget.navController,
+        isDemo: _loginService.isDemo,
+      ),
     );
   }
 
@@ -134,14 +153,57 @@ class _AppShellState extends State<AppShell> {
 }
 
 // ---------------------------------------------------------------------------
+// Demo banner
+// ---------------------------------------------------------------------------
+
+class _DemoBanner extends StatelessWidget {
+  static const double gapBelow = ViewSettings.sectionSpacing - ViewSettings.pagePadding;
+  static const double _margin = ViewSettings.shellPadding + ViewSettings.pagePadding;
+
+  final VoidCallback onExit;
+
+  const _DemoBanner({required this.onExit});
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(_margin, _margin, _margin, 0),
+      padding: ViewSettings.demoBannerPadding,
+      decoration: BoxDecoration(
+        color: cs.secondaryContainer,
+        borderRadius: BorderRadius.circular(ViewSettings.panelRadius),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Row(
+        spacing: ViewSettings.headerIconGap,
+        children: [
+          SizedBox(
+            width: ViewSettings.headerIconBox,
+            child: Icon(Icons.info_outline, size: ViewSettings.headerIconSize, color: cs.onSecondaryContainer),
+          ),
+          Expanded(
+            child: Text(loc.demo_notice, style: TextStyle(color: cs.onSecondaryContainer)),
+          ),
+          FilledButton.icon(onPressed: onExit, icon: const Icon(Icons.logout), label: Text(loc.demo_exit)),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Status bar
 // ---------------------------------------------------------------------------
 
 class _StatusBar extends StatelessWidget {
   final String version;
   final PageNavController navController;
+  final bool isDemo;
 
-  const _StatusBar({required this.version, required this.navController});
+  const _StatusBar({required this.version, required this.navController, required this.isDemo});
 
   // ---------------------------------------------------------------------------
   // Build
@@ -161,7 +223,7 @@ class _StatusBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          SyncStatusChip(navController: navController),
+          if (!isDemo) SyncStatusChip(navController: navController),
           const SizedBox(width: 12),
           _versionText(context),
         ],

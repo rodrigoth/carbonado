@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/agent_token_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
@@ -73,6 +74,82 @@ void main() {
     }
     opened.clear();
     directory.deleteSync(recursive: true);
+  });
+
+  group('demo', () {
+    test('opens without a password and creates no file', () {
+      login.openDemo();
+
+      expect(login.isLoggedIn, isTrue);
+      expect(login.isDemo, isTrue);
+      expect(AccountService(login.store!, const NullLogService()).list(), isNotEmpty);
+      expect(directory.listSync(recursive: true), isEmpty);
+
+      login.logout();
+      expect(login.isLoggedIn, isFalse);
+      expect(login.isDemo, isFalse);
+      expect(directory.listSync(recursive: true), isEmpty);
+    });
+
+    test('a new demo starts with fresh data', () {
+      login.openDemo();
+      final accounts = AccountService(login.store!, const NullLogService());
+      final count = accounts.list().length;
+      accounts.create(name: 'Mine', startDate: '2026-01-01');
+      login
+        ..logout()
+        ..openDemo();
+
+      expect(AccountService(login.store!, const NullLogService()).list(), hasLength(count));
+    });
+
+    test('a login that ends after the demo opened does not open the user data', () async {
+      await createPassword();
+      login
+        ..confirmRecoveryCodeSaved()
+        ..logout();
+
+      final pending = login.loginWithPassword(_password);
+      login.openDemo();
+      final demoStore = login.store;
+
+      expect((await pending).message, VaultStrings.notInDemo);
+      expect(login.store, same(demoStore));
+    });
+
+    test('does not replace an open session', () async {
+      await createPassword();
+      login.confirmRecoveryCodeSaved();
+      final store = login.store;
+      login.openDemo();
+
+      expect(login.store, same(store));
+      expect(login.isDemo, isFalse);
+    });
+
+    test('refuses the password, the recovery code and a join, and keeps the user data', () async {
+      await createPassword();
+      login.confirmRecoveryCodeSaved();
+      login.store!.accounts.save(_checking);
+      login.logout();
+      final keys = keysContent();
+
+      login.openDemo();
+      final password = await login.changePassword(
+        currentPassword: _password,
+        newPassword: 'another long password',
+        confirmPassword: 'another long password',
+      );
+      final code = await login.newRecoveryCode(_password);
+      final join = await login.join(url: 'https://nas/carbonado', user: 'ada', appPassword: 'app', secret: _password);
+      expect([password.message, code.message, join.message], everyElement(VaultStrings.notInDemo));
+      login.logout();
+
+      expect(keysContent(), keys);
+      expect((await login.loginWithPassword(_password)).ok, isTrue);
+      expect(login.isDemo, isFalse);
+      expect(login.store!.accounts.getAll().map((account) => account.name), ['Checking']);
+    });
   });
 
   group('first run', () {

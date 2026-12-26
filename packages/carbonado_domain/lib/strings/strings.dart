@@ -185,6 +185,7 @@ class VaultStrings {
   static String get locked => DomainStrings.current.vaultLocked;
   static String get databaseOpenFailed => DomainStrings.current.databaseOpenFailed;
   static String get databaseInUse => DomainStrings.current.databaseInUse;
+  static String get notInDemo => DomainStrings.current.notInDemo;
   static String get dataExists => DomainStrings.current.vaultDataExists;
   static String get recoveryOtherData => DomainStrings.current.vaultRecoveryOtherData;
   static String get databaseNewer => DomainStrings.current.databaseNewer;

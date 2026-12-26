@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:carbonado_domain/api/language_service.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
+import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_domain/dto/app_currency.dart';
 import 'package:carbonado_domain/dto/app_language.dart';
 import 'package:get_it/get_it.dart';
@@ -37,6 +38,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   final SettingsService _settings = GetIt.instance<SettingsService>();
   final LanguageService _languageService = GetIt.instance<LanguageService>();
+  final LoginService _loginService = GetIt.instance<LoginService>();
   final ScrollController _scrollController = ScrollController();
   late final TextEditingController _autoLogoffController = TextEditingController(
     text: '${_settings.autoLogoffMinutes}',
@@ -143,7 +145,7 @@ class _SettingsViewState extends State<SettingsView> {
                           ),
                         ),
                       ),
-                      const AiSettingsSection(),
+                      if (!_loginService.isDemo) const AiSettingsSection(),
                       SectionCard(
                         icon: Icons.info_outline,
                         color: cardColor,

@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
 // ---------------------------------------------------------------------------
@@ -266,6 +267,12 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get databaseInUse => 'Carbonado est déjà ouvert sur cet ordinateur. Fermez-le, puis réessayez.';
+
+  @override
+  String get notInDemo => 'Ce n’est pas disponible dans la démo.';
+
+  @override
+  String demoName(DemoText text) => text.french;
 
   @override
   String get vaultDataExists => 'Vos données sont déjà sur cet ordinateur, mais leur fichier de mot de passe manque. Utilisez votre code de récupération ou rejoignez vos données depuis WebDAV.';

@@ -10,6 +10,7 @@ import 'package:carbonado_domain/api/op_result.dart';
 const _helpOption = 'help';
 const _versionOption = 'version';
 const _debugOption = 'debug';
+const _demoOption = 'demo';
 const _scriptOption = 'script';
 const _tokenFileOption = 'token-file';
 const _dataDirOption = 'data-dir';
@@ -22,6 +23,7 @@ ArgParser _buildParser() {
     ..addFlag(_helpOption, abbr: 'h', negatable: false, help: CliStrings.optionHelp)
     ..addFlag(_versionOption, negatable: false, help: CliStrings.optionVersion)
     ..addFlag(_debugOption, negatable: false, help: CliStrings.optionDebug)
+    ..addFlag(_demoOption, negatable: false, help: CliStrings.optionDemo)
     ..addOption(_scriptOption, valueHelp: 'file', help: CliStrings.optionScript)
     ..addOption(_tokenFileOption, valueHelp: 'file', help: CliStrings.optionTokenFile)
     ..addOption(_dataDirOption, valueHelp: 'folder', help: CliStrings.optionDataDir)
@@ -36,6 +38,7 @@ final class CliOptions {
   final bool help;
   final bool version;
   final bool debug;
+  final bool demo;
   final String? scriptPath;
   final String? tokenFile;
   final String? dataDir;
@@ -45,6 +48,7 @@ final class CliOptions {
     required this.help,
     required this.version,
     required this.debug,
+    required this.demo,
     this.scriptPath,
     this.tokenFile,
     this.dataDir,
@@ -68,6 +72,7 @@ OpResult<CliOptions> parseCliOptions(List<String> args) {
         help: results.flag(_helpOption),
         version: results.flag(_versionOption),
         debug: results.flag(_debugOption),
+        demo: results.flag(_demoOption),
         scriptPath: results.option(_scriptOption),
         tokenFile: results.option(_tokenFileOption),
         dataDir: results.option(_dataDirOption),

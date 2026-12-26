@@ -27,8 +27,9 @@ Future<CliExitCode> runScript({
   required Future<String?> Function() nextLine,
   required String? token,
   required JoinRequest? join,
+  required bool demo,
 }) async {
-  final store = await loginSession(login, accounts, console, token: token, join: join);
+  final store = await loginSession(login, accounts, console, token: token, join: join, demo: demo);
   if (store == null) return CliExitCode.loginFailed;
   final session = openSession(store);
 

@@ -1253,6 +1253,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get login_demo => 'Experimentar a demonstração';
+
+  @override
+  String get demo_notice => 'Demonstração: suas alterações não são salvas.';
+
+  @override
+  String get demo_exit => 'Sair da demonstração';
+
+  @override
   String get login_password => 'Senha';
 
   @override

@@ -1247,6 +1247,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get login_demo => 'Essayer la démo';
+
+  @override
+  String get demo_notice => 'Démo : vos modifications ne sont pas enregistrées.';
+
+  @override
+  String get demo_exit => 'Quitter la démo';
+
+  @override
   String get login_password => 'Mot de passe';
 
   @override

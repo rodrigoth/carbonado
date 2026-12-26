@@ -27,45 +27,47 @@ CommandGroup buildSessionGroup({required LoginService login, required ShellConso
           return OpResult.okData(const MessageOutput(CliStrings.loggedOut));
         },
       ),
-      CommandDescriptor(
-        id: 'password',
-        description: CliStrings.passwordDescription,
-        handler: (args, context) async {
-          if (login.isAgent) {
-            return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.passwordAgentRefused);
-          }
-          final current = await console.readSecret(CliStrings.currentPasswordPrompt) ?? '';
-          final password = await console.readSecret(CliStrings.newPasswordPrompt) ?? '';
-          final confirm = await console.readSecret(CliStrings.confirmPasswordPrompt) ?? '';
-          final changed = await login.changePassword(
-            currentPassword: current,
-            newPassword: password,
-            confirmPassword: confirm,
-          );
-          return messageResult(changed, CliStrings.passwordChanged);
-        },
-      ),
-      CommandDescriptor(
-        id: 'recovery-code',
-        description: CliStrings.recoveryCodeDescription,
-        handler: (args, context) async {
-          if (login.isAgent) {
-            return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.recoveryCodeAgentRefused);
-          }
-          final createdMs = login.recoveryCreatedMs;
-          if (createdMs != null) {
-            console.writeLine(CliStrings.recoveryCodeMade(DayDate.format(HistoryService.dayOf(createdMs))));
-          }
-          final current = await console.readSecret(CliStrings.currentPasswordPrompt) ?? '';
-          final made = await login.newRecoveryCode(current);
-          final code = made.data;
-          if (code == null) return made.map((_) => const MessageOutput(''));
-          if (!await confirmRecoveryCode(console, code)) {
-            return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.recoveryCodeNotSaved);
-          }
-          return messageResult(login.saveNewRecoveryCode(), CliStrings.recoveryCodeReplaced);
-        },
-      ),
+      if (!login.isDemo) ...[
+        CommandDescriptor(
+          id: 'password',
+          description: CliStrings.passwordDescription,
+          handler: (args, context) async {
+            if (login.isAgent) {
+              return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.passwordAgentRefused);
+            }
+            final current = await console.readSecret(CliStrings.currentPasswordPrompt) ?? '';
+            final password = await console.readSecret(CliStrings.newPasswordPrompt) ?? '';
+            final confirm = await console.readSecret(CliStrings.confirmPasswordPrompt) ?? '';
+            final changed = await login.changePassword(
+              currentPassword: current,
+              newPassword: password,
+              confirmPassword: confirm,
+            );
+            return messageResult(changed, CliStrings.passwordChanged);
+          },
+        ),
+        CommandDescriptor(
+          id: 'recovery-code',
+          description: CliStrings.recoveryCodeDescription,
+          handler: (args, context) async {
+            if (login.isAgent) {
+              return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.recoveryCodeAgentRefused);
+            }
+            final createdMs = login.recoveryCreatedMs;
+            if (createdMs != null) {
+              console.writeLine(CliStrings.recoveryCodeMade(DayDate.format(HistoryService.dayOf(createdMs))));
+            }
+            final current = await console.readSecret(CliStrings.currentPasswordPrompt) ?? '';
+            final made = await login.newRecoveryCode(current);
+            final code = made.data;
+            if (code == null) return made.map((_) => const MessageOutput(''));
+            if (!await confirmRecoveryCode(console, code)) {
+              return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.recoveryCodeNotSaved);
+            }
+            return messageResult(login.saveNewRecoveryCode(), CliStrings.recoveryCodeReplaced);
+          },
+        ),
+      ],
     ],
   );
 }

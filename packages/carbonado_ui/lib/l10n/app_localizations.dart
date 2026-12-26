@@ -2188,6 +2188,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 row to post} other{{count} rows to post}}'**
   String dashboard_stagedCount(int count);
 
+  /// No description provided for @login_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the demo'**
+  String get login_demo;
+
+  /// No description provided for @demo_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: your changes are not saved.'**
+  String get demo_notice;
+
+  /// No description provided for @demo_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit the demo'**
+  String get demo_exit;
+
   /// Password field label
   ///
   /// In en, this message translates to:

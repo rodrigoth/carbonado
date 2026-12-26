@@ -25,6 +25,12 @@ Categories do not have their own balance. Each month works as a single envelope:
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
 - Runs on Windows, installed from an MSIX package, and on Linux, from a deb package or a snap.
 
+## Try the demo
+
+**Try the demo** in the login screen opens the app with 18 months of sample data. No password is needed. You can change everything: the data stays in memory and disappears when you exit the demo. Your own data is not touched.
+
+Sync, AI chat, passwords, recovery codes and agent tokens are not available in the demo.
+
 ## How it works
 
 1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. Investments are tracked but do not affect the budget. A transfer to or from an investment can have a category, and then counts in the budget.
@@ -82,6 +88,7 @@ A device can already have its own data, protected by another password. In this c
 - **Interactive shell:** commands are organized like folders. Browse them with `cd` and `ls`, or run a full path like `/budget/summary 2026-12`.
 - **Script mode:** run the commands of a file with `--script <file>`, or send commands through standard input.
 - **Join at first login:** `--join <address> --join-user <user>` sets up a new device from WebDAV. It asks for the WebDAV app password and your password. With an agent token, the token replaces the password. Add `--join-certificate <fingerprint>` to trust a server certificate by its SHA-256 fingerprint.
+- **Demo:** `--demo` opens sample data without a password. Nothing is saved.
 - **Data folder:** `--data-dir <folder>` uses a database in another folder.
 
 ## AI chat

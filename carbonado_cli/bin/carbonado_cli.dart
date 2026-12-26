@@ -51,12 +51,16 @@ Future<void> main(List<String> args) async {
   final scriptLines = scriptPath == null ? null : await File(scriptPath).readAsLines();
   final isScript = scriptLines != null || !stdin.hasTerminal;
 
-  final tokenFile = options.tokenFile;
+  final tokenFile = options.demo ? null : options.tokenFile;
   if (tokenFile != null && !await File(tokenFile).exists()) {
     stderr.writeln(CliStrings.fileNotFound(tokenFile));
     exit(CliExitCode.usageError.value);
   }
-  final token = tokenFile == null ? _environmentToken() : (await File(tokenFile).readAsString()).trim();
+  final token = options.demo
+      ? null
+      : tokenFile == null
+      ? _environmentToken()
+      : (await File(tokenFile).readAsString()).trim();
   final source = token == null ? ChangeSource.user : ChangeSource.agent;
 
   await setupCliDependencies(debug: options.debug, dataDir: options.dataDir, source: source.name);
@@ -73,6 +77,7 @@ Future<void> main(List<String> args) async {
       nextLine: scriptLines == null ? () => console.readLine('') : linesReader(scriptLines),
       token: token,
       join: options.join,
+      demo: options.demo,
       accounts: getIt<WebDavAccountService>(),
     );
   } else {
@@ -82,6 +87,7 @@ Future<void> main(List<String> args) async {
       login: login,
       token: token,
       join: options.join,
+      demo: options.demo,
       accounts: getIt<WebDavAccountService>(),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
 // ---------------------------------------------------------------------------
@@ -262,6 +263,12 @@ class DomainStringsPt implements DomainStrings {
 
   @override
   String get databaseInUse => 'O Carbonado já está aberto neste computador. Feche-o e tente novamente.';
+
+  @override
+  String get notInDemo => 'Isso não está disponível na demonstração.';
+
+  @override
+  String demoName(DemoText text) => text.portuguese;
 
   @override
   String get vaultDataExists =>

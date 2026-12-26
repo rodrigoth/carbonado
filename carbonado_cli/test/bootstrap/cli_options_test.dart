@@ -9,6 +9,11 @@ void main() {
     expect(options.tokenFile, 'agent.token');
   });
 
+  test('reads the demo option', () {
+    expect(parseCliOptions(['--demo']).data!.demo, isTrue);
+    expect(parseCliOptions([]).data!.demo, isFalse);
+  });
+
   test('rejects the removed password option', () {
     expect(parseCliOptions(['--password=secret']).ok, isFalse);
   });

@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings_en.dart';
 
 // ---------------------------------------------------------------------------
@@ -76,6 +77,8 @@ abstract class DomainStrings {
   String get vaultLocked;
   String get databaseOpenFailed;
   String get databaseInUse;
+  String get notInDemo;
+  String demoName(DemoText text);
   String get vaultDataExists;
   String get vaultRecoveryOtherData;
   String get databaseNewer;

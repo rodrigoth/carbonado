@@ -45,6 +45,7 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 | ---------------------------------- | ------------------------------------------------------------------ |
 | `--script <file>`                  | Runs the commands of a file. See Script mode.                      |
 | `--token-file <file>`              | Logs in with the agent token in the file.                          |
+| `--demo`                           | Opens a demo with sample data. See Demo.                           |
 | `--data-dir <folder>`              | Uses the database of another folder.                               |
 | `--join <address>`                 | WebDAV address of the folder to join. Needs `--join-user`.         |
 | `--join-user <user>`               | User name on the WebDAV server, with `--join`.                     |
@@ -54,6 +55,16 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 | `-h`, `--help`                     | Shows the help and exits.                                          |
 
 ---
+
+### Demo
+
+`--demo` opens 18 months of sample data in English. It asks for no password and uses no file, so your own data is not touched. Your changes are lost when the program closes: at `exit`, at `session/logout` or at the auto log off.
+
+The `sync`, `ai` and `tokens` commands, `session/password` and `session/recovery-code` do not exist in the demo. The agent token and the option `--join` have no effect.
+
+```bash
+carbonado-cli --demo
+```
 
 ## 2. Move around
 
