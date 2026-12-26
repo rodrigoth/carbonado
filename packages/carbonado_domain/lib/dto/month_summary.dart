@@ -46,7 +46,6 @@ class PlanTotals {
 class MonthSummary {
   final BudgetMonth month;
   final int carryInCents;
-  final int startingBalancesCents;
   final int adjustmentsCents;
   final List<CategoryLine> lines;
   final PlanTotals income;
@@ -57,7 +56,6 @@ class MonthSummary {
   const MonthSummary({
     required this.month,
     required this.carryInCents,
-    required this.startingBalancesCents,
     required this.adjustmentsCents,
     required this.lines,
     required this.income,
@@ -67,5 +65,13 @@ class MonthSummary {
   });
 
   int get leftoverCents =>
-      carryInCents + startingBalancesCents + adjustmentsCents + income.realCents - debt.realCents - expense.realCents - saving.realCents;
+      carryInCents + adjustmentsCents + income.realCents - debt.realCents - expense.realCents - saving.realCents;
+
+  int get plannedLeftoverCents =>
+      carryInCents +
+      adjustmentsCents +
+      income.plannedCents -
+      debt.plannedCents -
+      expense.plannedCents -
+      saving.plannedCents;
 }

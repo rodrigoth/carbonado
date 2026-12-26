@@ -71,13 +71,13 @@ CommandGroup buildBudgetGroup({required BudgetService budget}) {
             FieldsOutput([
               CommandField(label: CliStrings.monthLabel, value: summary.month.toString()),
               _moneyField(CliStrings.carryInLabel, summary.carryInCents),
-              _moneyField(CliStrings.startingBalancesLabel, summary.startingBalancesCents),
               _moneyField(CliStrings.incomeLabel, summary.income.realCents),
               _moneyField(CliStrings.debtLabel, summary.debt.realCents),
               _moneyField(CliStrings.expensesLabel, summary.expense.realCents),
               _moneyField(CliStrings.savingsLabel, summary.saving.realCents),
               _moneyField(CliStrings.adjustmentsLabel, summary.adjustmentsCents),
               _moneyField(CliStrings.leftoverLabel, summary.leftoverCents),
+              _moneyField(CliStrings.plannedLeftoverLabel, summary.plannedLeftoverCents),
             ]),
           );
         },

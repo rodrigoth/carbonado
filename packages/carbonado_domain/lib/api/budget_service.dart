@@ -64,8 +64,7 @@ class BudgetService {
     return OpResult.okData(
       MonthSummary(
         month: budgetMonth,
-        carryInCents: _startingBalancesBefore(budgetMonth) + _store.transactions.sumBefore(budgetMonth),
-        startingBalancesCents: _startingBalancesIn(budgetMonth),
+        carryInCents: _startingBalancesThrough(budgetMonth) + _store.transactions.sumBefore(budgetMonth),
         adjustmentsCents: real[Category.systemEnvelopeId] ?? 0,
         lines: lines,
         income: _totals(lines, CategoryType.income),
@@ -163,12 +162,8 @@ class BudgetService {
     );
   }
 
-  int _startingBalancesBefore(BudgetMonth month) => _onBudgetAccounts()
-      .where((account) => BudgetMonth.forDate(account.startDate).sortKey < month.sortKey)
+  int _startingBalancesThrough(BudgetMonth month) => _store.accounts
+      .getAll()
+      .where((account) => account.onBudget && BudgetMonth.forDate(account.startDate).sortKey <= month.sortKey)
       .fold(0, (sum, account) => sum + account.initialBalanceCents);
-
-  int _startingBalancesIn(BudgetMonth month) => _onBudgetAccounts()
-      .where((account) => BudgetMonth.forDate(account.startDate) == month)
-      .fold(0, (sum, account) => sum + account.initialBalanceCents);
-
-  Iterable<Account> _onBudgetAccounts() => _store.accounts.getAll().where((account) => account.onBudget);}
+}

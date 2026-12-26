@@ -141,8 +141,7 @@ void main() {
     test('totals per type and leftover use only on-budget money', () {
       final october = budget.month('2026-10').data!;
 
-      expect(october.carryInCents, 0);
-      expect(october.startingBalancesCents, 100000);
+      expect(october.carryInCents, 100000);
       expect(october.income.realCents, 300000);
       expect(october.expense.plannedCents, 115000);
       expect(october.expense.realCents, 110000);
@@ -165,9 +164,38 @@ void main() {
       final november = budget.month('2026-11').data!;
 
       expect(november.carryInCents, 260000);
-      expect(november.startingBalancesCents, 0);
       expect(november.leftoverCents, 260000);
       expect(line(november, groceries).plannedCents, 0);
+    });
+
+    test('planned leftover uses the real carry in and the planned amounts of every type', () {
+      final loan = CategoryService(store, log).create(name: 'Car loan', type: 'debt').data!.id;
+      PlanService(store, log)
+        ..setPlanned(categoryId: salary, month: '2026-11', amountCents: 300000)
+        ..setPlanned(categoryId: loan, month: '2026-11', amountCents: 40000)
+        ..setPlanned(categoryId: rent, month: '2026-11', amountCents: 90000)
+        ..setPlanned(categoryId: saving, month: '2026-11', amountCents: 20000)
+        ..setPlanned(categoryId: savings, month: '2026-11', amountCents: 10000);
+      transactions.create(accountId: checking, amountCents: -5000, date: '2026-11-02', categoryId: groceries);
+
+      final november = budget.month('2026-11').data!;
+
+      expect(november.carryInCents, 260000);
+      expect(november.plannedLeftoverCents, 400000);
+      expect(november.leftoverCents, 255000);
+      expect(budget.month('2026-12').data!.carryInCents, 255000);
+    });
+
+    test('planned leftover counts initial balances and adjustments, and can be negative', () {
+      transactions.create(
+        accountId: checking,
+        amountCents: -900,
+        date: '2026-10-31',
+        categoryId: Category.systemEnvelopeId,
+      );
+      PlanService(store, log).setPlanned(categoryId: rent, month: '2026-10', amountCents: 400000);
+
+      expect(budget.month('2026-10').data!.plannedLeftoverCents, -25900);
     });
 
     test('budget month decides where a transaction counts', () {
@@ -184,10 +212,11 @@ void main() {
       expect(budget.month('2026-11').data!.carryInCents, 260000);
     });
 
-    test('new on-budget account adds its initial balance in its start month', () {
+    test('new on-budget account adds its initial balance to the carry in of its start month', () {
       AccountService(store, log).create(name: 'Card', startDate: '2026-11-05', initialBalanceCents: -20000);
 
-      expect(budget.month('2026-11').data!.startingBalancesCents, -20000);
+      expect(budget.month('2026-10').data!.leftoverCents, 260000);
+      expect(budget.month('2026-11').data!.carryInCents, 240000);
       expect(budget.month('2026-11').data!.leftoverCents, 240000);
       expect(budget.month('2026-12').data!.carryInCents, 240000);
     });

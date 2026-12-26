@@ -36,14 +36,14 @@ Categories do not have their own balance. Each month works as a single envelope:
 7. **Carry over the leftover.** The leftover is what stays from the month after the real income and spending:
 
    ```text
-   Leftover = carry in + starting balances + income − debt − expenses − savings + adjustments
+   Leftover = carry in + income − debt − expenses − savings + adjustments
    ```
 
-   - **Carry in:** the leftover of the previous month.
-   - **Starting balances:** the initial balances of the current accounts opened that month.
+   - **Carry in:** the leftover of the previous month, plus the initial balances of the current accounts opened that month.
    - **Adjustments:** the corrections you choose to add when a current account does not match the bank statement during reconciliation.
 
    The leftover becomes the carry in of the next month. A negative leftover is carried over as a negative balance.
+8. **Check the planned leftover.** It is what stays at the end of the month if everything goes as planned. It has the same formula and the same carry in, with the planned income, debt, expenses and savings. The carry in uses the real leftover of the previous month, so enter the transactions of that month first.
 
 ## Several devices
 

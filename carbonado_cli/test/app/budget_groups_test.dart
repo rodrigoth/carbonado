@@ -536,17 +536,17 @@ void main() {
       ]);
     });
 
-    test('summary shows carry in and leftover', () async {
+    test('summary shows carry in, leftover and planned leftover', () async {
       expect(await fields('/budget/summary 2026-11'), {
         CliStrings.monthLabel: '2026-11',
         CliStrings.carryInLabel: '€1,000.00',
-        CliStrings.startingBalancesLabel: '€0.00',
         CliStrings.incomeLabel: '€2,500.00',
         CliStrings.debtLabel: '€100.00',
         CliStrings.expensesLabel: '€12.50',
         CliStrings.savingsLabel: '€200.00',
         CliStrings.adjustmentsLabel: '€0.00',
         CliStrings.leftoverLabel: '€3,187.50',
+        CliStrings.plannedLeftoverLabel: '€700.00',
       });
     });
 

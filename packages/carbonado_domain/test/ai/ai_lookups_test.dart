@@ -75,7 +75,7 @@ void main() {
     expect((result['totals'] as Map<String, dynamic>)['expense'], {'planned': 50, 'actual': 12.5});
   });
 
-  test('month_summary gives the carry-over, the starting balances, the adjustments and the leftover', () {
+  test('month_summary gives the carry-over, the adjustments and the leftover', () {
     transactions.create(
       accountId: visaId,
       categoryId: Category.systemEnvelopeId,
@@ -85,12 +85,12 @@ void main() {
     List<Object?> balancesOf(String month) {
       final summary = read('month_summary', {'month': month});
       return [
-        for (final field in ['carry_in', 'starting_balances', 'adjustments', 'leftover']) summary[field],
+        for (final field in ['carry_in', 'adjustments', 'leftover']) summary[field],
       ];
     }
 
-    expect(balancesOf('2026-01'), [0, 100, 0, 100]);
-    expect(balancesOf('2026-03'), [100, 0, 5, 72.5]);
+    expect(balancesOf('2026-01'), [100, 0, 100]);
+    expect(balancesOf('2026-03'), [100, 5, 72.5]);
   });
 
   test('year_overview gives twelve amounts per category', () {

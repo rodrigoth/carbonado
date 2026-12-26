@@ -89,6 +89,7 @@ class ViewSettings {
   static const double plannedFieldWidth = 120;
   static const double leftoverValueFontSize = 28;
   static const double leftoverPadding = 18;
+  static const double plannedLeftoverGap = 12;
   static const int leftoverFlex = 2;
   static const int summaryTilesFlex = 5;
   static const double progressLabelWidth = 44;

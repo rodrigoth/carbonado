@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- The **Monthly budget** page and `budget/summary` show the planned leftover: what stays at the end of the month if everything goes as planned.
+- The carry in includes the initial balances of the current accounts opened that month. The separate starting balances are removed from the **Monthly budget** page, `budget/summary` and the AI chat.
+- The leftover is named **Solde** in French, instead of Reste, and **Saldo** in Portuguese, instead of Sobra.
+
 ## [1.5.1] - 2026-12-25
 
 - **Report inappropriate content** in the **AI chat** page opens a form on GitHub.

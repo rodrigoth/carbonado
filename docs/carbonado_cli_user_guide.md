@@ -241,7 +241,7 @@ Plans copied from 2026-11 to 2026-12: 1.
 | Command                       | What it does                                                          |
 | ----------------------------- | --------------------------------------------------------------------- |
 | `budget/categories <month>`   | Shows the planned, real and remaining amounts per category, with the totals. |
-| `budget/summary <month>`      | Shows the carry in, the totals, the adjustments and the balance of a month. |
+| `budget/summary <month>`      | Shows the carry in, the totals, the adjustments, the leftover and the planned leftover of a month. |
 | `budget/year <year>`          | Shows the planned, real and remaining amounts per category and month, with the totals. |
 | `budget/years`                | Lists the years that have plans or transactions.                      |
 
@@ -261,17 +261,17 @@ Total saving            €0.00    €200.00    -€200.00
 
 carbonado> budget/summary 2026-11
 
-Field              Value
------------------  ---------
-Month              2026-11
-Carry in           €1,000.00
-Starting balances  €0.00
-Income             €2,500.00
-Debt               €0.00
-Expenses           €12.50
-Savings            €200.00
-Adjustments        €0.00
-Leftover           €3,287.50
+Field             Value
+----------------  ---------
+Month             2026-11
+Carry in          €1,000.00
+Income            €2,500.00
+Debt              €0.00
+Expenses          €12.50
+Savings           €200.00
+Adjustments       €0.00
+Leftover          €3,287.50
+Planned leftover  €700.00
 ```
 
 ### Import

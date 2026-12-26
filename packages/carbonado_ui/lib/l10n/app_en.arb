@@ -189,14 +189,14 @@
     }
   },
   "budget_carryIn": "Carry in",
-  "budget_startingBalances": "Starting balances",
   "budget_income": "Income",
   "budget_debt": "Debt",
   "budget_expenses": "Expenses",
   "budget_savings": "Savings",
   "budget_adjustments": "Adjustments",
   "budget_leftover": "Leftover",
-  "budget_leftoverFormula": "Carry in + starting balances + income − debt − expenses − savings + adjustments",
+  "budget_plannedLeftover": "Planned leftover",
+  "budget_leftoverFormula": "Carry in + income − debt − expenses − savings + adjustments",
   "budget_noCategories": "No categories of this type.",
   "budget_sectionTitle": "{type} ({count})",
   "@budget_sectionTitle": {

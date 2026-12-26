@@ -940,12 +940,6 @@ abstract class AppLocalizations {
   /// **'Carry in'**
   String get budget_carryIn;
 
-  /// No description provided for @budget_startingBalances.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting balances'**
-  String get budget_startingBalances;
-
   /// No description provided for @budget_income.
   ///
   /// In en, this message translates to:
@@ -982,10 +976,16 @@ abstract class AppLocalizations {
   /// **'Leftover'**
   String get budget_leftover;
 
+  /// No description provided for @budget_plannedLeftover.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned leftover'**
+  String get budget_plannedLeftover;
+
   /// No description provided for @budget_leftoverFormula.
   ///
   /// In en, this message translates to:
-  /// **'Carry in + starting balances + income − debt − expenses − savings + adjustments'**
+  /// **'Carry in + income − debt − expenses − savings + adjustments'**
   String get budget_leftoverFormula;
 
   /// No description provided for @budget_noCategories.

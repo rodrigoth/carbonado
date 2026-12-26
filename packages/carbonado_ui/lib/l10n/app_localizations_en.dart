@@ -452,9 +452,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budget_carryIn => 'Carry in';
 
   @override
-  String get budget_startingBalances => 'Starting balances';
-
-  @override
   String get budget_income => 'Income';
 
   @override
@@ -473,7 +470,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budget_leftover => 'Leftover';
 
   @override
-  String get budget_leftoverFormula => 'Carry in + starting balances + income − debt − expenses − savings + adjustments';
+  String get budget_plannedLeftover => 'Planned leftover';
+
+  @override
+  String get budget_leftoverFormula => 'Carry in + income − debt − expenses − savings + adjustments';
 
   @override
   String get budget_noCategories => 'No categories of this type.';

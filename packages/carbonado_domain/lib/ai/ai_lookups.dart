@@ -139,7 +139,6 @@ class AiLookups {
     (summary) => {
       'month': '${summary.month}',
       'carry_in': _units(summary.carryInCents),
-      'starting_balances': _units(summary.startingBalancesCents),
       'adjustments': _units(summary.adjustmentsCents),
       'leftover': _units(summary.leftoverCents),
       'totals': {

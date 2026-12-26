@@ -452,9 +452,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get budget_carryIn => 'Saldo anterior';
 
   @override
-  String get budget_startingBalances => 'Saldos iniciais';
-
-  @override
   String get budget_income => 'Receitas';
 
   @override
@@ -470,10 +467,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get budget_adjustments => 'Ajustes';
 
   @override
-  String get budget_leftover => 'Sobra';
+  String get budget_leftover => 'Saldo';
 
   @override
-  String get budget_leftoverFormula => 'Saldo anterior + saldos iniciais + receitas − dívidas − despesas − poupança + ajustes';
+  String get budget_plannedLeftover => 'Saldo previsto';
+
+  @override
+  String get budget_leftoverFormula => 'Saldo anterior + receitas − dívidas − despesas − poupança + ajustes';
 
   @override
   String get budget_noCategories => 'Nenhuma categoria deste tipo.';

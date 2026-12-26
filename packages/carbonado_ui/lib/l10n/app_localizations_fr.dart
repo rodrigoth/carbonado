@@ -452,9 +452,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budget_carryIn => 'Report';
 
   @override
-  String get budget_startingBalances => 'Soldes initiaux';
-
-  @override
   String get budget_income => 'Revenus';
 
   @override
@@ -470,10 +467,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get budget_adjustments => 'Ajustements';
 
   @override
-  String get budget_leftover => 'Reste';
+  String get budget_leftover => 'Solde';
 
   @override
-  String get budget_leftoverFormula => 'Report + soldes initiaux + revenus − dettes − dépenses − épargne + ajustements';
+  String get budget_plannedLeftover => 'Solde prévu';
+
+  @override
+  String get budget_leftoverFormula => 'Report + revenus − dettes − dépenses − épargne + ajustements';
 
   @override
   String get budget_noCategories => 'Aucune catégorie de ce type.';

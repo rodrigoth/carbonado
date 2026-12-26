@@ -77,13 +77,13 @@ class CliStrings {
   static const offBudgetLabel = 'off';
   static const monthLabel = 'Month';
   static const carryInLabel = 'Carry in';
-  static const startingBalancesLabel = 'Starting balances';
   static const incomeLabel = 'Income';
   static const debtLabel = 'Debt';
   static const expensesLabel = 'Expenses';
   static const savingsLabel = 'Savings';
   static const adjustmentsLabel = 'Adjustments';
   static const leftoverLabel = 'Leftover';
+  static const plannedLeftoverLabel = 'Planned leftover';
   static String totalLabel(String type) => 'Total $type';
   static String accountCreated(String name) => 'Account $name created.';
   static String accountUpdated(String name) => 'Account $name updated.';
@@ -286,7 +286,7 @@ class CliStrings {
   static const plansCopyDescription = 'Copy the plans of recurrent categories to another month';
   static const budgetGroupDescription = 'Monthly budget';
   static const budgetCategoriesDescription = 'Show planned and real amounts per category for a month';
-  static const budgetSummaryDescription = 'Show carry in, totals and leftover for a month';
+  static const budgetSummaryDescription = 'Show carry in, totals, leftover and planned leftover for a month';
   static const budgetYearDescription = 'Show planned and real amounts per category and month for a year';
   static const budgetYearsDescription = 'List the years that have plans or transactions';
   static const importGroupDescription = 'Import bank and card CSV files';

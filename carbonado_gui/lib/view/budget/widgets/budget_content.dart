@@ -66,7 +66,7 @@ class _Summary extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ViewSettings.toolbarSpacing,
-            children: [_LeftoverCard(summary.leftoverCents), _buildTiles(context)],
+            children: [_LeftoverCard(summary), IntrinsicHeight(child: _buildTiles(context))],
           );
         }
 
@@ -75,7 +75,7 @@ class _Summary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ViewSettings.toolbarSpacing,
             children: [
-              Expanded(flex: ViewSettings.leftoverFlex, child: _LeftoverCard(summary.leftoverCents)),
+              Expanded(flex: ViewSettings.leftoverFlex, child: _LeftoverCard(summary)),
               Expanded(flex: ViewSettings.summaryTilesFlex, child: _buildTiles(context)),
             ],
           ),
@@ -90,28 +90,27 @@ class _Summary extends StatelessWidget {
     return Column(
       spacing: ViewSettings.toolbarSpacing,
       children: [
-        Row(
-          spacing: ViewSettings.toolbarSpacing,
-          children: [
-            SummaryTile(icon: Icons.login, label: loc.budget_carryIn, cents: summary.carryInCents),
-            SummaryTile(
-              icon: Icons.flag_outlined,
-              label: loc.budget_startingBalances,
-              cents: summary.startingBalancesCents,
-            ),
-            SummaryTile(icon: Icons.tune, label: loc.budget_adjustments, cents: summary.adjustmentsCents),
-          ],
-        ),
-        Row(
-          spacing: ViewSettings.toolbarSpacing,
-          children: [
-            SummaryTile(icon: Icons.south_west, label: loc.budget_income, cents: summary.income.realCents),
-            SummaryTile(icon: Icons.credit_card_outlined, label: loc.budget_debt, cents: summary.debt.realCents),
-            SummaryTile(icon: Icons.north_east, label: loc.budget_expenses, cents: summary.expense.realCents),
-            SummaryTile(icon: Icons.savings_outlined, label: loc.budget_savings, cents: summary.saving.realCents),
-          ],
-        ),
+        _buildTileRow([
+          SummaryTile(icon: Icons.login, label: loc.budget_carryIn, cents: summary.carryInCents),
+          SummaryTile(icon: Icons.south_west, label: loc.budget_income, cents: summary.income.realCents),
+          SummaryTile(icon: Icons.tune, label: loc.budget_adjustments, cents: summary.adjustmentsCents),
+        ]),
+        _buildTileRow([
+          SummaryTile(icon: Icons.credit_card_outlined, label: loc.budget_debt, cents: summary.debt.realCents),
+          SummaryTile(icon: Icons.north_east, label: loc.budget_expenses, cents: summary.expense.realCents),
+          SummaryTile(icon: Icons.savings_outlined, label: loc.budget_savings, cents: summary.saving.realCents),
+        ]),
       ],
+    );
+  }
+
+  Widget _buildTileRow(List<SummaryTile> tiles) {
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ViewSettings.toolbarSpacing,
+        children: tiles,
+      ),
     );
   }
 }
@@ -121,14 +120,16 @@ class _Summary extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _LeftoverCard extends StatelessWidget {
-  final int cents;
+  final MonthSummary summary;
 
-  const _LeftoverCard(this.cents);
+  const _LeftoverCard(this.summary);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final loc = AppLocalizations.of(context)!;
+    final cents = summary.leftoverCents;
+    final plannedCents = summary.plannedLeftoverCents;
 
     return Container(
       padding: const EdgeInsets.all(ViewSettings.leftoverPadding),
@@ -171,6 +172,27 @@ class _LeftoverCard extends StatelessWidget {
           Text(
             loc.budget_leftoverFormula,
             style: TextStyle(fontSize: ViewSettings.summaryLabelFontSize, color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: ViewSettings.plannedLeftoverGap),
+          Row(
+            spacing: ViewSettings.summaryIconGap,
+            children: [
+              Expanded(
+                child: Text(
+                  loc.budget_plannedLeftover,
+                  style: TextStyle(fontSize: ViewSettings.titleFontSize, color: cs.onSurfaceVariant),
+                ),
+              ),
+              Text(
+                Money.formatCurrency(plannedCents),
+                style: TextStyle(
+                  fontSize: ViewSettings.summaryValueFontSize,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: plannedCents < 0 ? cs.error : cs.onSurface,
+                ),
+              ),
+            ],
           ),
         ],
       ),
