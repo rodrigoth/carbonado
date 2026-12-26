@@ -8,7 +8,10 @@ import 'package:carbonado_domain/command/command_group.dart';
 import 'package:carbonado_domain/command/command_results.dart';
 import 'package:carbonado_domain/command/command_output.dart';
 import 'package:carbonado_domain/command/command_param.dart';
+import 'package:carbonado_domain/dto/account_performance.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
+import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/investment_gains.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/util/day_date.dart';
@@ -35,6 +38,11 @@ CommandGroup buildAccountsGroup({
     name: 'account',
     description: CliStrings.paramAccount,
     valuesProvider: lookup.accountNames,
+  );
+  final investmentParam = CommandParam.choice(
+    name: 'investment',
+    description: CliStrings.paramInvestment,
+    valuesProvider: lookup.investmentNames,
   );
 
   return CommandGroup(
@@ -257,6 +265,94 @@ CommandGroup buildAccountsGroup({
           );
         },
       ),
+      CommandDescriptor(
+        id: 'investment-gains',
+        description: CliStrings.accountsInvestmentGainsDescription,
+        params: const [CommandParam.text(name: 'year', description: CliStrings.paramYear)],
+        handler: (args, context) async {
+          final year = args.text('year');
+          final result = accounts.investmentGains(year);
+          final gains = result.data;
+          if (gains == null) {
+            return failureOf(result);
+          }
+          return OpResult.okData(
+            TableOutput(
+              columns: [
+                CliStrings.columnMonth,
+                for (final account in gains.accounts) account.accountName,
+                CliStrings.columnTotal,
+              ],
+              rows: [
+                for (var month = 1; month <= BudgetMonth.monthsInYear; month++) _gainsRow(gains, year, month),
+                CommandTableRow([
+                  CliStrings.columnTotal,
+                  for (final account in gains.accounts) Money.formatCurrency(account.totalCents),
+                  Money.formatCurrency(gains.totalCents),
+                ]),
+              ],
+            ),
+          );
+        },
+      ),
+      CommandDescriptor(
+        id: 'performance',
+        description: CliStrings.accountsPerformanceDescription,
+        params: [investmentParam],
+        handler: (args, context) async {
+          final found = lookup.investment(args.text('investment'));
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
+          }
+          final result = accounts.performance(account.id);
+          final performance = result.data;
+          if (performance == null) {
+            return failureOf(result);
+          }
+          final gainRate = performance.gainRate;
+          return OpResult.okData(
+            FieldsOutput([
+              _moneyField(CliStrings.columnValue, performance.valueCents),
+              _moneyField(CliStrings.columnPutIn, performance.putInCents),
+              _moneyField(CliStrings.columnGain, performance.gainCents),
+              CommandField(
+                label: CliStrings.gainPercentLabel,
+                value: gainRate == null ? '' : Money.formatPercent(gainRate),
+              ),
+            ]),
+          );
+        },
+      ),
+      CommandDescriptor(
+        id: 'performance-months',
+        description: CliStrings.accountsPerformanceMonthsDescription,
+        params: [investmentParam],
+        handler: (args, context) async {
+          final found = lookup.investment(args.text('investment'));
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
+          }
+          final result = accounts.performance(account.id);
+          final performance = result.data;
+          if (performance == null) {
+            return failureOf(result);
+          }
+          return OpResult.okData(
+            TableOutput(
+              columns: const [
+                CliStrings.columnMonth,
+                CliStrings.columnTransfers,
+                CliStrings.columnGain,
+                CliStrings.columnPutIn,
+                CliStrings.columnValue,
+              ],
+              rows: [for (final month in performance.months) _performanceRow(month)],
+            ),
+          );
+        },
+      ),
     ],
   );
 }
@@ -288,6 +384,20 @@ CommandTableRow _netWorthRow(MonthNetWorth month) => CommandTableRow([
   Money.formatCurrency(month.netWorth.onBudgetCents),
   Money.formatCurrency(month.netWorth.offBudgetCents),
   Money.formatCurrency(month.netWorth.totalCents),
+]);
+
+CommandTableRow _gainsRow(InvestmentGains gains, String year, int month) => CommandTableRow([
+  BudgetMonth(year: int.parse(year), month: month).toString(),
+  for (final account in gains.accounts) Money.formatCurrency(account.centsAt(month)),
+  Money.formatCurrency(gains.centsAt(month)),
+]);
+
+CommandTableRow _performanceRow(PerformanceMonth month) => CommandTableRow([
+  month.month.toString(),
+  Money.formatCurrency(month.transfersCents),
+  Money.formatCurrency(month.gainCents),
+  Money.formatCurrency(month.putInCents),
+  Money.formatCurrency(month.valueCents),
 ]);
 
 CommandField _moneyField(String label, int cents) => CommandField(label: label, value: Money.formatCurrency(cents));

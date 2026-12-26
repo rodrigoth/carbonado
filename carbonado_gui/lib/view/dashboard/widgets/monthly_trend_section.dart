@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_gui/dto/month_trend.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/legend_item.dart';
 import 'package:carbonado_ui/view/common/tile_section.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_gui/view/dashboard/dashboard_controller.dart';
@@ -51,10 +52,10 @@ class MonthlyTrendSection extends StatelessWidget {
           Wrap(
             spacing: ViewSettings.categoryTileGap,
             children: [
-              _LegendItem(color: StatusColors.positive, label: loc.budget_income),
-              _LegendItem(color: StatusColors.negative, label: loc.budget_expenses),
-              _LegendItem(color: StatusColors.warning, label: loc.budget_debt),
-              _LegendItem(color: cs.primary, label: loc.budget_savings),
+              LegendItem(color: StatusColors.positive, label: loc.budget_income),
+              LegendItem(color: StatusColors.negative, label: loc.budget_expenses),
+              LegendItem(color: StatusColors.warning, label: loc.budget_debt),
+              LegendItem(color: cs.primary, label: loc.budget_savings),
             ],
           ),
         ],
@@ -81,39 +82,6 @@ class MonthlyTrendSection extends StatelessWidget {
       color: isPlanned ? color.withValues(alpha: ViewSettings.plannedBarAlpha) : color,
       width: ViewSettings.trendBarWidth,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(ViewSettings.trendBarRadius)),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Legend item
-// ---------------------------------------------------------------------------
-
-class _LegendItem extends StatelessWidget {
-  final Color color;
-  final String label;
-
-  const _LegendItem({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: ViewSettings.summaryIconGap,
-      children: [
-        Container(
-          width: ViewSettings.legendDotSize,
-          height: ViewSettings.legendDotSize,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: ViewSettings.chartLabelFontSize,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }

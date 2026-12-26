@@ -232,6 +232,37 @@ void main() {
       expect(months[10], ['2026-11', '€800.00', '€700.00', '€1,500.00']);
     });
 
+    test('performance shows the value, the money put in and the gain', () async {
+      await message('/accounts/reconcile Savings 714 2026-11-30 --adjust true');
+
+      expect(await fields('/accounts/performance Savings'), {
+        CliStrings.columnValue: '€714.00',
+        CliStrings.columnPutIn: '€700.00',
+        CliStrings.columnGain: '€14.00',
+        CliStrings.gainPercentLabel: '2.0%',
+      });
+      expect((await rows('/accounts/performance-months Savings')).take(2), [
+        ['2026-10', '€0.00', '€0.00', '€500.00', '€500.00'],
+        ['2026-11', '€200.00', '€14.00', '€700.00', '€714.00'],
+      ]);
+    });
+
+    test('investment-gains shows the gain of each investment per month and in total', () async {
+      await message('/accounts/reconcile Savings 714 2026-11-30 --adjust true');
+
+      final months = await rows('/accounts/investment-gains 2026');
+      expect(months, hasLength(13));
+      expect(months.first, ['2026-01', '€0.00', '€0.00']);
+      expect(months[10], ['2026-11', '€14.00', '€14.00']);
+      expect(months.last, [CliStrings.columnTotal, '€14.00', '€14.00']);
+      await expectFailure('/accounts/investment-gains 26', CommandRunStatus.failed, DateStrings.invalidYear('26'));
+    });
+
+    test('performance is only for investments', () async {
+      expect((await run('/accounts/performance Checking')).status, CommandRunStatus.usageError);
+      expect((await run('/accounts/performance-months Checking')).status, CommandRunStatus.usageError);
+    });
+
     test('an invalid year passes the domain error', () async {
       await expectFailure('/accounts/net-worth-year 26', CommandRunStatus.failed, DateStrings.invalidYear('26'));
     });

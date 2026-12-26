@@ -54,6 +54,9 @@ class DomainStringsFr implements DomainStrings {
   String get accountNameDuplicate => 'Un compte actif avec ce nom existe déjà dans ce type de compte.';
 
   @override
+  String get accountPerformanceInvestmentsOnly => 'Seuls les placements ont une performance.';
+
+  @override
   String accountClosingDayInvalid(int min, int max) => 'Le jour de clôture doit être compris entre $min et $max.';
 
   @override

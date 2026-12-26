@@ -175,6 +175,7 @@
   "column_planned": "Planned",
   "column_real": "Real",
   "column_remaining": "Remaining",
+  "column_month": "Month",
   "column_over": "Over",
   "column_progress": "Progress",
   "column_when": "When",
@@ -322,6 +323,17 @@
       "amount": {"type": "String"}
     }
   },
+  "accounts_performance": "Performance",
+  "accounts_performanceTitle": "Performance of {name}",
+  "@accounts_performanceTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "accounts_performanceValue": "Value",
+  "accounts_performancePutIn": "Money put in",
+  "accounts_performanceGain": "Gain",
+  "accounts_performanceTransfers": "Transfers",
   "accounts_onBudgetSection": "Current accounts",
   "accounts_offBudgetSection": "Investments",
   "accounts_sectionTitle": "{group} ({count})",
@@ -658,6 +670,7 @@
   "dashboard_noExpenses": "No expenses this year.",
   "dashboard_overBudget": "Over budget",
   "dashboard_noOverBudget": "No category is over budget.",
+  "dashboard_investmentGains": "Investment gains",
   "dashboard_netWorth": "Net worth",
   "dashboard_netWorthLegend": "Total balance at the end of each month",
   "dashboard_attention": "Needs attention",

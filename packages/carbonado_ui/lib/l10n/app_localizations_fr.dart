@@ -423,6 +423,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get column_remaining => 'Restant';
 
   @override
+  String get column_month => 'Mois';
+
+  @override
   String get column_over => 'Dépassement';
 
   @override
@@ -650,6 +653,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String accounts_reconciledAdjusted(String name, int count, String amount) {
     return '$name rapproché. Opérations verrouillées : $count. Ajustement ajouté : $amount.';
   }
+
+  @override
+  String get accounts_performance => 'Performance';
+
+  @override
+  String accounts_performanceTitle(String name) {
+    return 'Performance de $name';
+  }
+
+  @override
+  String get accounts_performanceValue => 'Valeur';
+
+  @override
+  String get accounts_performancePutIn => 'Montant investi';
+
+  @override
+  String get accounts_performanceGain => 'Gain';
+
+  @override
+  String get accounts_performanceTransfers => 'Virements';
 
   @override
   String get accounts_onBudgetSection => 'Comptes courants';
@@ -1196,6 +1219,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_noOverBudget => 'Aucune catégorie ne dépasse son budget.';
+
+  @override
+  String get dashboard_investmentGains => 'Gains des placements';
 
   @override
   String get dashboard_netWorth => 'Patrimoine net';

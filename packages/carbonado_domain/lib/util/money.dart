@@ -9,6 +9,7 @@ class Money {
   static const int _maxUnitDigits = 13;
   static const int centsPerUnit = 100;
   static const int _centsWidth = 2;
+  static const int _percentDecimals = 1;
   static final RegExp _pattern = RegExp('^(-?)(\\d{1,$_maxUnitDigits})(?:[.,](\\d{1,$_centsWidth}))?\$');
   static final RegExp inputPattern = RegExp('^-?\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
   static final RegExp positiveInputPattern = RegExp('^\\d{0,$_maxUnitDigits}(?:[.,]\\d{0,$_centsWidth})?\$');
@@ -53,6 +54,9 @@ class Money {
   }
 
   static String formatCurrency(int cents) => _currencyFormat.format(cents / centsPerUnit);
+
+  static String formatPercent(double rate) =>
+      NumberFormat.decimalPercentPattern(locale: _locale, decimalDigits: _percentDecimals).format(rate);
 
   static NumberFormat _buildFormat() => NumberFormat.currency(
     locale: _locale,

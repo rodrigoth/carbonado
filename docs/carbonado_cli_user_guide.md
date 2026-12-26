@@ -125,6 +125,9 @@ Optional parameters are shown `[in brackets]`. Pass them by position or by name,
 | `accounts/delete <account>`                                               | Deletes an account. An account with transactions cannot be deleted.    |
 | `accounts/net-worth`                                                      | Shows the current net worth of current accounts and investments.       |
 | `accounts/net-worth-year <year>`                                          | Shows the net worth at the end of each month of a year.                |
+| `accounts/investment-gains <year>`                                        | Shows the gain of each investment per month of a year, and the total. |
+| `accounts/performance <investment>`                                       | Shows the value, the money put in and the gain of an investment.       |
+| `accounts/performance-months <investment>`                                | Shows the transfers, the gain, the money put in and the value of an investment per month. |
 
 ```text
 carbonado> accounts/create Checking 2026-10-01 1000.00
@@ -143,6 +146,22 @@ Savings   off     €500.00          €500.00    2026-10-01        0           
 ```
 
 Each investment is a saving line of the budget. `--show-in-budget false` hides it.
+
+Performance of an investment:
+
+- The money put in is the initial balance plus the transfers in, minus the transfers out. The gain is the value minus the money put in.
+- The months go from the start date of the account to the current month. They follow the date of the transactions, not the budget month.
+- A transfer that is not recorded before the reconciliation counts as a gain or a loss.
+- The percent is the gain divided by the money put in. It is not an annual return. It is empty when the money put in is zero or negative.
+
+```text
+carbonado> accounts/performance-months Savings
+
+Month    Transfers  Gain    Money put in  Value
+-------  ---------  ------  ------------  -------
+2026-10  €0.00      €0.00   €500.00       €500.00
+2026-11  €200.00    €14.00  €700.00       €714.00
+```
 
 ### Categories
 

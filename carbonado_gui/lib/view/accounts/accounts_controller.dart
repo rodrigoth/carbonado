@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
+import 'package:carbonado_domain/dto/account_performance.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
 import 'package:carbonado_domain/dto/reconciliation_result.dart';
 import 'package:carbonado_domain/entities/account.dart';
@@ -98,6 +99,8 @@ class AccountsController extends ChangeNotifier {
   }
 
   void openTransactions(Account account) => transactionsNavigator.open(TransactionsFilter(accountId: account.id));
+
+  OpResult<AccountPerformance> performanceOf(Account account) => _accountService.performance(account.id);
 
   OpResult<Account> create({
     required String name,

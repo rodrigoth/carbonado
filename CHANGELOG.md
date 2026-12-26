@@ -7,6 +7,8 @@
 - The leftover is named **Solde** in French, instead of Reste, and **Saldo** in Portuguese, instead of Sobra.
 - Archive a category that you no longer use, and restore it later, in the **Categories** page or with `categories/archive` and `categories/restore`. An archived category shows only in the months and years where it has a planned or real amount. Archiving removes its planned amounts after the current month.
 - `categories/list` has an **Archived** column.
+- See the performance of an investment in the **Accounts** page or with `accounts/performance` and `accounts/performance-months`: its value, the money put in and the gain, in total and per month.
+- The **Dashboard** shows the gains of your investments per month of the year, also with `accounts/investment-gains`.
 
 ## [1.5.1] - 2026-12-25
 

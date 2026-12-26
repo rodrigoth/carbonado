@@ -19,6 +19,11 @@ final class BudgetLookup {
 
   List<String> accountNames() => [for (final account in accounts.list()) account.name];
 
+  List<String> investmentNames() => [
+    for (final account in accounts.list())
+      if (!account.onBudget) account.name,
+  ];
+
   List<String> categoryNames() => [for (final category in categories.listUserCategories()) category.name];
 
   List<String> unarchivedCategoryNames() => [
@@ -42,6 +47,12 @@ final class BudgetLookup {
 
   OpResult<Account> account(String name) => _single(
     accounts.list().where((account) => account.name == name).toList(),
+    CliStrings.accountNotFound(name),
+    CliStrings.accountAmbiguous(name),
+  );
+
+  OpResult<Account> investment(String name) => _single(
+    accounts.list().where((account) => !account.onBudget && account.name == name).toList(),
     CliStrings.accountNotFound(name),
     CliStrings.accountAmbiguous(name),
   );

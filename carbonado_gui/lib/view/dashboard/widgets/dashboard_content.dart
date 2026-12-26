@@ -5,6 +5,7 @@ import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_gui/view/dashboard/dashboard_controller.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/attention_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/expense_categories_section.dart';
+import 'package:carbonado_gui/view/dashboard/widgets/investment_gains_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/monthly_trend_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/net_worth_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/over_budget_section.dart';
@@ -19,6 +20,7 @@ class DashboardContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<DashboardController>();
     final overview = controller.overview;
+    final hasInvestments = controller.investmentGains.accounts.isNotEmpty;
 
     if (overview == null) return const AppPanelBar(child: SizedBox.expand());
 
@@ -33,8 +35,12 @@ class DashboardContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: ViewSettings.categorySectionGap,
               children: ViewSettings.isWideContent(constraints)
-                  ? _buildWideSections(overview)
-                  : _buildSections(overview, compact: ViewSettings.isCompactContent(constraints)),
+                  ? _buildWideSections(overview, hasInvestments: hasInvestments)
+                  : _buildSections(
+                      overview,
+                      compact: ViewSettings.isCompactContent(constraints),
+                      hasInvestments: hasInvestments,
+                    ),
             ),
           ),
         ),
@@ -42,10 +48,11 @@ class DashboardContent extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildSections(YearOverview overview, {required bool compact}) {
+  List<Widget> _buildSections(YearOverview overview, {required bool compact, required bool hasInvestments}) {
     return [
       YearTotalsSection(overview: overview),
       const NetWorthSection(),
+      if (hasInvestments) const InvestmentGainsSection(),
       _buildPair(
         const MonthlyTrendSection(),
         const SavingsRateSection(),
@@ -67,7 +74,7 @@ class DashboardContent extends StatelessWidget {
     ];
   }
 
-  List<Widget> _buildWideSections(YearOverview overview) {
+  List<Widget> _buildWideSections(YearOverview overview, {required bool hasInvestments}) {
     return [
       _buildEqualPair(
         YearTotalsSection(overview: overview),
@@ -76,6 +83,7 @@ class DashboardContent extends StatelessWidget {
         ViewSettings.savingsFlex,
       ),
       _buildChartPair(),
+      if (hasInvestments) const InvestmentGainsSection(),
       const MonthlyTrendSection(),
       _buildEqualPair(const ExpenseCategoriesSection(), const OverBudgetSection(), 1, 1),
     ];

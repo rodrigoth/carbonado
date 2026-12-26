@@ -1,7 +1,9 @@
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/dto/account_performance.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/investment_gains.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -79,6 +81,37 @@ class AccountService {
           netWorth: _netWorthOf(accounts, (account) => balanceAt(account, month)),
         ),
     ]);
+  }
+
+  OpResult<AccountPerformance> performance(String id) {
+    final account = _active(id);
+    if (account == null) {
+      return _notFound(id);
+    }
+    if (account.onBudget) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AccountStrings.performanceInvestmentsOnly,
+        detail: 'Performance rejected: account $id is on budget',
+      );
+    }
+    return OpResult.okData(_performanceOf(account));
+  }
+
+  OpResult<InvestmentGains> investmentGains(String year) {
+    final gainsYear = BudgetMonth.tryParseYear(year);
+    if (gainsYear == null) {
+      return _invalid(DateStrings.invalidYear(year), 'Investment gains rejected: bad year "$year"');
+    }
+    return OpResult.okData(
+      InvestmentGains(
+        accounts: [
+          for (final account in list())
+            if (!account.onBudget) _gainsOf(account, gainsYear),
+        ],
+      ),
+    );
   }
 
   OpResult<Account> create({
@@ -247,6 +280,50 @@ class AccountService {
     onBudgetCents: accounts.where((account) => account.onBudget).fold(0, (sum, account) => sum + balanceOf(account)),
     offBudgetCents: accounts.where((account) => !account.onBudget).fold(0, (sum, account) => sum + balanceOf(account)),
   );
+
+  AccountPerformance _performanceOf(Account account) {
+    final now = DateTime.now();
+    final start = BudgetMonth.forDate(account.startDate);
+    var end = _latest(start, BudgetMonth(year: now.year, month: now.month));
+    final transfers = <BudgetMonth, int>{};
+    final gains = <BudgetMonth, int>{};
+    for (final transaction in _store.transactions.query('deleted = 0 AND account_id = ?', [account.id])) {
+      final month = _latest(start, BudgetMonth.forDate(transaction.dateOccurred));
+      final totals = transaction.isTransfer ? transfers : gains;
+      totals[month] = (totals[month] ?? 0) + transaction.amountCents;
+      end = _latest(end, month);
+    }
+
+    final months = <PerformanceMonth>[];
+    var putInCents = account.initialBalanceCents;
+    var valueCents = account.initialBalanceCents;
+    for (var month = start; month.sortKey <= end.sortKey; month = month.next()) {
+      final transfersCents = transfers[month] ?? 0;
+      final gainCents = gains[month] ?? 0;
+      putInCents += transfersCents;
+      valueCents += transfersCents + gainCents;
+      months.add(
+        PerformanceMonth(
+          month: month,
+          transfersCents: transfersCents,
+          gainCents: gainCents,
+          putInCents: putInCents,
+          valueCents: valueCents,
+        ),
+      );
+    }
+    return AccountPerformance(months: months);
+  }
+
+  AccountGains _gainsOf(Account account, int year) {
+    final monthCents = List.filled(BudgetMonth.monthsInYear, 0);
+    for (final row in _performanceOf(account).months) {
+      if (row.month.year == year) monthCents[row.month.month - 1] = row.gainCents;
+    }
+    return AccountGains(accountName: account.name, monthCents: monthCents);
+  }
+
+  BudgetMonth _latest(BudgetMonth a, BudgetMonth b) => a.sortKey >= b.sortKey ? a : b;
 
   int _monthStartMs(int year, int month) => DateTime.utc(year, month).millisecondsSinceEpoch;
 

@@ -886,6 +886,12 @@ abstract class AppLocalizations {
   /// **'Remaining'**
   String get column_remaining;
 
+  /// No description provided for @column_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get column_month;
+
   /// No description provided for @column_over.
   ///
   /// In en, this message translates to:
@@ -1269,6 +1275,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} reconciled. Transactions locked: {count}. Adjustment added: {amount}.'**
   String accounts_reconciledAdjusted(String name, int count, String amount);
+
+  /// No description provided for @accounts_performance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get accounts_performance;
+
+  /// No description provided for @accounts_performanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance of {name}'**
+  String accounts_performanceTitle(String name);
+
+  /// No description provided for @accounts_performanceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get accounts_performanceValue;
+
+  /// No description provided for @accounts_performancePutIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money put in'**
+  String get accounts_performancePutIn;
+
+  /// No description provided for @accounts_performanceGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get accounts_performanceGain;
+
+  /// No description provided for @accounts_performanceTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get accounts_performanceTransfers;
 
   /// No description provided for @accounts_onBudgetSection.
   ///
@@ -2109,6 +2151,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No category is over budget.'**
   String get dashboard_noOverBudget;
+
+  /// No description provided for @dashboard_investmentGains.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment gains'**
+  String get dashboard_investmentGains;
 
   /// No description provided for @dashboard_netWorth.
   ///

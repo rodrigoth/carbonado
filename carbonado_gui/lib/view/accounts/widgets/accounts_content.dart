@@ -7,6 +7,7 @@ import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/view/accounts/accounts_controller.dart';
 import 'package:carbonado_gui/view/accounts/widgets/account_form_dialog.dart';
+import 'package:carbonado_gui/view/accounts/widgets/performance_dialog.dart';
 import 'package:carbonado_gui/view/accounts/widgets/reconcile_dialog.dart';
 import 'package:carbonado_ui/view/common/account_appearance.dart';
 import 'package:carbonado_ui/view/common/confirm_dialog.dart';
@@ -129,6 +130,12 @@ class _AccountTileState extends State<_AccountTile> {
               const Spacer(),
               if (_hovering)
                 RowActions([
+                  if (!account.onBudget)
+                    RowAction(
+                      icon: Icons.show_chart,
+                      tooltip: loc.accounts_performance,
+                      onPressed: _onPerformancePressed,
+                    ),
                   RowAction(
                     icon: Icons.fact_check_outlined,
                     tooltip: loc.accounts_reconcile,
@@ -216,6 +223,21 @@ class _AccountTileState extends State<_AccountTile> {
           style: const TextStyle(fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]),
         ),
       ],
+    );
+  }
+
+  void _onPerformancePressed() {
+    final account = widget.account;
+    final result = context.read<AccountsController>().performanceOf(account);
+    final performance = result.data;
+    if (performance == null) {
+      showOpResult(context, result);
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (_) => PerformanceDialog(accountName: account.name, performance: performance),
     );
   }
 

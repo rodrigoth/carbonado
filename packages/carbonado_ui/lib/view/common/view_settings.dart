@@ -36,6 +36,7 @@ class ViewSettings {
   static const double panelBorderAlpha = .55;
   static const double dialogWidth = 420;
   static const double profileDialogWidth = 760;
+  static const double performanceDialogWidth = 760;
   static const double sampleCellMaxWidth = 170;
   static const double sampleCellPadding = 6;
   static const double stagedDateWidth = 100;
@@ -123,6 +124,10 @@ class ViewSettings {
   static const double trendChartHeight = 260;
   static const double savingsChartHeight = 140;
   static const double netWorthChartHeight = 180;
+  static const double investmentGainsChartHeight = 180;
+  static const double investmentGainBarWidth = 24;
+  static const double chartZeroLineWidth = 1;
+  static const double chartTooltipMaxWidth = 240;
   static const double attentionChipPaddingHorizontal = 10;
   static const double attentionChipPaddingVertical = 6;
   static const double attentionBadgeSize = 18;

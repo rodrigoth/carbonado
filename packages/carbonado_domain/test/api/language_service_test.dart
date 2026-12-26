@@ -82,15 +82,18 @@ void main() {
     final service = open();
     expect(Money.formatCurrency(-123456), '-€1,234.56');
     expect(Money.format(-123456), '-1234.56');
+    expect(Money.formatPercent(-0.0146), '-1.5%');
     expect(AccountStrings.notFound, 'The account does not exist.');
 
     service.setLanguage('fr');
     expect(Money.formatCurrency(-123456), '-1\u202F234,56\u00A0€');
+    expect(Money.formatPercent(-0.0146), '-1,5\u00A0%');
     expect(Money.format(-123456), '-1234,56');
     expect(AccountStrings.notFound, 'Le compte n’existe pas.');
 
     service.setLanguage('pt-BR');
     expect(Money.formatCurrency(-123456), '-€\u00A01.234,56');
+    expect(Money.formatPercent(-0.0146), '-1,5%');
     expect(Money.format(-123456), '-1234,56');
     expect(AccountStrings.notFound, 'A conta não existe.');
   });

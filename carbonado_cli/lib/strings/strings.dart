@@ -74,6 +74,11 @@ class CliStrings {
   static const columnOnBudget = 'Current accounts';
   static const columnOffBudget = 'Investments';
   static const columnTotal = 'Total';
+  static const columnValue = 'Value';
+  static const columnPutIn = 'Money put in';
+  static const columnGain = 'Gain';
+  static const columnTransfers = 'Transfers';
+  static const gainPercentLabel = 'Gain percent';
   static const onBudgetLabel = 'on';
   static const offBudgetLabel = 'off';
   static const monthLabel = 'Month';
@@ -271,6 +276,12 @@ class CliStrings {
   static const accountsDeleteDescription = 'Delete an account';
   static const accountsNetWorthDescription = 'Show the current net worth, current accounts and investments';
   static const accountsNetWorthYearDescription = 'Show the net worth at the end of each month of a year';
+  static const accountsInvestmentGainsDescription = 'Show the gain of each investment per month of a year';
+  static const accountsPerformanceDescription =
+      'Show the value, the money put in and the gain of an investment. The percent is not an annual return. '
+      'A transfer that is not recorded before the reconciliation counts as a gain or a loss';
+  static const accountsPerformanceMonthsDescription =
+      'Show the transfers, the gain, the money put in and the value of an investment per month';
   static const categoriesGroupDescription = 'Budget categories';
   static const categoriesListDescription = 'List categories';
   static const categoriesCreateDescription = 'Create a category';
@@ -351,6 +362,7 @@ class CliStrings {
   static const paramStatementBalance = 'Statement balance, like 1898.60';
   static const paramStatementDate = 'Statement date, YYYY-MM-DD';
   static const paramAdjust = 'Add an adjustment for any difference. Default false';
+  static const paramInvestment = 'Investment account name';
   static const paramCategory = 'Category name';
   static const paramPlanLine = 'Category or investment account name';
   static const paramCategoryType = 'Category type';

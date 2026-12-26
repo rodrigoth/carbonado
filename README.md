@@ -44,6 +44,17 @@ Categories do not have their own balance. Each month works as a single envelope:
 
    The leftover becomes the carry in of the next month. A negative leftover is carried over as a negative balance.
 8. **Check the planned leftover.** It is what stays at the end of the month if everything goes as planned. It has the same formula and the same carry in, with the planned income, debt, expenses and savings. The carry in uses the real leftover of the previous month, so enter the transactions of that month first.
+9. **Follow your investments.** Reconcile each investment with its current value, for example every month. In the **Accounts** page, **Performance** shows its value, the money put in and the gain, in total and per month:
+
+   ```text
+   Money put in = initial balance + transfers in − transfers out
+   Gain = value − money put in
+   ```
+
+   The **Dashboard** shows the gains of all your investments per month of the year.
+
+   - Record the transfers before the reconciliation. A missing transfer counts as a gain or a loss.
+   - The percent is the gain divided by the money put in. It is not an annual return.
 
 ## Several devices
 

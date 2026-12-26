@@ -57,6 +57,7 @@ class AccountStrings {
   static String get notFound => DomainStrings.current.accountNotFound;
   static String get inUse => DomainStrings.current.accountInUse;
   static String get nameDuplicate => DomainStrings.current.accountNameDuplicate;
+  static String get performanceInvestmentsOnly => DomainStrings.current.accountPerformanceInvestmentsOnly;
   static String closingDayInvalid(int min, int max) => DomainStrings.current.accountClosingDayInvalid(min, max);
   static String nameTooLong(int maxLength) => DomainStrings.current.accountNameTooLong(maxLength);
   static String noteTooLong(int maxLength) => DomainStrings.current.accountNoteTooLong(maxLength);
