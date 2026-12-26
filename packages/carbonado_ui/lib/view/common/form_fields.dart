@@ -78,6 +78,8 @@ class FormTextField extends StatelessWidget {
   final RegExp? allowedPattern;
   final TextInputType? keyboardType;
   final bool obscure;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onSubmitted;
 
   const FormTextField({
     super.key,
@@ -91,6 +93,8 @@ class FormTextField extends StatelessWidget {
     this.allowedPattern,
     this.keyboardType,
     this.obscure = false,
+    this.focusNode,
+    this.onSubmitted,
   });
 
   @override
@@ -103,8 +107,10 @@ class FormTextField extends StatelessWidget {
         width: width,
         child: TextField(
           controller: controller,
+          focusNode: focusNode,
           enabled: enabled,
           onChanged: onChanged,
+          onSubmitted: onSubmitted,
           maxLength: maxLength,
           keyboardType: keyboardType,
           obscureText: obscure,
@@ -114,6 +120,64 @@ class FormTextField extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Text field with suggestions
+// ---------------------------------------------------------------------------
+
+class FormSuggestionField extends StatefulWidget {
+  final String label;
+  final TextEditingController controller;
+  final String? savedText;
+  final List<String> suggestions;
+  final ValueChanged<String> onSelected;
+
+  const FormSuggestionField({
+    super.key,
+    required this.label,
+    required this.controller,
+    required this.savedText,
+    required this.suggestions,
+    required this.onSelected,
+  });
+
+  @override
+  State<FormSuggestionField> createState() => _FormSuggestionFieldState();
+}
+
+class _FormSuggestionFieldState extends State<FormSuggestionField> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Autocomplete<String>(
+      textEditingController: widget.controller,
+      focusNode: _focusNode,
+      optionsBuilder: (value) => _matching(value.text),
+      onSelected: widget.onSelected,
+      fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) => FormTextField(
+        label: widget.label,
+        controller: controller,
+        focusNode: focusNode,
+        onSubmitted: (_) => onFieldSubmitted(),
+      ),
+    );
+  }
+
+  Iterable<String> _matching(String text) {
+    if (widget.suggestions.isNotEmpty && text == widget.savedText) return {text, ...widget.suggestions};
+
+    final search = text.toLowerCase();
+
+    return widget.suggestions.where((suggestion) => suggestion.toLowerCase().contains(search));
   }
 }
 

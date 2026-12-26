@@ -11,6 +11,7 @@
 - The **Dashboard** shows the gains of your investments per month of the year, also with `accounts/investment-gains`.
 - **Try the demo** in the login screen opens the app with sample data, without a password. Your changes are not saved. In the CLI, use `--demo`.
 - Fixed an error at log off after opening **Settings** without an AI provider.
+- The AI model is chosen in a single **Model** field in **Settings**. It suggests the models of the downloaded list while you type.
 
 ## [1.5.1] - 2026-12-25
 

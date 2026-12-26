@@ -268,12 +268,6 @@ abstract class AppLocalizations {
   /// **'Provider removed.'**
   String get settings_aiProviderRemoved;
 
-  /// No description provided for @settings_aiModelName.
-  ///
-  /// In en, this message translates to:
-  /// **'Model name'**
-  String get settings_aiModelName;
-
   /// No description provided for @settings_aiKey.
   ///
   /// In en, this message translates to:

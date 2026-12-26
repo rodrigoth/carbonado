@@ -31,7 +31,6 @@
   "settings_aiProviderRemoveMessage": "{provider}, its API key and its model are removed from this device.",
   "@settings_aiProviderRemoveMessage": {"placeholders": {"provider": {"type": "String"}}},
   "settings_aiProviderRemoved": "Provider removed.",
-  "settings_aiModelName": "Model name",
   "settings_aiKey": "{provider} API key (optional for a local server)",
   "@settings_aiKey": {"placeholders": {"provider": {"type": "String"}}},
   "settings_aiKeyPresent": "An API key is saved.",

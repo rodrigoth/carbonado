@@ -29,7 +29,6 @@
   "settings_aiProviderRemoveTitle": "Supprimer le fournisseur",
   "settings_aiProviderRemoveMessage": "{provider}, sa clé API et son modèle sont supprimés de cet appareil.",
   "settings_aiProviderRemoved": "Fournisseur supprimé.",
-  "settings_aiModelName": "Nom du modèle",
   "settings_aiKey": "Clé API {provider} (facultative pour un serveur local)",
   "settings_aiKeyPresent": "Une clé API est enregistrée.",
   "settings_aiKeySaved": "Clé API enregistrée.",

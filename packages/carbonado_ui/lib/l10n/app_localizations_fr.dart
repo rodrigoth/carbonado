@@ -100,9 +100,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_aiProviderRemoved => 'Fournisseur supprimé.';
 
   @override
-  String get settings_aiModelName => 'Nom du modèle';
-
-  @override
   String settings_aiKey(String provider) {
     return 'Clé API $provider (facultative pour un serveur local)';
   }

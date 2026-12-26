@@ -29,7 +29,6 @@
   "settings_aiProviderRemoveTitle": "Remover o provedor",
   "settings_aiProviderRemoveMessage": "{provider}, sua chave de API e seu modelo são removidos deste dispositivo.",
   "settings_aiProviderRemoved": "Provedor removido.",
-  "settings_aiModelName": "Nome do modelo",
   "settings_aiKey": "Chave de API de {provider} (opcional para um servidor local)",
   "settings_aiKeyPresent": "Uma chave de API está salva.",
   "settings_aiKeySaved": "Chave de API salva.",

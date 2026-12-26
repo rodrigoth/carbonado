@@ -44,6 +44,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     for (final limit in AiLimit.values) limit: TextEditingController(text: '${_settings.limit(limit)}'),
   };
   late AiModelList? _list = _savedList();
+  Key _modelFieldKey = UniqueKey();
   bool _refreshing = false;
 
   // ---------------------------------------------------------------------------
@@ -186,7 +187,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
 
   void _showProvider() => setState(() {
     _keyController.clear();
-    _modelController.text = _settings.modelId ?? '';
+    _showModel();
     _list = _savedList();
   });
 
@@ -238,18 +239,23 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
 
   List<Widget> _modelFields(AppLocalizations loc, AiProvider provider) {
     final list = _list;
-    final models = list?.models ?? const <String>[];
 
     return [
       _FieldWithButtons(
-        field: FormDropdownField<String>(
+        field: FormSuggestionField(
+          key: _modelFieldKey,
           label: loc.settings_aiModel,
-          value: models.where((model) => model == _settings.modelId).firstOrNull,
-          items: models,
-          labelOf: (model) => model,
-          onChanged: _onModelChosen,
+          controller: _modelController,
+          savedText: _settings.modelId,
+          suggestions: list?.models ?? const [],
+          onSelected: _onModelChosen,
         ),
         buttons: [
+          ButtonWidget(
+            icon: Icons.save_outlined,
+            label: loc.common_save,
+            onPressed: () => _onModelChosen(_modelController.text),
+          ),
           ButtonWidget(
             icon: Icons.refresh,
             label: loc.settings_aiModelsRefresh,
@@ -262,16 +268,6 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
             ? loc.settings_aiModelsEmpty
             : loc.settings_aiModelsDate(DayDate.format(HistoryService.dayOf(list.downloadedMs))),
       ),
-      _FieldWithButtons(
-        field: FormTextField(label: loc.settings_aiModelName, controller: _modelController),
-        buttons: [
-          ButtonWidget(
-            icon: Icons.save_outlined,
-            label: loc.common_save,
-            onPressed: () => _onModelChosen(_modelController.text),
-          ),
-        ],
-      ),
     ];
   }
 
@@ -281,9 +277,14 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     return provider == null ? null : _models.saved(provider);
   }
 
+  void _showModel() {
+    _modelController.text = _settings.modelId ?? '';
+    _modelFieldKey = UniqueKey();
+  }
+
   void _onModelChosen(String model) {
     final result = _settings.setModel(model);
-    if (result.ok) setState(() => _modelController.text = _settings.modelId ?? '');
+    if (result.ok) setState(_showModel);
     showOpResult(context, result, successMessage: AppLocalizations.of(context)!.settings_aiModelSaved);
   }
 
@@ -295,6 +296,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     setState(() {
       _refreshing = false;
       _list = _savedList();
+      _modelFieldKey = UniqueKey();
     });
     if (_settings.provider != provider) return;
 
