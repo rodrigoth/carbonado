@@ -28,6 +28,7 @@ class ImportHeaderBar extends StatelessWidget {
     final account = controller.selectedAccount;
 
     return PageHeaderBar(
+      key: ValueKey(controller.suggestionsEnabled),
       icon: PageIcons.csvImport,
       title: loc.nav_import,
       actions: (compact) => [
@@ -47,6 +48,7 @@ class ImportHeaderBar extends StatelessWidget {
           width: ViewSettings.importHeaderButtonWidth,
           icon: Icons.upload_file_outlined,
           label: loc.import_stage,
+          tooltip: loc.import_stageTooltip,
           onPressed: account == null ? null : () => _onImportPressed(context, account),
         ),
         HeaderButton(
@@ -54,13 +56,24 @@ class ImportHeaderBar extends StatelessWidget {
           width: ViewSettings.importHeaderButtonWidth,
           icon: Icons.view_column_outlined,
           label: loc.import_profile,
+          tooltip: loc.import_profileTooltip,
           onPressed: account == null ? null : () => _onProfilePressed(context, account),
         ),
+        if (controller.suggestionsEnabled && !compact)
+          HeaderButton(
+            compact: compact,
+            width: ViewSettings.importHeaderButtonWidth,
+            icon: Icons.done_all,
+            label: loc.import_postSuggested(controller.suggestedCount),
+            tooltip: loc.import_postSuggestedTooltip,
+            onPressed: controller.suggestedCount == 0 ? null : () => _onPostSuggestedPressed(context),
+          ),
         HeaderButton(
           compact: compact,
           width: ViewSettings.importHeaderButtonWidth,
           icon: Icons.delete_sweep_outlined,
           label: loc.import_discardAll,
+          tooltip: loc.import_discardAllTooltip,
           onPressed: account == null || controller.lines.isEmpty ? null : () => _onDiscardAllPressed(context, account),
         ),
       ],
@@ -134,6 +147,22 @@ class ImportHeaderBar extends StatelessWidget {
     if (staged.alreadyImportedCount > 0) loc.import_alreadyImportedCount(staged.alreadyImportedCount),
     if (staged.alreadyStagedCount > 0) loc.import_refreshedCount(staged.alreadyStagedCount),
   ].join(' ');
+
+  Future<void> _onPostSuggestedPressed(BuildContext context) async {
+    final controller = context.read<ImportController>();
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: loc.import_postSuggestedTitle,
+      message: loc.import_postSuggestedConfirm(controller.suggestedCount),
+      confirmLabel: loc.import_postSuggestedTitle,
+    );
+    if (!context.mounted || !confirmed) return;
+
+    final result = controller.postSuggested();
+    final count = result.data;
+    showOpResult(context, result, successMessage: count == null ? null : loc.import_postedSuggested(count));
+  }
 
   Future<void> _onDiscardAllPressed(BuildContext context, Account account) async {
     final controller = context.read<ImportController>();

@@ -63,6 +63,20 @@ class ImportController extends ChangeNotifier {
 
   int get duplicateCount => _lines.where((line) => line.match != null).length;
 
+  bool get suggestionsEnabled => _importService.suggestionsEnabled;
+
+  int get suggestedCount => _lines.where((line) => line.canPostSuggested).length;
+
+  Category? suggestedCategory(StagedLine line) {
+    for (final category in _categories) {
+      if (category.id == line.suggestion?.categoryId) return category;
+    }
+
+    return null;
+  }
+
+  Account? suggestedTransfer(StagedLine line) => _accountById(line.suggestion?.transferAccountId);
+
   List<Category> get categoriesByType => [
     for (final category in _categories)
       if (!category.archived) category,
@@ -178,6 +192,13 @@ class ImportController extends ChangeNotifier {
       budgetMonth: budgetMonth.isEmpty ? null : budgetMonth,
     ),
   );
+
+  OpResult<int> postSuggested() {
+    final result = _importService.postSuggested(accountId: _selectedAccountId);
+    reload();
+
+    return result;
+  }
 
   List<Transaction> linkCandidates(StagedLine line) {
     final candidates = [

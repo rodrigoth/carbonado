@@ -14,6 +14,7 @@ import 'package:carbonado_platform/notifier/platform_notifier.dart';
 
 class SettingsService extends PlatformNotifier {
   static const String currencyKey = 'budget_currency';
+  static const String importSuggestionsKey = 'import_suggestions';
   static const String autoLogoffKey = 'auto_logoff';
   static const int autoLogoffDefault = 10;
   static const int autoLogoffMin = 1;
@@ -22,13 +23,19 @@ class SettingsService extends PlatformNotifier {
 
   final LocalStore _store;
   final LogService _log;
+  bool _shownImportSuggestions;
 
-  SettingsService(this._store, this._log) {
+  SettingsService(this._store, this._log) : _shownImportSuggestions = importSuggestionsIn(_store) {
     Money.useCurrency(currency);
   }
 
   AppCurrency get currency =>
       AppCurrency.fromCode(_store.budgetSettings.getById(currencyKey)?.value ?? '') ?? AppCurrency.euro;
+
+  bool get importSuggestions => importSuggestionsIn(_store);
+
+  static bool importSuggestionsIn(LocalStore store) =>
+      bool.tryParse(store.budgetSettings.getById(importSuggestionsKey)?.value ?? '') ?? false;
 
   int get autoLogoffMinutes => int.tryParse(_store.meta(autoLogoffKey) ?? '') ?? autoLogoffDefault;
 
@@ -66,6 +73,23 @@ class SettingsService extends PlatformNotifier {
     );
     if (result.ok) refreshCurrency();
     return result;
+  }
+
+  OpResult<void> setImportSuggestions(bool enabled) {
+    final result = runWrite(
+      _log,
+      'Import suggestions $enabled',
+      () => _store.budgetSettings.save(BudgetSetting(key: importSuggestionsKey, value: '$enabled')),
+    );
+    if (result.ok) refreshImportSuggestions();
+    return result;
+  }
+
+  void refreshImportSuggestions() {
+    final saved = importSuggestions;
+    if (saved == _shownImportSuggestions) return;
+    _shownImportSuggestions = saved;
+    notifyListeners();
   }
 
   void refreshCurrency() {

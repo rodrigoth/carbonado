@@ -143,15 +143,18 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
             return failureOf(found);
           }
           final accountNames = lookup.accountNamesById();
+          final categoryNames = lookup.categoryNamesById();
+          final showsSuggestions = imports.suggestionsEnabled;
           return OpResult.okData(
             TableOutput(
-              columns: const [
+              columns: [
                 CliStrings.columnId,
                 CliStrings.columnAccount,
                 CliStrings.columnDate,
                 CliStrings.columnPayee,
                 CliStrings.columnAmount,
                 CliStrings.columnMatch,
+                if (showsSuggestions) CliStrings.columnSuggestion,
               ],
               rows: [
                 for (final line in imports.list(accountId: found?.data?.id))
@@ -162,6 +165,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
                     line.row.payee,
                     Money.formatCurrency(line.row.amountCents),
                     _matchCell(line),
+                    if (showsSuggestions) _suggestionCell(line, accountNames, categoryNames),
                   ]),
               ],
             ),
@@ -207,6 +211,22 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
             budgetMonth: args.optionalText('month'),
           );
           return dataResult(result, (transaction) => CliStrings.importPosted(transaction.id));
+        },
+      ),
+      CommandDescriptor(
+        id: 'post-suggested',
+        description: CliStrings.importPostSuggestedDescription,
+        params: [accountParam(isRequired: false)],
+        handler: (args, context) async {
+          final name = args.optionalText('account');
+          final found = name == null ? null : lookup.account(name);
+          if (found != null && !found.ok) {
+            return failureOf(found);
+          }
+          if (!imports.suggestionsEnabled) {
+            return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.importSuggestionsOff);
+          }
+          return dataResult(imports.postSuggested(accountId: found?.data?.id), CliStrings.importPostedSuggested);
         },
       ),
       CommandDescriptor(
@@ -296,6 +316,15 @@ String _stageMessage(ImportStageResult result) => [
   if (result.alreadyStagedCount > 0) CliStrings.importRefreshedCount(result.alreadyStagedCount),
   for (final error in result.errors) CliStrings.importLineSkipped(error.lineNumber, error.message),
 ].join(' ');
+
+String _suggestionCell(StagedLine line, Map<String, String> accountNames, Map<String, String> categoryNames) {
+  final suggestion = line.suggestion;
+  final transfer = accountNames[suggestion?.transferAccountId];
+  return [
+    ?categoryNames[suggestion?.categoryId],
+    if (transfer != null) CliStrings.importSuggestedTransfer(transfer),
+  ].join(', ');
+}
 
 String _matchCell(StagedLine line) {
   final match = line.match;

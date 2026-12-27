@@ -12,6 +12,9 @@
   "settings_currencyChangeMessage": "Only the symbol changes. The amounts are not converted: 100.00 stays 100.00.",
   "settings_currencyChange": "Change",
   "settings_currencySaved": "Currency saved.",
+  "settings_importSuggestions": "Import suggestions",
+  "settings_importSuggestionsLabel": "Suggest the category of imported rows",
+  "settings_importSuggestionsHint": "Uses similar past transactions, on this device only. The setting is shared with your other devices at the next sync.",
   "settings_autoLogoff": "Auto log off",
   "settings_autoLogoffHint": "Minutes without use before the app logs off. Used on this device only.",
   "settings_autoLogoffMinutes": "Minutes",
@@ -648,6 +651,36 @@
     "placeholders": {
       "date": {"type": "String"},
       "payee": {"type": "String"}
+    }
+  },
+  "column_suggestion": "Suggestion",
+  "import_suggestedTransfer": "Transfer: {account}",
+  "@import_suggestedTransfer": {
+    "placeholders": {
+      "account": {"type": "String"}
+    }
+  },
+  "import_postSuggested": "Post ({count})",
+  "@import_postSuggested": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_stageTooltip": "Add the rows of a CSV file to the list",
+  "import_profileTooltip": "Choose the columns of the CSV file: date, amount, payee and notes",
+  "import_postSuggestedTooltip": "Post all the rows with a suggestion, without the duplicates",
+  "import_discardAllTooltip": "Remove all the rows from the list",
+  "import_postSuggestedTitle": "Post suggested rows",
+  "import_postSuggestedConfirm": "{count, plural, =1{Post 1 row with its suggestion?} other{Post {count} rows with their suggestions?}} Possible duplicates are left out.",
+  "@import_postSuggestedConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_postedSuggested": "{count, plural, =0{No rows posted.} =1{1 row posted.} other{{count} rows posted.}}",
+  "@import_postedSuggested": {
+    "placeholders": {
+      "count": {"type": "int"}
     }
   },
   "import_post": "Post",

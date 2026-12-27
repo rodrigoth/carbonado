@@ -25,8 +25,8 @@ class _PostDialogState extends State<PostDialog> {
   late final TextEditingController _monthController = TextEditingController(
     text: widget.controller.defaultBudgetMonth(widget.line),
   );
-  Category? _category;
-  Account? _transfer;
+  late Category? _category = widget.controller.suggestedCategory(widget.line);
+  late Account? _transfer = widget.controller.suggestedTransfer(widget.line);
 
   @override
   void dispose() {

@@ -41,29 +41,43 @@ class ImportContent extends StatelessWidget {
           ),
           const SizedBox(height: ViewSettings.titleGap),
           Expanded(
-            child: FlexTable(
-              emptyText: loc.import_empty,
-              columns: [
-                FlexColumn(loc.column_date, width: ViewSettings.stagedDateWidth),
-                FlexColumn(loc.column_payee, flex: ViewSettings.stagedPayeeFlex),
-                FlexColumn(loc.column_duplicates, width: ViewSettings.stagedDuplicateWidth),
-                FlexColumn(loc.column_amount, alignEnd: true, width: ViewSettings.stagedAmountWidth),
-                const FlexColumn('', alignEnd: true, width: ViewSettings.stagedActionsWidth),
-              ],
-              rows: [
-                for (final line in controller.lines)
-                  FlexTableRow([
-                    TableText(DayDate.format(line.row.dateMs)),
-                    _PayeeCell(line),
-                    _DuplicateCell(line),
-                    MoneyText(line.row.amountCents, colorPositive: true),
-                    _RowActions(line),
-                  ], onTap: () => _showPostDialog(context, line)),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) => _buildTable(
+                context,
+                controller,
+                suggestionColumn: controller.suggestionsEnabled && !ViewSettings.isCompactContent(constraints),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildTable(BuildContext context, ImportController controller, {required bool suggestionColumn}) {
+    final loc = AppLocalizations.of(context)!;
+
+    return FlexTable(
+      emptyText: loc.import_empty,
+      columns: [
+        FlexColumn(loc.column_date, width: ViewSettings.stagedDateWidth),
+        FlexColumn(loc.column_payee, flex: ViewSettings.stagedPayeeFlex),
+        if (suggestionColumn) FlexColumn(loc.column_suggestion, flex: ViewSettings.stagedSuggestionFlex),
+        FlexColumn(loc.column_duplicates, width: ViewSettings.stagedDuplicateWidth),
+        FlexColumn(loc.column_amount, alignEnd: true, width: ViewSettings.stagedAmountWidth),
+        const FlexColumn('', alignEnd: true, width: ViewSettings.stagedActionsWidth),
+      ],
+      rows: [
+        for (final line in controller.lines)
+          FlexTableRow([
+            TableText(DayDate.format(line.row.dateMs)),
+            _PayeeCell(line, showSuggestion: !suggestionColumn),
+            if (suggestionColumn) _SuggestionCell(line),
+            _DuplicateCell(line),
+            MoneyText(line.row.amountCents, colorPositive: true),
+            _RowActions(line),
+          ], onTap: () => _showPostDialog(context, line)),
+      ],
     );
   }
 }
@@ -85,13 +99,14 @@ void _showLinkDialog(BuildContext context, StagedLine line) {
 }
 
 // ---------------------------------------------------------------------------
-// Payee cell with the notes below
+// Payee cell with the notes and the suggestion below
 // ---------------------------------------------------------------------------
 
 class _PayeeCell extends StatelessWidget {
   final StagedLine line;
+  final bool showSuggestion;
 
-  const _PayeeCell(this.line);
+  const _PayeeCell(this.line, {required this.showSuggestion});
 
   @override
   Widget build(BuildContext context) {
@@ -111,8 +126,36 @@ class _PayeeCell extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+          if (showSuggestion) _SuggestionCell(line),
         ],
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Suggestion cell
+// ---------------------------------------------------------------------------
+
+class _SuggestionCell extends StatelessWidget {
+  final StagedLine line;
+
+  const _SuggestionCell(this.line);
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ImportController>();
+    final loc = AppLocalizations.of(context)!;
+    final category = controller.suggestedCategory(line);
+    final transfer = controller.suggestedTransfer(line);
+    final style = TextStyle(color: Theme.of(context).colorScheme.primary);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (category != null) TableText(category.name, style: style),
+        if (transfer != null) TableText(loc.import_suggestedTransfer(transfer.name), style: style),
+      ],
     );
   }
 }

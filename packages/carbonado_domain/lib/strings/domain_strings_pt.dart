@@ -185,7 +185,7 @@ class DomainStringsPt implements DomainStrings {
   String historyPlan(String category, String month) => 'previsão de “$category” para $month';
 
   @override
-  String historyImportProfile(String account) => 'mapeamento de colunas de “$account”';
+  String historyImportProfile(String account) => 'correspondência de colunas de “$account”';
 
   @override
   String historySetting(String name) => 'configuração “$name”';
@@ -369,7 +369,7 @@ class DomainStringsPt implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
-  String get importProfileNotFound => 'Configure primeiro o mapeamento de colunas desta conta.';
+  String get importProfileNotFound => 'Configure primeiro a correspondência de colunas desta conta.';
 
   @override
   String get importDelimiterInvalid => 'O separador de colunas deve ser um único caractere.';
@@ -415,19 +415,19 @@ class DomainStringsPt implements DomainStrings {
 
   @override
   String get importNoLineReadableGeneric =>
-      'Não foi possível ler nenhuma linha. Verifique o mapeamento de colunas da conta.';
+      'Não foi possível ler nenhuma linha. Verifique a correspondência de colunas da conta.';
 
   @override
   String importNoLineDate(String value, String format) =>
-      'Não foi possível ler nenhuma linha. A data “$value” não corresponde ao formato “$format”. Verifique o mapeamento de colunas da conta.';
+      'Não foi possível ler nenhuma linha. A data “$value” não corresponde ao formato “$format”. Verifique a correspondência de colunas da conta.';
 
   @override
   String importNoLineAmount(String value, String decimalSeparator) =>
-      'Não foi possível ler nenhuma linha. O valor “$value” não pode ser lido com o separador decimal “$decimalSeparator”. Verifique o mapeamento de colunas da conta.';
+      'Não foi possível ler nenhuma linha. O valor “$value” não pode ser lido com o separador decimal “$decimalSeparator”. Verifique a correspondência de colunas da conta.';
 
   @override
   String importNoLineColumn(String column) =>
-      'Não foi possível ler nenhuma linha. A coluna $column não existe nas linhas. Verifique o separador de colunas e os números das colunas no mapeamento de colunas da conta.';
+      'Não foi possível ler nenhuma linha. A coluna $column não existe nas linhas. Verifique o separador de colunas e os números das colunas na correspondência de colunas da conta.';
 
   @override
   String importStagedNotFound(String id) => 'Nenhuma linha pendente começa com “$id”.';
@@ -591,5 +591,9 @@ class DomainStringsPt implements DomainStrings {
   };
 
   @override
-  Map<String, String> get historySettingNames => const {'currency': 'moeda', 'budget_currency': 'moeda'};
+  Map<String, String> get historySettingNames => const {
+    'currency': 'moeda',
+    'budget_currency': 'moeda',
+    'import_suggestions': 'sugestões de importação',
+  };
 }

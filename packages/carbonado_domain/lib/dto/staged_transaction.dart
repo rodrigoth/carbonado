@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/import_suggestion.dart';
 import 'package:carbonado_domain/entities/transaction.dart';
 
 // ---------------------------------------------------------------------------
@@ -27,12 +28,15 @@ class StagedTransaction {
 }
 
 // ---------------------------------------------------------------------------
-// Staged row with its possible duplicates
+// Staged row with its possible duplicate and its suggestion
 // ---------------------------------------------------------------------------
 
 class StagedLine {
   final StagedTransaction row;
   final Transaction? match;
+  final ImportSuggestion? suggestion;
 
-  const StagedLine({required this.row, this.match});
+  const StagedLine({required this.row, this.match, this.suggestion});
+
+  bool get canPostSuggested => suggestion != null && match == null;
 }

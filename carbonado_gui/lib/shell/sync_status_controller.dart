@@ -51,7 +51,9 @@ class SyncStatusController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    _settings.refreshCurrency();
+    _settings
+      ..refreshCurrency()
+      ..refreshImportSuggestions();
     if (_refreshing) return;
     _refreshing = true;
     _hasAccount = await _accounts.load() != null;

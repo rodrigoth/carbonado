@@ -44,6 +44,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_currencySaved => 'Currency saved.';
 
   @override
+  String get settings_importSuggestions => 'Import suggestions';
+
+  @override
+  String get settings_importSuggestionsLabel => 'Suggest the category of imported rows';
+
+  @override
+  String get settings_importSuggestionsHint => 'Uses similar past transactions, on this device only. The setting is shared with your other devices at the next sync.';
+
+  @override
   String get settings_autoLogoff => 'Auto log off';
 
   @override
@@ -1153,6 +1162,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String import_duplicateOf(String date, String payee) {
     return '$date $payee';
+  }
+
+  @override
+  String get column_suggestion => 'Suggestion';
+
+  @override
+  String import_suggestedTransfer(String account) {
+    return 'Transfer: $account';
+  }
+
+  @override
+  String import_postSuggested(int count) {
+    return 'Post ($count)';
+  }
+
+  @override
+  String get import_stageTooltip => 'Add the rows of a CSV file to the list';
+
+  @override
+  String get import_profileTooltip => 'Choose the columns of the CSV file: date, amount, payee and notes';
+
+  @override
+  String get import_postSuggestedTooltip => 'Post all the rows with a suggestion, without the duplicates';
+
+  @override
+  String get import_discardAllTooltip => 'Remove all the rows from the list';
+
+  @override
+  String get import_postSuggestedTitle => 'Post suggested rows';
+
+  @override
+  String import_postSuggestedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Post $count rows with their suggestions?',
+      one: 'Post 1 row with its suggestion?',
+    );
+    return '$_temp0 Possible duplicates are left out.';
+  }
+
+  @override
+  String import_postedSuggested(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows posted.',
+      one: '1 row posted.',
+      zero: 'No rows posted.',
+    );
+    return '$_temp0';
   }
 
   @override

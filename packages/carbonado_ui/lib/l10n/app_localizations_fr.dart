@@ -44,6 +44,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_currencySaved => 'Devise enregistrée.';
 
   @override
+  String get settings_importSuggestions => 'Suggestions d’import';
+
+  @override
+  String get settings_importSuggestionsLabel => 'Suggérer la catégorie des lignes importées';
+
+  @override
+  String get settings_importSuggestionsHint => 'Utilise les opérations passées similaires, uniquement sur cet appareil. Le réglage est partagé avec vos autres appareils à la prochaine synchronisation.';
+
+  @override
   String get settings_autoLogoff => 'Déconnexion automatique';
 
   @override
@@ -997,7 +1006,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_selectAccount => 'Choisir un compte';
 
   @override
-  String get import_profile => 'Correspondance des colonnes';
+  String get import_profile => 'Colonnes';
 
   @override
   String import_profileTitle(String account) {
@@ -1171,6 +1180,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String import_duplicateOf(String date, String payee) {
     return '$date $payee';
+  }
+
+  @override
+  String get column_suggestion => 'Suggestion';
+
+  @override
+  String import_suggestedTransfer(String account) {
+    return 'Virement : $account';
+  }
+
+  @override
+  String import_postSuggested(int count) {
+    return 'Valider ($count)';
+  }
+
+  @override
+  String get import_stageTooltip => 'Ajouter les lignes d’un fichier CSV à la liste';
+
+  @override
+  String get import_profileTooltip => 'Choisir les colonnes du fichier CSV : date, montant, bénéficiaire et notes';
+
+  @override
+  String get import_postSuggestedTooltip => 'Valider toutes les lignes avec une suggestion, sans les doublons';
+
+  @override
+  String get import_discardAllTooltip => 'Retirer toutes les lignes de la liste';
+
+  @override
+  String get import_postSuggestedTitle => 'Valider les suggestions';
+
+  @override
+  String import_postSuggestedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Valider $count lignes avec leurs suggestions ?',
+      one: 'Valider 1 ligne avec sa suggestion ?',
+    );
+    return '$_temp0 Les doublons possibles sont exclus.';
+  }
+
+  @override
+  String import_postedSuggested(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes validées.',
+      one: '1 ligne validée.',
+      zero: 'Aucune ligne validée.',
+    );
+    return '$_temp0';
   }
 
   @override

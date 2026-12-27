@@ -319,6 +319,7 @@ CSV files from banks and cards first go through a staging area. Post each row wi
 | `import/stage <account> <file>` | Adds the rows of the file to the staging area. Rows already imported or linked are added and marked. Rows already staged are read again with the current profile. |
 | `import/list [account]` | Lists the staged rows with their category and possible duplicates. |
 | `import/post <id> [category] [--transfer] [--notes] [--month]` | Posts a row as a transaction with its category, or as a transfer to another account. `--month` is the month of the date by default. The row leaves the staging area. |
+| `import/post-suggested [account]` | Posts all the rows with a suggestion, of the account or of all accounts, without the possible duplicates. The suggestions must be on: `settings/import-suggestions true`. |
 | `import/link <id> [transaction]` | Links a row to a transaction of the same account, by default its possible match. The transaction takes the date of the row, and its description and notes if they are empty. A reconciled transaction does not change. The row leaves the staging area. |
 | `import/discard <id>` | Removes a row from the staging area. Importing the file again brings it back. |
 | `import/discard-all [account]` | Removes all staged rows of the account, or of all accounts. Importing the file again brings them back. |
@@ -329,6 +330,8 @@ Row IDs can be shortened to their first characters, as in `import/list`.
 The Match column shows:
 
 - **possible duplicate:** the same CSV line was already imported, or a transaction of the same account has the same amount, within 3 days.
+
+The Suggestion column shows the category or the transfer account of similar past transactions. The column is hidden until the suggestions are turned on with `settings/import-suggestions true`. The payee is compared, or the notes if the payee is empty. Their dates, card numbers and references are ignored. The suggestion is empty when no transaction is similar enough, or when the similar ones have different categories.
 
 ```text
 carbonado> import/profile Checking ; 1 dd/MM/yyyy 3 --payee 2
@@ -351,11 +354,12 @@ Transaction 0dc8937035080d4d15190880377f0e5e created.
 
 ### Settings
 
-Amounts use the currency of the budget, in the English format. The currency is synced with your other devices. Auto log off is set per device.
+Amounts use the currency of the budget, in the English format. The currency is synced with your other devices. The import suggestions are off by default and synced too. Auto log off is set per device.
 
 | Command                          | What it does                                                        |
 | -------------------------------- | ------------------------------------------------------------------- |
 | `settings/currency <currency>`   | Sets the currency: `EUR`, `BRL`, `USD`, `GBP`, `CHF` or `CAD`. The amounts are not converted. |
+| `settings/import-suggestions <enabled>` | `true` suggests the category of the imported rows, `false` stops it. |
 | `settings/auto-logoff <minutes>` | Sets the number of minutes without activity before the log off. From 1 to 120. |
 
 The interactive shell logs off after this time without a command. The default is 10 minutes. Sessions with an agent token and scripts do not log off.

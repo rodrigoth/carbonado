@@ -121,6 +121,29 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                       ),
                       SectionCard(
+                        icon: Icons.auto_awesome_outlined,
+                        color: cardColor,
+                        title: loc.settings_importSuggestions,
+                        trailing: '',
+                        child: _SettingField(
+                          hint: loc.settings_importSuggestionsHint,
+                          field: Material(
+                            type: MaterialType.transparency,
+                            child: CheckboxListTile(
+                              value: _settings.importSuggestions,
+                              onChanged: (value) => _onImportSuggestionsChanged(value!),
+                              title: Text(
+                                loc.settings_importSuggestionsLabel,
+                                style: const TextStyle(fontSize: ViewSettings.fieldFontSize),
+                              ),
+                              controlAffinity: ListTileControlAffinity.leading,
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SectionCard(
                         icon: Icons.timer_outlined,
                         color: cardColor,
                         title: loc.settings_autoLogoff,
@@ -196,6 +219,8 @@ class _SettingsViewState extends State<SettingsView> {
 
     showOpResult(context, _settings.setCurrency(currency.code), successMessage: loc.settings_currencySaved);
   }
+
+  void _onImportSuggestionsChanged(bool enabled) => showOpResult(context, _settings.setImportSuggestions(enabled));
 
   void _onAutoLogoffSaved() {
     final loc = AppLocalizations.of(context)!;

@@ -9,6 +9,7 @@ import 'package:carbonado_cli/console/command_line_parser.dart';
 import 'package:carbonado_cli/console/command_line_tokenizer.dart';
 import 'package:carbonado_cli/strings/strings.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/command/command_context.dart';
 import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_gates.dart';
@@ -190,6 +191,36 @@ void main() {
       );
       expect(listed.first.first, hasLength(8));
       expect(await rows('/import/list Savings'), isEmpty);
+    });
+  });
+
+  group('suggestions', () {
+    test('list shows them and post-suggested posts their rows', () async {
+      await createSetup();
+      SettingsService(store, const NullLogService()).setImportSuggestions(true);
+      await message('/transactions/create Checking -8,00 2026-10-07 Groceries --payee Market');
+      await message('/transactions/transfer Checking Savings 50,00 2026-10-08 --payee Transfer');
+      await message('/import/stage Checking $bankFile');
+
+      expect(
+        [for (final row in await rows('/import/list')) row.last],
+        ['Groceries', CliStrings.importSuggestedTransfer('Savings')],
+      );
+      expect(await message('/import/post-suggested Savings'), CliStrings.importPostedSuggested(0));
+      expect(await message('/import/post-suggested Checking'), CliStrings.importPostedSuggested(2));
+      expect(await stagedIds(), isEmpty);
+    });
+
+    test('post-suggested fails when the setting is off', () async {
+      await createSetup();
+      await message('/transactions/create Checking -8,00 2026-10-07 Groceries --payee Market');
+      await message('/import/stage Checking $bankFile');
+
+      final result = await run('/import/post-suggested');
+
+      expect(result.status, CommandRunStatus.preconditionFailed);
+      expect(result.message, CliStrings.importSuggestionsOff);
+      expect(await stagedIds(), hasLength(2));
     });
   });
 

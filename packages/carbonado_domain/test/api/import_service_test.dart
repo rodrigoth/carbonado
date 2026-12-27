@@ -6,6 +6,7 @@ import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/dto/import_profile.dart';
 import 'package:carbonado_domain/dto/staged_transaction.dart';
@@ -536,6 +537,202 @@ void main() {
       expect(service.discardDuplicates().data, 1);
       expect([for (final line in service.list()) line.row.payee], ['Bakery']);
       expect(service.discardDuplicates().data, 0);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Suggestions
+  // ---------------------------------------------------------------------------
+
+  group('suggestions', () {
+    void enable() => SettingsService(store, log).setImportSuggestions(true);
+
+    void stageMarket() {
+      saveProfile();
+      service.stage(checking, file('05/12/2026;CARTE 05/12 Market 7788;-20,00;\n06/12/2026;Unknown;-1,00;\n'));
+    }
+
+    test('are not made when the setting is off', () {
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'CARTE 05/11 Market 1234');
+      stageMarket();
+
+      expect(service.list().map((line) => line.suggestion), everyElement(isNull));
+      expect(service.postSuggested().data, 0);
+      expect(service.list(), hasLength(2));
+    });
+
+    test('use the past transactions with a similar description', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'CARTE 05/11 Market 1234');
+      stageMarket();
+      final lines = service.list(accountId: checking);
+
+      expect(lines.first.suggestion?.categoryId, groceries);
+      expect(lines.last.suggestion, isNull);
+    });
+
+    test('use the notes when the mapping has no payee column', () {
+      enable();
+      service
+        ..saveProfile(
+          accountId: checking,
+          delimiter: ';',
+          dateColumn: 1,
+          dateFormat: 'dd/MM/yyyy',
+          amountColumn: 3,
+          notesColumns: const [2],
+        )
+        ..stage(checking, file('05/11/2026;CARTE 05/11 Market 1234;-12,50;\n'));
+      service
+        ..post(service.list().single.row.id, categoryId: groceries)
+        ..stage(checking, file('05/12/2026;CARTE 05/12 Market 7788;-20,00;\n'));
+      final line = service.list().single;
+
+      expect(line.row.payee, isEmpty);
+      expect(line.suggestion?.categoryId, groceries);
+    });
+
+    test('ignore the deleted transactions and the archived categories', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'CARTE 05/11 Market 1234');
+      stageMarket();
+      CategoryService(store, log).archive(groceries);
+      expect(service.list().first.suggestion, isNull);
+
+      CategoryService(store, log).restore(groceries);
+      expect(service.list().first.suggestion, isNotNull);
+
+      transactions.delete(transactions.list().single.id);
+      expect(service.list().first.suggestion, isNull);
+    });
+
+    test('post the suggested rows with the original description and keep the others', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'CARTE 05/11 Market 1234');
+      stageMarket();
+      expect(service.postSuggested(accountId: checking).data, 1);
+      final posted = transactions.list().last;
+
+      expect(posted.payee, 'CARTE 05/12 Market 7788');
+      expect(posted.categoryId, groceries);
+      expect(posted.importFingerprint, isNotNull);
+      expect([for (final line in service.list()) line.row.payee], ['Unknown']);
+    });
+
+    test('post suggested leaves out the possible duplicates', () {
+      enable();
+      createExisting(amountCents: -2000, date: '2026-12-04', payee: 'CARTE 04/12 Market 1234');
+      stageMarket();
+
+      expect(service.list().first.suggestion, isNotNull);
+      expect(service.postSuggested().data, 0);
+      expect(service.list(), hasLength(2));
+    });
+
+    test('post suggested only posts the rows of the account', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'CARTE 05/11 Market 1234');
+      stageMarket();
+
+      expect(service.postSuggested(accountId: savings).data, 0);
+      expect(service.postSuggested(accountId: checking).data, 1);
+    });
+
+    test('post a transfer to the suggested account', () {
+      enable();
+      transactions.createTransfer(
+        fromAccountId: checking,
+        toAccountId: savings,
+        amountCents: 5000,
+        date: '2026-11-05',
+        payee: 'VIREMENT 05/11 LIVRET',
+      );
+      saveProfile();
+      service.stage(checking, file('05/12/2026;VIREMENT 05/12 LIVRET;-70,00;\n'));
+
+      expect(service.list().single.suggestion?.transferAccountId, savings);
+      expect(service.postSuggested().data, 1);
+      expect(transactions.listByAccount(savings).last.amountCents, 7000);
+    });
+
+    test('post a transfer once when both sides are staged', () {
+      enable();
+      transactions.createTransfer(
+        fromAccountId: checking,
+        toAccountId: savings,
+        amountCents: 5000,
+        date: '2026-11-05',
+        payee: 'VIREMENT LIVRET',
+      );
+      saveProfile();
+      saveProfile(accountId: savings);
+      service
+        ..stage(checking, file('05/12/2026;VIREMENT LIVRET;-70,00;\n'))
+        ..stage(savings, file('05/12/2026;VIREMENT LIVRET;70,00;\n'));
+
+      expect(service.postSuggested().data, 1);
+      expect(transactions.listByAccount(savings), hasLength(2));
+      expect(service.list().single.match, isNotNull);
+    });
+
+    test('post two identical purchases of one file', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'Market');
+      saveProfile();
+      service.stage(checking, file('05/12/2026;Market;-20,00;\n05/12/2026;Market;-20,00;\n'));
+
+      expect(service.postSuggested().data, 2);
+    });
+
+    test('post a transfer outside the budget with its category', () {
+      enable();
+      final broker = AccountService(
+        store,
+        log,
+      ).create(name: 'Broker', startDate: '2026-10-01', onBudget: false).data!.id;
+      transactions.createTransfer(
+        fromAccountId: checking,
+        toAccountId: broker,
+        amountCents: 5000,
+        date: '2026-11-05',
+        categoryId: groceries,
+        payee: 'VIREMENT PEA',
+      );
+      saveProfile();
+      service.stage(checking, file('05/12/2026;VIREMENT PEA;-70,00;\n'));
+
+      expect(service.postSuggested().data, 1);
+      final posted = transactions.listByAccount(checking).last;
+      expect(posted.categoryId, groceries);
+      expect(posted.transferAccountId, broker);
+    });
+
+    test('never suggest a transfer to the account of the row', () {
+      enable();
+      transactions.createTransfer(
+        fromAccountId: savings,
+        toAccountId: checking,
+        amountCents: 5000,
+        date: '2026-11-05',
+        payee: 'VIREMENT LIVRET',
+      );
+      saveProfile();
+      service.stage(checking, file('05/12/2026;VIREMENT LIVRET;-70,00;\n'));
+
+      expect(service.list().single.suggestion, isNull);
+    });
+
+    test('an account outside the budget gets no category', () {
+      enable();
+      createExisting(amountCents: -1250, date: '2026-11-05', payee: 'Market');
+      final investment = AccountService(
+        store,
+        log,
+      ).create(name: 'Broker', startDate: '2026-10-01', onBudget: false).data!.id;
+      saveProfile(accountId: investment);
+      service.stage(investment, file('05/12/2026;Market;-20,00;\n'));
+
+      expect(service.list().single.suggestion, isNull);
     });
   });
 }

@@ -71,6 +71,15 @@ void main() {
     expect(SettingsService(store, log).autoLogoffMinutes, 25);
   });
 
+  test('import-suggestions turns the suggestions on and off', () async {
+    final on = await run('/settings/import-suggestions true');
+    expect(on.status, CommandRunStatus.ok, reason: on.message);
+    expect(SettingsService(store, log).importSuggestions, isTrue);
+
+    await run('/settings/import-suggestions false');
+    expect(SettingsService(store, log).importSuggestions, isFalse);
+  });
+
   test('currency saves the code and refuses an unknown one', () async {
     final set = await run('/settings/currency BRL');
     expect(set.status, CommandRunStatus.ok, reason: set.message);

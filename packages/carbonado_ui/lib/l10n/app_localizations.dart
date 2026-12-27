@@ -160,6 +160,24 @@ abstract class AppLocalizations {
   /// **'Currency saved.'**
   String get settings_currencySaved;
 
+  /// No description provided for @settings_importSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Import suggestions'**
+  String get settings_importSuggestions;
+
+  /// No description provided for @settings_importSuggestionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest the category of imported rows'**
+  String get settings_importSuggestionsLabel;
+
+  /// No description provided for @settings_importSuggestionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses similar past transactions, on this device only. The setting is shared with your other devices at the next sync.'**
+  String get settings_importSuggestionsHint;
+
   /// No description provided for @settings_autoLogoff.
   ///
   /// In en, this message translates to:
@@ -2061,6 +2079,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date} {payee}'**
   String import_duplicateOf(String date, String payee);
+
+  /// No description provided for @column_suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get column_suggestion;
+
+  /// No description provided for @import_suggestedTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer: {account}'**
+  String import_suggestedTransfer(String account);
+
+  /// No description provided for @import_postSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Post ({count})'**
+  String import_postSuggested(int count);
+
+  /// No description provided for @import_stageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the rows of a CSV file to the list'**
+  String get import_stageTooltip;
+
+  /// No description provided for @import_profileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the columns of the CSV file: date, amount, payee and notes'**
+  String get import_profileTooltip;
+
+  /// No description provided for @import_postSuggestedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Post all the rows with a suggestion, without the duplicates'**
+  String get import_postSuggestedTooltip;
+
+  /// No description provided for @import_discardAllTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all the rows from the list'**
+  String get import_discardAllTooltip;
+
+  /// No description provided for @import_postSuggestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post suggested rows'**
+  String get import_postSuggestedTitle;
+
+  /// No description provided for @import_postSuggestedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Post 1 row with its suggestion?} other{Post {count} rows with their suggestions?}} Possible duplicates are left out.'**
+  String import_postSuggestedConfirm(int count);
+
+  /// No description provided for @import_postedSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No rows posted.} =1{1 row posted.} other{{count} rows posted.}}'**
+  String import_postedSuggested(int count);
 
   /// No description provided for @import_post.
   ///

@@ -73,6 +73,7 @@ class CliStrings {
   static const columnLine = 'Line';
   static const columnError = 'Error';
   static const columnMatch = 'Match';
+  static const columnSuggestion = 'Suggestion';
   static const columnOnBudget = 'Current accounts';
   static const columnOffBudget = 'Investments';
   static const columnTotal = 'Total';
@@ -123,6 +124,10 @@ class CliStrings {
   static String importLineSkipped(int line, String reason) => 'Line $line skipped: $reason';
   static String importLinked(String transactionId) => 'Row linked to transaction $transactionId.';
   static String importPosted(String transactionId) => 'Transaction $transactionId created.';
+  static String importPostedSuggested(int count) => 'Posted $count suggested rows.';
+  static const importSuggestionsOff =
+      'The import suggestions are off. Turn them on with settings/import-suggestions true.';
+  static String importSuggestedTransfer(String account) => 'transfer: $account';
   static String importPossibleDuplicate(String date, String payee) => 'possible duplicate: $date $payee';
   static String transactionCreated(String id) => 'Transaction $id created.';
   static String transferCreated(String fromId, String toId) => 'Transfer created: $fromId and $toId.';
@@ -312,6 +317,8 @@ class CliStrings {
   static const importPreviewDescription = 'Show how a CSV file is read, without staging it';
   static const importStageDescription = 'Add the rows of a CSV file to the staging area';
   static const importListDescription = 'List staged rows with possible duplicates';
+  static const importPostSuggestedDescription =
+      'Post the staged rows that have a suggestion, without the possible duplicates';
   static const importLinkDescription = 'Link a staged row to a transaction, by default its possible match. It takes the row date and fills empty fields';
   static const importDiscardDescription = 'Remove a staged row';
   static const importDiscardAllDescription = 'Remove every staged row of an account, or of all accounts';
@@ -321,6 +328,11 @@ class CliStrings {
   static const settingsGroupDescription = 'Settings of the budget and of this device';
   static const settingsCurrencyDescription = 'Set the currency of the budget, without converting the amounts';
   static const paramCurrency = 'Currency code';
+  static const settingsImportSuggestionsDescription =
+      'Suggest the category of the imported rows from similar past transactions';
+  static const paramImportSuggestions = 'true to suggest, false to stop';
+  static String importSuggestionsSet({required bool enabled}) =>
+      enabled ? 'Import suggestions are on.' : 'Import suggestions are off.';
   static const settingsAutoLogoffDescription = 'Set the minutes without use before the prompt logs off';
 
   static const sessionGroupDescription = 'Login session';

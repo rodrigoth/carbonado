@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:carbonado_domain/api/import_parser.dart';
+import 'package:carbonado_domain/api/import_suggester.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/dto/import_preview.dart';
 import 'package:carbonado_domain/dto/import_profile.dart';
@@ -197,9 +199,38 @@ class ImportService {
         );
       });
 
-  List<StagedLine> list({String? accountId}) => [
-    for (final row in _store.stagedTransactions.list(accountId: accountId)) StagedLine(row: row, match: _matchOf(row)),
-  ];
+  List<StagedLine> list({String? accountId}) {
+    final rows = _store.stagedTransactions.list(accountId: accountId);
+    final suggesters = {
+      if (suggestionsEnabled)
+        for (final id in {for (final row in rows) row.accountId}) id: ImportSuggester(suggestionHistory(id)),
+    };
+    return [
+      for (final row in rows)
+        StagedLine(row: row, match: _matchOf(row), suggestion: suggesters[row.accountId]?.suggest(row)),
+    ];
+  }
+
+  bool get suggestionsEnabled => SettingsService.importSuggestionsIn(_store);
+
+  List<Transaction> suggestionHistory(String accountId) {
+    final accounts = {for (final account in _store.accounts.getAll()) account.id: account};
+    final categoryIds = {
+      for (final category in _store.categories.getAll())
+        if (!category.archived) category.id,
+    };
+    bool isUsable(Transaction transaction) {
+      final categoryId = transaction.categoryId;
+      final transferAccountId = transaction.transferAccountId;
+      return (categoryId != null || transferAccountId != null) &&
+          (categoryId == null || categoryIds.contains(categoryId)) &&
+          (transferAccountId == null || accounts.containsKey(transferAccountId)) &&
+          transferAccountId != accountId &&
+          accounts[transaction.accountId]?.onBudget == accounts[accountId]?.onBudget;
+    }
+
+    return _store.transactions.query('deleted = 0 AND is_system = 0', const []).where(isUsable).toList();
+  }
 
   int stagedCount() => _store.stagedTransactions.count();
 
@@ -229,6 +260,26 @@ class ImportService {
       return posted;
     }),
   );
+
+  OpResult<int> postSuggested({String? accountId}) {
+    var postedCount = 0;
+    String? warning;
+    for (final line in list(accountId: accountId).where((line) => line.canPostSuggested)) {
+      if (_isOtherSideOfPosted(line.row)) continue;
+
+      final posted = post(
+        line.row.id,
+        categoryId: line.suggestion!.categoryId,
+        transferAccountId: line.suggestion!.transferAccountId,
+      );
+      if (!posted.ok) return posted.map((_) => postedCount);
+
+      warning ??= posted.warning;
+      postedCount++;
+    }
+    _log.info('Import post suggested ${accountId ?? 'accounts'}: $postedCount posted');
+    return OpResult.okData(postedCount).withWarning(warning);
+  }
 
   OpResult<Transaction> link(String id, {String? transactionId}) => _withRow(id, (row) {
     final match = transactionId == null ? _matchOf(row) : _store.transactions.getById(transactionId);
@@ -281,8 +332,8 @@ class ImportService {
     'Import discard duplicates ${accountId ?? 'accounts'}',
     () => _store.database.transaction(() {
       final duplicates = [
-        for (final line in list(accountId: accountId))
-          if (line.match != null) line.row.id,
+        for (final row in _store.stagedTransactions.list(accountId: accountId))
+          if (_matchOf(row) != null) row.id,
       ];
       for (final id in duplicates) {
         _store.stagedTransactions.delete(id);
@@ -362,6 +413,11 @@ class ImportService {
           toImportFingerprint: outgoing ? null : row.fingerprint,
         )
         .map((pair) => pair.firstWhere((side) => side.accountId == row.accountId));
+  }
+
+  bool _isOtherSideOfPosted(StagedTransaction row) {
+    final match = _matchOf(row);
+    return match != null && match.importFingerprint == null;
   }
 
   Transaction? _matchOf(StagedTransaction row) =>

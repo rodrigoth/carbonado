@@ -29,7 +29,7 @@ class ViewSettings {
   static const double transactionDayHeaderPadding = 6;
   static const double transactionAmountWidth = 140;
   static const int iconButtonWidth = 50;
-  static const int importHeaderButtonWidth = 200;
+  static const int importHeaderButtonWidth = 160;
   static const double scrollbarGutter = 16;
   static const double panelRadius = 12;
   static const double panelPadding = 8;
@@ -46,6 +46,7 @@ class ViewSettings {
   static const double stagedDuplicateWidth = 150;
   static const double stagedActionsWidth = 88;
   static const int stagedPayeeFlex = 3;
+  static const int stagedSuggestionFlex = 2;
   static const double detailDialogWidth = 1400;
   static const double detailDialogHeight = 480;
   static const double fieldGap = 14;

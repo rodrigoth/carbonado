@@ -44,6 +44,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_currencySaved => 'Moeda salva.';
 
   @override
+  String get settings_importSuggestions => 'Sugestões de importação';
+
+  @override
+  String get settings_importSuggestionsLabel => 'Sugerir a categoria das linhas importadas';
+
+  @override
+  String get settings_importSuggestionsHint => 'Usa transações anteriores parecidas, somente neste dispositivo. A opção é compartilhada com seus outros dispositivos na próxima sincronização.';
+
+  @override
   String get settings_autoLogoff => 'Logoff automático';
 
   @override
@@ -869,7 +878,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get history_tableAccounts => 'Conta';
 
   @override
-  String get history_tableImportProfiles => 'Mapeamento de colunas';
+  String get history_tableImportProfiles => 'Correspondência de colunas';
 
   @override
   String get history_tableCategories => 'Categoria';
@@ -997,15 +1006,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_selectAccount => 'Escolher uma conta';
 
   @override
-  String get import_profile => 'Mapeamento de colunas';
+  String get import_profile => 'Correspondência';
 
   @override
   String import_profileTitle(String account) {
-    return 'Mapeamento de colunas de $account';
+    return 'Correspondência de colunas de $account';
   }
 
   @override
-  String get import_profileSaved => 'Mapeamento de colunas salvo.';
+  String get import_profileSaved => 'Correspondência de colunas salva.';
 
   @override
   String get import_stage => 'Importar CSV';
@@ -1177,6 +1186,57 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String import_duplicateOf(String date, String payee) {
     return '$date $payee';
+  }
+
+  @override
+  String get column_suggestion => 'Sugestão';
+
+  @override
+  String import_suggestedTransfer(String account) {
+    return 'Transferência: $account';
+  }
+
+  @override
+  String import_postSuggested(int count) {
+    return 'Aplicar ($count)';
+  }
+
+  @override
+  String get import_stageTooltip => 'Adicionar as linhas de um arquivo CSV à lista';
+
+  @override
+  String get import_profileTooltip => 'Escolher as colunas do arquivo CSV: data, valor, beneficiário e notas';
+
+  @override
+  String get import_postSuggestedTooltip => 'Aplicar todas as sugestões, sem as duplicadas';
+
+  @override
+  String get import_discardAllTooltip => 'Remover todas as linhas da lista';
+
+  @override
+  String get import_postSuggestedTitle => 'Aplicar sugestões';
+
+  @override
+  String import_postSuggestedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aplicar as sugestões a $count linhas?',
+      one: 'Aplicar a sugestão a 1 linha?',
+    );
+    return '$_temp0 As possíveis duplicatas ficam de fora.';
+  }
+
+  @override
+  String import_postedSuggested(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas lançadas.',
+      one: '1 linha lançada.',
+      zero: 'Nenhuma linha lançada.',
+    );
+    return '$_temp0';
   }
 
   @override

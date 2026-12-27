@@ -104,6 +104,7 @@ class HeaderButton extends StatelessWidget {
   final bool compact;
   final IconData icon;
   final String label;
+  final String? tooltip;
   final VoidCallback? onPressed;
   final int? width;
 
@@ -113,21 +114,26 @@ class HeaderButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.tooltip,
     this.width,
   });
 
   @override
   Widget build(BuildContext context) {
+    final tooltip = this.tooltip;
+
     if (compact) {
       return IconButtonWidget(
         icon: icon,
-        tooltip: label,
+        tooltip: tooltip ?? label,
         buttonWidth: ViewSettings.iconButtonWidth,
         onPressed: onPressed,
       );
     }
 
-    return ButtonWidget(icon: icon, label: label, buttonWidth: width, onPressed: onPressed);
+    final button = ButtonWidget(icon: icon, label: label, buttonWidth: width, onPressed: onPressed);
+
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
   }
 }
 

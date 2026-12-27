@@ -24,6 +24,8 @@ class AppTheme {
   static const double _cardRadius = 10;
   static const double _dialogRadius = 16;
   static const double _dialogTitleFontSize = 17;
+  static const double _tooltipRadius = 6;
+  static const double _tooltipFontSize = 12;
 
   static final ThemeData dark = ThemeData(
     useMaterial3: true,
@@ -49,6 +51,14 @@ class AppTheme {
       trackHeight: 4,
       thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6, elevation: 2),
       overlayShape: RoundSliderOverlayShape(overlayRadius: 14),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: _surfaceHighest,
+        borderRadius: BorderRadius.circular(_tooltipRadius),
+        border: Border.all(color: _outline),
+      ),
+      textStyle: const TextStyle(fontSize: _tooltipFontSize, color: _text),
     ),
     scrollbarTheme: const ScrollbarThemeData(thumbVisibility: WidgetStatePropertyAll(true)),
   );

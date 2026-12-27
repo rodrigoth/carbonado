@@ -55,6 +55,47 @@ void main() {
     });
   });
 
+  group('import suggestions', () {
+    test('are off by default', () {
+      expect(settings.importSuggestions, isFalse);
+    });
+
+    test('are saved and notified', () {
+      var notified = 0;
+      settings.addListener(() => notified++);
+
+      expect(settings.setImportSuggestions(true).ok, isTrue);
+      expect(SettingsService(store, log).importSuggestions, isTrue);
+
+      expect(settings.setImportSuggestions(false).ok, isTrue);
+      expect(settings.importSuggestions, isFalse);
+      expect(notified, 2);
+    });
+
+    test('a value received from another device is notified on refresh', () {
+      var notified = 0;
+      settings.addListener(() => notified++);
+      store.budgetSettings.save(const BudgetSetting(key: SettingsService.importSuggestionsKey, value: 'true'));
+
+      settings
+        ..refreshImportSuggestions()
+        ..refreshImportSuggestions();
+
+      expect(settings.importSuggestions, isTrue);
+      expect(notified, 1);
+    });
+
+    test('a change is in the history', () {
+      settings
+        ..setImportSuggestions(true)
+        ..setImportSuggestions(false);
+
+      final line = HistoryService(store, log).item(SettingsService.importSuggestionsKey).data!.last;
+
+      expect(line.text, 'Changed setting "import suggestions": value: true → false');
+    });
+  });
+
   group('currency', () {
     test('is the euro by default, also with the old currency setting', () {
       store.budgetSettings.save(const BudgetSetting(key: 'currency', value: 'USD'));

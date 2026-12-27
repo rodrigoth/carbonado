@@ -574,5 +574,9 @@ class DomainStringsEn implements DomainStrings {
   };
 
   @override
-  Map<String, String> get historySettingNames => const {'currency': 'currency', 'budget_currency': 'currency'};
+  Map<String, String> get historySettingNames => const {
+    'currency': 'currency',
+    'budget_currency': 'currency',
+    'import_suggestions': 'import suggestions',
+  };
 }

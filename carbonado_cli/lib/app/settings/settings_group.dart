@@ -27,6 +27,15 @@ CommandGroup buildSettingsGroup({required SettingsService settings}) {
         },
       ),
       CommandDescriptor(
+        id: 'import-suggestions',
+        description: CliStrings.settingsImportSuggestionsDescription,
+        params: const [CommandParam.boolean(name: 'enabled', description: CliStrings.paramImportSuggestions)],
+        handler: (args, context) async {
+          final result = settings.setImportSuggestions(args.boolean('enabled'));
+          return messageResult(result, CliStrings.importSuggestionsSet(enabled: settings.importSuggestions));
+        },
+      ),
+      CommandDescriptor(
         id: 'auto-logoff',
         description: CliStrings.settingsAutoLogoffDescription,
         params: const [CommandParam.text(name: 'minutes', description: CliStrings.paramMinutes)],
