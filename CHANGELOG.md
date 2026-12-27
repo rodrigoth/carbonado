@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.6.1] - 2026-12-27
 
 - Fixed Tab in a planned amount of the **Monthly budget** page: it moves to the next planned amount instead of the left menu.
 - The import suggests the category of each row, or the account of a transfer, from similar past transactions. It is off by default: turn it on in **Settings** or with `settings/import-suggestions`.
