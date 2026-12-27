@@ -7,6 +7,7 @@
 - **Post** in the **Import file** page and `import/post-suggested` post all the rows with a suggestion, without the possible duplicates.
 - The sync status counts the tokens, passwords and recovery codes that are not sent yet as changes to send.
 - Fixed a revoked token or an old password that could work again after a sync, when the clocks of the devices differ.
+- Joining the same server again keeps the changes to tokens and recovery codes that are not sent yet.
 
 ## [1.6.0] - 2026-12-26
 

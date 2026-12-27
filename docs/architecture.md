@@ -138,7 +138,7 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
 - **Recovery:** replaces the password and recovery slots of the key.
 - **New recovery code:** asks for the password and replaces the other recovery slots.
 - **Password change:** replaces the password slot under the same ID. Nothing is encrypted again.
-- **Join (`LoginService.join`):** opens a slot of the server with a password or a token, then encrypts or re-encrypts `app.db` with this key.
+- **Join (`LoginService.join`):** opens a slot of the server with a password or a token, then encrypts or re-encrypts `app.db` with this key. If the device already has this key, the newest version of each key file is kept, but the password used to join replaces the local one.
 - **Other devices:** a new password, a new token or a revocation reaches them only at their next sync. Until then, they accept the old password and the revoked token.
 - A copy of a slot file with its secret always gives the master key.
 

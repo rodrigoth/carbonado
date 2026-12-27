@@ -78,25 +78,154 @@ void main() {
     directory.deleteSync(recursive: true);
   });
 
-  test('the key files received by a join do not count as changes to send', () async {
-    final server = await FakeWebDavServer.start();
-    addTearDown(server.close);
-    final source = await createTestVault(Directory('${directory.path}/source')..createSync());
-    final client = WebDavClient(server.account());
-    addTearDown(client.close);
-    await client.createFolder('');
-    await source.exchangeKeys(client);
+  group('join', () {
+    const newPassword = 'another horse';
+    late FakeWebDavServer server;
+    late VaultService source;
+    late WebDavClient client;
 
-    final joined = await login.join(
-      url: '${server.url}',
-      user: FakeWebDavServer.user,
-      appPassword: FakeWebDavServer.password,
-      secret: _password,
-    );
+    Future<void> join({String secret = _password}) async {
+      final joined = await login.join(
+        url: '${server.url}',
+        user: FakeWebDavServer.user,
+        appPassword: FakeWebDavServer.password,
+        secret: secret,
+      );
+      expect(joined.ok, isTrue, reason: joined.message);
+    }
 
-    expect(joined.ok, isTrue, reason: joined.message);
-    expect(vault.keyFileMacs, hasLength(2));
-    expect(login.store!.sentKeyFiles, vault.keyFileMacs);
+    Set<String> unsentKeyFiles() => vault.keyFileMacs.difference(login.store!.sentKeyFiles);
+
+    Future<void> changePassword() async {
+      final changed = await vault.changePassword(
+        currentPassword: _password,
+        newPassword: newPassword,
+        confirmPassword: newPassword,
+      );
+      expect(changed.ok, isTrue, reason: changed.message);
+    }
+
+    setUp(() async {
+      server = await FakeWebDavServer.start();
+      source = await createTestVault(Directory('${directory.path}/source')..createSync());
+      client = WebDavClient(server.account());
+      await client.createFolder('');
+      await source.exchangeKeys(client);
+    });
+
+    tearDown(() async {
+      client.close();
+      await server.close();
+    });
+
+    test('the received key files do not count as changes to send', () async {
+      await join();
+
+      expect(vault.keyFileMacs, source.keyFileMacs);
+      expect(unsentKeyFiles(), isEmpty);
+    });
+
+    test('a token revoked before joining the same server again stays revoked', () async {
+      final token = await source.addAgentSlot('Agent');
+      await source.exchangeKeys(client);
+      await join();
+      vault.removeAgentSlot(token.data!.id);
+      login.logout();
+
+      await join();
+
+      expect(vault.agentSlots, isEmpty);
+      expect(unsentKeyFiles(), hasLength(1));
+      await vault.exchangeKeys(client);
+      await source.exchangeKeys(client);
+      expect(source.agentSlots, isEmpty);
+    });
+
+    test('a token created before joining the same server again is kept', () async {
+      await join();
+      await vault.addAgentSlot('Agent');
+
+      await join();
+
+      expect(vault.agentSlots, hasLength(1));
+      expect(unsentKeyFiles(), hasLength(1));
+    });
+
+    test('a newer key file of the same server replaces the local one', () async {
+      final token = await source.addAgentSlot('Agent');
+      await source.exchangeKeys(client);
+      await join();
+      source.removeAgentSlot(token.data!.id);
+      await source.exchangeKeys(client);
+
+      await join();
+
+      expect(vault.agentSlots, isEmpty);
+      expect(unsentKeyFiles(), isEmpty);
+    });
+
+    test('the password used to join replaces a local one that is not sent', () async {
+      await join();
+      await changePassword();
+      login.logout();
+
+      await join();
+      login.logout();
+
+      expect((await login.loginWithPassword(newPassword)).ok, isFalse);
+      expect((await login.loginWithPassword(_password)).ok, isTrue);
+      expect(unsentKeyFiles(), isEmpty);
+    });
+
+    test('the password used to join replaces a local one saved in another key file', () async {
+      final code = (await source.newRecoveryCode(_password)).data!;
+      source.savePending();
+      await source.exchangeKeys(client);
+      await join();
+      login.logout();
+      for (final file in Directory(keysPath()).listSync().whereType<File>()) {
+        if (file.readAsStringSync().contains(KeySlotType.password.name)) file.deleteSync();
+      }
+      final recovered = await login.recover(recoveryCode: code, newPassword: newPassword, confirmPassword: newPassword);
+      expect(recovered.ok, isTrue, reason: recovered.message);
+      login
+        ..confirmRecoveryCodeSaved()
+        ..logout();
+
+      await join();
+      await vault.exchangeKeys(client);
+      await source.exchangeKeys(client);
+      login.logout();
+
+      expect((await login.loginWithPassword(newPassword)).ok, isFalse);
+      expect((await login.loginWithPassword(_password)).ok, isTrue);
+      expect((await source.unlock(_password)).ok, isTrue);
+    });
+
+    test('a join with a token keeps a local password that is not sent', () async {
+      final token = await source.addAgentSlot('Agent');
+      await source.exchangeKeys(client);
+      await join();
+      await changePassword();
+      login.logout();
+
+      await join(secret: token.data!.token);
+      login.logout();
+
+      expect((await login.loginWithPassword(newPassword)).ok, isTrue);
+      expect(unsentKeyFiles(), hasLength(1));
+    });
+
+    test('a join with another master key replaces all the key files', () async {
+      await createPassword();
+      login.confirmRecoveryCodeSaved();
+      await vault.addAgentSlot('Agent');
+
+      await join();
+
+      expect(vault.keyFileMacs, source.keyFileMacs);
+      expect(Directory(keysPath()).listSync(), hasLength(source.keyFileMacs.length));
+    });
   });
 
   group('demo', () {

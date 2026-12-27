@@ -391,11 +391,14 @@ class VaultService {
 
   OpResult<Uint8List> useSharedKey(SharedKey shared) {
     final written = _writing('Vault join of the shared key', () {
-      final ids = {for (final record in shared.records) record.id};
-      final previous = [for (final record in _local.read()) record.id];
-      shared.records.forEach(_local.write);
-      for (final id in previous.where((id) => !ids.contains(id))) {
-        _local.delete(id);
+      final previous = _local.read();
+      final records = {for (final record in shared.records) record.id: record};
+      for (final mine in _verified(previous, shared.masterKey).values) {
+        if (_keepsOnJoin(mine, records[mine.id], shared)) records[mine.id] = mine;
+      }
+      records.values.forEach(_local.write);
+      for (final record in previous) {
+        if (!records.containsKey(record.id)) _local.delete(record.id);
       }
     });
     if (!written.ok) return _forward(written);
@@ -447,6 +450,12 @@ class VaultService {
       if (masterKey != null) return _OpenedSlot(slot: slot, masterKey: masterKey);
     }
     return null;
+  }
+
+  static bool _keepsOnJoin(KeyRecord mine, KeyRecord? theirs, SharedKey shared) {
+    final isPassword = [mine, theirs].any((record) => record?.slot?.type == KeySlotType.password);
+    if (isPassword && !shared.isAgent) return false;
+    return theirs == null || _newestFirst(mine, theirs) < 0;
   }
 
   static Set<String> _macsOf(Iterable<KeyRecord> records) => {for (final record in records) record.mac};
