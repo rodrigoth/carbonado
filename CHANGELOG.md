@@ -6,6 +6,7 @@
 - The import suggests the category of each row, or the account of a transfer, from similar past transactions. It is off by default: turn it on in **Settings** or with `settings/import-suggestions`.
 - **Post** in the **Import file** page and `import/post-suggested` post all the rows with a suggestion, without the possible duplicates.
 - The sync status counts the tokens, passwords and recovery codes that are not sent yet as changes to send.
+- Fixed a revoked token or an old password that could work again after a sync, when the clocks of the devices differ.
 
 ## [1.6.0] - 2026-12-26
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:carbonado_domain/api/op_helpers.dart';
@@ -345,9 +346,9 @@ class VaultService {
     for (final id in {...local.keys, ...remote.keys}) {
       final mine = local[id];
       final theirs = remote[id];
-      if (mine != null && (theirs == null || mine.updatedMs > theirs.updatedMs)) {
+      if (mine != null && (theirs == null || _newestFirst(mine, theirs) < 0)) {
         sent.add(mine);
-      } else if (theirs != null && (mine == null || theirs.updatedMs > mine.updatedMs)) {
+      } else if (theirs != null && (mine == null || _newestFirst(theirs, mine) < 0)) {
         received.add(theirs);
       }
     }
@@ -410,7 +411,10 @@ class VaultService {
 
   List<KeySlot> _slots() => [for (final record in _records()) ?record.slot];
 
-  static int _newestFirst(KeyRecord a, KeyRecord b) => b.updatedMs.compareTo(a.updatedMs);
+  static int _newestFirst(KeyRecord a, KeyRecord b) {
+    final byDate = b.updatedMs.compareTo(a.updatedMs);
+    return byDate == 0 ? b.mac.compareTo(a.mac) : byDate;
+  }
 
   static List<KeySlot> _ownSlots(List<KeyRecord> records, Uint8List masterKey) => [
     for (final record in records)
@@ -458,9 +462,11 @@ class VaultService {
     return OpResult.okData(masterKey);
   }
 
-  void _writeSlot(String id, Uint8List masterKey, KeySlot? slot) => _local.write(
-    VaultKeys.sign(id: id, masterKey: masterKey, updatedMs: DateTime.now().millisecondsSinceEpoch, slot: slot),
-  );
+  void _writeSlot(String id, Uint8List masterKey, KeySlot? slot) {
+    final replacedMs = _verified(_local.read(), masterKey)[id]?.updatedMs ?? 0;
+    final updatedMs = max(DateTime.now().millisecondsSinceEpoch, replacedMs + 1);
+    _local.write(VaultKeys.sign(id: id, masterKey: masterKey, updatedMs: updatedMs, slot: slot));
+  }
 
   OpResult<void> _writing(String action, void Function() write) {
     try {

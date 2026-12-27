@@ -128,7 +128,7 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
   - **Recovery:** HKDF-SHA-256, 24-character code.
   - **Agent:** HKDF-SHA-256, one per token. Token format: `cbd_<slot id>.<secret>`.
 - HMAC-SHA-256 signature (key derived from the master key). A file with a wrong signature, or whose name does not match its ID, is ignored. `keyId` tells master keys apart.
-- Sync exchanges the files: the newest `updatedMs` wins. A deletion writes a signed file without a slot.
+- Sync exchanges the files: the newest `updatedMs` wins, then the highest signature. A change is always later than the file it replaces, even if the clock is behind. A deletion writes a signed file without a slot.
 - `local_meta` keeps the signatures of the files on the server after each exchange. A local file with another signature counts as a change to send.
 
 ### Operations

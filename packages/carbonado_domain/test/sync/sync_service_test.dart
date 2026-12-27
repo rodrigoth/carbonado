@@ -19,6 +19,8 @@ import 'package:carbonado_domain/sync/block.dart';
 import 'package:carbonado_domain/sync/block_pack.dart';
 import 'package:carbonado_domain/sync/sync_cancel.dart';
 import 'package:carbonado_domain/sync/sync_service.dart';
+import 'package:carbonado_domain/vault/key_folder.dart';
+import 'package:carbonado_domain/vault/vault_keys.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
 import '../database/test_key.dart';
@@ -394,6 +396,84 @@ void main() {
       await laptop.run();
       expect(pendingOf(pc), 0);
       expect(laptop.vault.agentSlots, isEmpty);
+    });
+  });
+
+  group('key files written by a device whose clock is ahead', () {
+    const newPassword = 'another horse';
+
+    Future<void> moveServerKeysAhead() async {
+      final masterKey = (await source.unlock(testPassword)).data!;
+      final updatedMs = DateTime.now().add(const Duration(minutes: 10)).millisecondsSinceEpoch;
+      for (final path in server.files.keys.where((path) => path.startsWith('${KeyFolder.name}/')).toList()) {
+        final record = KeyFolder.tryParse(utf8.decode(server.files[path]!), path.split('/').last)!;
+        final ahead = VaultKeys.sign(id: record.id, masterKey: masterKey, updatedMs: updatedMs, slot: record.slot);
+        server.files[path] = utf8.encode(KeyFolder.encode(ahead));
+      }
+    }
+
+    test('a revoked token stays revoked on both devices', () async {
+      final laptop = await device();
+      final pc = await device();
+      final token = await laptop.vault.addAgentSlot('Agent');
+      await laptop.run();
+      await moveServerKeysAhead();
+      await laptop.run();
+      await pc.run();
+
+      pc.vault.removeAgentSlot(token.data!.id);
+      await pc.run();
+      await laptop.run();
+
+      expect(pc.vault.agentSlots, isEmpty);
+      expect(laptop.vault.agentSlots, isEmpty);
+    });
+
+    test('a new password replaces the old one on both devices', () async {
+      final laptop = await device();
+      final pc = await device();
+      await laptop.run();
+      await moveServerKeysAhead();
+      await laptop.run();
+      await pc.run();
+
+      await pc.vault.changePassword(
+        currentPassword: testPassword,
+        newPassword: newPassword,
+        confirmPassword: newPassword,
+      );
+      await pc.run();
+      await laptop.run();
+
+      for (final vault in [pc.vault, laptop.vault]) {
+        expect((await vault.unlock(testPassword)).ok, isFalse);
+        expect((await vault.unlock(newPassword)).ok, isTrue);
+      }
+    });
+
+    test('two new passwords with the same date end with one password on both devices', () async {
+      final laptop = await device();
+      final pc = await device();
+      await laptop.run();
+      await moveServerKeysAhead();
+      await laptop.run();
+      await pc.run();
+
+      const passwords = ['laptop horse', 'computer horse'];
+      for (final (index, vault) in [laptop.vault, pc.vault].indexed) {
+        await vault.changePassword(
+          currentPassword: testPassword,
+          newPassword: passwords[index],
+          confirmPassword: passwords[index],
+        );
+      }
+      for (final synced in [pc, laptop, pc]) {
+        await synced.run();
+      }
+
+      expect(pc.vault.keyFileMacs, laptop.vault.keyFileMacs);
+      expect(pc.sync.pendingChanges().data, 0);
+      expect(laptop.sync.pendingChanges().data, 0);
     });
   });
 
