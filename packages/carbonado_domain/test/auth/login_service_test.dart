@@ -13,9 +13,11 @@ import 'package:carbonado_domain/database/app_database.dart';
 import 'package:carbonado_domain/dto/key_slot.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/strings/strings.dart';
+import 'package:carbonado_domain/sync/webdav_client.dart';
 import 'package:carbonado_domain/vault/recovery_code.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
+import '../sync/fake_webdav_server.dart';
 import '../vault/test_vault.dart';
 import 'hold_lock.dart';
 
@@ -74,6 +76,27 @@ void main() {
     }
     opened.clear();
     directory.deleteSync(recursive: true);
+  });
+
+  test('the key files received by a join do not count as changes to send', () async {
+    final server = await FakeWebDavServer.start();
+    addTearDown(server.close);
+    final source = await createTestVault(Directory('${directory.path}/source')..createSync());
+    final client = WebDavClient(server.account());
+    addTearDown(client.close);
+    await client.createFolder('');
+    await source.exchangeKeys(client);
+
+    final joined = await login.join(
+      url: '${server.url}',
+      user: FakeWebDavServer.user,
+      appPassword: FakeWebDavServer.password,
+      secret: _password,
+    );
+
+    expect(joined.ok, isTrue, reason: joined.message);
+    expect(vault.keyFileMacs, hasLength(2));
+    expect(login.store!.sentKeyFiles, vault.keyFileMacs);
   });
 
   group('demo', () {

@@ -86,6 +86,7 @@ void main() {
   late FakeWebDavServer server;
   late Directory directory;
   late LocalStore store;
+  late VaultService vault;
   late WebDavAccountService accounts;
   late _Console console;
   late _Progress progress;
@@ -95,7 +96,7 @@ void main() {
     server = await FakeWebDavServer.start();
     directory = await Directory.systemTemp.createTemp('sync_group_test_');
     store = LocalStore.inMemory();
-    final VaultService vault = await createTestVault(directory);
+    vault = await createTestVault(directory);
     accounts = WebDavAccountService(
       vault,
       const NullLogService(),
@@ -171,11 +172,21 @@ void main() {
 
     final report = await fields('/sync/run');
 
-    expect(report.values, contains('2'));
+    expect(report[CliStrings.syncSentLabel], '4');
     expect(server.files.keys.where((path) => path.startsWith('heads/')), hasLength(1));
     expect(progress.steps.map((step) => step.label), containsAll([CliStrings.syncStepKeys, CliStrings.syncStepUpload]));
     final upload = progress.steps.lastWhere((step) => step.label == CliStrings.syncStepUpload);
     expect(upload.done, upload.total);
+  });
+
+  test('status counts a new token as a change to send until the next sync', () async {
+    await saveAccount();
+    await run('/sync/run');
+    await vault.addAgentSlot('Agent');
+
+    expect((await fields('/sync/status'))[CliStrings.syncPendingLabel], '1');
+    expect((await fields('/sync/run'))[CliStrings.syncSentLabel], '1');
+    expect((await fields('/sync/status'))[CliStrings.syncPendingLabel], '0');
   });
 
   test('run without an account fails', () async {

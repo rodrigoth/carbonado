@@ -22,6 +22,7 @@ class FakeWebDavServer {
   final Set<String> folders = {};
   bool ignoreIfNoneMatch = false;
   Duration delay = Duration.zero;
+  int? Function(String method, String path)? intercept;
 
   FakeWebDavServer._(this._server, this._scheme) {
     _server.listen(_handle);
@@ -61,14 +62,16 @@ class FakeWebDavServer {
 
     final path = request.uri.pathSegments.where((segment) => segment.isNotEmpty).skip(1).join('/');
     final out = BytesBuilder();
-    final status = switch (request.method) {
-      'PROPFIND' => _list(path, out),
-      'GET' => _get(path, out),
-      'PUT' => _put(path, body, request.headers.value('If-None-Match')),
-      'DELETE' => _delete(path),
-      'MKCOL' => _createFolder(path),
-      _ => HttpStatus.methodNotAllowed,
-    };
+    final status =
+        intercept?.call(request.method, path) ??
+        switch (request.method) {
+          'PROPFIND' => _list(path, out),
+          'GET' => _get(path, out),
+          'PUT' => _put(path, body, request.headers.value('If-None-Match')),
+          'DELETE' => _delete(path),
+          'MKCOL' => _createFolder(path),
+          _ => HttpStatus.methodNotAllowed,
+        };
     response
       ..statusCode = status
       ..add(out.takeBytes());

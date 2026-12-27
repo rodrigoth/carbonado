@@ -192,6 +192,7 @@ class SyncController extends ChangeNotifier {
     if (result.ok) {
       _otherKey = false;
       sharedPasswordController.clear();
+      await _status.refresh();
     }
     return result;
   });

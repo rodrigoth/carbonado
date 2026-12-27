@@ -109,7 +109,7 @@ carbonado_domain -> carbonado_platform
   - `deleted` (`0`/`1`) is a soft delete marker.
   - `transactions.import_fingerprint` is the SHA-256 of the source CSV line. It is synced, so a file imported on two devices is detected.
 - **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data, kept forever.
-- **Local tables:** `local_meta` (device ID, auto log off) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
+- **Local tables:** `local_meta` (device ID, auto log off, key files sent) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
 - **Schema version:** `PRAGMA user_version`, currently 3. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
 - **Writes:** each SQLite transaction that changes the domain tables adds a block in the same transaction. Its timestamp comes from `SyncClock`, always later than any timestamp seen by the device.
 - **Author:** `LocalStore` takes a `ChangeSource` that signs each block. The GUI uses `user`. The CLI uses `agent` with an agent token, otherwise `user`.
@@ -129,6 +129,7 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
   - **Agent:** HKDF-SHA-256, one per token. Token format: `cbd_<slot id>.<secret>`.
 - HMAC-SHA-256 signature (key derived from the master key). A file with a wrong signature, or whose name does not match its ID, is ignored. `keyId` tells master keys apart.
 - Sync exchanges the files: the newest `updatedMs` wins. A deletion writes a signed file without a slot.
+- `local_meta` keeps the signatures of the files on the server after each exchange. A local file with another signature counts as a change to send.
 
 ### Operations
 

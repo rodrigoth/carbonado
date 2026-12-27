@@ -167,6 +167,7 @@ class LoginService extends PlatformNotifier {
       final current = _store;
       final joined = current == null ? _joinLoggedOut(shared, account.url) : _switchKey(current, shared, account.url);
       if (!joined.ok) return joined;
+      _store?.setSentKeyFiles(_vault.keyFileMacs);
       final stored = await _accounts.store(account);
       return stored.ok ? joined.withWarning(checked.warning) : stored;
     });

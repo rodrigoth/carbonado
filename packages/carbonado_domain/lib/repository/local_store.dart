@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:carbonado_domain/core/change_source.dart';
@@ -22,6 +23,7 @@ import 'package:carbonado_domain/util/id_generator.dart';
 
 class LocalStore {
   static const String deviceIdKey = 'device_id';
+  static const String sentKeyFilesKey = 'sent_key_files';
 
   final AppDatabase database;
   final BlockRepository blocks;
@@ -76,6 +78,12 @@ class LocalStore {
       database.db.execute('INSERT OR REPLACE INTO ${Tables.localMeta} (key, value) VALUES (?, ?)', [key, value]);
 
   void removeMeta(String key) => database.db.execute('DELETE FROM ${Tables.localMeta} WHERE key = ?', [key]);
+
+  Set<String> get sentKeyFiles => {
+    for (final mac in jsonDecode(meta(sentKeyFilesKey) ?? '[]') as List<dynamic>) mac as String,
+  };
+
+  void setSentKeyFiles(Set<String> macs) => setMeta(sentKeyFilesKey, jsonEncode(macs.toList()));
 
   int moveToNewDevice() {
     final from = deviceId;

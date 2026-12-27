@@ -40,7 +40,10 @@ class SyncService {
 
   String get deviceId => _store.deviceId;
 
-  OpResult<int> pendingChanges() => OpResult.okData(_store.blocks.pendingRows(_store.deviceId));
+  OpResult<int> pendingChanges() {
+    final keyFiles = _vault.keyFileMacs.difference(_store.sentKeyFiles).length;
+    return OpResult.okData(_store.blocks.pendingRows(_store.deviceId) + keyFiles);
+  }
 
   Future<OpResult<int>> devicesWithChanges() => _withClient('Sync status', (client) async {
     final heads = await _readHeads(client);
@@ -117,13 +120,15 @@ class SyncService {
     }
     onProgress?.call(const SyncProgress(step: SyncStep.keys));
     final exchanged = await _vault.exchangeKeys(client);
-    if (!exchanged.ok) {
+    final keys = exchanged.data;
+    if (keys == null) {
       return OpResult.fail(
         code: exchanged.code ?? OpErrorCode.serviceFailure,
         message: exchanged.message ?? VaultStrings.fileUnreadable,
       );
     }
-    final run = _SyncRun(this, client, cipher, onProgress, cancel);
+    _store.setSentKeyFiles(keys.serverMacs);
+    final run = _SyncRun(this, client, cipher, keys.sentCount, onProgress, cancel);
     try {
       return OpResult.okData(await body(run)).withWarning(run.warning);
     } on _CancelledException catch (error) {
@@ -173,13 +178,14 @@ class _SyncRun {
   final Set<String> _warnings = {};
   final Set<RowRef> _received = {};
   final Set<String> _folders = {};
+  final int _sentKeyFiles;
   final SyncProgressListener? _onProgress;
   final SyncCancel? _cancel;
   SyncStep _step = SyncStep.keys;
   int _done = 0;
   int _total = 0;
 
-  _SyncRun(this._service, this._client, this._cipher, this._onProgress, this._cancel);
+  _SyncRun(this._service, this._client, this._cipher, this._sentKeyFiles, this._onProgress, this._cancel);
 
   LocalStore get _store => _service._store;
 
@@ -213,10 +219,10 @@ class _SyncRun {
     for (final head in heads.newest.values) {
       if (head.deviceId != _deviceId) await _receive(head);
     }
-    final sent = _store.blocks.pendingRows(_deviceId);
+    final sent = _store.blocks.pendingRows(_deviceId) + _sentKeyFiles;
     await _upload(heads.all, packs);
     await _packOwnFolders();
-    _log.info('Sync done: ${_received.length} rows received, $sent rows sent, ${_warnings.length} warnings');
+    _log.info('Sync done: ${_received.length} rows received, $sent changes sent, ${_warnings.length} warnings');
     return SyncReport(receivedChanges: _received.length, sentChanges: sent);
   }
 

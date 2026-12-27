@@ -35,9 +35,10 @@ const otherDevice = 'ffffffffffffffffffffffffffffffff';
 
 class Device {
   final LocalStore store;
+  final VaultService vault;
   final SyncService sync;
 
-  Device(this.store, this.sync);
+  Device(this.store, this.vault, this.sync);
 
   Future<OpResult<SyncReport>> run() => sync.run();
 
@@ -82,7 +83,7 @@ void main() {
       path: '${dir.path}/${WebDavAccountService.fileName}',
     );
     await accounts.store(server.account(password: password, safeCreate: safeCreate));
-    return Device(local, SyncService(local, deviceVault, accounts, const NullLogService()));
+    return Device(local, deviceVault, SyncService(local, deviceVault, accounts, const NullLogService()));
   }
 
   Future<List<int>> encode(Block block) => source.syncCipher!.encrypt(gzip.encode(utf8.encode(block.content)));
@@ -213,6 +214,7 @@ void main() {
 
     test('a sync cancelled before it starts changes nothing', () async {
       final pc = await device();
+      await pc.run();
       pc.store.accounts.save(checking);
       final pending = pc.sync.pendingChanges().data;
 
@@ -278,6 +280,120 @@ void main() {
       expect((await laptop.sync.devicesWithChanges()).data, 1);
       await laptop.run();
       expect((await laptop.sync.devicesWithChanges()).data, 0);
+    });
+  });
+
+  group('key files', () {
+    int pendingOf(Device device) => device.sync.pendingChanges().data!;
+
+    Future<Device> syncedDevice() async {
+      final synced = await device();
+      await synced.run();
+      expect(pendingOf(synced), 0);
+      return synced;
+    }
+
+    test('count as changes to send before the first sync', () async {
+      final pc = await device();
+      final rows = pc.store.blocks.pendingRows(pc.id);
+
+      expect(pendingOf(pc), rows + 2);
+      expect((await pc.run()).data!.sentChanges, rows + 2);
+      expect(pendingOf(pc), 0);
+    });
+
+    test('a new and a revoked token count until the next sync', () async {
+      final pc = await syncedDevice();
+
+      final token = await pc.vault.addAgentSlot('Agent');
+      expect(pendingOf(pc), 1);
+      expect((await pc.run()).data!.sentChanges, 1);
+      expect(pendingOf(pc), 0);
+
+      pc.vault.removeAgentSlot(token.data!.id);
+      expect(pendingOf(pc), 1);
+      expect((await pc.run()).data!.sentChanges, 1);
+      expect(pendingOf(pc), 0);
+    });
+
+    test('a new password counts until the next sync', () async {
+      final pc = await syncedDevice();
+
+      await pc.vault.changePassword(
+        currentPassword: testPassword,
+        newPassword: 'another horse',
+        confirmPassword: 'another horse',
+      );
+      expect(pendingOf(pc), 1);
+      await pc.run();
+      expect(pendingOf(pc), 0);
+    });
+
+    test('a new recovery code counts with the one it replaces until the next sync', () async {
+      final pc = await syncedDevice();
+
+      await pc.vault.newRecoveryCode(testPassword);
+      expect(pendingOf(pc), 0);
+      pc.vault.savePending();
+      expect(pendingOf(pc), 2);
+      await pc.run();
+      expect(pendingOf(pc), 0);
+    });
+
+    test('received from another device do not count', () async {
+      final pc = await syncedDevice();
+      final laptop = await syncedDevice();
+      await pc.vault.addAgentSlot('Agent');
+      await pc.run();
+
+      final received = await laptop.run();
+
+      expect(laptop.vault.agentSlots, hasLength(1));
+      expect(received.data!.sentChanges, 0);
+      expect(pendingOf(laptop), 0);
+    });
+
+    test('still count after a sync that failed', () async {
+      final pc = await syncedDevice();
+      await pc.vault.addAgentSlot('Agent');
+      await server.close();
+
+      expect((await pc.run()).ok, isFalse);
+      expect(pendingOf(pc), 1);
+    });
+
+    test('still count after a sync that sent only one of them', () async {
+      final pc = await syncedDevice();
+      await pc.vault.addAgentSlot('First');
+      await pc.vault.addAgentSlot('Second');
+      var sent = 0;
+      server.intercept = (method, path) => method == 'PUT' && ++sent == 2 ? HttpStatus.insufficientStorage : null;
+
+      expect((await pc.run()).ok, isFalse);
+      expect(pendingOf(pc), 2);
+
+      server.intercept = null;
+      await pc.run();
+      expect(pendingOf(pc), 0);
+    });
+
+    test('a token revoked while it is sent counts until the next sync', () async {
+      final pc = await syncedDevice();
+      final laptop = await syncedDevice();
+      final token = await pc.vault.addAgentSlot('Agent');
+      server.intercept = (method, path) {
+        if (method == 'PUT' && path.contains(token.data!.id)) pc.vault.removeAgentSlot(token.data!.id);
+        return null;
+      };
+
+      expect((await pc.run()).ok, isTrue);
+      expect(pendingOf(pc), 1);
+
+      server.intercept = null;
+      await pc.run();
+      await laptop.run();
+      expect(pendingOf(pc), 0);
+      expect(laptop.vault.agentSlots, isEmpty);
     });
   });
 

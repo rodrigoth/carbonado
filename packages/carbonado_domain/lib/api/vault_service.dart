@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/created_agent_token.dart';
+import 'package:carbonado_domain/dto/key_exchange.dart';
 import 'package:carbonado_domain/dto/key_record.dart';
 import 'package:carbonado_domain/dto/key_slot.dart';
 import 'package:carbonado_domain/dto/shared_key.dart';
@@ -59,6 +60,11 @@ class VaultService {
       for (final record in _records())
         if (record.slot?.type == KeySlotType.recovery && VaultKeys.verify(record, key)) record.updatedMs,
     ].firstOrNull;
+  }
+
+  Set<String> get keyFileMacs {
+    final key = _masterKey;
+    return key == null ? const {} : _macsOf(_verified(_local.read(), key).values);
   }
 
   SyncCipher? get syncCipher {
@@ -317,7 +323,7 @@ class VaultService {
   // Keys on the WebDAV server
   // ---------------------------------------------------------------------------
 
-  Future<OpResult<void>> exchangeKeys(WebDavClient client) async {
+  Future<OpResult<KeyExchange>> exchangeKeys(WebDavClient client) async {
     const action = 'Key exchange';
     final key = _masterKey;
     if (key == null) return _locked(action);
@@ -349,9 +355,14 @@ class VaultService {
       await remoteFolder.write(record);
     }
     final written = _writing('$action of ${received.length} key files', () => received.forEach(_local.write));
-    if (!written.ok) return written;
+    if (!written.ok) return _forward(written);
     if (sent.length + received.length > 0) _log.info('$action: ${sent.length} sent, ${received.length} received');
-    return const OpResult.ok();
+    return OpResult.okData(
+      KeyExchange(
+        sentCount: sent.length,
+        serverMacs: _macsOf({...remote, for (final record in sent) record.id: record}.values),
+      ),
+    );
   }
 
   Future<OpResult<SharedKey>> openSharedKey(WebDavClient client, String secret) async {
@@ -433,6 +444,8 @@ class VaultService {
     }
     return null;
   }
+
+  static Set<String> _macsOf(Iterable<KeyRecord> records) => {for (final record in records) record.mac};
 
   Map<String, KeyRecord> _verified(List<KeyRecord> records, Uint8List masterKey) => {
     for (final record in records)
