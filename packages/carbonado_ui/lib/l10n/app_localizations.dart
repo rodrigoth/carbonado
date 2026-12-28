@@ -541,7 +541,7 @@ abstract class AppLocalizations {
   /// Title of login screen
   ///
   /// In en, this message translates to:
-  /// **'Carbonado'**
+  /// **'Carbonado Budget'**
   String get login_title;
 
   /// Shown during login process
@@ -559,7 +559,7 @@ abstract class AppLocalizations {
   /// Footer copyright text
   ///
   /// In en, this message translates to:
-  /// **'© {year} Carbonado'**
+  /// **'© {year} Carbonado Budget'**
   String login_footer_copyright(int year);
 
   /// Generic cancel button label.

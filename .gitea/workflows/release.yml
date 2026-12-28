@@ -121,29 +121,10 @@ jobs:
         working-directory: carbonado_cli
         run: dart test
 
-      - name: Build signed MSIX
+      - name: Build Windows app
         shell: pwsh
-        env:
-          MSIX_CERT_PFX: ${{ secrets.MSIX_CERT_PFX }}
-          MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
-        run: |
-          $certificate = Join-Path $env:RUNNER_TEMP 'carbonado-msix.pfx'
-          [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:MSIX_CERT_PFX))
-          try {
-            ./tool/build-msix.ps1 $certificate
-          } finally {
-            Remove-Item -LiteralPath $certificate -Force
-          }
-
-      - name: Attach MSIX to the release
-        if: gitea.event_name == 'release'
-        shell: pwsh
-        run: |
-          $name = "carbonado-$env:APP_VERSION.msix"
-          $url = '${{ gitea.server_url }}/api/v1/repos/${{ gitea.repository }}/releases/${{ gitea.event.release.id }}/assets'
-          Invoke-RestMethod -Method Post -Uri "${url}?name=$name" `
-            -Headers @{ Authorization = 'token ${{ gitea.token }}' } `
-            -Form @{ attachment = Get-Item -LiteralPath "dist/$name" }
+        working-directory: carbonado_gui
+        run: flutter build windows --release
 
       - name: Schedule shutdown
         if: always()

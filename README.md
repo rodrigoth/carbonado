@@ -1,10 +1,14 @@
-# Carbonado
+# Carbonado Budget
 
 A personal budget tool to plan each month and compare it with what you really spend.
 
-## What is Carbonado
+<a href="https://apps.microsoft.com/detail/9PN0HQQRMJTG">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft">
+</a>
 
-Carbonado is based on the envelope method.
+## What is Carbonado Budget
+
+Carbonado Budget is based on the envelope method.
 
 Unlike zero-based budgeting, Carbonado does not ask you to assign every cent of your income before the month starts. You plan an amount for each category and compare it with what you really spend. The balance at the end of the month, positive or negative, is carried over to the next month.
 
@@ -23,7 +27,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 - A currency for the budget: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar.
 - An optional AI chat, with the provider of your choice or a local model, to ask questions about your budget. It cannot change anything.
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
-- Runs on Windows, installed from an MSIX package, and on Linux, from a deb package or a snap.
+- Runs on Windows, installed from the Microsoft Store, and on Linux, from a deb package or a snap.
 
 ## Try the demo
 
@@ -125,64 +129,13 @@ AI agents and scripts can work on your budget through the CLI.
 
 ## Installation
 
-### MSIX package
+### Microsoft Store
 
-`tool/build-msix.ps1` builds `dist\carbonado-<version>.msix` with the GUI and the CLI. The version comes from `AppVersion.current` in `packages/carbonado_platform/lib/config/app_version.dart`.
+On Windows, install **Carbonado Budget** from the [Microsoft Store](https://apps.microsoft.com/detail/9PN0HQQRMJTG). Run `carbonado-cli` in a terminal to use the CLI.
 
-1. Run `./tool/new-msix-certificate.ps1 <folder>` once, as administrator. It creates `carbonado-msix.pfx` and trusts it on this PC. Keep the `.pfx` outside the repository and sign every version with it.
-2. Run `./tool/build-msix.ps1 <folder>\carbonado-msix.pfx`. The certificate password comes from `MSIX_CERT_PASSWORD`, or from a prompt.
-3. Open the `.msix` to install or update Carbonado.
-4. Run `carbonado-cli` in a terminal to use the CLI.
+Uninstalling the app deletes its data.
 
-The installed app keeps its data in `%LOCALAPPDATA%\Packages\org.carbonadobudget.carbonado_<id>\LocalCache\Roaming\carbonado\carbonado`. Updates keep it. Uninstalling deletes it.
-
-`tool/generate-icons.py` generates the Windows app icon, the MSIX logo and the login logo from `assets/logo/carbonado.svg`.
-
-### deb package
-
-`tool/build-deb.sh` builds `dist/carbonado_<version>_amd64.deb` with the GUI and the CLI. It needs Ubuntu 22.04, Debian 12 or a newer version.
-
-1. Run `./tool/build-deb.sh`. The requirements are the same as to [run from source](#run-from-source).
-2. Run `sudo apt install ./dist/carbonado_<version>_amd64.deb` to install or update Carbonado.
-3. Start **Carbonado** from the applications menu, or `carbonado-cli` in a terminal.
-
-The installed app keeps its data in `~/.local/share/carbonado/carbonado`. Uninstalling keeps it.
-
-Each GitHub release contains the deb and its checksum. Download both files to the same folder, then check the deb:
-
-```bash
-sha256sum -c carbonado_<version>_amd64.deb.sha256
-```
-
-### Snap package
-
-`tool/build-snap.sh` builds `dist/carbonado_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
-
-1. Run `sudo snap install snapcraft --classic` once.
-2. Run `./tool/build-snap.sh`. Snapcraft downloads Flutter and builds in a container.
-3. Run `sudo snap install --dangerous ./dist/carbonado_<version>_amd64.snap` to install or update Carbonado.
-4. Start **Carbonado** from the applications menu, or `carbonado.cli` in a terminal.
-
-The installed app keeps its data in `~/snap/carbonado/common/carbonado/carbonado`. Updates keep it. Removing the snap deletes it.
-
-The snap does not see the data of the deb package. Use sync to move it.
-
-The snap cannot open hidden files and folders of the home folder, like `~/.config`. This also applies to `--token-file`, `--script` and `--data-dir`.
-
-### APT repository
-
-Each Gitea release also publishes the deb to the Debian package registry of the server, which signs it. The `PACKAGES_TOKEN` secret of the repository contains a Gitea access token with write permission on packages.
-
-On each PC, add the key and the repository once. Replace `<gitea>` with the server address and `<owner>` with the repository owner:
-
-```bash
-sudo curl -fsS <gitea>/api/packages/<owner>/debian/repository.key -o /etc/apt/keyrings/carbonado.asc
-echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/carbonado.asc] <gitea>/api/packages/<owner>/debian stable main" | sudo tee /etc/apt/sources.list.d/carbonado.list
-sudo apt update
-sudo apt install carbonado
-```
-
-After that, `sudo apt upgrade` updates Carbonado.
+The app does not see the data of the MSIX package from earlier releases. Use sync to move it before you uninstall the old app.
 
 ### Run from source
 
@@ -196,7 +149,7 @@ sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev
 
 On Windows:
 
-- `./tool/run-gui.ps1` starts the GUI. `--seed` first adds demo data to the development database.
+- `./tool/run-gui.ps1` starts the GUI. `--seed` first adds demo data to the development database. Start the app once and create a password before you use it.
 - `./tool/run-cli.ps1` starts the CLI.
 - `flutter build windows --release` in `carbonado_gui/` builds `carbonado_gui\build\windows\x64\runner\Release\carbonado.exe`.
 
@@ -206,7 +159,38 @@ On Linux:
 - `./tool/run-cli.sh` starts the CLI.
 - `flutter build linux --release` in `carbonado_gui/` builds `carbonado_gui/build/linux/x64/release/bundle/carbonado`.
 
-Runs from source keep their data in `%APPDATA%\carbonado\carbonado-dev`. Release builds outside MSIX use `%APPDATA%\carbonado\carbonado`. On Linux, `$XDG_DATA_HOME` replaces `%APPDATA%`, with `~/.local/share` as the default. `$CARBONADO_DATA_HOME` replaces both.
+Runs from source keep their data in `%APPDATA%\carbonado\carbonado-dev`. Release builds outside the Microsoft Store use `%APPDATA%\carbonado\carbonado`. On Linux, `$XDG_DATA_HOME` replaces `%APPDATA%`, with `~/.local/share` as the default. `$CARBONADO_DATA_HOME` replaces both.
+
+### deb package
+
+`tool/build-deb.sh` builds `dist/carbonado_<version>_amd64.deb` with the GUI and the CLI. It needs Ubuntu 22.04, Debian 12 or a newer version.
+
+1. Run `./tool/build-deb.sh`. The requirements are the same as to [run from source](#run-from-source).
+2. Run `sudo apt install ./dist/carbonado_<version>_amd64.deb` to install or update Carbonado.
+3. Start **Carbonado Budget** from the applications menu, or `carbonado-cli` in a terminal.
+
+The installed app keeps its data in `~/.local/share/carbonado/carbonado`. Uninstalling keeps it.
+
+Each GitHub release contains the deb and its checksum. Download both files to the same folder, then check the deb:
+
+```bash
+sha256sum -c carbonado_<version>_amd64.deb.sha256
+```
+
+### Snap package
+
+`snapcraft` builds `dist/carbonado_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
+
+1. Run `sudo snap install snapcraft --classic` once.
+2. Run `mkdir -p dist && snapcraft pack --output dist`. Snapcraft downloads Flutter and builds in a container. Before you build a newer version, run `snapcraft clean carbonado`.
+3. Run `sudo snap install --dangerous ./dist/carbonado_<version>_amd64.snap` to install or update Carbonado.
+4. Start **Carbonado Budget** from the applications menu, or `carbonado.cli` in a terminal.
+
+The installed app keeps its data in `~/snap/carbonado/common/carbonado/carbonado`. Updates keep it. Removing the snap deletes it.
+
+The snap does not see the data of the deb package. Use sync to move it.
+
+The snap cannot open hidden files and folders of the home folder, like `~/.config`. This also applies to `--token-file`, `--script` and `--data-dir`.
 
 ---
 
@@ -303,4 +287,4 @@ Carbonado is provided "as is", without any warranty. To the extent permitted by 
 
 Carbonado is distributed under the GNU General Public License v3.0 or later (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
 
-You are free to create a fork, but do not publish it under the name Carbonado.
+You are free to create a fork, but do not publish it under the name Carbonado or Carbonado Budget.

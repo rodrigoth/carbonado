@@ -8,7 +8,7 @@ import 'package:carbonado_cli/strings/strings.dart';
 const _logo = '''
 \x1B[36m\x1B[0m
 
-            \x1B[1mCarbonado Command Line\x1B[0m
+            \x1B[1mCarbonado Budget Command Line\x1B[0m
 \x1B[90m---------------------------------------------------------\x1B[0m
 ''';
 

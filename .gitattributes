@@ -2,3 +2,5 @@
 *.sh text eol=lf
 *.desktop text eol=lf
 snap/snapcraft.yaml text eol=lf
+**/flutter/generated_plugin_registrant.* text eol=lf
+**/flutter/generated_plugins.cmake text eol=lf

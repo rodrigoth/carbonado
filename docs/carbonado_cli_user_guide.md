@@ -1,6 +1,6 @@
-# Carbonado command line user guide
+# Carbonado Budget command line user guide
 
-The Carbonado command line lets you use Carbonado from a terminal. Command groups work like folders, and each command is an item in a folder.
+The Carbonado command line lets you use Carbonado Budget from a terminal. Command groups work like folders, and each command is an item in a folder.
 
 The command line has two modes:
 - **Interactive shell:** type commands one by one and see the result immediately.

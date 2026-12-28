@@ -94,7 +94,7 @@
   "@login_close": {
     "description": "Close window button tooltip"
   },
-  "login_title": "Carbonado",
+  "login_title": "Carbonado Budget",
   "@login_title": {
     "description": "Title of login screen"
   },
@@ -106,7 +106,7 @@
   "@login_button_login": {
     "description": "Login button label"
   },
-  "login_footer_copyright": "© {year} Carbonado",
+  "login_footer_copyright": "© {year} Carbonado Budget",
   "@login_footer_copyright": {
     "description": "Footer copyright text",
     "placeholders": {

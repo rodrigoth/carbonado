@@ -247,7 +247,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get login_close => 'Fechar';
 
   @override
-  String get login_title => 'Carbonado';
+  String get login_title => 'Carbonado Budget';
 
   @override
   String get login_button_loggingIn => 'Desbloqueando...';
@@ -257,7 +257,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String login_footer_copyright(int year) {
-    return '© $year Carbonado';
+    return '© $year Carbonado Budget';
   }
 
   @override

@@ -1,4 +1,4 @@
-# Carbonado architecture overview
+# Carbonado Budget architecture overview
 
 System-level architecture of Carbonado.
 

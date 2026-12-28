@@ -30,7 +30,7 @@ part 'appbar_support/app_shell_bar_recovery_code_dialog.dart';
 // ---------------------------------------------------------------------------
 
 class AppShellBar extends StatefulWidget {
-  static const appDisplayName = 'Carbonado';
+  static const appDisplayName = 'Carbonado Budget';
   static const logoAsset = 'assets/logo/carbonado.png';
   static const double _toolbarHeight = 52;
   static const double _logoSize = 28;

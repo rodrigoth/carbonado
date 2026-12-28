@@ -1,5 +1,5 @@
 name: carbonado_gui
-description: Flutter GUI for Carbonado
+description: Personal budget app
 publish_to: "none"
 
 environment:
@@ -38,8 +38,8 @@ flutter:
     - assets/logo/
 
 msix_config:
-  display_name: Carbonado
-  publisher_display_name: Carbonado
+  display_name: Carbonado Budget
+  publisher_display_name: Carbonado Budget
   identity_name: org.carbonadobudget.carbonado
   logo_path: windows/runner/resources/app_logo.png
   build_windows: false

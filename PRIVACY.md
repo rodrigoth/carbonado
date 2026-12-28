@@ -1,8 +1,8 @@
 # Privacy policy
 
-Last updated: 2026-12-25
+Last updated: 2026-12-28
 
-Carbonado is a personal budget app. This policy covers the GUI and the CLI.
+Carbonado Budget is a personal budget app. This policy covers the GUI and the CLI.
 
 ## Summary
 
@@ -64,7 +64,7 @@ If you install Carbonado from an app store, the store can collect data about the
 
 - See and change your data in the app.
 - Stop using sync or remove an AI provider at any time.
-- Delete all the data on the device by deleting the data folder of the app. The [README](README.md#installation) gives its location.
+- Delete all the data on the device by deleting the data folder of the app. The [README](README.md#installation) gives its location. If you installed the app from the Microsoft Store, uninstall it instead.
 - Delete the synced data by deleting the folder on your WebDAV server.
 - Ask the AI provider about the data it received.
 

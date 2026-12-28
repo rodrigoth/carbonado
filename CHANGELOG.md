@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- The app is now called **Carbonado Budget**. The commands and the data folders keep their names.
+- On Windows, install the app from the Microsoft Store. The releases no longer contain an MSIX package.
+- The Microsoft Store app does not see the data of the MSIX package. Use sync to move it, and check it in the new app, before you uninstall the old one: uninstalling deletes its data.
+
 ## [1.6.1] - 2026-12-27
 
 - Fixed Tab in a planned amount of the **Monthly budget** page: it moves to the next planned amount instead of the left menu.

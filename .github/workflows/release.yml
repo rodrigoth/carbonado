@@ -54,27 +54,10 @@ jobs:
         working-directory: carbonado_cli
         run: dart test
 
-      - name: Build signed MSIX
+      - name: Build Windows app
         shell: pwsh
-        env:
-          MSIX_CERT_PFX: ${{ secrets.MSIX_CERT_PFX }}
-          MSIX_CERT_PASSWORD: ${{ secrets.MSIX_CERT_PASSWORD }}
-        run: |
-          $certificate = Join-Path $env:RUNNER_TEMP 'carbonado-msix.pfx'
-          [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:MSIX_CERT_PFX))
-          try {
-            ./tool/build-msix.ps1 $certificate
-          } finally {
-            Remove-Item -LiteralPath $certificate -Force
-          }
-
-      - name: Publish release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = '${{ github.ref_name }}'
-          gh release create $tag "dist/carbonado-$env:APP_VERSION.msix" --verify-tag --title $tag --generate-notes
+        working-directory: carbonado_gui
+        run: flutter build windows --release
 
   linux:
     needs: build
@@ -101,11 +84,12 @@ jobs:
       - name: Build deb
         run: ./tool/build-deb.sh
 
-      - name: Attach deb to the release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: dist
         run: |
           deb="$(ls carbonado_*_amd64.deb)"
           sha256sum "$deb" > "$deb.sha256"
-          gh release upload '${{ github.ref_name }}' "$deb" "$deb.sha256" --repo '${{ github.repository }}'
+          tag='${{ github.ref_name }}'
+          gh release create "$tag" "$deb" "$deb.sha256" --repo '${{ github.repository }}' --verify-tag --title "$tag" --generate-notes
