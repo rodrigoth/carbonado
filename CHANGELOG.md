@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.6.2] - 2026-12-28
 
 - The app is now called **Carbonado Budget**. The commands and the data folders keep their names.
 - On Windows, install the app from the Microsoft Store. The releases no longer contain an MSIX package.
