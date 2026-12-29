@@ -68,7 +68,7 @@ TextInputFormatter patternFormatter(RegExp pattern) =>
     TextInputFormatter.withFunction((oldValue, newValue) => pattern.hasMatch(newValue.text) ? newValue : oldValue);
 
 class FormTextField extends StatelessWidget {
-  final String label;
+  final String? label;
   final TextEditingController controller;
   final String? hint;
   final bool enabled;
@@ -83,7 +83,7 @@ class FormTextField extends StatelessWidget {
 
   const FormTextField({
     super.key,
-    required this.label,
+    this.label,
     required this.controller,
     this.hint,
     this.enabled = true,
@@ -99,27 +99,26 @@ class FormTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = this.label;
     final pattern = allowedPattern;
-
-    return LabeledField(
-      label: label,
-      child: SizedBox(
-        width: width,
-        child: TextField(
-          controller: controller,
-          focusNode: focusNode,
-          enabled: enabled,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          maxLength: maxLength,
-          keyboardType: keyboardType,
-          obscureText: obscure,
-          inputFormatters: pattern == null ? null : [patternFormatter(pattern)],
-          style: const TextStyle(fontSize: ViewSettings.fieldFontSize),
-          decoration: fieldDecoration(hint: hint),
-        ),
+    final field = SizedBox(
+      width: width,
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        enabled: enabled,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        maxLength: maxLength,
+        keyboardType: keyboardType,
+        obscureText: obscure,
+        inputFormatters: pattern == null ? null : [patternFormatter(pattern)],
+        style: const TextStyle(fontSize: ViewSettings.fieldFontSize),
+        decoration: fieldDecoration(hint: hint),
       ),
     );
+
+    return label == null ? field : LabeledField(label: label, child: field);
   }
 }
 
@@ -128,7 +127,6 @@ class FormTextField extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class FormSuggestionField extends StatefulWidget {
-  final String label;
   final TextEditingController controller;
   final String? savedText;
   final List<String> suggestions;
@@ -136,7 +134,6 @@ class FormSuggestionField extends StatefulWidget {
 
   const FormSuggestionField({
     super.key,
-    required this.label,
     required this.controller,
     required this.savedText,
     required this.suggestions,
@@ -164,7 +161,6 @@ class _FormSuggestionFieldState extends State<FormSuggestionField> {
       optionsBuilder: (value) => _matching(value.text),
       onSelected: widget.onSelected,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) => FormTextField(
-        label: widget.label,
         controller: controller,
         focusNode: focusNode,
         onSubmitted: (_) => onFieldSubmitted(),
@@ -227,7 +223,6 @@ class FormIntegerField extends StatelessWidget {
   final TextEditingController controller;
   final int maxDigits;
   final String? hint;
-  final double width;
 
   const FormIntegerField({
     super.key,
@@ -235,7 +230,6 @@ class FormIntegerField extends StatelessWidget {
     required this.controller,
     required this.maxDigits,
     this.hint,
-    this.width = ViewSettings.shortFieldWidth,
   });
 
   @override
@@ -244,7 +238,7 @@ class FormIntegerField extends StatelessWidget {
       label: label,
       controller: controller,
       hint: hint,
-      width: width,
+      width: ViewSettings.shortFieldWidth,
       allowedPattern: RegExp('^\\d{0,$maxDigits}\$'),
       keyboardType: TextInputType.number,
     );

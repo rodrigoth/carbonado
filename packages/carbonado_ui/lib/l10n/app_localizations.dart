@@ -112,6 +112,24 @@ abstract class AppLocalizations {
   /// **'App'**
   String get nav_groupApp;
 
+  /// No description provided for @settings_general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settings_general;
+
+  /// No description provided for @settings_security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security and backup'**
+  String get settings_security;
+
+  /// No description provided for @settings_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settings_about;
+
   /// No description provided for @settings_language.
   ///
   /// In en, this message translates to:
@@ -121,7 +139,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_languageHint.
   ///
   /// In en, this message translates to:
-  /// **'Used for the texts and amounts of this device. The command line stays in English.'**
+  /// **'Used for the texts and amounts. The command line stays in English'**
   String get settings_languageHint;
 
   /// No description provided for @settings_currency.
@@ -133,7 +151,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_currencyHint.
   ///
   /// In en, this message translates to:
-  /// **'Used for all amounts of the budget. It is shared with your other devices at the next sync.'**
+  /// **'Used for all amounts of the budget'**
   String get settings_currencyHint;
 
   /// No description provided for @settings_currencyChangeTitle.
@@ -166,16 +184,10 @@ abstract class AppLocalizations {
   /// **'Import suggestions'**
   String get settings_importSuggestions;
 
-  /// No description provided for @settings_importSuggestionsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest the category of imported rows'**
-  String get settings_importSuggestionsLabel;
-
   /// No description provided for @settings_importSuggestionsHint.
   ///
   /// In en, this message translates to:
-  /// **'Uses similar past transactions, on this device only. The setting is shared with your other devices at the next sync.'**
+  /// **'Suggests a category from similar transactions'**
   String get settings_importSuggestionsHint;
 
   /// No description provided for @settings_autoLogoff.
@@ -187,20 +199,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_autoLogoffHint.
   ///
   /// In en, this message translates to:
-  /// **'Minutes without use before the app logs off. Used on this device only.'**
-  String get settings_autoLogoffHint;
-
-  /// No description provided for @settings_autoLogoffMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes'**
-  String get settings_autoLogoffMinutes;
-
-  /// No description provided for @settings_autoLogoffSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto log off saved.'**
-  String get settings_autoLogoffSaved;
+  /// **'Minutes without use ({min} to {max})'**
+  String settings_autoLogoffHint(int min, int max);
 
   /// No description provided for @settings_backup.
   ///
@@ -208,16 +208,10 @@ abstract class AppLocalizations {
   /// **'Backup'**
   String get settings_backup;
 
-  /// No description provided for @settings_backupSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save a backup'**
-  String get settings_backupSave;
-
   /// No description provided for @settings_backupHint.
   ///
   /// In en, this message translates to:
-  /// **'Saves your data in one encrypted file. Your password or recovery code opens it.'**
+  /// **'One encrypted file'**
   String get settings_backupHint;
 
   /// No description provided for @settings_backupSaved.
@@ -225,6 +219,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup saved.'**
   String get settings_backupSaved;
+
+  /// No description provided for @settings_backupCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup check'**
+  String get settings_backupCheck;
+
+  /// No description provided for @settings_backupCheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks that the last file can be opened'**
+  String get settings_backupCheckHint;
 
   /// No description provided for @settings_backupVerify.
   ///
@@ -247,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiHint.
   ///
   /// In en, this message translates to:
-  /// **'Ask questions about your budget with any OpenAI-compatible provider, in the cloud or on your own computer.\nThe provider can bill each question.\nThese settings are used on this device only.'**
+  /// **'Any OpenAI-compatible provider. Questions can be billed.'**
   String get settings_aiHint;
 
   /// No description provided for @settings_aiProvider.
@@ -261,12 +267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provider saved.'**
   String get settings_aiProviderSaved;
-
-  /// No description provided for @settings_aiProvidersEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No provider is saved.'**
-  String get settings_aiProvidersEmpty;
 
   /// No description provided for @settings_aiProviderAdd.
   ///
@@ -325,13 +325,19 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiKey.
   ///
   /// In en, this message translates to:
-  /// **'{provider} API key (optional for a local server)'**
-  String settings_aiKey(String provider);
+  /// **'API key'**
+  String get settings_aiKey;
+
+  /// No description provided for @settings_aiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional for a local server'**
+  String get settings_aiKeyHint;
 
   /// No description provided for @settings_aiKeyPresent.
   ///
   /// In en, this message translates to:
-  /// **'An API key is saved.'**
+  /// **'Saved'**
   String get settings_aiKeyPresent;
 
   /// No description provided for @settings_aiKeySaved.
@@ -373,13 +379,13 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiModelsDate.
   ///
   /// In en, this message translates to:
-  /// **'List downloaded on {date}.'**
+  /// **'List downloaded on {date}'**
   String settings_aiModelsDate(String date);
 
   /// No description provided for @settings_aiModelsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Update the list to choose a model, or type its name.'**
+  /// **'Update the list or type a name'**
   String get settings_aiModelsEmpty;
 
   /// No description provided for @settings_aiModelsRefresh.
@@ -403,50 +409,56 @@ abstract class AppLocalizations {
   /// No description provided for @settings_aiLimitRange.
   ///
   /// In en, this message translates to:
-  /// **'{label} ({min} to {max})'**
-  String settings_aiLimitRange(String label, int min, int max);
+  /// **'{min} to {max}'**
+  String settings_aiLimitRange(int min, int max);
 
   /// No description provided for @settings_aiLimitTransactions.
   ///
   /// In en, this message translates to:
-  /// **'Transactions per lookup'**
+  /// **'Transactions per search'**
   String get settings_aiLimitTransactions;
+
+  /// No description provided for @settings_aiLimitTransactionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many transactions the AI can read each time it searches your budget'**
+  String get settings_aiLimitTransactionsHint;
 
   /// No description provided for @settings_aiLimitLookups.
   ///
   /// In en, this message translates to:
-  /// **'Lookups per question'**
+  /// **'Searches per question'**
   String get settings_aiLimitLookups;
+
+  /// No description provided for @settings_aiLimitLookupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times the AI can search your budget to answer you'**
+  String get settings_aiLimitLookupsHint;
 
   /// No description provided for @settings_aiLimitRounds.
   ///
   /// In en, this message translates to:
-  /// **'Rounds per question'**
+  /// **'Steps per question'**
   String get settings_aiLimitRounds;
+
+  /// No description provided for @settings_aiLimitRoundsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times the AI can come back for more data before it answers'**
+  String get settings_aiLimitRoundsHint;
 
   /// No description provided for @settings_aiLimitSeconds.
   ///
   /// In en, this message translates to:
-  /// **'Seconds per question'**
+  /// **'Maximum wait'**
   String get settings_aiLimitSeconds;
 
-  /// No description provided for @settings_aiLimitsHint.
+  /// No description provided for @settings_aiLimitSecondsHint.
   ///
   /// In en, this message translates to:
-  /// **'To answer, the model looks up the budget, several times if needed. Higher limits can cost more.'**
-  String get settings_aiLimitsHint;
-
-  /// No description provided for @settings_aiLimitInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Not a valid value: {label}. No limit was changed.'**
-  String settings_aiLimitInvalid(String label);
-
-  /// No description provided for @settings_aiLimitsSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Limits saved.'**
-  String get settings_aiLimitsSaved;
+  /// **'How many seconds the AI has to answer before the question stops'**
+  String get settings_aiLimitSecondsHint;
 
   /// No description provided for @nav_aiChat.
   ///
@@ -663,6 +675,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History'**
   String get nav_history;
+
+  /// No description provided for @counter_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Click: {click}\nRight click: {rightClick}\nCtrl + right click: {ctrlRightClick}'**
+  String counter_steps(String click, String rightClick, String ctrlRightClick);
 
   /// No description provided for @common_save.
   ///

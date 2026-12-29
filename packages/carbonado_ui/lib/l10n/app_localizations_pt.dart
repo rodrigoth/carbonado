@@ -18,16 +18,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nav_groupApp => 'Aplicativo';
 
   @override
+  String get settings_general => 'Geral';
+
+  @override
+  String get settings_security => 'Segurança e backup';
+
+  @override
+  String get settings_about => 'Sobre';
+
+  @override
   String get settings_language => 'Idioma';
 
   @override
-  String get settings_languageHint => 'Usado nos textos e valores deste dispositivo. A linha de comando continua em inglês.';
+  String get settings_languageHint => 'Usado nos textos e valores. A linha de comando continua em inglês';
 
   @override
   String get settings_currency => 'Moeda';
 
   @override
-  String get settings_currencyHint => 'Usada em todos os valores do budget. Ela é compartilhada com seus outros dispositivos na próxima sincronização.';
+  String get settings_currencyHint => 'Usada em todos os valores do budget';
 
   @override
   String settings_currencyChangeTitle(String currency) {
@@ -47,34 +56,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_importSuggestions => 'Sugestões de importação';
 
   @override
-  String get settings_importSuggestionsLabel => 'Sugerir a categoria das linhas importadas';
-
-  @override
-  String get settings_importSuggestionsHint => 'Usa transações anteriores parecidas, somente neste dispositivo. A opção é compartilhada com seus outros dispositivos na próxima sincronização.';
+  String get settings_importSuggestionsHint => 'Sugere uma categoria com base em transações parecidas';
 
   @override
   String get settings_autoLogoff => 'Logoff automático';
 
   @override
-  String get settings_autoLogoffHint => 'Minutos sem uso até o aplicativo encerrar a sessão. Usado somente neste dispositivo.';
-
-  @override
-  String get settings_autoLogoffMinutes => 'Minutos';
-
-  @override
-  String get settings_autoLogoffSaved => 'Logoff automático salvo.';
+  String settings_autoLogoffHint(int min, int max) {
+    return 'Minutos sem uso ($min a $max)';
+  }
 
   @override
   String get settings_backup => 'Backup';
 
   @override
-  String get settings_backupSave => 'Salvar um backup';
-
-  @override
-  String get settings_backupHint => 'Salva seus dados em um único arquivo criptografado. Sua senha ou seu código de recuperação o abre.';
+  String get settings_backupHint => 'Um único arquivo criptografado';
 
   @override
   String get settings_backupSaved => 'Backup salvo.';
+
+  @override
+  String get settings_backupCheck => 'Verificação do backup';
+
+  @override
+  String get settings_backupCheckHint => 'Verifica se o último arquivo pode ser aberto';
 
   @override
   String get settings_backupVerify => 'Verificar';
@@ -86,16 +91,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_ai => 'Chat com IA';
 
   @override
-  String get settings_aiHint => 'Faça perguntas sobre seu budget com qualquer provedor compatível com a OpenAI, na nuvem ou no seu computador.\nO provedor pode cobrar cada pergunta.\nEstas configurações são usadas somente neste dispositivo.';
+  String get settings_aiHint => 'Qualquer provedor compatível com a OpenAI. As perguntas podem ser cobradas.';
 
   @override
   String get settings_aiProvider => 'Provedor';
 
   @override
   String get settings_aiProviderSaved => 'Provedor salvo.';
-
-  @override
-  String get settings_aiProvidersEmpty => 'Nenhum provedor está salvo.';
 
   @override
   String get settings_aiProviderAdd => 'Adicionar um provedor';
@@ -127,12 +129,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_aiProviderRemoved => 'Provedor removido.';
 
   @override
-  String settings_aiKey(String provider) {
-    return 'Chave de API de $provider (opcional para um servidor local)';
-  }
+  String get settings_aiKey => 'Chave de API';
 
   @override
-  String get settings_aiKeyPresent => 'Uma chave de API está salva.';
+  String get settings_aiKeyHint => 'Opcional para um servidor local';
+
+  @override
+  String get settings_aiKeyPresent => 'Salva';
 
   @override
   String get settings_aiKeySaved => 'Chave de API salva.';
@@ -156,11 +159,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String settings_aiModelsDate(String date) {
-    return 'Lista baixada em $date.';
+    return 'Lista baixada em $date';
   }
 
   @override
-  String get settings_aiModelsEmpty => 'Atualize a lista para escolher um modelo ou digite o nome dele.';
+  String get settings_aiModelsEmpty => 'Atualize a lista ou digite um nome';
 
   @override
   String get settings_aiModelsRefresh => 'Atualizar a lista';
@@ -172,32 +175,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_aiModelSaved => 'Modelo salvo.';
 
   @override
-  String settings_aiLimitRange(String label, int min, int max) {
-    return '$label ($min a $max)';
+  String settings_aiLimitRange(int min, int max) {
+    return '$min a $max';
   }
 
   @override
-  String get settings_aiLimitTransactions => 'Transações por consulta';
+  String get settings_aiLimitTransactions => 'Transações por busca';
 
   @override
-  String get settings_aiLimitLookups => 'Consultas por pergunta';
+  String get settings_aiLimitTransactionsHint => 'Quantas transações a IA pode ler a cada busca no seu budget';
 
   @override
-  String get settings_aiLimitRounds => 'Rodadas por pergunta';
+  String get settings_aiLimitLookups => 'Buscas por pergunta';
 
   @override
-  String get settings_aiLimitSeconds => 'Segundos por pergunta';
+  String get settings_aiLimitLookupsHint => 'Quantas vezes a IA pode buscar no seu budget para responder';
 
   @override
-  String get settings_aiLimitsHint => 'Para responder, o modelo consulta o budget, várias vezes se necessário. Limites maiores podem custar mais.';
+  String get settings_aiLimitRounds => 'Etapas por pergunta';
 
   @override
-  String settings_aiLimitInvalid(String label) {
-    return 'Valor inválido: $label. Nenhum limite foi alterado.';
-  }
+  String get settings_aiLimitRoundsHint => 'Quantas vezes a IA pode pedir mais dados antes de responder';
 
   @override
-  String get settings_aiLimitsSaved => 'Limites salvos.';
+  String get settings_aiLimitSeconds => 'Espera máxima';
+
+  @override
+  String get settings_aiLimitSecondsHint => 'Quantos segundos a IA tem para responder antes de a pergunta parar';
 
   @override
   String get nav_aiChat => 'Chat com IA';
@@ -310,6 +314,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nav_history => 'Histórico';
+
+  @override
+  String counter_steps(String click, String rightClick, String ctrlRightClick) {
+    return 'Clique: $click\nClique direito: $rightClick\nCtrl + clique direito: $ctrlRightClick';
+  }
 
   @override
   String get common_save => 'Salvar';

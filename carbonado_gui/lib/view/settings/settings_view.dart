@@ -9,25 +9,26 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_settings_section.dart';
 import 'package:carbonado_gui/view/settings/widgets/backup_settings_section.dart';
+import 'package:carbonado_gui/view/settings/widgets/setting_field.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_ui/view/common/confirm_dialog.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
-import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/page_header_bar.dart';
 import 'package:carbonado_ui/view/common/page_icons.dart';
-import 'package:carbonado_ui/view/common/tile_section.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_ui/widgets/app_panel_bar.dart';
+import 'package:carbonado_ui/widgets/counter_field.dart';
+import 'package:carbonado_ui/widgets/dropdown_widget.dart';
 import 'package:carbonado_ui/widgets/outlined_button.dart';
+import 'package:carbonado_ui/widgets/settings_section_widget.dart';
+import 'package:carbonado_ui/widgets/toggle_button_widget.dart';
 
 // ---------------------------------------------------------------------------
 // Settings page
 // ---------------------------------------------------------------------------
 
 class SettingsView extends StatefulWidget {
-  static const double fieldWidth = 360;
-
   const SettingsView({super.key});
 
   @override
@@ -35,15 +36,10 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  static const int autoLogoffDigits = 3;
-
   final SettingsService _settings = GetIt.instance<SettingsService>();
   final LanguageService _languageService = GetIt.instance<LanguageService>();
   final LoginService _loginService = GetIt.instance<LoginService>();
   final ScrollController _scrollController = ScrollController();
-  late final TextEditingController _autoLogoffController = TextEditingController(
-    text: '${_settings.autoLogoffMinutes}',
-  );
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -58,7 +54,6 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   void dispose() {
     _settings.removeListener(_onSettingsChanged);
-    _autoLogoffController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -70,7 +65,6 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final cardColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
     return Padding(
       padding: const EdgeInsets.all(ViewSettings.pagePadding),
@@ -87,103 +81,12 @@ class _SettingsViewState extends State<SettingsView> {
                   padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: ViewSettings.categorySectionGap,
+                    spacing: ViewSettings.categorySectionPadding,
                     children: [
-                      SectionCard(
-                        icon: Icons.language,
-                        color: cardColor,
-                        title: loc.settings_language,
-                        trailing: '',
-                        child: _SettingField(
-                          hint: loc.settings_languageHint,
-                          field: FormDropdownField<AppLanguage>(
-                            label: loc.settings_language,
-                            value: _languageService.language,
-                            items: AppLanguage.values,
-                            labelOf: (language) => language.label,
-                            onChanged: _onLanguageChosen,
-                          ),
-                        ),
-                      ),
-                      SectionCard(
-                        icon: Icons.payments_outlined,
-                        color: cardColor,
-                        title: loc.settings_currency,
-                        trailing: '',
-                        child: _SettingField(
-                          hint: loc.settings_currencyHint,
-                          field: FormDropdownField<AppCurrency>(
-                            label: loc.settings_currency,
-                            value: _settings.currency,
-                            items: AppCurrency.values,
-                            labelOf: (currency) => currency.label,
-                            onChanged: _onCurrencyChosen,
-                          ),
-                        ),
-                      ),
-                      SectionCard(
-                        icon: Icons.auto_awesome_outlined,
-                        color: cardColor,
-                        title: loc.settings_importSuggestions,
-                        trailing: '',
-                        child: _SettingField(
-                          hint: loc.settings_importSuggestionsHint,
-                          field: Material(
-                            type: MaterialType.transparency,
-                            child: CheckboxListTile(
-                              value: _settings.importSuggestions,
-                              onChanged: (value) => _onImportSuggestionsChanged(value!),
-                              title: Text(
-                                loc.settings_importSuggestionsLabel,
-                                style: const TextStyle(fontSize: ViewSettings.fieldFontSize),
-                              ),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              contentPadding: EdgeInsets.zero,
-                              dense: true,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SectionCard(
-                        icon: Icons.timer_outlined,
-                        color: cardColor,
-                        title: loc.settings_autoLogoff,
-                        trailing: '',
-                        child: _SettingField(
-                          hint: loc.settings_autoLogoffHint,
-                          field: Row(
-                            spacing: ViewSettings.toolbarSpacing,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              FormIntegerField(
-                                label: loc.settings_autoLogoffMinutes,
-                                controller: _autoLogoffController,
-                                maxDigits: autoLogoffDigits,
-                              ),
-                              ButtonWidget(
-                                icon: Icons.save_outlined,
-                                label: loc.common_save,
-                                onPressed: _onAutoLogoffSaved,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (!_loginService.isDemo) ...const [BackupSettingsSection(), AiSettingsSection()],
-                      SectionCard(
-                        icon: Icons.info_outline,
-                        color: cardColor,
-                        title: loc.disclaimer_title,
-                        trailing: '',
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: ButtonWidget(
-                            icon: Icons.description_outlined,
-                            label: loc.disclaimer_open,
-                            onPressed: () => unawaited(showDisclaimerDialog(context)),
-                          ),
-                        ),
-                      ),
+                      _general(loc),
+                      _security(loc),
+                      if (!_loginService.isDemo) const AiSettingsSection(),
+                      _about(loc),
                     ],
                   ),
                 ),
@@ -194,6 +97,89 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // Groups
+  // ---------------------------------------------------------------------------
+
+  Widget _general(AppLocalizations loc) => SettingsGroup(
+    title: loc.settings_general,
+    children: [
+      SettingRow(
+        title: loc.settings_language,
+        subtitle: loc.settings_languageHint,
+        trailing: SizedBox(
+          width: ViewSettings.selectorWidth,
+          child: DropdownWidget<AppLanguage>(
+            value: _languageService.language,
+            items: AppLanguage.values,
+            labelOf: (language) => language.label,
+            onChanged: _onLanguageChosen,
+            borderRadius: ViewSettings.fieldRadius,
+          ),
+        ),
+      ),
+      SettingRow(
+        title: loc.settings_currency,
+        subtitle: loc.settings_currencyHint,
+        trailing: SizedBox(
+          width: ViewSettings.selectorWidth,
+          child: DropdownWidget<AppCurrency>(
+            value: _settings.currency,
+            items: AppCurrency.values,
+            labelOf: (currency) => currency.label,
+            onChanged: _onCurrencyChosen,
+            borderRadius: ViewSettings.fieldRadius,
+          ),
+        ),
+      ),
+      SettingRow(
+        title: loc.settings_importSuggestions,
+        subtitle: loc.settings_importSuggestionsHint,
+        trailing: ToggleButton(
+          selected: _settings.importSuggestions,
+          onChanged: _onImportSuggestionsChanged,
+          selectedLabel: loc.common_yes,
+          unselectedLabel: loc.common_no,
+          fontSize: ViewSettings.labelFontSize,
+        ),
+      ),
+    ],
+  );
+
+  Widget _security(AppLocalizations loc) => SettingsGroup(
+    title: loc.settings_security,
+    children: [
+      SettingRow(
+        title: loc.settings_autoLogoff,
+        subtitle: loc.settings_autoLogoffHint(SettingsService.autoLogoffMin, SettingsService.autoLogoffMax),
+        trailing: SizedBox(
+          width: ViewSettings.shortFieldWidth,
+          child: CounterField(
+            value: _settings.autoLogoffMinutes,
+            min: SettingsService.autoLogoffMin,
+            max: SettingsService.autoLogoffMax,
+            onChanged: _onAutoLogoffChanged,
+          ),
+        ),
+      ),
+      if (!_loginService.isDemo) const BackupSettingsSection(),
+    ],
+  );
+
+  Widget _about(AppLocalizations loc) => SettingsGroup(
+    title: loc.settings_about,
+    children: [
+      SettingRow(
+        title: loc.disclaimer_title,
+        trailing: ButtonWidget(
+          icon: Icons.description_outlined,
+          label: loc.disclaimer_open,
+          onPressed: () => unawaited(showDisclaimerDialog(context)),
+        ),
+      ),
+    ],
+  );
 
   // ---------------------------------------------------------------------------
   // Helpers
@@ -223,41 +209,5 @@ class _SettingsViewState extends State<SettingsView> {
 
   void _onImportSuggestionsChanged(bool enabled) => showOpResult(context, _settings.setImportSuggestions(enabled));
 
-  void _onAutoLogoffSaved() {
-    final loc = AppLocalizations.of(context)!;
-    showOpResult(
-      context,
-      _settings.setAutoLogoff(_autoLogoffController.text),
-      successMessage: loc.settings_autoLogoffSaved,
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Setting field with its hint
-// ---------------------------------------------------------------------------
-
-class _SettingField extends StatelessWidget {
-  final String hint;
-  final Widget field;
-
-  const _SettingField({required this.hint, required this.field});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: ViewSettings.titleGap,
-      children: [
-        SizedBox(width: SettingsView.fieldWidth, child: field),
-        Text(
-          hint,
-          style: TextStyle(
-            fontSize: ViewSettings.labelFontSize,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
+  void _onAutoLogoffChanged(int minutes) => showOpResult(context, _settings.setAutoLogoff('$minutes'));
 }

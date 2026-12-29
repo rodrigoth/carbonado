@@ -18,16 +18,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nav_groupApp => 'Application';
 
   @override
+  String get settings_general => 'Général';
+
+  @override
+  String get settings_security => 'Sécurité et sauvegarde';
+
+  @override
+  String get settings_about => 'À propos';
+
+  @override
   String get settings_language => 'Langue';
 
   @override
-  String get settings_languageHint => 'Utilisée pour les textes et les montants de cet appareil. La ligne de commande reste en anglais.';
+  String get settings_languageHint => 'Utilisée pour les textes et les montants. La ligne de commande reste en anglais';
 
   @override
   String get settings_currency => 'Devise';
 
   @override
-  String get settings_currencyHint => 'Utilisée pour tous les montants du budget. Elle est partagée avec vos autres appareils à la prochaine synchronisation.';
+  String get settings_currencyHint => 'Utilisée pour tous les montants du budget';
 
   @override
   String settings_currencyChangeTitle(String currency) {
@@ -47,34 +56,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_importSuggestions => 'Suggestions d’import';
 
   @override
-  String get settings_importSuggestionsLabel => 'Suggérer la catégorie des lignes importées';
-
-  @override
-  String get settings_importSuggestionsHint => 'Utilise les opérations passées similaires, uniquement sur cet appareil. Le réglage est partagé avec vos autres appareils à la prochaine synchronisation.';
+  String get settings_importSuggestionsHint => 'Suggère une catégorie d’après les opérations similaires';
 
   @override
   String get settings_autoLogoff => 'Déconnexion automatique';
 
   @override
-  String get settings_autoLogoffHint => 'Minutes sans utilisation avant que l’application se déconnecte. Utilisée uniquement sur cet appareil.';
-
-  @override
-  String get settings_autoLogoffMinutes => 'Minutes';
-
-  @override
-  String get settings_autoLogoffSaved => 'Déconnexion automatique enregistrée.';
+  String settings_autoLogoffHint(int min, int max) {
+    return 'Minutes sans utilisation ($min à $max)';
+  }
 
   @override
   String get settings_backup => 'Sauvegarde';
 
   @override
-  String get settings_backupSave => 'Enregistrer une sauvegarde';
-
-  @override
-  String get settings_backupHint => 'Enregistre vos données dans un seul fichier chiffré. Votre mot de passe ou votre code de récupération l’ouvre.';
+  String get settings_backupHint => 'Un seul fichier chiffré';
 
   @override
   String get settings_backupSaved => 'Sauvegarde enregistrée.';
+
+  @override
+  String get settings_backupCheck => 'Vérification de la sauvegarde';
+
+  @override
+  String get settings_backupCheckHint => 'Vérifie que le dernier fichier peut être ouvert';
 
   @override
   String get settings_backupVerify => 'Vérifier';
@@ -86,16 +91,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_ai => 'Chat IA';
 
   @override
-  String get settings_aiHint => 'Posez des questions sur votre budget avec n’importe quel fournisseur compatible OpenAI, dans le cloud ou sur votre ordinateur.\nLe fournisseur peut facturer chaque question.\nCes paramètres sont utilisés uniquement sur cet appareil.';
+  String get settings_aiHint => 'Tout fournisseur compatible OpenAI. Les questions peuvent être facturées.';
 
   @override
   String get settings_aiProvider => 'Fournisseur';
 
   @override
   String get settings_aiProviderSaved => 'Fournisseur enregistré.';
-
-  @override
-  String get settings_aiProvidersEmpty => 'Aucun fournisseur n’est enregistré.';
 
   @override
   String get settings_aiProviderAdd => 'Ajouter un fournisseur';
@@ -127,12 +129,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_aiProviderRemoved => 'Fournisseur supprimé.';
 
   @override
-  String settings_aiKey(String provider) {
-    return 'Clé API $provider (facultative pour un serveur local)';
-  }
+  String get settings_aiKey => 'Clé API';
 
   @override
-  String get settings_aiKeyPresent => 'Une clé API est enregistrée.';
+  String get settings_aiKeyHint => 'Facultative pour un serveur local';
+
+  @override
+  String get settings_aiKeyPresent => 'Enregistrée';
 
   @override
   String get settings_aiKeySaved => 'Clé API enregistrée.';
@@ -156,11 +159,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String settings_aiModelsDate(String date) {
-    return 'Liste téléchargée le $date.';
+    return 'Liste téléchargée le $date';
   }
 
   @override
-  String get settings_aiModelsEmpty => 'Actualisez la liste pour choisir un modèle, ou saisissez son nom.';
+  String get settings_aiModelsEmpty => 'Actualisez la liste ou saisissez un nom';
 
   @override
   String get settings_aiModelsRefresh => 'Actualiser la liste';
@@ -172,32 +175,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_aiModelSaved => 'Modèle enregistré.';
 
   @override
-  String settings_aiLimitRange(String label, int min, int max) {
-    return '$label ($min à $max)';
+  String settings_aiLimitRange(int min, int max) {
+    return '$min à $max';
   }
 
   @override
   String get settings_aiLimitTransactions => 'Opérations par recherche';
 
   @override
+  String get settings_aiLimitTransactionsHint => 'Combien d’opérations l’IA peut lire à chaque recherche dans votre budget';
+
+  @override
   String get settings_aiLimitLookups => 'Recherches par question';
 
   @override
-  String get settings_aiLimitRounds => 'Tours par question';
+  String get settings_aiLimitLookupsHint => 'Combien de fois l’IA peut chercher dans votre budget pour vous répondre';
 
   @override
-  String get settings_aiLimitSeconds => 'Secondes par question';
+  String get settings_aiLimitRounds => 'Étapes par question';
 
   @override
-  String get settings_aiLimitsHint => 'Pour répondre, le modèle fait des recherches dans le budget, plusieurs fois si besoin. Des limites plus hautes peuvent coûter plus cher.';
+  String get settings_aiLimitRoundsHint => 'Combien de fois l’IA peut redemander des données avant de répondre';
 
   @override
-  String settings_aiLimitInvalid(String label) {
-    return 'Valeur non valide : $label. Aucune limite n’a été modifiée.';
-  }
+  String get settings_aiLimitSeconds => 'Attente maximale';
 
   @override
-  String get settings_aiLimitsSaved => 'Limites enregistrées.';
+  String get settings_aiLimitSecondsHint => 'Combien de secondes l’IA a pour répondre avant l’arrêt de la question';
 
   @override
   String get nav_aiChat => 'Chat IA';
@@ -310,6 +314,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nav_history => 'Historique';
+
+  @override
+  String counter_steps(String click, String rightClick, String ctrlRightClick) {
+    return 'Clic : $click\nClic droit : $rightClick\nCtrl + clic droit : $ctrlRightClick';
+  }
 
   @override
   String get common_save => 'Enregistrer';

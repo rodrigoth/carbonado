@@ -1,13 +1,13 @@
 import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
-import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/ai/ai_limit.dart';
 import 'package:carbonado_domain/dto/ai/ai_model_list.dart';
 import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_provider_dialog.dart';
+import 'package:carbonado_gui/view/settings/widgets/setting_field.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
@@ -15,19 +15,18 @@ import 'package:carbonado_ui/view/common/confirm_dialog.dart';
 import 'package:carbonado_ui/view/common/form_dialog.dart';
 import 'package:carbonado_ui/view/common/form_fields.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
-import 'package:carbonado_ui/view/common/page_icons.dart';
-import 'package:carbonado_ui/view/common/tile_section.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
+import 'package:carbonado_ui/widgets/counter_field.dart';
+import 'package:carbonado_ui/widgets/dropdown_widget.dart';
 import 'package:carbonado_ui/widgets/outlined_button.dart';
-import 'package:carbonado_ui/widgets/snack_widget.dart';
+import 'package:carbonado_ui/widgets/settings_section_widget.dart';
 
 // ---------------------------------------------------------------------------
 // AI chat settings
 // ---------------------------------------------------------------------------
 
 class AiSettingsSection extends StatefulWidget {
-  static const double fieldWidth = 560;
-  static const double limitWidth = (fieldWidth - ViewSettings.fieldGap) / 2;
+  static const double controlWidth = 400;
 
   const AiSettingsSection({super.key});
 
@@ -40,9 +39,6 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   final AiModelService _models = GetIt.instance<AiModelService>();
   final TextEditingController _keyController = TextEditingController();
   late final TextEditingController _modelController;
-  late final Map<AiLimit, TextEditingController> _limitControllers = {
-    for (final limit in AiLimit.values) limit: TextEditingController(text: '${_settings.limit(limit)}'),
-  };
   late AiModelList? _list = _savedList();
   Key _modelFieldKey = UniqueKey();
   bool _refreshing = false;
@@ -61,9 +57,6 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   void dispose() {
     _keyController.dispose();
     _modelController.dispose();
-    for (final controller in _limitControllers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
@@ -76,43 +69,12 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     final loc = AppLocalizations.of(context)!;
     final provider = _settings.provider;
 
-    return SectionCard(
-      icon: PageIcons.aiChat,
-      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+    return SettingsGroup(
       title: loc.settings_ai,
-      trailing: '',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: ViewSettings.fieldGap,
-        children: [
-          Text(loc.settings_aiHint, style: const TextStyle(fontSize: ViewSettings.tableFontSize)),
-          if (provider == null) ..._noProvider(loc) else ..._providerFields(loc, provider),
-          _FieldWithButtons(
-            field: SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                spacing: ViewSettings.fieldGap,
-                runSpacing: ViewSettings.fieldGap,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                children: [
-                  for (final MapEntry(key: limit, value: controller) in _limitControllers.entries)
-                    SizedBox(
-                      width: AiSettingsSection.limitWidth,
-                      child: FormIntegerField(
-                        label: _limitLabel(loc, limit),
-                        controller: controller,
-                        maxDigits: '${limit.max}'.length,
-                        width: AiSettingsSection.limitWidth,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            buttons: [ButtonWidget(icon: Icons.save_outlined, label: loc.common_save, onPressed: _onLimitsSaved)],
-          ),
-          _HintText(loc.settings_aiLimitsHint),
-        ],
-      ),
+      children: [
+        if (provider == null) _noProvider(loc) else ..._providerFields(loc, provider),
+        for (final limit in AiLimit.values) _limitRow(loc, limit),
+      ],
     );
   }
 
@@ -120,33 +82,56 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // Provider
   // ---------------------------------------------------------------------------
 
-  List<Widget> _noProvider(AppLocalizations loc) => [
-    _HintText(loc.settings_aiProvidersEmpty),
-    _addButton(loc),
-  ];
+  Widget _noProvider(AppLocalizations loc) => SettingRow(
+    title: loc.settings_aiProvider,
+    subtitle: loc.settings_aiHint,
+    trailing: ButtonWidget(icon: Icons.add, label: loc.settings_aiProviderAdd, onPressed: _onAddPressed),
+  );
 
   List<Widget> _providerFields(AppLocalizations loc, AiProvider provider) => [
-    _FieldWithButtons(
-      field: FormDropdownField<AiProvider>(
-        label: loc.settings_aiProvider,
-        value: provider,
-        items: _settings.providers,
-        labelOf: (item) => item.name,
-        onChanged: _onProviderChosen,
+    SettingRow(
+      title: loc.settings_aiProvider,
+      subtitle: loc.settings_aiHint,
+      warningTooltip: provider.isExposed ? AiStrings.privacy(provider) : null,
+      titleTrailing: provider.isExposed ? null : _privacyInfo(provider),
+      trailing: SizedBox(
+        width: AiSettingsSection.controlWidth,
+        child: FieldWithButtons(
+          field: DropdownWidget<AiProvider>(
+            value: provider,
+            items: _settings.providers,
+            labelOf: (item) => item.name,
+            onChanged: _onProviderChosen,
+            borderRadius: ViewSettings.fieldRadius,
+          ),
+          buttons: [
+            SettingIconButton(icon: Icons.add, tooltip: loc.settings_aiProviderAdd, onPressed: _onAddPressed),
+            SettingIconButton(
+              icon: Icons.edit_outlined,
+              tooltip: loc.common_edit,
+              onPressed: () => _onEditPressed(provider),
+            ),
+            SettingIconButton(
+              icon: Icons.delete_outline,
+              tooltip: loc.common_delete,
+              onPressed: () => _onRemovePressed(provider),
+            ),
+          ],
+        ),
       ),
-      buttons: [
-        _addButton(loc),
-        ButtonWidget(icon: Icons.edit_outlined, label: loc.common_edit, onPressed: () => _onEditPressed(provider)),
-        ButtonWidget(icon: Icons.delete_outline, label: loc.common_delete, onPressed: () => _onRemovePressed(provider)),
-      ],
     ),
-    Text(AiStrings.privacy(provider), style: const TextStyle(fontSize: ViewSettings.tableFontSize)),
-    if (_settings.apiKey == null) _keyForm(loc, provider) else _savedKey(loc, provider),
-    ..._modelFields(loc, provider),
+    if (_settings.apiKey == null) _keyForm(loc) else _savedKey(loc, provider),
+    _modelField(loc, provider),
   ];
 
-  Widget _addButton(AppLocalizations loc) =>
-      ButtonWidget(icon: Icons.add, label: loc.settings_aiProviderAdd, onPressed: _onAddPressed);
+  Widget _privacyInfo(AiProvider provider) => Tooltip(
+    message: AiStrings.privacy(provider),
+    child: Icon(
+      Icons.info_outline,
+      size: ViewSettings.pillIconSize,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
 
   void _onProviderChosen(AiProvider provider) {
     final result = _settings.setProvider(provider.name);
@@ -195,20 +180,25 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // API key
   // ---------------------------------------------------------------------------
 
-  Widget _keyForm(AppLocalizations loc, AiProvider provider) => _FieldWithButtons(
-    field: FormTextField(label: loc.settings_aiKey(provider.name), controller: _keyController, obscure: true),
-    buttons: [ButtonWidget(icon: Icons.save_outlined, label: loc.common_save, onPressed: _onKeySaved)],
+  Widget _keyForm(AppLocalizations loc) => SettingRow(
+    title: loc.settings_aiKey,
+    subtitle: loc.settings_aiKeyHint,
+    trailing: SizedBox(
+      width: AiSettingsSection.controlWidth,
+      child: FieldWithButtons(
+        field: FormTextField(controller: _keyController, obscure: true),
+        buttons: [ButtonWidget(icon: Icons.save_outlined, label: loc.common_save, onPressed: _onKeySaved)],
+      ),
+    ),
   );
 
-  Widget _savedKey(AppLocalizations loc, AiProvider provider) => LabeledField(
-    label: loc.settings_aiKey(provider.name),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: ViewSettings.fieldGap,
-      children: [
-        Text(loc.settings_aiKeyPresent, style: const TextStyle(fontSize: ViewSettings.fieldFontSize)),
-        ButtonWidget(icon: Icons.delete_outline, label: loc.settings_aiKeyRemove, onPressed: () => _onKeyRemoved(provider)),
-      ],
+  Widget _savedKey(AppLocalizations loc, AiProvider provider) => SettingRow(
+    title: loc.settings_aiKey,
+    subtitle: loc.settings_aiKeyPresent,
+    trailing: ButtonWidget(
+      icon: Icons.delete_outline,
+      label: loc.settings_aiKeyRemove,
+      onPressed: () => _onKeyRemoved(provider),
     ),
   );
 
@@ -237,38 +227,39 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // Model
   // ---------------------------------------------------------------------------
 
-  List<Widget> _modelFields(AppLocalizations loc, AiProvider provider) {
+  Widget _modelField(AppLocalizations loc, AiProvider provider) {
     final list = _list;
 
-    return [
-      _FieldWithButtons(
-        field: FormSuggestionField(
-          key: _modelFieldKey,
-          label: loc.settings_aiModel,
-          controller: _modelController,
-          savedText: _settings.modelId,
-          suggestions: list?.models ?? const [],
-          onSelected: _onModelChosen,
+    return SettingRow(
+      title: loc.settings_aiModel,
+      subtitle: list == null
+          ? loc.settings_aiModelsEmpty
+          : loc.settings_aiModelsDate(DayDate.format(HistoryService.dayOf(list.downloadedMs))),
+      trailing: SizedBox(
+        width: AiSettingsSection.controlWidth,
+        child: FieldWithButtons(
+          field: FormSuggestionField(
+            key: _modelFieldKey,
+            controller: _modelController,
+            savedText: _settings.modelId,
+            suggestions: list?.models ?? const [],
+            onSelected: _onModelChosen,
+          ),
+          buttons: [
+            SettingIconButton(
+              icon: Icons.refresh,
+              tooltip: loc.settings_aiModelsRefresh,
+              onPressed: _refreshing ? null : () => _onRefreshPressed(provider),
+            ),
+            ButtonWidget(
+              icon: Icons.save_outlined,
+              label: loc.common_save,
+              onPressed: () => _onModelChosen(_modelController.text),
+            ),
+          ],
         ),
-        buttons: [
-          ButtonWidget(
-            icon: Icons.save_outlined,
-            label: loc.common_save,
-            onPressed: () => _onModelChosen(_modelController.text),
-          ),
-          ButtonWidget(
-            icon: Icons.refresh,
-            label: loc.settings_aiModelsRefresh,
-            onPressed: _refreshing ? null : () => _onRefreshPressed(provider),
-          ),
-        ],
       ),
-      _HintText(
-        list == null
-            ? loc.settings_aiModelsEmpty
-            : loc.settings_aiModelsDate(DayDate.format(HistoryService.dayOf(list.downloadedMs))),
-      ),
-    ];
+    );
   }
 
   AiModelList? _savedList() {
@@ -307,83 +298,35 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
   // Limits
   // ---------------------------------------------------------------------------
 
-  void _onLimitsSaved() {
-    final loc = AppLocalizations.of(context)!;
-    for (final MapEntry(key: limit, value: controller) in _limitControllers.entries) {
-      if (!_settings.checkLimit(limit.name, controller.text).ok) {
-        SnackWidget.show(context, loc.settings_aiLimitInvalid(_limitLabel(loc, limit)), isError: true);
-        return;
-      }
-    }
-
-    final results = [
-      for (final MapEntry(key: limit, value: controller) in _limitControllers.entries)
-        _settings.setLimit(limit.name, controller.text),
-    ];
-    showOpResult(
-      context,
-      results.where((result) => !result.ok).firstOrNull ?? const OpResult<void>.ok(),
-      successMessage: loc.settings_aiLimitsSaved,
-    );
-  }
-
-  String _limitLabel(AppLocalizations loc, AiLimit limit) => loc.settings_aiLimitRange(
-    switch (limit) {
+  Widget _limitRow(AppLocalizations loc, AiLimit limit) => SettingRow(
+    title: switch (limit) {
       AiLimit.transactions => loc.settings_aiLimitTransactions,
       AiLimit.lookups => loc.settings_aiLimitLookups,
       AiLimit.rounds => loc.settings_aiLimitRounds,
       AiLimit.seconds => loc.settings_aiLimitSeconds,
     },
-    limit.min,
-    limit.max,
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Field followed by buttons
-// ---------------------------------------------------------------------------
-
-class _FieldWithButtons extends StatelessWidget {
-  final Widget field;
-  final List<Widget> buttons;
-
-  const _FieldWithButtons({required this.field, required this.buttons});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: ViewSettings.toolbarSpacing,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AiSettingsSection.fieldWidth),
-            child: field,
-          ),
-        ),
-        ...buttons,
-      ],
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Hint
-// ---------------------------------------------------------------------------
-
-class _HintText extends StatelessWidget {
-  final String text;
-
-  const _HintText(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return SelectableText(
-      text,
-      style: TextStyle(
-        fontSize: ViewSettings.labelFontSize,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+    subtitle: '${_limitHint(loc, limit)} (${loc.settings_aiLimitRange(limit.min, limit.max)})',
+    trailing: SizedBox(
+      width: ViewSettings.shortFieldWidth,
+      child: CounterField(
+        value: _settings.limit(limit),
+        min: limit.min,
+        max: limit.max,
+        onChanged: (value) => _onLimitChanged(limit, value),
       ),
-    );
+    ),
+  );
+
+  String _limitHint(AppLocalizations loc, AiLimit limit) => switch (limit) {
+    AiLimit.transactions => loc.settings_aiLimitTransactionsHint,
+    AiLimit.lookups => loc.settings_aiLimitLookupsHint,
+    AiLimit.rounds => loc.settings_aiLimitRoundsHint,
+    AiLimit.seconds => loc.settings_aiLimitSecondsHint,
+  };
+
+  void _onLimitChanged(AiLimit limit, int value) {
+    final result = _settings.setLimit(limit.name, '$value');
+    setState(() {});
+    showOpResult(context, result);
   }
 }
