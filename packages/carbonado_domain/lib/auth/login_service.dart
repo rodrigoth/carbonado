@@ -38,6 +38,7 @@ class LoginService extends PlatformNotifier {
   RandomAccessFile? _lock;
   bool _agent = false;
   bool _demo = false;
+  bool _newUser = false;
 
   LoginService(this._vault, this._accounts, this._log, {String? databasePath, this._source = ChangeSource.user})
     : _databasePath = databasePath ?? AppDatabase.defaultPath;
@@ -47,6 +48,8 @@ class LoginService extends PlatformNotifier {
   bool get isAgent => _agent;
 
   bool get isDemo => _demo;
+
+  bool get isNewUser => _newUser;
 
   bool get hasPassword => _vault.exists;
 
@@ -75,7 +78,9 @@ class LoginService extends PlatformNotifier {
         detail: 'Vault create rejected: $_databasePath exists without a password slot',
       );
     }
-    return _vault.create(name: name, password: password, confirmPassword: confirmPassword);
+    final created = await _vault.create(name: name, password: password, confirmPassword: confirmPassword);
+    _newUser = created.ok;
+    return created;
   }
 
   Future<OpResult<String>> recover({
@@ -233,6 +238,7 @@ class LoginService extends PlatformNotifier {
     _store = null;
     _agent = false;
     _demo = false;
+    _newUser = false;
     _releaseLock();
     _vault.lock();
     _log.info('Logged out');

@@ -2614,6 +2614,66 @@ abstract class AppLocalizations {
   /// **'This device'**
   String get sync_device;
 
+  /// No description provided for @firstLaunch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to keep your data?'**
+  String get firstLaunch_title;
+
+  /// No description provided for @firstLaunch_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'For now, your data is only on this device. If you lose the device or uninstall the app, you can lose your data.'**
+  String get firstLaunch_hint;
+
+  /// No description provided for @firstLaunch_choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get firstLaunch_choices;
+
+  /// No description provided for @firstLaunch_oneDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device'**
+  String get firstLaunch_oneDevice;
+
+  /// No description provided for @firstLaunch_oneDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save an encrypted backup file, for example on a USB drive'**
+  String get firstLaunch_oneDeviceHint;
+
+  /// No description provided for @firstLaunch_backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get firstLaunch_backup;
+
+  /// No description provided for @firstLaunch_severalDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'On several devices'**
+  String get firstLaunch_severalDevices;
+
+  /// No description provided for @firstLaunch_severalDevicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with a free online service or your own NAS'**
+  String get firstLaunch_severalDevicesHint;
+
+  /// No description provided for @firstLaunch_sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up sync'**
+  String get firstLaunch_sync;
+
+  /// No description provided for @firstLaunch_later.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get firstLaunch_later;
+
   /// No description provided for @sync_account.
   ///
   /// In en, this message translates to:

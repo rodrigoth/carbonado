@@ -1471,6 +1471,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sync_device => 'This device';
 
   @override
+  String get firstLaunch_title => 'Where do you want to keep your data?';
+
+  @override
+  String get firstLaunch_hint => 'For now, your data is only on this device. If you lose the device or uninstall the app, you can lose your data.';
+
+  @override
+  String get firstLaunch_choices => 'Choose one';
+
+  @override
+  String get firstLaunch_oneDevice => 'Only on this device';
+
+  @override
+  String get firstLaunch_oneDeviceHint => 'Save an encrypted backup file, for example on a USB drive';
+
+  @override
+  String get firstLaunch_backup => 'Save a backup';
+
+  @override
+  String get firstLaunch_severalDevices => 'On several devices';
+
+  @override
+  String get firstLaunch_severalDevicesHint => 'Sync with a free online service or your own NAS';
+
+  @override
+  String get firstLaunch_sync => 'Set up sync';
+
+  @override
+  String get firstLaunch_later => 'Later';
+
+  @override
   String get sync_account => 'Sync between devices';
 
   @override

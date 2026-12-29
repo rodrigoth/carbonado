@@ -8,9 +8,12 @@ import 'package:material_ui/material_ui.dart';
 // Save a backup in the given file, or where the user chooses
 // ---------------------------------------------------------------------------
 
-Future<void> saveBackup(BuildContext context, BackupService backups, {String? path}) async {
+Future<bool> saveBackup(BuildContext context, BackupService backups, {String? path}) async {
   final loc = AppLocalizations.of(context)!;
   final target = path ?? (await getSaveLocation(suggestedName: backups.suggestedName))?.path;
-  if (target == null || !context.mounted) return;
-  showOpResult(context, backups.save(target), successMessage: loc.settings_backupSaved);
+  if (target == null || !context.mounted) return false;
+
+  final result = backups.save(target);
+  showOpResult(context, result, successMessage: loc.settings_backupSaved);
+  return result.ok;
 }

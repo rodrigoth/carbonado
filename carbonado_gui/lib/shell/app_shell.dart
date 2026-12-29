@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/auth/login_service.dart';
@@ -9,6 +11,7 @@ import 'package:carbonado_gui/shell/app_shell_bar.dart';
 import 'package:carbonado_gui/shell/app_shell_body.dart';
 import 'package:carbonado_gui/shell/app_sidebar.dart';
 import 'package:carbonado_gui/shell/backup_status_chip.dart';
+import 'package:carbonado_gui/shell/first_launch_dialog.dart';
 import 'package:carbonado_gui/shell/sync_status_chip.dart';
 import 'package:carbonado_platform/config/app_version.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
@@ -53,6 +56,7 @@ class _AppShellState extends State<AppShell> {
     _shellPageFactory = ShellPageFactory(navController: widget.navController, isDemo: _loginService.isDemo);
 
     widget.navController.pageId.value = null;
+    if (_loginService.isNewUser) WidgetsBinding.instance.addPostFrameCallback((_) => _showFirstLaunch());
   }
 
   @override
@@ -115,6 +119,22 @@ class _AppShellState extends State<AppShell> {
         version: AppVersion.current,
         navController: widget.navController,
         isDemo: _loginService.isDemo,
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // First launch
+  // ---------------------------------------------------------------------------
+
+  void _showFirstLaunch() {
+    if (!mounted) return;
+
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FirstLaunchDialog(navController: widget.navController),
       ),
     );
   }

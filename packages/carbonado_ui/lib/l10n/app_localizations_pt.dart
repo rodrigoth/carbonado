@@ -1495,6 +1495,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_device => 'Este dispositivo';
 
   @override
+  String get firstLaunch_title => 'Onde você quer guardar seus dados?';
+
+  @override
+  String get firstLaunch_hint => 'Por enquanto, seus dados estão só neste dispositivo. Se você perder o dispositivo ou desinstalar o aplicativo, pode perder seus dados.';
+
+  @override
+  String get firstLaunch_choices => 'Escolha uma opção';
+
+  @override
+  String get firstLaunch_oneDevice => 'Só neste dispositivo';
+
+  @override
+  String get firstLaunch_oneDeviceHint => 'Salve um backup criptografado, por exemplo em um pen drive';
+
+  @override
+  String get firstLaunch_backup => 'Salvar backup';
+
+  @override
+  String get firstLaunch_severalDevices => 'Em vários dispositivos';
+
+  @override
+  String get firstLaunch_severalDevicesHint => 'Sincronize com um serviço on-line gratuito ou com seu próprio NAS';
+
+  @override
+  String get firstLaunch_sync => 'Configurar';
+
+  @override
+  String get firstLaunch_later => 'Mais tarde';
+
+  @override
   String get sync_account => 'Sincronização entre dispositivos';
 
   @override

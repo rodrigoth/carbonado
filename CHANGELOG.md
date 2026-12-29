@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- After creating a password, a new user can save a backup or set up the sync right away.
 - Setting up the sync is simpler. Choose **Koofr**, a **Synology NAS** or another WebDAV server, and follow the steps on the screen. The app builds the server address for Koofr and Synology.
 - In the app, the first sync starts when you connect or join.
 - Agent sessions cannot change the sync account or see its user name.

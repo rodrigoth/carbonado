@@ -305,6 +305,30 @@ void main() {
   });
 
   group('first run', () {
+    test('only the session that created the password has a new user', () async {
+      expect(login.isNewUser, isFalse);
+
+      final code = await createPassword();
+      login.confirmRecoveryCodeSaved();
+      expect(login.isNewUser, isTrue);
+
+      login.logout();
+      await login.loginWithPassword(_password);
+      expect(login.isNewUser, isFalse);
+
+      login.logout();
+      await login.recover(recoveryCode: code, newPassword: 'new password', confirmPassword: 'new password');
+      login.confirmRecoveryCodeSaved();
+      expect(login.isLoggedIn, isTrue);
+      expect(login.isNewUser, isFalse);
+    });
+
+    test('a refused password does not make a new user', () async {
+      await login.createPassword(name: 'Ada', password: _password, confirmPassword: 'other');
+
+      expect(login.isNewUser, isFalse);
+    });
+
     test('a confirm while another app has the data open writes no key file', () async {
       await createPassword();
       final other = await otherApp();

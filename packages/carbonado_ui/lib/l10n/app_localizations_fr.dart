@@ -1489,6 +1489,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sync_device => 'Cet appareil';
 
   @override
+  String get firstLaunch_title => 'Où voulez-vous conserver vos données ?';
+
+  @override
+  String get firstLaunch_hint => 'Pour l’instant, vos données sont uniquement sur cet appareil. Si vous perdez l’appareil ou désinstallez l’application, vous pouvez perdre vos données.';
+
+  @override
+  String get firstLaunch_choices => 'Choisissez une option';
+
+  @override
+  String get firstLaunch_oneDevice => 'Uniquement sur cet appareil';
+
+  @override
+  String get firstLaunch_oneDeviceHint => 'Enregistrez une sauvegarde chiffrée, par exemple sur une clé USB';
+
+  @override
+  String get firstLaunch_backup => 'Sauvegarder';
+
+  @override
+  String get firstLaunch_severalDevices => 'Sur plusieurs appareils';
+
+  @override
+  String get firstLaunch_severalDevicesHint => 'Synchronisez avec un service en ligne gratuit ou votre propre NAS';
+
+  @override
+  String get firstLaunch_sync => 'Configurer';
+
+  @override
+  String get firstLaunch_later => 'Plus tard';
+
+  @override
   String get sync_account => 'Synchronisation entre appareils';
 
   @override
