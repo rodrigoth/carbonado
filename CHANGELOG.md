@@ -1,7 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [1.7.0] - 2026-12-29
 
+- Save a backup of your data in one encrypted file, from **Settings**, the status bar or with `backup/save`. The next backups update the same file.
+- Check that the backup file is not damaged and opens, in **Settings** or with `backup/verify`.
+- Restore a backup on a device without data, from the login screen or with `--restore`.
+- The status bar and `backup/status` show if there are changes that are not backed up, or if the backup file is missing.
+- The **Settings** page has four sections, with one setting per row and a short explanation of each one.
 - After creating a password, a new user can save a backup or set up the sync right away.
 - Setting up the sync is simpler. Choose **Koofr**, a **Synology NAS** or another WebDAV server, and follow the steps on the screen. The app builds the server address for Koofr and Synology.
 - In the app, the first sync starts when you connect or join.

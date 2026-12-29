@@ -3,5 +3,5 @@
 // ---------------------------------------------------------------------------
 
 class AppVersion {
-  static const String current = '1.6.2';
+  static const String current = '1.7.0';
 }
