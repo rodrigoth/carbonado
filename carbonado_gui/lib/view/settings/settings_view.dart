@@ -9,7 +9,6 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_settings_section.dart';
 import 'package:carbonado_gui/view/settings/widgets/backup_settings_section.dart';
-import 'package:carbonado_gui/view/settings/widgets/setting_field.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_ui/view/common/confirm_dialog.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
@@ -102,7 +101,7 @@ class _SettingsViewState extends State<SettingsView> {
   // Groups
   // ---------------------------------------------------------------------------
 
-  Widget _general(AppLocalizations loc) => SettingsGroup(
+  Widget _general(AppLocalizations loc) => SettingsSectionWidget(
     title: loc.settings_general,
     children: [
       SettingRow(
@@ -147,7 +146,7 @@ class _SettingsViewState extends State<SettingsView> {
     ],
   );
 
-  Widget _security(AppLocalizations loc) => SettingsGroup(
+  Widget _security(AppLocalizations loc) => SettingsSectionWidget(
     title: loc.settings_security,
     children: [
       SettingRow(
@@ -167,7 +166,7 @@ class _SettingsViewState extends State<SettingsView> {
     ],
   );
 
-  Widget _about(AppLocalizations loc) => SettingsGroup(
+  Widget _about(AppLocalizations loc) => SettingsSectionWidget(
     title: loc.settings_about,
     children: [
       SettingRow(

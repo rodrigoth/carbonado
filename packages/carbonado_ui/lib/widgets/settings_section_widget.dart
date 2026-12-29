@@ -1,22 +1,34 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
 
 class SettingsSectionWidget extends StatelessWidget {
+  final String title;
   final List<Widget> children;
 
-  const SettingsSectionWidget({super.key, required this.children});
+  const SettingsSectionWidget({super.key, required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: .55)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [..._withDividers(children)]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: ViewSettings.titleGap,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: ViewSettings.titleFontSize, fontWeight: FontWeight.w600),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: .55)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [..._withDividers(children)]),
+        ),
+      ],
     );
   }
 

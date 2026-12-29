@@ -7,7 +7,6 @@ import 'package:carbonado_domain/dto/ai/ai_provider.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_gui/view/settings/widgets/ai_provider_dialog.dart';
-import 'package:carbonado_gui/view/settings/widgets/setting_field.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
@@ -18,6 +17,7 @@ import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_ui/widgets/counter_field.dart';
 import 'package:carbonado_ui/widgets/dropdown_widget.dart';
+import 'package:carbonado_ui/widgets/icon_button_widget.dart';
 import 'package:carbonado_ui/widgets/outlined_button.dart';
 import 'package:carbonado_ui/widgets/settings_section_widget.dart';
 
@@ -69,7 +69,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     final loc = AppLocalizations.of(context)!;
     final provider = _settings.provider;
 
-    return SettingsGroup(
+    return SettingsSectionWidget(
       title: loc.settings_ai,
       children: [
         if (provider == null) _noProvider(loc) else ..._providerFields(loc, provider),
@@ -96,7 +96,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
       titleTrailing: provider.isExposed ? null : _privacyInfo(provider),
       trailing: SizedBox(
         width: AiSettingsSection.controlWidth,
-        child: FieldWithButtons(
+        child: _FieldWithButtons(
           field: DropdownWidget<AiProvider>(
             value: provider,
             items: _settings.providers,
@@ -105,13 +105,13 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
             borderRadius: ViewSettings.fieldRadius,
           ),
           buttons: [
-            SettingIconButton(icon: Icons.add, tooltip: loc.settings_aiProviderAdd, onPressed: _onAddPressed),
-            SettingIconButton(
+            _SettingIconButton(icon: Icons.add, tooltip: loc.settings_aiProviderAdd, onPressed: _onAddPressed),
+            _SettingIconButton(
               icon: Icons.edit_outlined,
               tooltip: loc.common_edit,
               onPressed: () => _onEditPressed(provider),
             ),
-            SettingIconButton(
+            _SettingIconButton(
               icon: Icons.delete_outline,
               tooltip: loc.common_delete,
               onPressed: () => _onRemovePressed(provider),
@@ -185,7 +185,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     subtitle: loc.settings_aiKeyHint,
     trailing: SizedBox(
       width: AiSettingsSection.controlWidth,
-      child: FieldWithButtons(
+      child: _FieldWithButtons(
         field: FormTextField(controller: _keyController, obscure: true),
         buttons: [ButtonWidget(icon: Icons.save_outlined, label: loc.common_save, onPressed: _onKeySaved)],
       ),
@@ -237,7 +237,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
           : loc.settings_aiModelsDate(DayDate.format(HistoryService.dayOf(list.downloadedMs))),
       trailing: SizedBox(
         width: AiSettingsSection.controlWidth,
-        child: FieldWithButtons(
+        child: _FieldWithButtons(
           field: FormSuggestionField(
             key: _modelFieldKey,
             controller: _modelController,
@@ -246,7 +246,7 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
             onSelected: _onModelChosen,
           ),
           buttons: [
-            SettingIconButton(
+            _SettingIconButton(
               icon: Icons.refresh,
               tooltip: loc.settings_aiModelsRefresh,
               onPressed: _refreshing ? null : () => _onRefreshPressed(provider),
@@ -328,5 +328,49 @@ class _AiSettingsSectionState extends State<AiSettingsSection> {
     final result = _settings.setLimit(limit.name, '$value');
     setState(() {});
     showOpResult(context, result);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Field followed by buttons
+// ---------------------------------------------------------------------------
+
+class _FieldWithButtons extends StatelessWidget {
+  final Widget field;
+  final List<Widget> buttons;
+
+  const _FieldWithButtons({required this.field, required this.buttons});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: ViewSettings.toolbarSpacing,
+      children: [
+        Expanded(child: field),
+        ...buttons,
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Icon button of a setting
+// ---------------------------------------------------------------------------
+
+class _SettingIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  const _SettingIconButton({required this.icon, required this.tooltip, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButtonWidget(
+      icon: icon,
+      tooltip: tooltip,
+      buttonWidth: ViewSettings.iconButtonWidth,
+      onPressed: onPressed,
+    );
   }
 }
