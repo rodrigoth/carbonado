@@ -84,6 +84,8 @@ carbonado-cli --demo
 | `status`         | Shows the session state and the login type: password or agent token.                                      |
 | `exit` or `quit` | Closes the program.                                                                                       |
 
+If the current folder has a command with the same name as a built-in command, the shell runs the command of the folder. For example, `status` inside `backup`, `sync` or `ai` runs `backup/status`, `sync/status` or `ai/status`. In the other folders, it shows the session state.
+
 ---
 
 ## 3. Run commands

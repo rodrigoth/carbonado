@@ -80,9 +80,10 @@ final class ShellSession {
   }
 
   Future<ShellLineResult> _dispatch(CommandLine command, ShellMode mode) async {
-    if (_builtins.isBuiltin(command.target)) return _builtins.run(command, mode);
-
     final path = _navigator.cwd.resolve(command.target);
+    final isFolderCommand = _registry.findVisible(path, _access) is CommandLeafNode;
+    if (!isFolderCommand && _builtins.isBuiltin(command.target)) return _builtins.run(command, mode);
+
     final query = command.query;
     if (query != null) return _showChoices(path, command, query);
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Fixed `status` inside the `backup`, `sync` and `ai` folders of the CLI: it runs the command of the folder instead of showing the session state.
+
 ## [1.6.2] - 2026-12-28
 
 - The app is now called **Carbonado Budget**. The commands and the data folders keep their names.
