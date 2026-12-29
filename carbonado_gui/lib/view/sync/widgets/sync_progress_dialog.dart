@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/sync_progress.dart';
+import 'package:carbonado_domain/dto/sync_report.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/shell/sync_status_controller.dart';
+import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +32,19 @@ Future<OpResult<T>> runWithSyncProgress<T>(
   } finally {
     navigator.pop();
   }
+}
+
+Future<void> syncNow(BuildContext context, Future<OpResult<SyncReport>> Function() run) async {
+  final loc = AppLocalizations.of(context)!;
+  final result = await runWithSyncProgress(context, title: loc.sync_now, action: run);
+  if (!context.mounted) return;
+
+  final report = result.data;
+  showOpResult(
+    context,
+    result,
+    successMessage: report == null ? null : loc.sync_finished(report.receivedChanges, report.sentChanges),
+  );
 }
 
 class SyncProgressDialog extends StatelessWidget {

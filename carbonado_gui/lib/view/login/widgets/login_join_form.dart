@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:carbonado_domain/dto/webdav_preset.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
-import 'package:carbonado_ui/view/common/form_fields.dart';
-import 'package:carbonado_ui/view/common/labels.dart';
+import 'package:carbonado_gui/view/login/widgets/login_account_fields.dart';
 import 'package:carbonado_gui/view/login/widgets/login_form_parts.dart';
+import 'package:carbonado_gui/view/sync/webdav_account_form.dart';
 
 // ---------------------------------------------------------------------------
 // Join the data on a WebDAV server
@@ -38,11 +37,8 @@ class _LoginJoinFormState extends State<LoginJoinForm> {
   // State
   // ---------------------------------------------------------------------------
 
-  final TextEditingController _address = TextEditingController();
-  final TextEditingController _user = TextEditingController();
-  final TextEditingController _appPassword = TextEditingController();
+  final WebDavAccountForm _form = WebDavAccountForm();
   final TextEditingController _password = TextEditingController();
-  WebDavPreset? _preset;
   bool _busy = false;
   String? _error;
 
@@ -52,9 +48,7 @@ class _LoginJoinFormState extends State<LoginJoinForm> {
 
   @override
   void dispose() {
-    _address.dispose();
-    _user.dispose();
-    _appPassword.dispose();
+    _form.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -73,22 +67,10 @@ class _LoginJoinFormState extends State<LoginJoinForm> {
       children: [
         LoginHint(loc.login_join_hint),
         const SizedBox(height: LoginLayout.sectionGap),
-        FormDropdownField<WebDavPreset>(
-          label: loc.sync_preset,
-          value: _preset,
-          items: WebDavPreset.values,
-          labelOf: (preset) => webDavPresetLabel(loc, preset),
-          onChanged: _choosePreset,
-        ),
-        const SizedBox(height: LoginLayout.fieldGap),
-        LoginTextField(label: loc.sync_address, controller: _address, enabled: !_busy),
-        const SizedBox(height: LoginLayout.fieldGap),
-        LoginTextField(label: loc.sync_user, controller: _user, enabled: !_busy),
-        const SizedBox(height: LoginLayout.fieldGap),
-        LoginTextField(label: loc.sync_appPassword, controller: _appPassword, obscure: true, enabled: !_busy),
+        LoginAccountFields(form: _form, enabled: !_busy),
         const SizedBox(height: LoginLayout.fieldGap),
         LoginTextField(
-          label: loc.login_password,
+          label: loc.sync_otherKeyPassword,
           controller: _password,
           obscure: true,
           enabled: !_busy,
@@ -113,11 +95,6 @@ class _LoginJoinFormState extends State<LoginJoinForm> {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  void _choosePreset(WebDavPreset preset) => setState(() {
-    _preset = preset;
-    _address.text = preset.address;
-  });
-
   Future<void> _submit() async {
     setState(() {
       _busy = true;
@@ -125,9 +102,9 @@ class _LoginJoinFormState extends State<LoginJoinForm> {
     });
     final error = await widget.onJoin(
       LoginJoinRequest(
-        address: _address.text,
-        user: _user.text,
-        appPassword: _appPassword.text,
+        address: _form.url,
+        user: _form.userController.text,
+        appPassword: _form.passwordController.text,
         password: _password.text,
       ),
     );

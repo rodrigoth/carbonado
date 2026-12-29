@@ -21,7 +21,7 @@ root/
 - **Audience:** non-technical users first (no server or Docker, a WebDAV account chosen from a list of providers). The CLI serves advanced users and AI agents.
 - **Platform:** Flutter desktop on Windows and Linux. The pure Dart core can be reused on other systems.
 - **Installation:** user rights only. The data is in the user data folder.
-- **Sync:** manual only, from the sync button of the GUI or a CLI command.
+- **Sync:** manual, from the sync button of the GUI or a CLI command. In the GUI, the first sync starts when the device connects or joins.
 - **Language:** the GUI is in English, French or Brazilian Portuguese (`AppLanguage`). `LanguageService` saves the choice in the `language` file next to `app.db`, so the login screen can read it. Without a choice, it uses the system language, or English. The CLI is always in English.
 - **Amounts:** one currency for the whole budget (`AppCurrency`, euro by default). `SettingsService` saves its code in `budget_settings`, so it is synced. A change does not convert the amounts. `Money` uses the format of the language: `€1,234.56`, `1 234,56 €` or `€ 1.234,56`. The CLI uses the English format.
 - **Dates:** `YYYY-MM-DD` in every language, in the GUI and the CLI. Titles written in words follow the language.
@@ -157,9 +157,11 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
 ## WebDAV account
 
 - Server address, user and app password, saved in `webdav_account.json` next to `app.db`, encrypted with `VaultKeys.accountKey`. Never in `app.db`, `keys/` or on the server. Read and saved only when the database is unlocked; the join saves it after it succeeds.
-- Presets: Nextcloud, Koofr, kDrive, pCloud, Synology (`WebDavPreset`).
-- An untrusted server certificate is shown by its SHA-256 fingerprint. Once confirmed, the account keeps the fingerprint and trusts only this certificate.
-- The setup checks that a second `PUT` with `If-None-Match: *` is refused. Servers that accept it (like Koofr) are kept with a warning, and sync reads each block path before uploading it.
+- Presets: Koofr, Synology and other (`WebDavPreset`). Koofr has a fixed address. The Synology address is built from the NAS address and the shared folder, with HTTPS and port 5006 by default.
+- An untrusted server certificate is shown by its SHA-256 fingerprint. Once confirmed, the account keeps the fingerprint and also accepts this certificate.
+- An address with a user name or a password in it is refused.
+- The setup creates the root folder, then writes and deletes a small file.
+- Agent sessions cannot change or remove the account, or see its user name.
 
 ## WebDAV structure
 
@@ -188,8 +190,8 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
 
 1. **Keys:** exchange `keys/`. Refuse a server whose keys open other data.
 2. **Heads:** list `heads/` to know the last block of each device.
-3. **Download:** download the missing blocks of the other devices, check their hashes, then apply them in order.
-4. **Upload:** upload the pending own blocks, then the new head. A head is never written before its blocks.
+3. **Download:** download the missing blocks of the other devices in order, 8 at a time or one pack at a time. Check the hashes of each group, then apply it. A cancelled download continues after the last applied group.
+4. **Upload:** list the own folders on the server. Skip the blocks already there, after comparing the ones this device has no record of sending. Upload the missing ones, 8 at a time, then the new head. A head is never written before its blocks. Blocks are sent with `If-None-Match: *`, which some servers (like Koofr) ignore.
 5. **Pack:** group each full folder of 1000 blocks into a single file, then delete the folder.
 
 Special cases:
@@ -201,7 +203,7 @@ Counters: **pending changes** (not sent yet), **received changes** (in the last 
 
 ## Sync errors
 
-- Missing or damaged block or pack: this device is skipped with a warning and tried again at the next sync.
+- Missing or damaged block or pack: the rest of this device is skipped with a warning and tried again at the next sync. The groups applied before it stay.
 - Newer format, unknown table or column, or unknown head name: this device is skipped, its blocks are not saved, and the update warning is shown.
 - Network error or timeout: the sync stops. The blocks already applied stay.
 

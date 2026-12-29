@@ -4,6 +4,7 @@ import 'package:carbonado_cli/strings/strings.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/rebuild_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
+import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_domain/command/command_context.dart';
 import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_group.dart';
@@ -25,6 +26,7 @@ CommandGroup buildSyncGroup({
   required SyncService sync,
   required RebuildService rebuild,
   required WebDavAccountService accounts,
+  required LoginService login,
   required ShellConsole console,
 }) {
   return CommandGroup(
@@ -40,6 +42,7 @@ CommandGroup buildSyncGroup({
           CommandParam.text(name: certificateOption, description: CliStrings.paramCertificate, isRequired: false),
         ],
         handler: (args, context) async {
+          if (login.isAgent) return _agentRefused();
           final address = args.text('address');
           final certificate = await trustedCertificate(accounts, address, args.optionalText(certificateOption));
           if (!certificate.ok) return failureOf(certificate);
@@ -50,14 +53,17 @@ CommandGroup buildSyncGroup({
             password: password,
             certificateSha256: certificate.data,
           );
-          return messageResult(saved, [CliStrings.syncAccountSaved, ?saved.warning].join(' '));
+          return messageResult(saved, CliStrings.syncAccountSaved);
         },
       ),
       CommandDescriptor(
         id: 'remove-account',
         description: CliStrings.syncRemoveAccountDescription,
         destructiveWhen: (_) => true,
-        handler: (args, context) async => messageResult(await accounts.remove(), CliStrings.syncAccountRemoved),
+        handler: (args, context) async {
+          if (login.isAgent) return _agentRefused();
+          return messageResult(await accounts.remove(), CliStrings.syncAccountRemoved);
+        },
       ),
       CommandDescriptor(
         id: 'presets',
@@ -66,7 +72,8 @@ CommandGroup buildSyncGroup({
           TableOutput(
             columns: const [CliStrings.columnPreset, CliStrings.columnAddress],
             rows: [
-              for (final preset in WebDavPreset.values) CommandTableRow([preset.name, preset.address]),
+              for (final preset in WebDavPreset.values)
+                if (preset.address case final address?) CommandTableRow([preset.name, address]),
             ],
           ),
         ),
@@ -84,7 +91,7 @@ CommandGroup buildSyncGroup({
                 label: CliStrings.syncServerLabel,
                 value: account?.url.toString() ?? CliStrings.syncNoAccount,
               ),
-              if (account != null) CommandField(label: CliStrings.syncUserLabel, value: account.user),
+              if (account != null && !login.isAgent) CommandField(label: CliStrings.syncUserLabel, value: account.user),
               CommandField(label: CliStrings.syncDeviceLabel, value: sync.deviceId),
               CommandField(label: CliStrings.syncPendingLabel, value: '${sync.pendingChanges().data}'),
               if (devices != null)
@@ -144,6 +151,10 @@ CommandGroup buildSyncGroup({
       ),
     ],
   );
+}
+
+OpResult<CommandOutput> _agentRefused() {
+  return const OpResult.fail(code: OpErrorCode.notAllowed, message: CliStrings.syncAgentRefused);
 }
 
 SyncProgressListener _reporter(CommandContext context) =>

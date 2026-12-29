@@ -29,7 +29,7 @@ class SyncService {
   static const String blockExtension = '.blk';
   static const String packExtension = '.pack';
   static const int blocksPerFolder = 1000;
-  static const int parallelDownloads = 8;
+  static const int parallelRequests = 8;
 
   final LocalStore _store;
   final VaultService _vault;
@@ -214,13 +214,14 @@ class _SyncRun {
     }
     final packs = await _packsOn(_deviceId);
     _start(SyncStep.download, _missingBlocks(heads));
+    final lastSent = _store.blocks.lastUploadedIndex(_deviceId);
     await _syncOwnHead(heads.newest[_deviceId]);
     await _checkOwnFolder(packs);
     for (final head in heads.newest.values) {
       if (head.deviceId != _deviceId) await _receive(head);
     }
     final sent = _store.blocks.pendingRows(_deviceId) + _sentKeyFiles;
-    await _upload(heads.all, packs);
+    await _upload(heads.all, packs, lastSent);
     await _packOwnFolders();
     _log.info('Sync done: ${_received.length} rows received, $sent changes sent, ${_warnings.length} warnings');
     return SyncReport(receivedChanges: _received.length, sentChanges: sent);
@@ -254,65 +255,57 @@ class _SyncRun {
     final from = (last?.index ?? 0) + 1;
     if (head.index < from) return false;
 
-    final List<String?> contents;
+    var index = from;
+    var parent = last?.hash;
     try {
-      contents = await _download(head.deviceId, from, head.index, await _packsOn(head.deviceId));
+      await for (final contents in _download(head.deviceId, from, head.index, await _packsOn(head.deviceId))) {
+        final blocks = <Block>[];
+        for (final content in contents) {
+          final block = content == null ? null : Block.tryParse(content);
+          if (block == null) {
+            return content != null && Block.isNewerFormat(content)
+                ? _skip(head, SyncStrings.updateNeeded, 'block $index has a newer format')
+                : _skip(head, SyncStrings.damaged, 'block $index is missing or unreadable');
+          }
+          if (!_store.blocks.isKnown(block)) {
+            return _skip(head, SyncStrings.updateNeeded, 'block $index has a newer format, table or column');
+          }
+          if (block.deviceId != head.deviceId || block.index != index || block.parent != parent) {
+            return _skip(head, SyncStrings.damaged, 'block $index does not continue the chain');
+          }
+          blocks.add(block);
+          parent = block.hash;
+          index++;
+        }
+        if (index > head.index && parent != head.hash) {
+          return _skip(head, SyncStrings.damaged, 'the last block does not match the head');
+        }
+        _received.addAll(_store.blocks.receive(blocks));
+        _advance(blocks.length);
+      }
     } on _NewerPackException catch (error) {
       return _skip(head, SyncStrings.updateNeeded, error.detail);
     }
-    final blocks = <Block>[];
-    var parent = last?.hash;
-    for (var offset = 0; offset < contents.length; offset++) {
-      final index = from + offset;
-      final content = contents[offset];
-      final block = content == null ? null : Block.tryParse(content);
-      if (block == null) {
-        return content != null && Block.isNewerFormat(content)
-            ? _skip(head, SyncStrings.updateNeeded, 'block $index has a newer format')
-            : _skip(head, SyncStrings.damaged, 'block $index is missing or unreadable');
-      }
-      if (!_store.blocks.isKnown(block)) {
-        return _skip(head, SyncStrings.updateNeeded, 'block $index has a newer format, table or column');
-      }
-      if (block.deviceId != head.deviceId || block.index != index || block.parent != parent) {
-        return _skip(head, SyncStrings.damaged, 'block $index does not continue the chain');
-      }
-      blocks.add(block);
-      parent = block.hash;
-    }
-    if (parent != head.hash) return _skip(head, SyncStrings.damaged, 'the last block does not match the head');
 
-    _received.addAll(_store.blocks.receive(blocks));
     _log.info('Sync applied blocks $from to ${head.index} of ${head.deviceId}');
     return true;
   }
 
-  Future<List<String?>> _download(String deviceId, int from, int to, Set<int> packs) async {
-    final contents = <String?>[];
-    for (var start = from; start <= to; start = _lastIndexOf(start ~/ SyncService.blocksPerFolder) + 1) {
+  Stream<List<String?>> _download(String deviceId, int from, int to, Set<int> packs) async* {
+    var start = from;
+    while (start <= to) {
       final folder = start ~/ SyncService.blocksPerFolder;
-      final end = min(to, _lastIndexOf(folder));
+      final folderEnd = min(to, _lastIndexOf(folder));
       if (packs.contains(folder)) {
         final pack = await _downloadPack(deviceId, folder);
-        contents.addAll([for (var index = start; index <= end; index++) pack?.contents[index - _firstIndexOf(folder)]]);
-        _advance(end - start + 1);
+        yield [for (var index = start; index <= folderEnd; index++) pack?.contents[index - _firstIndexOf(folder)]];
+        start = folderEnd + 1;
       } else {
-        contents.addAll(await _downloadSingles(deviceId, start, end));
+        final end = min(folderEnd, start + SyncService.parallelRequests - 1);
+        yield await Future.wait([for (var index = start; index <= end; index++) _downloadOne(deviceId, index)]);
+        start = end + 1;
       }
     }
-    return contents;
-  }
-
-  Future<List<String?>> _downloadSingles(String deviceId, int from, int to) async {
-    final contents = <String?>[];
-    for (var start = from; start <= to; start += SyncService.parallelDownloads) {
-      final end = min(to, start + SyncService.parallelDownloads - 1);
-      contents.addAll(
-        await Future.wait([for (var index = start; index <= end; index++) _downloadOne(deviceId, index)]),
-      );
-      _advance(end - start + 1);
-    }
-    return contents;
   }
 
   Future<BlockPack?> _downloadPack(String deviceId, int folder) async {
@@ -349,15 +342,29 @@ class _SyncRun {
   // Send path
   // ---------------------------------------------------------------------------
 
-  Future<void> _upload(List<_Head> heads, Set<int> packs) async {
+  Future<void> _upload(List<_Head> heads, Set<int> packs, int lastSent) async {
     final waiting = _store.blocks.waiting(_deviceId);
     if (waiting.isEmpty) return;
 
     _start(SyncStep.upload, waiting.length);
-    for (final block in waiting) {
-      if (!packs.contains(block.index ~/ SyncService.blocksPerFolder)) await _uploadBlock(block);
-      _store.blocks.markUploaded(block);
-      _advance();
+    final folders = {for (final block in waiting) block.index ~/ SyncService.blocksPerFolder}.difference(packs);
+    final onServer = {for (final folder in folders) ...await _indexesOn(_deviceId, folder)};
+    await _checkSame([
+      for (final block in waiting)
+        if (block.index > lastSent && onServer.contains(block.index)) block,
+    ]);
+    for (var start = 0; start < waiting.length; start += SyncService.parallelRequests) {
+      final batch = waiting.sublist(start, min(start + SyncService.parallelRequests, waiting.length));
+      final missing = [
+        for (final block in batch)
+          if (!packs.contains(block.index ~/ SyncService.blocksPerFolder) && !onServer.contains(block.index)) block,
+      ];
+      for (final block in missing) {
+        await _createFolders(SyncService.blockPath(block.deviceId, block.index));
+      }
+      await Future.wait(missing.map(_uploadBlock));
+      batch.forEach(_store.blocks.markUploaded);
+      _advance(batch.length);
     }
     final last = _store.blocks.last(_deviceId) ?? waiting.last;
     await _writeHead(last, heads);
@@ -369,14 +376,24 @@ class _SyncRun {
     _log.info('Sync uploaded ${waiting.length} blocks, last ${last.index}');
   }
 
+  Future<void> _checkSame(List<Block> blocks) async {
+    for (var start = 0; start < blocks.length; start += SyncService.parallelRequests) {
+      _stopIfCancelled();
+      final batch = blocks.sublist(start, min(start + SyncService.parallelRequests, blocks.length));
+      await Future.wait([
+        for (final block in batch) _expectSameBlock(SyncService.blockPath(block.deviceId, block.index), block),
+      ]);
+    }
+  }
+
+  Future<void> _expectSameBlock(String path, Block block) async =>
+      _expectSame(await _client.get(path), path, block.content);
+
   Future<void> _uploadBlock(Block block) async {
     final path = SyncService.blockPath(block.deviceId, block.index);
     await _createFolders(path);
-    final existing = _client.account.safeCreate ? null : await _client.get(path);
-    if (existing != null) {
-      await _expectSame(existing, path, block.content);
-    } else if (!await _client.put(path, await _encode(block.content), onlyNew: true)) {
-      await _expectSame(await _client.get(path), path, block.content);
+    if (!await _client.put(path, await _encode(block.content), onlyNew: true)) {
+      await _expectSameBlock(path, block);
     }
   }
 
@@ -500,9 +517,12 @@ class _SyncRun {
     var notRepaired = 0;
     for (final head in heads.newest.values) {
       final packs = await _packsOn(head.deviceId);
-      final List<String?> contents;
+      final contents = <String?>[];
       try {
-        contents = await _download(head.deviceId, Block.firstIndex, head.index, packs);
+        await for (final group in _download(head.deviceId, Block.firstIndex, head.index, packs)) {
+          contents.addAll(group);
+          _advance(group.length);
+        }
       } on _NewerPackException catch (error) {
         _warn(SyncStrings.updateNeeded, 'Full check skipped device ${head.deviceId}: ${error.detail}');
         continue;

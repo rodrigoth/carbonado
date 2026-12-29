@@ -1379,7 +1379,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get login_recover_hint => 'Digite seu código de recuperação e escolha uma nova senha.';
 
   @override
-  String get login_missingPassword_hint => 'Seus dados estão aqui, mas o arquivo de senha está faltando. Digite seu código de recuperação e escolha uma nova senha ou acesse seus dados pelo WebDAV.';
+  String get login_missingPassword_hint => 'Seus dados estão aqui, mas o arquivo de senha está faltando. Digite seu código de recuperação e escolha uma nova senha ou acesse os dados do seu outro dispositivo.';
 
   @override
   String get login_recover_code => 'Código de recuperação';
@@ -1495,13 +1495,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_device => 'Este dispositivo';
 
   @override
-  String get sync_account => 'Conta WebDAV';
+  String get sync_account => 'Sincronização entre dispositivos';
 
   @override
-  String get sync_accountHint => 'Uma pasta WebDAV acessível a todos os seus dispositivos, por exemplo no Nextcloud ou em um NAS. Use uma senha de aplicativo, não sua senha principal.';
+  String get sync_accountHint => 'Seus dados são criptografados antes de sair deste dispositivo.';
 
   @override
-  String get sync_preset => 'Provedor';
+  String get sync_preset => 'Onde você quer guardar seus dados?';
 
   @override
   String get sync_address => 'Endereço do servidor';
@@ -1510,16 +1510,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_user => 'Nome de usuário';
 
   @override
-  String get sync_appPassword => 'Senha de aplicativo';
+  String get sync_password => 'Senha';
 
   @override
   String get sync_certificate => 'Certificado confiável';
 
   @override
-  String get sync_saveAccount => 'Salvar conta';
-
-  @override
-  String get sync_accountSaved => 'Conta WebDAV salva.';
+  String get sync_saveAccount => 'Conectar';
 
   @override
   String get sync_changeAccount => 'Alterar';
@@ -1528,13 +1525,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_removeAccount => 'Remover';
 
   @override
-  String get sync_removeAccountTitle => 'Remover a conta WebDAV?';
+  String get sync_removeAccountTitle => 'Parar de sincronizar este dispositivo?';
 
   @override
   String get sync_removeAccountMessage => 'Este dispositivo deixa de sincronizar. Os dados no servidor e neste dispositivo são mantidos.';
 
   @override
-  String get sync_accountRemoved => 'Conta WebDAV removida.';
+  String get sync_accountRemoved => 'Este dispositivo não sincroniza mais.';
 
   @override
   String get sync_otherKey => 'Dados de outra senha';
@@ -1544,9 +1541,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_otherKeyPassword => 'Senha do seu outro dispositivo';
-
-  @override
-  String get sync_otherKeyButton => 'Acessar estes dados';
 
   @override
   String get sync_otherKeyDone => 'Este dispositivo agora usa a senha do seu outro dispositivo.';
@@ -1608,22 +1602,106 @@ class AppLocalizationsPt extends AppLocalizations {
   String get certificate_trust => 'Confiar';
 
   @override
-  String get sync_preset_nextcloud => 'Nextcloud';
-
-  @override
-  String get sync_preset_koofr => 'Koofr';
-
-  @override
-  String get sync_preset_kdrive => 'kDrive';
-
-  @override
-  String get sync_preset_pcloudEu => 'pCloud (Europa)';
-
-  @override
-  String get sync_preset_pcloudUs => 'pCloud (Estados Unidos)';
+  String get sync_preset_koofr => 'Koofr (europeu, gratuito, recomendado)';
 
   @override
   String get sync_preset_synology => 'NAS Synology';
+
+  @override
+  String get sync_preset_other => 'Outro servidor WebDAV';
+
+  @override
+  String get sync_koofrAccountTitle => '1. Crie uma conta no Koofr';
+
+  @override
+  String get sync_koofrAccountText => 'O Koofr é um serviço de armazenamento on-line. O plano gratuito é suficiente. Já tem uma conta? Vá para a etapa 2.';
+
+  @override
+  String get sync_koofrAccountButton => 'Criar conta';
+
+  @override
+  String get sync_koofrPasswordTitle => '2. Crie uma senha para o Carbonado';
+
+  @override
+  String get sync_koofrPasswordText => 'No Koofr, digite um nome, por exemplo Carbonado, e gere a senha. Copie-a: ela não é a sua senha do Koofr.';
+
+  @override
+  String get sync_koofrPasswordButton => 'Abrir o Koofr';
+
+  @override
+  String get sync_koofrEmail => 'E-mail do Koofr';
+
+  @override
+  String get sync_koofrPassword => 'Senha gerada';
+
+  @override
+  String get sync_synologyHint => 'Primeiro, instale o pacote WebDAV Server no NAS e ative o HTTPS.';
+
+  @override
+  String get sync_nasAddress => 'Endereço do NAS';
+
+  @override
+  String get sync_nasAddressHint => '192.168.1.20';
+
+  @override
+  String get sync_sharedFolder => 'Pasta compartilhada';
+
+  @override
+  String get sync_otherHint => 'Digite o endereço completo de uma pasta WebDAV. Se o servidor tiver senhas de aplicativo, use uma. Com http://, seu nome de usuário e sua senha não são criptografados na rede.';
+
+  @override
+  String get sync_connect => 'Conectar este dispositivo';
+
+  @override
+  String get sync_connectHint => 'Verifica a conta e inicia a primeira sincronização.';
+
+  @override
+  String get sync_koofrConnectHint => 'Cria a pasta carbonado no Koofr e inicia a primeira sincronização.';
+
+  @override
+  String get sync_addressHint => 'Onde seus dados sincronizados ficam guardados';
+
+  @override
+  String get sync_userHint => 'Usado para entrar no servidor';
+
+  @override
+  String get sync_passwordHint => 'A senha deste usuário no servidor';
+
+  @override
+  String get sync_certificateHint => 'Você escolheu confiar neste certificado';
+
+  @override
+  String get sync_sharedFolderHint => 'Uma pasta que já existe no NAS';
+
+  @override
+  String get sync_koofrEmailHint => 'O e-mail da sua conta do Koofr';
+
+  @override
+  String get sync_koofrPasswordHint => 'A senha da etapa 2';
+
+  @override
+  String get sync_manageAccount => 'Alterar ou remover';
+
+  @override
+  String get sync_manageAccountHint => 'Remover interrompe a sincronização. Os dados no servidor e neste dispositivo são mantidos.';
+
+  @override
+  String get sync_maintenance => 'Manutenção';
+
+  @override
+  String get sync_repairHint => 'Envia o que este dispositivo tem e que falta no servidor. Use após mudar de servidor.';
+
+  @override
+  String get sync_repairButton => 'Reparar';
+
+  @override
+  String get sync_checkHint => 'Baixa tudo e repara os arquivos danificados. Use quando um dispositivo informar alterações que não puderam ser lidas.';
+
+  @override
+  String get sync_checkButton => 'Verificar';
+
+  @override
+  String get sync_rebuildButton => 'Reconstruir';
 
   @override
   String get login_restore => 'Restaurar um backup';
@@ -1644,16 +1722,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get login_join => 'Acessar meus dados existentes';
 
   @override
-  String get login_join_hint => 'Informe sua conta WebDAV e a senha que você usa no seu outro dispositivo.';
+  String get login_join_hint => 'Escolha onde seus dados estão guardados e digite a senha que você usa no seu outro dispositivo.';
 
   @override
   String get login_join_button => 'Acessar';
-
-  @override
-  String get sync_server => 'Arquivos do servidor';
-
-  @override
-  String get sync_serverHint => 'Use estas opções após mudar de servidor ou quando um dispositivo informar alterações que não puderam ser lidas. “Reparar armazenamento” envia o que este dispositivo tem e que falta no servidor. “Verificação completa” baixa tudo e repara os arquivos danificados.';
 
   @override
   String get sync_repair => 'Reparar armazenamento';
@@ -1693,9 +1765,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String sync_progressCount(String step, int done, int total) {
     return '$step: $done de $total';
   }
-
-  @override
-  String get sync_local => 'Banco de dados local';
 
   @override
   String get sync_localHint => 'Reconstrói o banco de dados local deste dispositivo a partir das alterações armazenadas. Use se os dados deste dispositivo parecerem incorretos.';

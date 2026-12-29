@@ -110,7 +110,7 @@ If the current folder has a command with the same name as a built-in command, th
 | `tokens/list`           | Lists the agent tokens.                                                                   |
 | `tokens/revoke <id>`    | Revokes an agent token.                                                                   |
 
-Agent sessions cannot use the `tokens` commands, `backup/save`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
+Agent sessions cannot use the `tokens` commands, `backup/save`, `sync/account`, `sync/remove-account`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
 
 ---
 
@@ -442,13 +442,13 @@ The providers, their API keys and models, and the limits are saved in the encryp
 
 ## 6. Sync
 
-Syncs the data with your other devices through a WebDAV server.
+Syncs the data with your other devices through a WebDAV server. With an `http://` address, the user name and password are not encrypted on the network.
 
 | Command                                         | What it does                                                                        |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `sync/account <address> <user> [--certificate]` | Checks and saves the WebDAV account. Asks for the app password. `--certificate` is the SHA-256 fingerprint of a server certificate to trust. |
 | `sync/remove-account`                           | Removes the saved WebDAV account.                                                   |
-| `sync/presets`                                  | Lists the address templates of known providers.                                     |
+| `sync/presets`                                  | Lists the addresses of Koofr and Synology.                                          |
 | `sync/status`                                   | Shows the server, this device and the changes to sync.                              |
 | `sync/run`                                      | Sends and receives changes now.                                                     |
 | `sync/repair`                                   | Uploads the changes missing on the server, including those of other devices.        |

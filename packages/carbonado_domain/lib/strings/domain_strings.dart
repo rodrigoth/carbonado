@@ -99,7 +99,6 @@ abstract class DomainStrings {
   String get webDavLoginFailed;
   String get webDavRequestFailed;
   String get webDavUnreachable;
-  String get webDavCheckBeforeWrite;
   String get webDavCertificateUntrusted;
   String get syncNoAccount;
   String get syncForked;

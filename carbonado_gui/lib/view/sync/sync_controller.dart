@@ -8,8 +8,8 @@ import 'package:carbonado_domain/dto/rebuild_difference.dart';
 import 'package:carbonado_domain/dto/storage_report.dart';
 import 'package:carbonado_domain/dto/sync_report.dart';
 import 'package:carbonado_domain/dto/webdav_account.dart';
-import 'package:carbonado_domain/dto/webdav_preset.dart';
 import 'package:carbonado_gui/shell/sync_status_controller.dart';
+import 'package:carbonado_gui/view/sync/webdav_account_form.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 
 class SyncController extends ChangeNotifier {
@@ -25,9 +25,7 @@ class SyncController extends ChangeNotifier {
   final WebDavAccountService accounts = GetIt.instance<WebDavAccountService>();
   final LoginService _login = GetIt.instance<LoginService>();
   final RebuildService _rebuild = GetIt.instance<RebuildService>();
-  final TextEditingController addressController = TextEditingController();
-  final TextEditingController userController = TextEditingController();
-  final TextEditingController appPasswordController = TextEditingController();
+  final WebDavAccountForm form = WebDavAccountForm();
   final TextEditingController sharedPasswordController = TextEditingController();
   final ScrollController scrollController = ScrollController();
 
@@ -36,7 +34,6 @@ class SyncController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   WebDavAccount? _account;
-  WebDavPreset? _preset;
   bool _editing = false;
   bool _busy = false;
   bool _otherKey = false;
@@ -53,8 +50,6 @@ class SyncController extends ChangeNotifier {
   int get devicesWithChanges => _status.devicesWithChanges;
 
   WebDavAccount? get account => _account;
-
-  WebDavPreset? get preset => _preset;
 
   bool get showForm => _account == null || _editing;
 
@@ -81,9 +76,7 @@ class SyncController extends ChangeNotifier {
     _disposed = true;
     _status.removeListener(_onStatusChanged);
     pageNavController.pageId.removeListener(_onPageShow);
-    addressController.dispose();
-    userController.dispose();
-    appPasswordController.dispose();
+    form.dispose();
     sharedPasswordController.dispose();
     scrollController.dispose();
     super.dispose();
@@ -111,38 +104,29 @@ class SyncController extends ChangeNotifier {
   // Account
   // ---------------------------------------------------------------------------
 
-  void choosePreset(WebDavPreset preset) {
-    _preset = preset;
-    addressController.text = preset.address;
-    notifyListeners();
-  }
-
-  void startEditing() {
-    final account = _account;
-    addressController.text = account?.url.toString() ?? '';
-    userController.text = account?.user ?? '';
-    appPasswordController.clear();
+  void startEditing(WebDavAccount account) {
+    form.fill(account);
     _editing = true;
     notifyListeners();
   }
 
   void cancelEditing() {
     _editing = false;
-    appPasswordController.clear();
+    form.passwordController.clear();
     notifyListeners();
   }
 
   Future<OpResult<void>> saveAccount(String? certificateSha256) => _whileBusy(() async {
     final result = await accounts.save(
-      url: addressController.text,
-      user: userController.text,
-      password: appPasswordController.text,
+      url: form.url,
+      user: form.userController.text,
+      password: form.passwordController.text,
       certificateSha256: certificateSha256,
     );
     if (result.ok) {
       _editing = false;
       _otherKey = false;
-      appPasswordController.clear();
+      form.passwordController.clear();
       _status.accountChanged();
       await reload();
     }
@@ -151,6 +135,8 @@ class SyncController extends ChangeNotifier {
 
   Future<OpResult<void>> removeAccount() => _whileBusy(() async {
     final result = await accounts.remove();
+    form.userController.clear();
+    form.passwordController.clear();
     _otherKey = false;
     await reload();
     return result;

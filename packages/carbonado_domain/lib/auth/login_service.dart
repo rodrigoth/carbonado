@@ -171,7 +171,7 @@ class LoginService extends PlatformNotifier {
       if (!joined.ok) return joined;
       _store?.setSentKeyFiles({for (final record in shared.records) record.mac});
       final stored = await _accounts.store(account);
-      return stored.ok ? joined.withWarning(checked.warning) : stored;
+      return stored.ok ? joined : stored;
     });
   }
 

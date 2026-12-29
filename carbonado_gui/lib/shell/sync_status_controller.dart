@@ -27,6 +27,7 @@ class SyncStatusController extends ChangeNotifier {
   int _devicesWithChanges = 0;
   bool _running = false;
   bool _refreshing = false;
+  bool _firstSyncRequested = false;
   SyncProgress? _progress;
   SyncCancel? _cancel;
 
@@ -71,6 +72,17 @@ class SyncStatusController extends ChangeNotifier {
   }
 
   void accountChanged() => _failure = null;
+
+  void requestFirstSync() {
+    _firstSyncRequested = true;
+    notifyListeners();
+  }
+
+  bool takeFirstSyncRequest() {
+    final requested = _firstSyncRequested;
+    _firstSyncRequested = false;
+    return requested;
+  }
 
   Future<OpResult<SyncReport>> run() =>
       _whileRunning((onProgress, cancel) => _sync.run(onProgress: onProgress, cancel: cancel));

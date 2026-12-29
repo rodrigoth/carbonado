@@ -338,7 +338,7 @@ class DomainStringsPt implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
-  String get webDavUrlInvalid => 'Digite um endereço de servidor que comece com https:// ou http://.';
+  String get webDavUrlInvalid => 'Digite o endereço completo, por exemplo https://servidor/pasta, sem nome de usuário nem senha.';
 
   @override
   String get webDavLoginFailed => 'O servidor recusou o nome de usuário ou a senha de aplicativo.';
@@ -348,10 +348,6 @@ class DomainStringsPt implements DomainStrings {
 
   @override
   String get webDavUnreachable => 'Não foi possível acessar o servidor. Verifique o endereço e a rede.';
-
-  @override
-  String get webDavCheckBeforeWrite =>
-      'Este servidor substitui arquivos que deveriam ser mantidos. Por isso, o Carbonado verifica o servidor antes de cada envio.';
 
   @override
   String get webDavCertificateUntrusted =>

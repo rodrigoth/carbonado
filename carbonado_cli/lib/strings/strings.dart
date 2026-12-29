@@ -225,8 +225,9 @@ class CliStrings {
 
   static const syncGroupDescription = 'Sync with your other devices through a WebDAV server';
   static const syncAccountDescription = 'Check and save the WebDAV account. Asks for the app password';
+  static const syncAgentRefused = 'Agent sessions cannot change the sync account.';
   static const syncRemoveAccountDescription = 'Remove the saved WebDAV account';
-  static const syncPresetsDescription = 'List the address patterns of known providers';
+  static const syncPresetsDescription = 'List the addresses of Koofr and Synology';
   static const syncStatusDescription = 'Show the server, this device and the changes to sync';
   static const syncRunDescription = 'Send and receive the changes now';
   static const syncRepairDescription = 'Upload the changes this device has that are missing on the server';

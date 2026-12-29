@@ -40,8 +40,7 @@ class FakeWebDavServer {
 
   Uri get url => Uri.parse('$_scheme://${_server.address.host}:${_server.port}/$_rootSegment/');
 
-  WebDavAccount account({String password = password, bool safeCreate = true}) =>
-      WebDavAccount(url: url, user: user, password: password, safeCreate: safeCreate);
+  WebDavAccount account({String password = password}) => WebDavAccount(url: url, user: user, password: password);
 
   Future<void> close() => _server.close(force: true);
 

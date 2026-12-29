@@ -335,7 +335,7 @@ class DomainStringsFr implements DomainStrings {
   // ---------------------------------------------------------------------------
 
   @override
-  String get webDavUrlInvalid => 'Saisissez une adresse de serveur qui commence par https:// ou http://.';
+  String get webDavUrlInvalid => 'Saisissez l’adresse complète, par exemple https://serveur/dossier, sans nom d’utilisateur ni mot de passe.';
 
   @override
   String get webDavLoginFailed => 'Le serveur a refusé le nom d’utilisateur ou le mot de passe d’application.';
@@ -345,9 +345,6 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String get webDavUnreachable => 'Le serveur est injoignable. Vérifiez l’adresse et le réseau.';
-
-  @override
-  String get webDavCheckBeforeWrite => 'Ce serveur remplace des fichiers qui devraient être conservés. Carbonado vérifie le serveur avant chaque envoi.';
 
   @override
   String get webDavCertificateUntrusted => 'Le certificat du serveur n’est pas approuvé ou il a changé. Configurez de nouveau le compte WebDAV.';

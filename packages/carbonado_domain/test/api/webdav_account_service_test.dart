@@ -128,22 +128,6 @@ void main() {
     expect(await service.load(), isNull);
   });
 
-  test('a server that replaces a file it must keep is saved with a warning', () async {
-    server.ignoreIfNoneMatch = true;
-
-    final result = await save();
-
-    expect(result.ok, isTrue);
-    expect(result.warning, WebDavStrings.checkBeforeWrite);
-    expect((await service.load())!.safeCreate, isFalse);
-  });
-
-  test('a server that refuses a second create keeps the safe create', () async {
-    await save();
-
-    expect((await service.load())!.safeCreate, isTrue);
-  });
-
   test('refuses a wrong password', () async {
     final result = await save(password: 'wrong');
 
@@ -151,8 +135,8 @@ void main() {
     expect(await service.load(), isNull);
   });
 
-  test('refuses an address that is not http or https', () async {
-    for (final url in ['', 'cloud.example.com', 'ftp://cloud.example.com/dav']) {
+  test('refuses an address that is not http or https, or that holds a password', () async {
+    for (final url in ['', 'cloud.example.com', 'ftp://cloud.example.com/dav', 'https://me:secret@example.com/dav']) {
       expect((await save(url: url)).message, WebDavStrings.urlInvalid, reason: url);
     }
   });

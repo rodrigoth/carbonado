@@ -11,6 +11,7 @@ import 'package:carbonado_cli/strings/strings.dart';
 import 'package:carbonado_domain/api/rebuild_service.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
+import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_domain/command/command_context.dart';
 import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_gates.dart';
@@ -46,6 +47,14 @@ final class _Yes implements CommandConfirmation {
 }
 
 final class _Unused implements CommandFiles {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+}
+
+final class _Login implements LoginService {
+  @override
+  bool isAgent = false;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
@@ -90,6 +99,7 @@ void main() {
   late WebDavAccountService accounts;
   late _Console console;
   late _Progress progress;
+  late _Login login;
   late CommandRunner runner;
 
   setUp(() async {
@@ -103,6 +113,7 @@ void main() {
       path: '${directory.path}/${WebDavAccountService.fileName}',
     );
     console = _Console();
+    login = _Login();
     progress = _Progress();
     const log = NullLogService();
     runner = CommandRunner(
@@ -112,6 +123,7 @@ void main() {
             sync: SyncService(store, vault, accounts, log),
             rebuild: RebuildService(store, log),
             accounts: accounts,
+            login: login,
             console: console,
           ),
         ],
@@ -145,11 +157,11 @@ void main() {
     expect(saved.status, CommandRunStatus.ok, reason: saved.message);
   }
 
-  test('presets lists every provider', () async {
+  test('presets lists the providers with an address', () async {
     final result = await run('/sync/presets');
 
     final rows = (result.output! as TableOutput).rows;
-    expect(rows.map((row) => row.cells.first), contains('synology'));
+    expect(rows.map((row) => row.cells.first), ['koofr', 'synology']);
   });
 
   test('status without an account shows it is not set', () async {
@@ -164,6 +176,19 @@ void main() {
 
     expect((await accounts.load())!.url, server.url);
     expect((await fields('/sync/status')).values, contains('0'));
+  });
+
+  test('an agent cannot change or remove the account, or see its user', () async {
+    await saveAccount();
+    login.isAgent = true;
+
+    for (final line in ['/sync/account ${server.url} other', '/sync/remove-account']) {
+      final result = await run(line);
+      expect(result.status, CommandRunStatus.preconditionFailed);
+      expect(result.message, CliStrings.syncAgentRefused);
+    }
+    expect((await accounts.load())!.user, FakeWebDavServer.user);
+    expect((await fields('/sync/status')).keys, isNot(contains(CliStrings.syncUserLabel)));
   });
 
   test('run sends the changes to the server', () async {

@@ -35,7 +35,7 @@ Pure-Dart command-line interface for Carbonado. Runs as an interactive REPL shel
 | --- | --- |
 | `/sync/account <address> <user> [--certificate <fingerprint>]` | Check and save the WebDAV account. Asks for the app password. A server certificate this system does not trust needs its fingerprint. The error shows it. |
 | `/sync/remove-account` | Remove the saved WebDAV account. |
-| `/sync/presets` | List the address patterns of known providers. |
+| `/sync/presets` | List the addresses of Koofr and Synology. |
 | `/sync/status` | Show the server, this device, the changes to send, and the devices with changes. |
 | `/sync/run` | Send and receive the changes now. |
 | `/sync/repair` | Upload the blocks this device has that are missing on the server, from any device. Use it after moving to a new server. |

@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
 import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_gui/bootstrap/app_window.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/shell/app_shell_bar.dart';
+import 'package:carbonado_gui/shell/sync_status_controller.dart';
 import 'package:carbonado_ui/view/common/certificate_dialog.dart';
 import 'package:carbonado_ui/view/common/disclaimer_dialog.dart';
 import 'package:carbonado_gui/view/login/widgets/login_form_parts.dart';
@@ -227,7 +229,10 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
-    return result == null || result.ok ? null : result.message;
+    if (result == null || !result.ok) return result?.message;
+
+    GetIt.instance<SyncStatusController>().requestFirstSync();
+    return null;
   }
 
   Future<String?> _restore(String path, String secret) async {

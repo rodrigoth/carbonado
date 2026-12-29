@@ -69,18 +69,24 @@ Sync, AI chat, passwords, recovery codes and agent tokens are not available in t
 
 ## Several devices
 
-You can use the same budget on several devices. The devices sync through a WebDAV folder that all of them can reach, for example on Nextcloud or a NAS.
+You can use the same budget on several devices. The devices sync through an online folder that all of them can reach. Open **Sync** and choose where to keep the data:
+
+- **Koofr:** an online storage service, for users without a server. The free plan is enough. The screen shows how to create the account and the password.
+- **Synology NAS:** needs the WebDAV Server package with HTTPS.
+- **Other WebDAV server:** needs the full address of the folder.
+
+How it works:
 
 - Each device keeps a full local copy and works offline.
-- Sync is manual. Press **Sync now** to send and receive changes.
+- The first sync starts when you connect or join. After that, press **Sync now** to send and receive changes.
 - The data on the server is encrypted. The server cannot read your budget.
 - Changes are merged field by field. When two devices change the same field, the newest change wins. Keep the clocks of the devices correct.
 
 ### Add a new device
 
-On the new device, choose **Join my existing data** at login. Enter the WebDAV account and the password you use on your other device.
+On the new device, choose **Join my existing data** at login. Choose where your data is kept, sign in to it, and enter the password you use on your other device.
 
-A device can already have its own data, protected by another password. In this case, **Sync now** offers **Join this data**. Enter the password of your other device:
+A device can already have its own data, protected by another password. In this case, **Sync now** shows **Data of another password**. Enter the password of your other device and press **Join**:
 
 - The device keeps its data and sends it to the server on the next sync.
 - It then uses the password of your other device.
@@ -122,7 +128,7 @@ AI agents and scripts can work on your budget through the CLI.
 - Create an agent token in the GUI or in the CLI. The token is shown only once.
 - The agent passes the token with `--token-file <file>` or the `CARBONADO_TOKEN` environment variable. No password is needed.
 - Changes made with a token are recorded as agent changes in the history, so you can see what an agent did.
-- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, or change its providers, key, model or limits.
+- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, change its providers, key, model or limits, or change the sync account.
 - You can revoke a token at any time.
 - Tokens reach your other devices through sync. Sync both devices before using a new token on another device, and after revoking one.
 

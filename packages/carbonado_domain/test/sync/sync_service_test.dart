@@ -69,12 +69,7 @@ void main() {
     return vault;
   }
 
-  Future<Device> device({
-    LocalStore? store,
-    VaultService? vault,
-    String password = FakeWebDavServer.password,
-    bool safeCreate = true,
-  }) async {
+  Future<Device> device({LocalStore? store, VaultService? vault, String password = FakeWebDavServer.password}) async {
     final local = store ?? LocalStore.inMemory();
     opened.add(local);
     final deviceVault = vault ?? await vaultCopy();
@@ -84,7 +79,7 @@ void main() {
       const NullLogService(),
       path: '${dir.path}/${WebDavAccountService.fileName}',
     );
-    await accounts.store(server.account(password: password, safeCreate: safeCreate));
+    await accounts.store(server.account(password: password));
     return Device(local, deviceVault, SyncService(local, deviceVault, accounts, const NullLogService()));
   }
 
@@ -199,19 +194,87 @@ void main() {
       final cancelled = await pc.sync.run(
         cancel: cancel,
         onProgress: (progress) {
-          if (progress.step == SyncStep.upload && progress.done == 5) cancel.request();
+          if (progress.step == SyncStep.upload && progress.done > 0) cancel.request();
         },
       );
       final pending = pc.sync.pendingChanges().data;
+      final requests = <String>[];
+      server.intercept = (method, path) {
+        if (path.startsWith('${SyncService.devicePath(pc.id)}/') && path.endsWith(SyncService.blockExtension)) {
+          requests.add('$method $path');
+        }
+        return null;
+      };
       final next = await pc.run();
+      server.intercept = null;
       await laptop.run();
 
+      expect(requests, everyElement(startsWith('PUT')));
+      expect(requests, isNot(contains('PUT ${SyncService.blockPath(pc.id, 1)}')));
       expect(cancelled.code, OpErrorCode.cancelled);
       expect(cancelled.message, SyncStrings.cancelled);
       expect(pending, greaterThan(0));
       expect(next.ok, isTrue);
       expect(pc.sync.pendingChanges().data, 0);
       expect(laptop.store.accounts.getById('acc_19')!.name, 'Account 19');
+    });
+
+    test('a sync cancelled during the download keeps the blocks it received', () async {
+      final pc = await device();
+      final laptop = await device();
+      for (var index = 0; index < 20; index++) {
+        pc.store.accounts.save(checking.copyWith(id: 'acc_$index', name: 'Account $index'));
+      }
+      await pc.run();
+      final cancel = SyncCancel();
+
+      final cancelled = await laptop.sync.run(
+        cancel: cancel,
+        onProgress: (progress) {
+          if (progress.step == SyncStep.download && progress.done > 0) cancel.request();
+        },
+      );
+      final received = laptop.store.blocks.last(pc.id)!.index;
+      final requests = <String>[];
+      server.intercept = (method, path) {
+        requests.add('$method $path');
+        return null;
+      };
+      final next = await laptop.run();
+
+      expect(cancelled.code, OpErrorCode.cancelled);
+      expect(received, SyncService.parallelRequests);
+      expect(requests, isNot(contains('GET ${SyncService.blockPath(pc.id, received)}')));
+      expect(requests, contains('GET ${SyncService.blockPath(pc.id, received + 1)}'));
+      expect(next.ok, isTrue);
+      expect(rowsOf(laptop.store), rowsOf(pc.store));
+    });
+
+    test('an upload that fails in the middle continues on the next sync without writing a block again', () async {
+      server.ignoreIfNoneMatch = true;
+      final pc = await device();
+      final laptop = await device();
+      for (var index = 0; index < 20; index++) {
+        pc.store.accounts.save(checking.copyWith(id: 'acc_$index', name: 'Account $index'));
+      }
+      server.intercept = (method, path) =>
+          method == 'PUT' && path == SyncService.blockPath(pc.id, 12) ? HttpStatus.internalServerError : null;
+
+      final failed = await pc.run();
+      final stored = {...server.files}..removeWhere((path, _) => !path.startsWith(SyncService.blocksFolder));
+      final heads = server.files.keys.where((path) => path.startsWith(SyncService.headsFolder)).toList();
+      server.intercept = null;
+      final next = await pc.run();
+      await laptop.run();
+
+      expect(failed.ok, isFalse);
+      expect(heads, isEmpty);
+      expect(stored, isNotEmpty);
+      for (final MapEntry(key: path, value: bytes) in stored.entries) {
+        expect(server.files[path], same(bytes), reason: path);
+      }
+      expect(next.ok, isTrue);
+      expect(rowsOf(laptop.store), rowsOf(pc.store));
     });
 
     test('a sync cancelled before it starts changes nothing', () async {
@@ -770,15 +833,15 @@ void main() {
 
     LocalStore open(String name) => LocalStore.open(key: testKey, path: '${dir.path}/$name');
 
-    Future<Device> backUp({bool safeCreate = true}) async {
-      final pc = await device(store: open('app.db'), safeCreate: safeCreate);
+    Future<Device> backUp() async {
+      final pc = await device(store: open('app.db'));
       pc.store.accounts.save(checking);
       await pc.run();
       pc.store.close();
       opened.remove(pc.store);
       File('${dir.path}/app.db').copySync('${dir.path}/backup.db');
 
-      final later = await device(store: open('app.db'), safeCreate: safeCreate);
+      final later = await device(store: open('app.db'));
       later.store.accounts.save(checking.copyWith(name: 'Main'));
       await later.run();
       return later;
@@ -850,24 +913,27 @@ void main() {
       expect(original.store.accounts.getById('acc_1')!.name, 'Copy');
     });
 
-    for (final safeCreate in [true, false]) {
-      test('a copy that writes a block the server has keeps the server files (safe create: $safeCreate)', () async {
-        server.ignoreIfNoneMatch = !safeCreate;
-        await backUp(safeCreate: safeCreate);
-        server.files.removeWhere((path, _) => path.startsWith('heads/'));
-        final stored = {...server.files};
-        final copy = await device(store: open('backup.db'), safeCreate: safeCreate);
-        copy.store.accounts.save(checking.copyWith(name: 'Copy'));
+    for (final ignoreIfNoneMatch in [false, true]) {
+      test(
+        'a copy that writes a block the server has keeps the server files (ignores If-None-Match: $ignoreIfNoneMatch)',
+        () async {
+          server.ignoreIfNoneMatch = ignoreIfNoneMatch;
+          await backUp();
+          server.files.removeWhere((path, _) => path.startsWith('heads/'));
+          final stored = {...server.files};
+          final copy = await device(store: open('backup.db'));
+          copy.store.accounts.save(checking.copyWith(name: 'Copy'));
 
-        final result = await copy.run();
+          final result = await copy.run();
 
-        expect(result.ok, isTrue);
-        expect(result.warning, SyncStrings.movedDevice);
-        for (final MapEntry(key: path, value: bytes) in stored.entries) {
-          expect(server.files[path], bytes, reason: path);
-        }
-        expect(server.files.keys.where((path) => path.contains(copy.id)), isNotEmpty);
-      });
+          expect(result.ok, isTrue);
+          expect(result.warning, SyncStrings.movedDevice);
+          for (final MapEntry(key: path, value: bytes) in stored.entries) {
+            expect(server.files[path], bytes, reason: path);
+          }
+          expect(server.files.keys.where((path) => path.contains(copy.id)), isNotEmpty);
+        },
+      );
     }
   });
 }

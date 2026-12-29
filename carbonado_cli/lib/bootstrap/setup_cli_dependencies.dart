@@ -94,6 +94,7 @@ ShellSession openShellSession(LocalStore store) {
           sync: SyncService(store, getIt<VaultService>(), getIt<WebDavAccountService>(), logService),
           rebuild: RebuildService(store, logService),
           accounts: getIt<WebDavAccountService>(),
+          login: login,
           console: console,
         ),
         buildBackupGroup(backups: BackupService(store, getIt<VaultService>(), logService), login: login),

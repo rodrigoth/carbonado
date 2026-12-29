@@ -2401,7 +2401,7 @@ abstract class AppLocalizations {
   /// Hint on the recovery card when the data exists but its password file is missing
   ///
   /// In en, this message translates to:
-  /// **'Your data is here, but its password file is missing. Enter your recovery code and choose a new password, or join your data from WebDAV.'**
+  /// **'Your data is here, but its password file is missing. Enter your recovery code and choose a new password, or join the data of your other device.'**
   String get login_missingPassword_hint;
 
   /// Recovery code field label
@@ -2617,19 +2617,19 @@ abstract class AppLocalizations {
   /// No description provided for @sync_account.
   ///
   /// In en, this message translates to:
-  /// **'WebDAV account'**
+  /// **'Sync between devices'**
   String get sync_account;
 
   /// No description provided for @sync_accountHint.
   ///
   /// In en, this message translates to:
-  /// **'A WebDAV folder that all your devices can reach, for example on Nextcloud or a NAS. Use an app password, not your main password.'**
+  /// **'Your data is encrypted before it leaves this device.'**
   String get sync_accountHint;
 
   /// No description provided for @sync_preset.
   ///
   /// In en, this message translates to:
-  /// **'Provider'**
+  /// **'Where do you want to keep your data?'**
   String get sync_preset;
 
   /// No description provided for @sync_address.
@@ -2644,11 +2644,11 @@ abstract class AppLocalizations {
   /// **'User name'**
   String get sync_user;
 
-  /// No description provided for @sync_appPassword.
+  /// No description provided for @sync_password.
   ///
   /// In en, this message translates to:
-  /// **'App password'**
-  String get sync_appPassword;
+  /// **'Password'**
+  String get sync_password;
 
   /// No description provided for @sync_certificate.
   ///
@@ -2659,14 +2659,8 @@ abstract class AppLocalizations {
   /// No description provided for @sync_saveAccount.
   ///
   /// In en, this message translates to:
-  /// **'Save account'**
+  /// **'Connect'**
   String get sync_saveAccount;
-
-  /// No description provided for @sync_accountSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'WebDAV account saved.'**
-  String get sync_accountSaved;
 
   /// No description provided for @sync_changeAccount.
   ///
@@ -2683,7 +2677,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_removeAccountTitle.
   ///
   /// In en, this message translates to:
-  /// **'Remove the WebDAV account?'**
+  /// **'Stop syncing this device?'**
   String get sync_removeAccountTitle;
 
   /// No description provided for @sync_removeAccountMessage.
@@ -2695,7 +2689,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_accountRemoved.
   ///
   /// In en, this message translates to:
-  /// **'WebDAV account removed.'**
+  /// **'This device no longer syncs.'**
   String get sync_accountRemoved;
 
   /// No description provided for @sync_otherKey.
@@ -2715,12 +2709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password of your other device'**
   String get sync_otherKeyPassword;
-
-  /// No description provided for @sync_otherKeyButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Join this data'**
-  String get sync_otherKeyButton;
 
   /// No description provided for @sync_otherKeyDone.
   ///
@@ -2824,41 +2812,209 @@ abstract class AppLocalizations {
   /// **'Trust'**
   String get certificate_trust;
 
-  /// No description provided for @sync_preset_nextcloud.
-  ///
-  /// In en, this message translates to:
-  /// **'Nextcloud'**
-  String get sync_preset_nextcloud;
-
   /// No description provided for @sync_preset_koofr.
   ///
   /// In en, this message translates to:
-  /// **'Koofr'**
+  /// **'Koofr (European, free, suggested)'**
   String get sync_preset_koofr;
-
-  /// No description provided for @sync_preset_kdrive.
-  ///
-  /// In en, this message translates to:
-  /// **'kDrive'**
-  String get sync_preset_kdrive;
-
-  /// No description provided for @sync_preset_pcloudEu.
-  ///
-  /// In en, this message translates to:
-  /// **'pCloud (Europe)'**
-  String get sync_preset_pcloudEu;
-
-  /// No description provided for @sync_preset_pcloudUs.
-  ///
-  /// In en, this message translates to:
-  /// **'pCloud (United States)'**
-  String get sync_preset_pcloudUs;
 
   /// No description provided for @sync_preset_synology.
   ///
   /// In en, this message translates to:
   /// **'Synology NAS'**
   String get sync_preset_synology;
+
+  /// No description provided for @sync_preset_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other WebDAV server'**
+  String get sync_preset_other;
+
+  /// No description provided for @sync_koofrAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Create a Koofr account'**
+  String get sync_koofrAccountTitle;
+
+  /// No description provided for @sync_koofrAccountText.
+  ///
+  /// In en, this message translates to:
+  /// **'Koofr is an online storage service. The free plan is enough. Already have an account? Go to step 2.'**
+  String get sync_koofrAccountText;
+
+  /// No description provided for @sync_koofrAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get sync_koofrAccountButton;
+
+  /// No description provided for @sync_koofrPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Create a password for Carbonado'**
+  String get sync_koofrPasswordTitle;
+
+  /// No description provided for @sync_koofrPasswordText.
+  ///
+  /// In en, this message translates to:
+  /// **'In Koofr, type a name, for example Carbonado, and generate the password. Copy it: this is not your Koofr password.'**
+  String get sync_koofrPasswordText;
+
+  /// No description provided for @sync_koofrPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Koofr'**
+  String get sync_koofrPasswordButton;
+
+  /// No description provided for @sync_koofrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Koofr email'**
+  String get sync_koofrEmail;
+
+  /// No description provided for @sync_koofrPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated password'**
+  String get sync_koofrPassword;
+
+  /// No description provided for @sync_synologyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First install the WebDAV Server package on the NAS and turn on HTTPS.'**
+  String get sync_synologyHint;
+
+  /// No description provided for @sync_nasAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'NAS address'**
+  String get sync_nasAddress;
+
+  /// No description provided for @sync_nasAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'192.168.1.20'**
+  String get sync_nasAddressHint;
+
+  /// No description provided for @sync_sharedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared folder'**
+  String get sync_sharedFolder;
+
+  /// No description provided for @sync_otherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full address of a WebDAV folder. If the server has app passwords, use one. With http://, your user name and password are not encrypted on the network.'**
+  String get sync_otherHint;
+
+  /// No description provided for @sync_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this device'**
+  String get sync_connect;
+
+  /// No description provided for @sync_connectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks the account and starts the first sync.'**
+  String get sync_connectHint;
+
+  /// No description provided for @sync_koofrConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates the folder carbonado in Koofr and starts the first sync.'**
+  String get sync_koofrConnectHint;
+
+  /// No description provided for @sync_addressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your synced data is kept'**
+  String get sync_addressHint;
+
+  /// No description provided for @sync_userHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to sign in to the server'**
+  String get sync_userHint;
+
+  /// No description provided for @sync_passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password of this user on the server'**
+  String get sync_passwordHint;
+
+  /// No description provided for @sync_certificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose to trust this certificate'**
+  String get sync_certificateHint;
+
+  /// No description provided for @sync_sharedFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder that already exists on the NAS'**
+  String get sync_sharedFolderHint;
+
+  /// No description provided for @sync_koofrEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The email of your Koofr account'**
+  String get sync_koofrEmailHint;
+
+  /// No description provided for @sync_koofrPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password from step 2'**
+  String get sync_koofrPasswordHint;
+
+  /// No description provided for @sync_manageAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or remove'**
+  String get sync_manageAccount;
+
+  /// No description provided for @sync_manageAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing stops the sync. The data on the server and on this device stays.'**
+  String get sync_manageAccountHint;
+
+  /// No description provided for @sync_maintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get sync_maintenance;
+
+  /// No description provided for @sync_repairHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads what this device has and the server is missing. Use it after moving to a new server.'**
+  String get sync_repairHint;
+
+  /// No description provided for @sync_repairButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get sync_repairButton;
+
+  /// No description provided for @sync_checkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads everything and repairs damaged files. Use it when a device reports changes that could not be read.'**
+  String get sync_checkHint;
+
+  /// No description provided for @sync_checkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get sync_checkButton;
+
+  /// No description provided for @sync_rebuildButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild'**
+  String get sync_rebuildButton;
 
   /// No description provided for @login_restore.
   ///
@@ -2899,7 +3055,7 @@ abstract class AppLocalizations {
   /// No description provided for @login_join_hint.
   ///
   /// In en, this message translates to:
-  /// **'Enter your WebDAV account and the password you use on your other device.'**
+  /// **'Choose where your data is kept, and enter the password you use on your other device.'**
   String get login_join_hint;
 
   /// No description provided for @login_join_button.
@@ -2907,18 +3063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join'**
   String get login_join_button;
-
-  /// No description provided for @sync_server.
-  ///
-  /// In en, this message translates to:
-  /// **'Server files'**
-  String get sync_server;
-
-  /// No description provided for @sync_serverHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Use these after moving to a new server, or when a device reports changes that could not be read. Repair storage uploads what this device has and the server is missing. Full check downloads everything and repairs damaged files.'**
-  String get sync_serverHint;
 
   /// No description provided for @sync_repair.
   ///
@@ -2985,12 +3129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{step}: {done} of {total}'**
   String sync_progressCount(String step, int done, int total);
-
-  /// No description provided for @sync_local.
-  ///
-  /// In en, this message translates to:
-  /// **'Local database'**
-  String get sync_local;
 
   /// No description provided for @sync_localHint.
   ///

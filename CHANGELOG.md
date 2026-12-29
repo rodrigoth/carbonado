@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Setting up the sync is simpler. Choose **Koofr**, a **Synology NAS** or another WebDAV server, and follow the steps on the screen. The app builds the server address for Koofr and Synology.
+- In the app, the first sync starts when you connect or join.
+- Agent sessions cannot change the sync account or see its user name.
+- A server address with a user name or a password in it is refused.
+- Sending many changes is faster: the sync sends several files at the same time.
+- Fixed a cancelled sync that downloaded everything again: the next sync continues where it stopped.
+- Joining your existing data at login has the same choices.
+- The [privacy policy](PRIVACY.md) explains what the sync server receives, such as your email address with Koofr.
+- Removed the Nextcloud, kDrive and pCloud presets. Use **Other WebDAV server** for them.
 - Fixed `status` inside the `backup`, `sync` and `ai` folders of the CLI: it runs the command of the folder instead of showing the session state.
 
 ## [1.6.2] - 2026-12-28

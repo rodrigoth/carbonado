@@ -40,10 +40,7 @@ String historyTableLabel(AppLocalizations loc, String table) => switch (table) {
 };
 
 String webDavPresetLabel(AppLocalizations loc, WebDavPreset preset) => switch (preset) {
-  WebDavPreset.nextcloud => loc.sync_preset_nextcloud,
   WebDavPreset.koofr => loc.sync_preset_koofr,
-  WebDavPreset.kdrive => loc.sync_preset_kdrive,
-  WebDavPreset.pcloudEu => loc.sync_preset_pcloudEu,
-  WebDavPreset.pcloudUs => loc.sync_preset_pcloudUs,
   WebDavPreset.synology => loc.sync_preset_synology,
+  WebDavPreset.other => loc.sync_preset_other,
 };

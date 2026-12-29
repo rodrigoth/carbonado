@@ -227,7 +227,6 @@ class WebDavStrings {
   static String get loginFailed => DomainStrings.current.webDavLoginFailed;
   static String get requestFailed => DomainStrings.current.webDavRequestFailed;
   static String get unreachable => DomainStrings.current.webDavUnreachable;
-  static String get checkBeforeWrite => DomainStrings.current.webDavCheckBeforeWrite;
   static String get certificateUntrusted => DomainStrings.current.webDavCertificateUntrusted;
 }
 

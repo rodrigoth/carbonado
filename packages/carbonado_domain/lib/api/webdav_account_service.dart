@@ -42,8 +42,8 @@ class WebDavAccountService {
   }
 
   Future<String?> untrustedCertificate(String url) async {
-    final uri = Uri.tryParse(url.trim());
-    if (uri == null || uri.scheme != _secureScheme || uri.host.isEmpty) return null;
+    final uri = _parseUrl(url);
+    if (uri == null || uri.scheme != _secureScheme) return null;
     final fingerprint = await WebDavClient.untrustedCertificate(uri);
     if (fingerprint != null) _log.info('WebDAV server $uri has an untrusted certificate $fingerprint');
     return fingerprint;
@@ -58,8 +58,7 @@ class WebDavAccountService {
     final checked = await check(url: url, user: user, password: password, certificateSha256: certificateSha256);
     final account = checked.data;
     if (account == null) return checked;
-    final stored = await store(account);
-    return stored.ok ? stored.withWarning(checked.warning) : stored;
+    return store(account);
   }
 
   Future<OpResult<WebDavAccount>> check({
@@ -68,13 +67,13 @@ class WebDavAccountService {
     required String password,
     String? certificateSha256,
   }) async {
-    final uri = Uri.tryParse(url.trim());
-    if (uri == null || !_schemes.contains(uri.scheme) || uri.host.isEmpty) {
+    final uri = _parseUrl(url);
+    if (uri == null) {
       return failWithLog(
         _log,
         code: OpErrorCode.invalidValue,
         message: WebDavStrings.urlInvalid,
-        detail: 'WebDAV account rejected: invalid url "$url"',
+        detail: 'WebDAV account rejected: invalid url',
       );
     }
 
@@ -101,7 +100,7 @@ class WebDavAccountService {
     await temp.parent.create(recursive: true);
     await temp.writeAsBytes(await cipher.encrypt(utf8.encode(account.encode())), flush: true);
     await temp.rename(_path);
-    _log.info('WebDAV account saved: ${account.url} as ${account.user}');
+    _log.info('WebDAV account saved: ${account.url}');
     return const OpResult.ok();
   }
 
@@ -116,20 +115,19 @@ class WebDavAccountService {
   // Account check
   // ---------------------------------------------------------------------------
 
+  Uri? _parseUrl(String url) {
+    final uri = Uri.tryParse(url.trim());
+    final valid = uri != null && _schemes.contains(uri.scheme) && uri.host.isNotEmpty && uri.userInfo.isEmpty;
+    return valid ? uri : null;
+  }
+
   Future<OpResult<WebDavAccount>> _check(WebDavAccount account) async {
     final client = WebDavClient(account);
     final checkFile = '$_checkFilePrefix${newId()}';
     try {
       await client.createFolder(_rootFolder);
-      await client.put(checkFile, const [], onlyNew: true);
-      final replaced = await client.put(checkFile, const [], onlyNew: true);
+      await client.put(checkFile, const []);
       await client.delete(checkFile);
-      if (replaced) {
-        _log.warn(
-          'WebDAV server ${account.url} accepted a second PUT with If-None-Match: *, sync checks before writing',
-        );
-        return OpResult.okData(account.withoutSafeCreate()).withWarning(WebDavStrings.checkBeforeWrite);
-      }
       return OpResult.okData(account);
     } on WebDavException catch (error) {
       return failWithLog(

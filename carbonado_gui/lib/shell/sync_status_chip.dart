@@ -4,7 +4,6 @@ import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/navigation/shell_page_factory.dart';
 import 'package:carbonado_gui/shell/status_chip.dart';
 import 'package:carbonado_gui/shell/sync_status_controller.dart';
-import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_gui/view/sync/widgets/sync_progress_dialog.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 import 'package:carbonado_ui/theme/status_colors.dart';
@@ -40,10 +39,13 @@ class _SyncStatusChipState extends State<SyncStatusChip> {
     widget.navController.pageId.addListener(_refresh);
     _timer = Timer.periodic(SyncStatusChip.refreshInterval, (_) => _refresh());
     _refresh();
+    _controller.addListener(_runFirstSync);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runFirstSync());
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_runFirstSync);
     _timer.cancel();
     widget.navController.pageId.removeListener(_refresh);
     super.dispose();
@@ -91,16 +93,14 @@ class _SyncStatusChipState extends State<SyncStatusChip> {
       return;
     }
 
-    final loc = AppLocalizations.of(context)!;
-    final result = await runWithSyncProgress(context, title: loc.sync_now, action: _controller.run);
-    if (!mounted) return;
+    await syncNow(context, _controller.run);
+  }
 
-    final report = result.data;
-    showOpResult(
-      context,
-      result,
-      successMessage: report == null ? null : loc.sync_finished(report.receivedChanges, report.sentChanges),
-    );
+  void _runFirstSync() {
+    if (!mounted || !_controller.takeFirstSyncRequest()) return;
+
+    widget.navController.goTo(ShellPageFactory.syncPageId);
+    unawaited(syncNow(context, _controller.run));
   }
 
   Color _color(SyncStatus status, ColorScheme cs) => switch (status) {
