@@ -65,6 +65,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_autoLogoffSaved => 'Logoff automático salvo.';
 
   @override
+  String get settings_backup => 'Backup';
+
+  @override
+  String get settings_backupSave => 'Salvar um backup';
+
+  @override
+  String get settings_backupHint => 'Salva seus dados em um único arquivo criptografado. Sua senha ou seu código de recuperação o abre.';
+
+  @override
+  String get settings_backupSaved => 'Backup salvo.';
+
+  @override
+  String get settings_backupVerify => 'Verificar';
+
+  @override
+  String get settings_backupVerified => 'O backup está em ordem.';
+
+  @override
   String get settings_ai => 'Chat com IA';
 
   @override
@@ -1525,6 +1543,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_otherKeyDone => 'Este dispositivo agora usa a senha do seu outro dispositivo.';
 
   @override
+  String get backup_statusSaved => 'Backup em dia';
+
+  @override
+  String get backup_statusUnsaved => 'Backup pendente';
+
+  @override
+  String get backup_statusNone => 'Nenhum backup ainda. Clique para escolher onde salvar.';
+
+  @override
+  String backup_statusMissing(String path) {
+    return 'O último backup não está mais em $path. Clique para escolher onde salvar um novo.';
+  }
+
+  @override
+  String backup_statusDate(String date) {
+    return 'Último backup: $date. Clique para atualizar o arquivo.';
+  }
+
+  @override
   String get sync_statusSynced => 'Sincronizado';
 
   @override
@@ -1578,6 +1615,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_preset_synology => 'NAS Synology';
+
+  @override
+  String get login_restore => 'Restaurar um backup';
+
+  @override
+  String get login_restore_hint => 'Escolha o arquivo de backup. Depois digite a senha usada no momento do backup ou o código de recuperação dele.';
+
+  @override
+  String get login_restore_choose => 'Escolher o arquivo';
+
+  @override
+  String get login_restore_secret => 'Senha ou código de recuperação';
+
+  @override
+  String get login_restore_button => 'Restaurar';
 
   @override
   String get login_join => 'Acessar meus dados existentes';

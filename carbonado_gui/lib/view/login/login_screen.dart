@@ -14,6 +14,7 @@ import 'package:carbonado_gui/view/login/widgets/login_form_parts.dart';
 import 'package:carbonado_gui/view/login/widgets/login_join_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recover_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_recovery_code_card.dart';
+import 'package:carbonado_gui/view/login/widgets/login_restore_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_setup_form.dart';
 import 'package:carbonado_gui/view/login/widgets/login_unlock_form.dart';
 import 'package:carbonado_platform/config/app_version.dart';
@@ -24,7 +25,7 @@ import 'package:window_manager/window_manager.dart';
 // Login screen
 // ---------------------------------------------------------------------------
 
-enum _LoginStep { setup, unlock, recover, missingPassword, recoveryCode, join }
+enum _LoginStep { setup, unlock, recover, missingPassword, recoveryCode, join, restore }
 
 class LoginPage extends StatefulWidget {
   static const cardWidth = 420.0;
@@ -44,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
   // State
   // ---------------------------------------------------------------------------
 
-  late final _LoginStep _startStep = widget.loginService.hasPassword
+  late _LoginStep _startStep = widget.loginService.hasPassword
       ? _LoginStep.unlock
       : widget.loginService.hasData
       ? _LoginStep.missingPassword
@@ -148,6 +149,7 @@ class _LoginPageState extends State<LoginPage> {
         hint: loc.login_setup_hint,
         onCreate: _create,
         onJoin: () => setState(() => _step = _LoginStep.join),
+        onRestore: () => setState(() => _step = _LoginStep.restore),
       ),
       _LoginStep.unlock => LoginUnlockForm(
         userName: login.userName,
@@ -170,6 +172,10 @@ class _LoginPageState extends State<LoginPage> {
         onContinue: () => login.confirmRecoveryCodeSaved().message,
       ),
       _LoginStep.join => LoginJoinForm(onJoin: _join, onBack: () => setState(() => _step = _startStep)),
+      _LoginStep.restore => LoginRestoreForm(
+        onRestore: _restore,
+        onBack: () => setState(() => _step = _startStep),
+      ),
     };
   }
 
@@ -222,6 +228,19 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
     return result == null || result.ok ? null : result.message;
+  }
+
+  Future<String?> _restore(String path, String secret) async {
+    final login = widget.loginService;
+    final result = await _whileBusy(() => login.restore(path: path, secret: secret));
+    if (!result.ok) return result.message;
+    if (!login.isLoggedIn && mounted) {
+      setState(() {
+        _startStep = _LoginStep.unlock;
+        _step = _LoginStep.recover;
+      });
+    }
+    return null;
   }
 
   String? _showRecoveryCode(String? code) {

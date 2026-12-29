@@ -27,20 +27,23 @@ Future<LocalStore?> loginSession(
   ShellConsole console, {
   required String? token,
   required JoinRequest? join,
+  required String? restorePath,
   required bool demo,
 }) async {
   if (demo) {
     login.openDemo();
     return login.store;
   }
-  final error = join != null && !login.hasPassword
+  final error = restorePath != null
+      ? await _restore(login, console, restorePath, token)
+      : join != null && !login.hasPassword
       ? await _join(login, accounts, console, join, token)
       : token != null
       ? (await login.loginWithToken(token)).message
       : login.hasPassword
       ? await _unlock(login, console)
       : login.hasData
-      ? await _recover(login, console)
+      ? await _recover(login, console, CliStrings.missingPasswordIntro)
       : await _createPassword(login, console);
 
   if (error == null) return login.store;
@@ -70,6 +73,15 @@ Future<String?> _join(
   return joined.message;
 }
 
+Future<String?> _restore(LoginService login, ShellConsole console, String path, String? token) async {
+  if (token != null) return CliStrings.restoreAgentRefused;
+  writeMessage(console, CliStrings.restorePrompt(path));
+  final secret = await console.readSecret(CliStrings.passwordPrompt) ?? '';
+  final restored = await login.restore(path: path, secret: secret);
+  if (!restored.ok || login.isLoggedIn) return restored.message;
+  return _recover(login, console, CliStrings.restoredIntro);
+}
+
 Future<String?> _unlock(LoginService login, ShellConsole console) async {
   writeMessage(console, CliStrings.unlockPrompt(login.userName));
   final password = await console.readSecret(CliStrings.passwordPrompt) ?? '';
@@ -91,8 +103,8 @@ Future<String?> _createPassword(LoginService login, ShellConsole console) async 
   return _confirmRecoveryCode(login, console, created);
 }
 
-Future<String?> _recover(LoginService login, ShellConsole console) async {
-  writeMessage(console, CliStrings.missingPasswordIntro);
+Future<String?> _recover(LoginService login, ShellConsole console, String intro) async {
+  writeMessage(console, intro);
   final recoveryCode = await console.readSecret(CliStrings.recoveryCodePrompt) ?? '';
   final password = await console.readSecret(CliStrings.newPasswordPrompt) ?? '';
   final confirm = await console.readSecret(CliStrings.confirmPasswordPrompt) ?? '';

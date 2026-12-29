@@ -20,7 +20,7 @@ Carbonado stores what you enter or import: accounts, transactions, categories, b
 
 Items you delete in the app are hidden, but stay in the encrypted database and its history.
 
-Files you save yourself, such as your recovery code, are saved where you choose and are not encrypted by Carbonado.
+Files you save yourself are saved where you choose. Backups are encrypted. Other files, such as your recovery code, are not encrypted by Carbonado.
 
 ## Sync
 

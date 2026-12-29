@@ -53,7 +53,7 @@ widgets/*_dialog.dart             Forms of the module
 ### carbonado_domain
 
 - `ai/`: model list and chat client for OpenAI-compatible providers, and the read-only lookups the model can request (`AiLookups`).
-- `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
+- `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `BackupService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
 - `auth/`: login with a password or an agent token (`LoginService`).
 - `vault/`: key slots that lock the master key, and block encryption.
 - `command/`: typed descriptors of the command tree, argument binding, access checks and output models. Used by the CLI.
@@ -109,7 +109,7 @@ carbonado_domain -> carbonado_platform
   - `deleted` (`0`/`1`) is a soft delete marker.
   - `transactions.import_fingerprint` is the SHA-256 of the source CSV line. It is synced, so a file imported on two devices is detected.
 - **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data, kept forever.
-- **Local tables:** `local_meta` (device ID, auto log off, key files sent) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
+- **Local tables:** `local_meta` (device ID, auto log off, key files sent, last backup) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
 - **Schema version:** `PRAGMA user_version`, currently 3. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
 - **Writes:** each SQLite transaction that changes the domain tables adds a block in the same transaction. Its timestamp comes from `SyncClock`, always later than any timestamp seen by the device.
 - **Author:** `LocalStore` takes a `ChangeSource` that signs each block. The GUI uses `user`. The CLI uses `agent` with an agent token, otherwise `user`.
@@ -141,6 +141,18 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
 - **Join (`LoginService.join`):** opens a slot of the server with a password or a token, then encrypts or re-encrypts `app.db` with this key. If the device already has this key, the newest version of each key file is kept, but the password used to join replaces the local one.
 - **Other devices:** a new password, a new token or a revocation reaches them only at their next sync. Until then, they accept the old password and the revoked token.
 - A copy of a slot file with its secret always gives the master key.
+
+## Backup file
+
+- `BackupService.save` writes one `.backup` file: gzip of a JSON object with `format` (version), `keys` (content of the key files) and `database` (`app.db` in base64).
+- `app.db` and the key slots are already encrypted. The backup adds no encryption.
+- The WebDAV account is not in the file.
+- The file is written with a temporary name, then renamed. A failed backup keeps the existing file.
+- **Status (`BackupService.status`):** `local_meta` keeps the date and the path of the last backup, and the number of blocks and the signatures of the key files at that time. A missing file, a new block or a changed key file means that the data is not backed up.
+- **One file:** the next backups replace the same file. The GUI and `backup/save` ask for a path only without a backup or if the file is missing. **Settings** and `backup/save <file>` choose another file. Shown in the status bar (`BackupStatusChip`) and by `backup/status`.
+- **Verify (`BackupService.verify`):** reads the file of the last backup, checks its key files with the master key of the session and opens a temporary copy of its database (`app.db.verify`). It does not ask for the password.
+- **Restore (`LoginService.restore`):** only without `app.db` and without a password. Opens a key slot of the file with the password or the recovery code, checks the database in `app.db.restore`, then renames it to `app.db` and writes the key files. A refused file changes nothing. With the recovery code, the user stays logged out and chooses a new password with the usual recovery.
+- The restored data keeps its device ID. The sync handles it as a restored backup or a fork (see [Sync steps](#sync-steps-syncservicerun)).
 
 ## WebDAV account
 

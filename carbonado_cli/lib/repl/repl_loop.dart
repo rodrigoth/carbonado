@@ -22,12 +22,23 @@ Future<CliExitCode> runRepl({
   required WebDavAccountService accounts,
   required String? token,
   required JoinRequest? join,
+  required String? restorePath,
   required bool demo,
 }) async {
   writeBanner(console);
 
+  var pendingRestore = restorePath;
   while (true) {
-    final store = await loginSession(login, accounts, console, token: token, join: join, demo: demo);
+    final store = await loginSession(
+      login,
+      accounts,
+      console,
+      token: token,
+      join: join,
+      restorePath: pendingRestore,
+      demo: demo,
+    );
+    pendingRestore = null;
     if (store == null) return CliExitCode.loginFailed;
     final session = openSession(store);
     if (demo) writeMessage(console, CliStrings.demoNotice);

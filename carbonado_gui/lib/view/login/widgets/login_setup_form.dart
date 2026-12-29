@@ -11,6 +11,7 @@ class LoginSetupForm extends StatefulWidget {
   final String hint;
   final Future<String?> Function(String name, String password, String confirmPassword) onCreate;
   final VoidCallback onJoin;
+  final VoidCallback onRestore;
 
   const LoginSetupForm({
     super.key,
@@ -18,6 +19,7 @@ class LoginSetupForm extends StatefulWidget {
     required this.hint,
     required this.onCreate,
     required this.onJoin,
+    required this.onRestore,
   });
 
   @override
@@ -91,6 +93,7 @@ class _LoginSetupFormState extends State<LoginSetupForm> {
         ),
         const SizedBox(height: LoginLayout.hintGap),
         TextButton(onPressed: _busy ? null : widget.onJoin, child: Text(loc.login_join)),
+        TextButton(onPressed: _busy ? null : widget.onRestore, child: Text(loc.login_restore)),
       ],
     );
   }

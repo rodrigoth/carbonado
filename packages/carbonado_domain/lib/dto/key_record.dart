@@ -6,6 +6,7 @@ import 'package:carbonado_domain/dto/key_slot.dart';
 
 class KeyRecord {
   static const int version = 1;
+  static final RegExp _idPattern = RegExp(r'^[0-9a-f]{32}$');
 
   final String id;
   final String keyId;
@@ -33,7 +34,7 @@ class KeyRecord {
       'updatedMs': final int updatedMs,
       'slot': final Object? slot,
       'mac': final String mac,
-    }) {
+    } when _idPattern.hasMatch(id)) {
       return KeyRecord(
         id: id,
         keyId: keyId,

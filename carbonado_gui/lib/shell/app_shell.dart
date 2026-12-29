@@ -8,6 +8,7 @@ import 'package:carbonado_gui/shell/app_menu_item.dart';
 import 'package:carbonado_gui/shell/app_shell_bar.dart';
 import 'package:carbonado_gui/shell/app_shell_body.dart';
 import 'package:carbonado_gui/shell/app_sidebar.dart';
+import 'package:carbonado_gui/shell/backup_status_chip.dart';
 import 'package:carbonado_gui/shell/sync_status_chip.dart';
 import 'package:carbonado_platform/config/app_version.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
@@ -223,7 +224,10 @@ class _StatusBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          if (!isDemo) SyncStatusChip(navController: navController),
+          if (!isDemo) ...[
+            BackupStatusChip(navController: navController),
+            SyncStatusChip(navController: navController),
+          ],
           const SizedBox(width: 12),
           _versionText(context),
         ],

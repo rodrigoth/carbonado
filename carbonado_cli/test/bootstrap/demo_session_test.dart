@@ -75,6 +75,7 @@ void main() {
     nextLine: linesReader(lines),
     token: null,
     join: null,
+    restorePath: null,
     demo: true,
   );
 
@@ -104,6 +105,7 @@ void main() {
       accounts: getIt<WebDavAccountService>(),
       token: null,
       join: null,
+      restorePath: null,
       demo: true,
     );
 

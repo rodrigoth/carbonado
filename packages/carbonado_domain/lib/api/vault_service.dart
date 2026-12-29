@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/database/database_encryption.dart';
+import 'package:carbonado_domain/dto/backup/backup_key.dart';
 import 'package:carbonado_domain/dto/created_agent_token.dart';
 import 'package:carbonado_domain/dto/key_exchange.dart';
 import 'package:carbonado_domain/dto/key_record.dart';
@@ -53,6 +55,8 @@ class VaultService {
     for (final slot in _slots())
       if (slot.type == KeySlotType.agent) slot,
   ]..sort((a, b) => (a.createdMs ?? 0).compareTo(b.createdMs ?? 0));
+
+  List<KeyRecord> get keyRecords => _local.read();
 
   int? get recoveryCreatedMs {
     final key = _masterKey;
@@ -298,6 +302,13 @@ class VaultService {
     _log.info('Vault locked');
   }
 
+  bool opensData({required List<KeyRecord> records, required String databasePath}) {
+    final key = _masterKey;
+    return key != null &&
+        _sharedKeyOf(records, key, isAgent: false) != null &&
+        DatabaseEncryption.opensWith(databasePath, key);
+  }
+
   // ---------------------------------------------------------------------------
   // Agent slots
   // ---------------------------------------------------------------------------
@@ -384,9 +395,30 @@ class VaultService {
         : (await _openFirst(_currentPasswords(sorted), KeySlotType.password, secret))?.masterKey;
     if (masterKey == null) return isToken ? _invalidToken() : _wrongSharedPassword();
 
-    final verified = _verified(records, masterKey);
-    if (!verified.values.any((record) => record.slot != null)) return _wrongSharedPassword();
-    return OpResult.okData(SharedKey(masterKey: masterKey, records: verified.values.toList(), isAgent: isToken));
+    final shared = _sharedKeyOf(records, masterKey, isAgent: isToken);
+    return shared == null ? _wrongSharedPassword() : OpResult.okData(shared);
+  }
+
+  Future<OpResult<BackupKey>> openBackupKey(List<KeyRecord> records, String secret) async {
+    final sorted = [...records]..sort(_newestFirst);
+    final byPassword = await _openFirst(_currentPasswords(sorted), KeySlotType.password, secret);
+    final opened =
+        byPassword ??
+        await _openFirst(
+          [for (final record in sorted) ?record.slot],
+          KeySlotType.recovery,
+          RecoveryCode.normalize(secret),
+        );
+    final shared = opened == null ? null : _sharedKeyOf(records, opened.masterKey, isAgent: false);
+    if (shared == null) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: BackupStrings.secretWrong,
+        detail: 'Backup rejected: no password or recovery slot opens with the secret',
+      );
+    }
+    return OpResult.okData(BackupKey(shared: shared, byRecoveryCode: byPassword == null));
   }
 
   OpResult<Uint8List> useSharedKey(SharedKey shared) {
@@ -450,6 +482,12 @@ class VaultService {
       if (masterKey != null) return _OpenedSlot(slot: slot, masterKey: masterKey);
     }
     return null;
+  }
+
+  SharedKey? _sharedKeyOf(List<KeyRecord> records, Uint8List masterKey, {required bool isAgent}) {
+    final verified = _verified(records, masterKey).values.toList();
+    if (!verified.any((record) => record.slot != null)) return null;
+    return SharedKey(masterKey: masterKey, records: verified, isAgent: isAgent);
   }
 
   static bool _keepsOnJoin(KeyRecord mine, KeyRecord? theirs, SharedKey shared) {

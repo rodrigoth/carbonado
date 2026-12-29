@@ -6,6 +6,7 @@ import 'package:carbonado_domain/api/agent_token_service.dart';
 import 'package:carbonado_domain/api/ai_chat_service.dart';
 import 'package:carbonado_domain/api/ai_model_service.dart';
 import 'package:carbonado_domain/api/ai_settings_service.dart';
+import 'package:carbonado_domain/api/backup_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/history_service.dart';
@@ -66,6 +67,7 @@ SettingsService openSessionDependencies(LocalStore store) {
     ..registerSingleton<BudgetService>(BudgetService(store, logService))
     ..registerSingleton<HistoryService>(HistoryService(store, logService))
     ..registerSingleton<ImportService>(ImportService(store, logService))
+    ..registerSingleton<BackupService>(BackupService(store, getIt<VaultService>(), logService))
     ..registerSingleton<RebuildService>(RebuildService(store, logService))
     ..registerSingleton<SyncStatusController>(
       SyncStatusController(

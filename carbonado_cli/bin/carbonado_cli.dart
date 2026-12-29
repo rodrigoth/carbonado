@@ -77,6 +77,7 @@ Future<void> main(List<String> args) async {
       nextLine: scriptLines == null ? () => console.readLine('') : linesReader(scriptLines),
       token: token,
       join: options.join,
+      restorePath: options.restorePath,
       demo: options.demo,
       accounts: getIt<WebDavAccountService>(),
     );
@@ -87,6 +88,7 @@ Future<void> main(List<String> args) async {
       login: login,
       token: token,
       join: options.join,
+      restorePath: options.restorePath,
       demo: options.demo,
       accounts: getIt<WebDavAccountService>(),
     );

@@ -65,6 +65,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_autoLogoffSaved => 'Auto log off saved.';
 
   @override
+  String get settings_backup => 'Backup';
+
+  @override
+  String get settings_backupSave => 'Save a backup';
+
+  @override
+  String get settings_backupHint => 'Saves your data in one encrypted file. Your password or recovery code opens it.';
+
+  @override
+  String get settings_backupSaved => 'Backup saved.';
+
+  @override
+  String get settings_backupVerify => 'Verify';
+
+  @override
+  String get settings_backupVerified => 'The backup is good.';
+
+  @override
   String get settings_ai => 'AI chat';
 
   @override
@@ -1501,6 +1519,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sync_otherKeyDone => 'This device now uses the password of your other device.';
 
   @override
+  String get backup_statusSaved => 'Backed up';
+
+  @override
+  String get backup_statusUnsaved => 'Not backed up';
+
+  @override
+  String get backup_statusNone => 'No backup yet. Click to choose where to save it.';
+
+  @override
+  String backup_statusMissing(String path) {
+    return 'The last backup is no longer at $path. Click to choose where to save a new one.';
+  }
+
+  @override
+  String backup_statusDate(String date) {
+    return 'Last backup: $date. Click to update the file.';
+  }
+
+  @override
   String get sync_statusSynced => 'Synced';
 
   @override
@@ -1554,6 +1591,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_preset_synology => 'Synology NAS';
+
+  @override
+  String get login_restore => 'Restore a backup';
+
+  @override
+  String get login_restore_hint => 'Choose the backup file. Then enter the password used at the time of the backup, or its recovery code.';
+
+  @override
+  String get login_restore_choose => 'Choose the file';
+
+  @override
+  String get login_restore_secret => 'Password or recovery code';
+
+  @override
+  String get login_restore_button => 'Restore';
 
   @override
   String get login_join => 'Join my existing data';

@@ -216,6 +216,31 @@ class DomainStringsEn implements DomainStrings {
   String get storageWriteFailed => 'The change could not be saved. See the log for details.';
 
   // ---------------------------------------------------------------------------
+  // Backup
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get backupSaveFailed => 'The backup could not be saved. Choose another folder or see the log for details.';
+
+  @override
+  String get backupDataExists => 'This device already has data. Restore the backup on a device without data.';
+
+  @override
+  String get backupReadFailed => 'The backup file could not be read. See the log for details.';
+
+  @override
+  String get backupFileInvalid => 'This file is damaged, is not a backup, or was made by a newer version of Carbonado.';
+
+  @override
+  String get backupSecretWrong => 'The password or the recovery code is not correct.';
+
+  @override
+  String get backupFileMissing => 'There is no backup yet, or its file is missing. Save a new one.';
+
+  @override
+  String get backupVerifyFailed => 'The backup is damaged or belongs to other data. Save a new one.';
+
+  // ---------------------------------------------------------------------------
   // Login
   // ---------------------------------------------------------------------------
 

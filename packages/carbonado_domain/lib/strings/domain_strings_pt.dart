@@ -215,6 +215,31 @@ class DomainStringsPt implements DomainStrings {
   String get storageWriteFailed => 'Não foi possível salvar a alteração. Consulte o log para mais detalhes.';
 
   // ---------------------------------------------------------------------------
+  // Backup
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get backupSaveFailed => 'Não foi possível salvar o backup. Escolha outra pasta ou consulte o log para mais detalhes.';
+
+  @override
+  String get backupDataExists => 'Este dispositivo já tem dados. Restaure o backup em um dispositivo sem dados.';
+
+  @override
+  String get backupReadFailed => 'Não foi possível ler o arquivo de backup. Consulte o log para mais detalhes.';
+
+  @override
+  String get backupFileInvalid => 'Este arquivo está danificado, não é um backup ou foi criado por uma versão mais recente do Carbonado.';
+
+  @override
+  String get backupSecretWrong => 'A senha ou o código de recuperação não está correto.';
+
+  @override
+  String get backupFileMissing => 'Ainda não há backup, ou o arquivo dele não foi encontrado. Salve um novo.';
+
+  @override
+  String get backupVerifyFailed => 'O backup está danificado ou pertence a outros dados. Salve um novo.';
+
+  // ---------------------------------------------------------------------------
   // Login
   // ---------------------------------------------------------------------------
 

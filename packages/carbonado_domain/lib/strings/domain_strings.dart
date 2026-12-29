@@ -63,6 +63,13 @@ abstract class DomainStrings {
   String historyItemNotFound(String id);
   String historyItemAmbiguous(String id);
   String get storageWriteFailed;
+  String get backupSaveFailed;
+  String get backupDataExists;
+  String get backupReadFailed;
+  String get backupFileInvalid;
+  String get backupSecretWrong;
+  String get backupFileMissing;
+  String get backupVerifyFailed;
   String get loginPasswordWrong;
   String get loginRecoveryCodeWrong;
   String get loginTokenInvalid;

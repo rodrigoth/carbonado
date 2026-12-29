@@ -202,6 +202,42 @@ abstract class AppLocalizations {
   /// **'Auto log off saved.'**
   String get settings_autoLogoffSaved;
 
+  /// No description provided for @settings_backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settings_backup;
+
+  /// No description provided for @settings_backupSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get settings_backupSave;
+
+  /// No description provided for @settings_backupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your data in one encrypted file. Your password or recovery code opens it.'**
+  String get settings_backupHint;
+
+  /// No description provided for @settings_backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get settings_backupSaved;
+
+  /// No description provided for @settings_backupVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get settings_backupVerify;
+
+  /// No description provided for @settings_backupVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is good.'**
+  String get settings_backupVerified;
+
   /// No description provided for @settings_ai.
   ///
   /// In en, this message translates to:
@@ -2674,6 +2710,36 @@ abstract class AppLocalizations {
   /// **'This device now uses the password of your other device.'**
   String get sync_otherKeyDone;
 
+  /// No description provided for @backup_statusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up'**
+  String get backup_statusSaved;
+
+  /// No description provided for @backup_statusUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up'**
+  String get backup_statusUnsaved;
+
+  /// No description provided for @backup_statusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet. Click to choose where to save it.'**
+  String get backup_statusNone;
+
+  /// No description provided for @backup_statusMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The last backup is no longer at {path}. Click to choose where to save a new one.'**
+  String backup_statusMissing(String path);
+
+  /// No description provided for @backup_statusDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}. Click to update the file.'**
+  String backup_statusDate(String date);
+
   /// No description provided for @sync_statusSynced.
   ///
   /// In en, this message translates to:
@@ -2775,6 +2841,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synology NAS'**
   String get sync_preset_synology;
+
+  /// No description provided for @login_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get login_restore;
+
+  /// No description provided for @login_restore_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the backup file. Then enter the password used at the time of the backup, or its recovery code.'**
+  String get login_restore_hint;
+
+  /// No description provided for @login_restore_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get login_restore_choose;
+
+  /// No description provided for @login_restore_secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Password or recovery code'**
+  String get login_restore_secret;
+
+  /// No description provided for @login_restore_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get login_restore_button;
 
   /// No description provided for @login_join.
   ///

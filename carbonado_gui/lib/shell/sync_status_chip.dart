@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/navigation/shell_page_factory.dart';
+import 'package:carbonado_gui/shell/status_chip.dart';
 import 'package:carbonado_gui/shell/sync_status_controller.dart';
 import 'package:carbonado_ui/view/common/op_result_feedback.dart';
 import 'package:carbonado_gui/view/sync/widgets/sync_progress_dialog.dart';
@@ -16,11 +17,6 @@ import 'package:material_ui/material_ui.dart';
 
 class SyncStatusChip extends StatefulWidget {
   static const refreshInterval = Duration(seconds: 30);
-  static const double _dotSize = 8;
-  static const double _dotGap = 6;
-  static const double _fontSize = 12;
-  static const double _radius = 12;
-  static const EdgeInsets _padding = EdgeInsets.symmetric(horizontal: 8, vertical: 2);
 
   final PageNavController navController;
 
@@ -66,38 +62,19 @@ class _SyncStatusChipState extends State<SyncStatusChip> {
       listenable: _controller,
       builder: (context, _) {
         final status = _controller.status;
-        final chip = InkWell(
-          onTap: _controller.running ? null : () => _onTap(status),
-          borderRadius: BorderRadius.circular(SyncStatusChip._radius),
-          child: Padding(
-            padding: SyncStatusChip._padding,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: SyncStatusChip._dotSize,
-                  height: SyncStatusChip._dotSize,
-                  decoration: BoxDecoration(color: _color(status, cs), shape: BoxShape.circle),
-                ),
-                const SizedBox(width: SyncStatusChip._dotGap),
-                Text(
-                  _controller.running ? loc.sync_running : _label(status, loc),
-                  style: TextStyle(fontSize: SyncStatusChip._fontSize, color: cs.onSurface),
-                ),
-              ],
-            ),
-          ),
-        );
-
         final tooltip = switch (status) {
           SyncStatus.unsynced => loc.sync_statusDetails(_controller.pendingChanges, _controller.devicesWithChanges),
           SyncStatus.rejected => loc.sync_statusRejectedDetails,
           SyncStatus.unreachable => loc.sync_statusUnreachableDetails,
           _ => null,
         };
-        if (tooltip == null) return chip;
 
-        return Tooltip(message: tooltip, child: chip);
+        return StatusChip(
+          color: _color(status, cs),
+          label: _controller.running ? loc.sync_running : _label(status, loc),
+          tooltip: tooltip,
+          onTap: _controller.running ? null : () => _onTap(status),
+        );
       },
     );
   }

@@ -160,6 +160,20 @@ class StorageStrings {
 }
 
 // ---------------------------------------------------------------------------
+// Backup strings
+// ---------------------------------------------------------------------------
+
+class BackupStrings {
+  static String get saveFailed => DomainStrings.current.backupSaveFailed;
+  static String get dataExists => DomainStrings.current.backupDataExists;
+  static String get readFailed => DomainStrings.current.backupReadFailed;
+  static String get fileInvalid => DomainStrings.current.backupFileInvalid;
+  static String get secretWrong => DomainStrings.current.backupSecretWrong;
+  static String get fileMissing => DomainStrings.current.backupFileMissing;
+  static String get verifyFailed => DomainStrings.current.backupVerifyFailed;
+}
+
+// ---------------------------------------------------------------------------
 // Login strings
 // ---------------------------------------------------------------------------
 

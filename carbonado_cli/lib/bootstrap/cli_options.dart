@@ -17,6 +17,7 @@ const _dataDirOption = 'data-dir';
 const _joinOption = 'join';
 const _joinUserOption = 'join-user';
 const _joinCertificateOption = 'join-certificate';
+const _restoreOption = 'restore';
 
 ArgParser _buildParser() {
   return ArgParser()
@@ -29,7 +30,8 @@ ArgParser _buildParser() {
     ..addOption(_dataDirOption, valueHelp: 'folder', help: CliStrings.optionDataDir)
     ..addOption(_joinOption, valueHelp: 'address', help: CliStrings.optionJoin)
     ..addOption(_joinUserOption, valueHelp: 'user', help: CliStrings.optionJoinUser)
-    ..addOption(_joinCertificateOption, valueHelp: 'fingerprint', help: CliStrings.optionJoinCertificate);
+    ..addOption(_joinCertificateOption, valueHelp: 'fingerprint', help: CliStrings.optionJoinCertificate)
+    ..addOption(_restoreOption, valueHelp: 'file', help: CliStrings.optionRestore);
 }
 
 final ArgParser _parser = _buildParser();
@@ -43,6 +45,7 @@ final class CliOptions {
   final String? tokenFile;
   final String? dataDir;
   final JoinRequest? join;
+  final String? restorePath;
 
   const CliOptions({
     required this.help,
@@ -53,6 +56,7 @@ final class CliOptions {
     this.tokenFile,
     this.dataDir,
     this.join,
+    this.restorePath,
   });
 }
 
@@ -79,6 +83,7 @@ OpResult<CliOptions> parseCliOptions(List<String> args) {
         join: joinAddress == null || joinUser == null
             ? null
             : JoinRequest(address: joinAddress, user: joinUser, certificate: results.option(_joinCertificateOption)),
+        restorePath: results.option(_restoreOption),
       ),
     );
   } on ArgParserException catch (error) {

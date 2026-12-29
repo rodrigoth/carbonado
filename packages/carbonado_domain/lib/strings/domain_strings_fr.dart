@@ -219,6 +219,31 @@ class DomainStringsFr implements DomainStrings {
       'La modification n’a pas pu être enregistrée. Consultez le journal pour plus de détails.';
 
   // ---------------------------------------------------------------------------
+  // Backup
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get backupSaveFailed => 'La sauvegarde n’a pas pu être enregistrée. Choisissez un autre dossier ou consultez le journal pour plus de détails.';
+
+  @override
+  String get backupDataExists => 'Cet appareil contient déjà des données. Restaurez la sauvegarde sur un appareil sans données.';
+
+  @override
+  String get backupReadFailed => 'Le fichier de sauvegarde n’a pas pu être lu. Consultez le journal pour plus de détails.';
+
+  @override
+  String get backupFileInvalid => 'Ce fichier est endommagé, n’est pas une sauvegarde ou vient d’une version plus récente de Carbonado.';
+
+  @override
+  String get backupSecretWrong => 'Le mot de passe ou le code de récupération n’est pas correct.';
+
+  @override
+  String get backupFileMissing => 'Il n’y a pas encore de sauvegarde, ou son fichier est introuvable. Enregistrez-en une nouvelle.';
+
+  @override
+  String get backupVerifyFailed => 'La sauvegarde est endommagée ou appartient à d’autres données. Enregistrez-en une nouvelle.';
+
+  // ---------------------------------------------------------------------------
   // Login
   // ---------------------------------------------------------------------------
 

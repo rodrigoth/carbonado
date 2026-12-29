@@ -60,6 +60,8 @@ class AppDatabase {
 
   factory AppDatabase.inMemory() => AppDatabase._(sqlite3.openInMemory());
 
+  String get path => db.select('PRAGMA database_list').first['file'] as String;
+
   T transaction<T>(T Function() action) {
     db.execute('SAVEPOINT $_savepoint');
     _depth++;

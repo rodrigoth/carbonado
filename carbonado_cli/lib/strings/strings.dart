@@ -335,6 +335,22 @@ class CliStrings {
       enabled ? 'Import suggestions are on.' : 'Import suggestions are off.';
   static const settingsAutoLogoffDescription = 'Set the minutes without use before the prompt logs off';
 
+  static const backupGroupDescription = 'Backup of the data and the keys';
+  static const backupSaveDescription = 'Save a backup in one file, by default the file of the last backup. An existing file is replaced';
+  static const backupStatusDescription = 'Show the last backup, and if its file is missing or there are changes after it';
+  static const backupVerifyDescription = 'Check that the file of the last backup is not damaged and opens';
+  static const backupVerified = 'The backup is good.';
+  static const backupLastLabel = 'Last backup';
+  static const backupNever = 'never';
+  static const backupAgentRefused = 'Agent sessions cannot save a backup.';
+  static const backupFileNeeded = 'There is no backup file yet, or it is missing. Add the file to write.';
+  static const backupFileLabel = 'File';
+  static String backupFileMissing(String path) => '$path (missing)';
+  static const backupStateLabel = 'State';
+  static const backupStateSaved = 'Backed up';
+  static const backupStateUnsaved = 'Not backed up';
+  static String backupSaved(String path) => 'Backup saved to $path.';
+
   static const sessionGroupDescription = 'Login session';
   static const logoutDescription = 'Log out';
   static const passwordDescription = 'Change the password';
@@ -400,6 +416,7 @@ class CliStrings {
       'Minutes, from ${SettingsService.autoLogoffMin} to ${SettingsService.autoLogoffMax}';
   static const paramStagedId = 'Staged row id, or its first characters';
   static const paramCsvFile = 'CSV file';
+  static const paramBackupFile = 'Backup file to write. Default the file of the last backup';
   static const paramDelimiter = 'Column delimiter, like ; or ,';
   static const paramDateColumn = 'Date column number, from 1';
   static const paramDateFormat = 'Date format, like dd/MM/yyyy';
@@ -496,6 +513,11 @@ class CliStrings {
   static const optionJoin = 'WebDAV address of the folder to join on the first login.';
   static const optionJoinUser = 'User name on the WebDAV server, with --join.';
   static const optionJoinCertificate = 'SHA-256 fingerprint of the server certificate to trust, with --join.';
+  static const optionRestore = 'Backup file to restore on the first login.';
+  static const restoreAgentRefused = 'Agent sessions cannot restore a backup.';
+  static String restorePrompt(String path) =>
+      'Restore $path. Type the password used at the time of the backup, or its recovery code.';
+  static const restoredIntro = 'Backup restored. Enter the recovery code again and choose a new password.';
   static const joinNeedsUser = 'Add --join-user to --join.';
   static String joinPrompt(String address) => 'Join $address. Type the app password, then the password of your data.';
 

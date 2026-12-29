@@ -34,6 +34,11 @@ void main() {
     expect(join.certificate, isNull);
   });
 
+  test('reads the restore option', () {
+    expect(parseCliOptions(['--restore', 'one.backup']).data!.restorePath, 'one.backup');
+    expect(parseCliOptions([]).data!.restorePath, isNull);
+  });
+
   test('rejects --join without --join-user', () {
     expect(parseCliOptions(['--join', 'https://nas/carbonado']).ok, isFalse);
   });

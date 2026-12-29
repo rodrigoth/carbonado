@@ -50,6 +50,8 @@ class BlockRepository {
   List<Block> range(String deviceId, int from, int to) =>
       _blocks('WHERE device_id = ? AND idx BETWEEN ? AND ? ORDER BY idx', [deviceId, from, to]);
 
+  int get count => database.db.select('SELECT COUNT(*) AS blocks FROM ${Tables.blocks}').first['blocks'] as int;
+
   List<String> deviceIds() => [
     for (final row in database.db.select('SELECT DISTINCT device_id FROM ${Tables.blocks} ORDER BY device_id'))
       row['device_id'] as String,

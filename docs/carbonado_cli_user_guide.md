@@ -37,6 +37,8 @@ If the data is in the folder but its password file is missing, it asks for the r
 
 To join existing data, start with `--join` and `--join-user`. This only works if the device has no password yet. The CLI asks for the WebDAV app password, then your Carbonado password. With an agent token, the token replaces the password.
 
+To restore a backup, start with `--restore <file>`. This only works if the device has no data and no password. The CLI asks for the password used at the time of the backup, or its recovery code. With the recovery code, it then asks for the code again and a new password. Agents cannot restore a backup.
+
 Agents log in with a token. See [Run an agent](#run-an-agent).
 
 ### Startup options
@@ -50,6 +52,7 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 | `--join <address>`                 | WebDAV address of the folder to join. Needs `--join-user`.         |
 | `--join-user <user>`               | User name on the WebDAV server, with `--join`.                     |
 | `--join-certificate <fingerprint>` | SHA-256 fingerprint of the server certificate to trust, with `--join`. |
+| `--restore <file>`                 | Restores a backup on a device without data.                        |
 | `--debug`                          | Writes the log messages to the error output.                       |
 | `--version`                        | Shows the version and the disclaimer, then exits.                  |
 | `-h`, `--help`                     | Shows the help and exits.                                          |
@@ -60,7 +63,7 @@ Agents log in with a token. See [Run an agent](#run-an-agent).
 
 `--demo` opens 18 months of sample data in English. It asks for no password and uses no file, so your own data is not touched. Your changes are lost when the program closes: at `exit`, at `session/logout` or at the auto log off.
 
-The `sync`, `ai` and `tokens` commands, `session/password` and `session/recovery-code` do not exist in the demo. The agent token and the option `--join` have no effect.
+The `sync`, `ai`, `tokens` and `backup` commands, `session/password` and `session/recovery-code` do not exist in the demo. The agent token and the options `--join` and `--restore` have no effect.
 
 ```bash
 carbonado-cli --demo
@@ -105,7 +108,7 @@ carbonado-cli --demo
 | `tokens/list`           | Lists the agent tokens.                                                                   |
 | `tokens/revoke <id>`    | Revokes an agent token.                                                                   |
 
-Agent sessions cannot use the `tokens` commands, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
+Agent sessions cannot use the `tokens` commands, `backup/save`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
 
 ---
 
@@ -363,6 +366,16 @@ Amounts use the currency of the budget, in the English format. The currency is s
 | `settings/auto-logoff <minutes>` | Sets the number of minutes without activity before the log off. From 1 to 120. |
 
 The interactive shell logs off after this time without a command. The default is 10 minutes. Sessions with an agent token and scripts do not log off.
+
+### Backup
+
+| Command              | What it does                                                                  |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `backup/save [file]` | Saves the data and the keys in one encrypted file. An existing file is replaced. Without `file`, updates the last backup. |
+| `backup/status`      | Shows the last backup, and if its file is missing or there are changes after it. |
+| `backup/verify`      | Checks that the file of the last backup is not damaged and opens. |
+
+The password or the recovery code used at the time of the backup opens the data. To restore it, see `--restore` in [Start the command line](#1-start-the-command-line).
 
 ### AI chat
 

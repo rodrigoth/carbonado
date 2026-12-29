@@ -21,6 +21,7 @@ Categories do not have their own balance. Each month works as a single envelope:
 - Account reconciliation with the balance of a bank statement.
 - A history of every change to accounts, categories, plans, transactions and settings.
 - An encrypted local database, unlocked by a password. A recovery code can reset a lost password.
+- A backup of your data in one encrypted file, from **Settings**, the status bar or with `backup/save`. The status bar shows if there are changes that are not backed up, or if the last backup file is missing. **Verify** or `backup/verify` checks the file. Restore it on a device without data, from the login screen or with `--restore`.
 - Optional sync between devices through a WebDAV server: your own NAS or an online provider. The data is encrypted, and the server cannot read it.
 - A desktop GUI and a command-line interface that share the same data.
 - A GUI in English, French and Brazilian Portuguese.

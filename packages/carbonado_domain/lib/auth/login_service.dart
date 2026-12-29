@@ -10,6 +10,7 @@ import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/app_database.dart';
 import 'package:carbonado_domain/database/database_encryption.dart';
 import 'package:carbonado_domain/demo/demo_data.dart';
+import 'package:carbonado_domain/dto/backup/backup_file.dart';
 import 'package:carbonado_domain/dto/shared_key.dart';
 import 'package:carbonado_domain/dto/webdav_account.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -25,6 +26,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 class LoginService extends PlatformNotifier {
   static const String lockSuffix = '.lock';
+  static const String _restoreSuffix = '.restore';
 
   final VaultService _vault;
   final WebDavAccountService _accounts;
@@ -173,6 +175,54 @@ class LoginService extends PlatformNotifier {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Restore a backup
+  // ---------------------------------------------------------------------------
+
+  Future<OpResult<void>> restore({required String path, required String secret}) async {
+    if (_demo) return _notInDemo('Restore');
+    if (hasData || hasPassword) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: BackupStrings.dataExists,
+        detail: 'Restore of $path rejected: $_databasePath or its keys exist',
+      );
+    }
+
+    final BackupFile? backup;
+    try {
+      backup = BackupFile.tryParse(File(path).readAsBytesSync());
+    } on FileSystemException catch (error) {
+      return _failed('Backup read of $path', error, BackupStrings.readFailed);
+    }
+    if (backup == null) return _invalidBackup('$path is not a backup file');
+
+    final opened = await _vault.openBackupKey(backup.keys, secret);
+    final key = opened.data;
+    if (key == null) return opened;
+
+    final refused = _takeLock();
+    if (refused != null) return refused;
+    final written = _writeDatabase(backup.database, key.shared.masterKey);
+    if (!written.ok) {
+      _releaseLock();
+      return written;
+    }
+    final used = _vault.useSharedKey(key.shared);
+    if (!used.ok) File(_databasePath).deleteSync();
+    if (!used.ok || !key.byRecoveryCode) return _openSession(used, agent: false, action: 'Restore of $path');
+
+    _releaseLock();
+    _vault.lock();
+    _log.info('Restore of $path succeeded, a new password is needed');
+    return const OpResult.ok();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Logout
+  // ---------------------------------------------------------------------------
+
   void logoutAfterIdle(int minutes) {
     _log.info('Auto log off after $minutes minutes without use');
     logout();
@@ -239,6 +289,24 @@ class LoginService extends PlatformNotifier {
     return const OpResult.ok();
   }
 
+  OpResult<void> _writeDatabase(Uint8List database, Uint8List key) {
+    final staged = File('$_databasePath$_restoreSuffix');
+    try {
+      staged.writeAsBytesSync(database, flush: true);
+      AppDatabase.open(key: key, path: staged.path).close();
+      staged.renameSync(_databasePath);
+      return const OpResult.ok();
+    } on FileSystemException catch (error) {
+      return _failed('Database write of ${staged.path}', error, VaultStrings.databaseOpenFailed);
+    } on NewerDatabaseException catch (error) {
+      return _failed('Database open of ${staged.path}', error, VaultStrings.databaseNewer);
+    } on SqliteException catch (error) {
+      return _invalidBackup('its database does not open: $error');
+    } finally {
+      if (staged.existsSync()) staged.deleteSync();
+    }
+  }
+
   OpResult<void> _openSession(OpResult<Uint8List> unlocked, {required bool agent, required String action}) {
     final key = unlocked.data;
     if (key == null) {
@@ -303,6 +371,13 @@ class LoginService extends PlatformNotifier {
     _vault.lock();
     return _failed('Database open of $_databasePath', error, message);
   }
+
+  OpResult<void> _invalidBackup(String reason) => failWithLog(
+    _log,
+    code: OpErrorCode.invalidValue,
+    message: BackupStrings.fileInvalid,
+    detail: 'Restore rejected: $reason',
+  );
 
   OpResult<T> _notInDemo<T>(String action) => failWithLog(
     _log,

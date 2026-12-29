@@ -65,6 +65,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_autoLogoffSaved => 'Déconnexion automatique enregistrée.';
 
   @override
+  String get settings_backup => 'Sauvegarde';
+
+  @override
+  String get settings_backupSave => 'Enregistrer une sauvegarde';
+
+  @override
+  String get settings_backupHint => 'Enregistre vos données dans un seul fichier chiffré. Votre mot de passe ou votre code de récupération l’ouvre.';
+
+  @override
+  String get settings_backupSaved => 'Sauvegarde enregistrée.';
+
+  @override
+  String get settings_backupVerify => 'Vérifier';
+
+  @override
+  String get settings_backupVerified => 'La sauvegarde est valide.';
+
+  @override
   String get settings_ai => 'Chat IA';
 
   @override
@@ -1519,6 +1537,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sync_otherKeyDone => 'Cet appareil utilise maintenant le mot de passe de votre autre appareil.';
 
   @override
+  String get backup_statusSaved => 'Sauvegardé';
+
+  @override
+  String get backup_statusUnsaved => 'Non sauvegardé';
+
+  @override
+  String get backup_statusNone => 'Aucune sauvegarde. Cliquez pour choisir où l’enregistrer.';
+
+  @override
+  String backup_statusMissing(String path) {
+    return 'La dernière sauvegarde n’est plus à cet emplacement : $path. Cliquez pour choisir où en enregistrer une nouvelle.';
+  }
+
+  @override
+  String backup_statusDate(String date) {
+    return 'Dernière sauvegarde : $date. Cliquez pour mettre à jour le fichier.';
+  }
+
+  @override
   String get sync_statusSynced => 'Synchronisé';
 
   @override
@@ -1572,6 +1609,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sync_preset_synology => 'NAS Synology';
+
+  @override
+  String get login_restore => 'Restaurer une sauvegarde';
+
+  @override
+  String get login_restore_hint => 'Choisissez le fichier de sauvegarde. Saisissez ensuite le mot de passe utilisé au moment de la sauvegarde, ou son code de récupération.';
+
+  @override
+  String get login_restore_choose => 'Choisir le fichier';
+
+  @override
+  String get login_restore_secret => 'Mot de passe ou code de récupération';
+
+  @override
+  String get login_restore_button => 'Restaurer';
 
   @override
   String get login_join => 'Rejoindre mes données existantes';
