@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbonado Budget</title>
+  <meta name="description" content="Une application de budget personnel pour Windows et Linux. Prévoyez chaque mois et comparez avec vos dépenses réelles. Vos données sont chiffrées sur votre appareil.">
+  <link rel="canonical" href="https://carbonadobudget.org/fr/">
+  <link rel="alternate" hreflang="en" href="https://carbonadobudget.org/">
+  <link rel="alternate" hreflang="fr" href="https://carbonadobudget.org/fr/">
+  <link rel="alternate" hreflang="pt-BR" href="https://carbonadobudget.org/pt/">
+  <link rel="alternate" hreflang="x-default" href="https://carbonadobudget.org/">
+  <meta property="og:title" content="Carbonado Budget">
+  <meta property="og:description" content="Prévoyez chaque mois et comparez avec vos dépenses réelles.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://carbonadobudget.org/fr/">
+  <meta property="og:image" content="https://carbonadobudget.org/assets/fr/budget.png">
+  <meta name="theme-color" content="#1b2a35">
+  <link rel="icon" href="../assets/carbonado.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <svg hidden>
+    <symbol id="microsoft" viewBox="0 0 24 24"><path d="M2 2h9.500v9.500H2zM12.500 2H22v9.500h-9.500zM2 12.500h9.500V22H2zM12.500 12.500H22V22h-9.500z"/></symbol>
+    <symbol id="linux" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M12 1C9.100 1 7.500 3 7.500 5.900c0 2.300-.4 3.500-1.700 5.300C4.300 13.300 3.400 15.300 3.400 17.600c1.500-.5 2.900.2 3.700 1.500l1.300 2.200c1 .5 2.200.7 3.600.7s2.600-.2 3.600-.7l1.300-2.200c.8-1.300 2.200-2 3.700-1.500 0-2.300-.9-4.300-2.400-6.400-1.300-1.800-1.700-3-1.700-5.300C16.500 3 14.900 1 12 1zM10.300 4.300c.6 0 1 .6 1 1.300s-.4 1.300-1 1.300-1-.6-1-1.300.4-1.300 1-1.300zM13.700 4.300c.6 0 1 .6 1 1.300s-.4 1.300-1 1.300-1-.6-1-1.300.4-1.300 1-1.300zM12 7.200l2.200 1.100L12 9.900 9.800 8.300zM12 11.200c2.300 0 3.900 2.300 3.900 5 0 2.500-1.600 4.100-3.900 4.100s-3.900-1.600-3.900-4.100c0-2.700 1.600-5 3.900-5z"/>
+      <path d="M2.600 19.200c1.500-1 2.800-.5 3.600.8l1.100 1.800c.6 1-.2 1.900-1.400 1.700l-3.700-.8c-1-.2-1.200-1-.8-1.700zM21.400 19.200c-1.500-1-2.800-.5-3.600.8l-1.100 1.800c-.6 1 .2 1.900 1.400 1.700l3.700-.8c1-.2 1.200-1 .8-1.700z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 16 16"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.55-.17.55-.38 0-.19-.01-.82-.01-1.490-2.010.37-2.530-.49-2.690-.94-.09-.23-.48-.94-.82-1.130-.28-.15-.68-.52-.01-.53.63-.01 1.080.58 1.230.82.72 1.210 1.870.87 2.330.66.07-.52.28-.87.51-1.070-1.780-.2-3.640-.89-3.640-3.950 0-.87.31-1.590.82-2.150-.08-.2-.36-1.020.08-2.120 0 0 .67-.21 2.200.82.64-.18 1.320-.27 2-.27s1.360.09 2 .27c1.530-1.040 2.200-.82 2.200-.82.44 1.100.16 1.920.08 2.120.51.56.82 1.270.82 2.150 0 3.070-1.870 3.750-3.650 3.950.29.25.54.73.54 1.480 0 1.070-.01 1.930-.01 2.200 0 .21.15.46.55.38A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></symbol>
+  </svg>
+  <header class="top band">
+    <a class="brand" href="./"><img src="../assets/carbonado.svg" width="36" height="36" alt="">Carbonado Budget</a>
+    <nav class="languages" aria-label="Langue">
+      <a href="../" lang="en" hreflang="en">English</a>
+      <a href="./" lang="fr" aria-current="page">Français</a>
+      <a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero band">
+      <h1>Prévoyez votre mois, puis voyez vos dépenses réelles</h1>
+      <p>Carbonado Budget est une application de budget personnel pour Windows et Linux. Vos données sont chiffrées sur votre propre appareil.</p>
+      <div class="actions">
+        <a class="button primary" href="https://apps.microsoft.com/detail/9PN0HQQRMJTG?hl=fr"><svg aria-hidden="true"><use href="#microsoft"/></svg>Télécharger dans le Microsoft Store</a>
+        <a class="button" href="https://github.com/rodrigoth/carbonado/releases/latest"><svg aria-hidden="true"><use href="#linux"/></svg>Télécharger pour Linux</a>
+        <a class="button" href="https://github.com/rodrigoth/carbonado"><svg aria-hidden="true"><use href="#github"/></svg>Voir sur GitHub</a>
+      </div>
+      <p class="note">Logiciel libre, sous licence GPL.</p>
+      <a class="shot" href="../assets/fr/budget.png"><img src="../assets/fr/budget.png" width="1920" height="1080" alt="La page Budget mensuel, avec le solde du mois et les montants prévus, réels et restants de chaque catégorie"></a>
+    </section>
+
+    <section class="month band">
+      <div>
+        <h2>Chaque mois est une enveloppe</h2>
+        <p>Prévoyez un montant pour chaque catégorie. Vous n’avez pas à répartir chaque centime de vos revenus avant le début du mois.</p>
+        <p>Ce qui reste à la fin du mois, positif ou négatif, est reporté sur le mois suivant. Chaque catégorie repart de zéro.</p>
+      </div>
+      <dl class="ledger">
+        <div><dt>Report</dt><dd>15 715,39 €</dd></div>
+        <div><dt>Revenus</dt><dd>+ 4 200,00 €</dd></div>
+        <div><dt>Dettes</dt><dd>− 250,00 €</dd></div>
+        <div><dt>Dépenses</dt><dd>− 2 463,56 €</dd></div>
+        <div><dt>Épargne</dt><dd>− 800,00 €</dd></div>
+        <div class="total"><dt>Solde</dt><dd>16 401,83 €</dd></div>
+      </dl>
+    </section>
+
+    <section class="tour band">
+      <article>
+        <div>
+          <h2>Voyez toute l’année</h2>
+          <p>Le tableau de bord compare vos revenus, vos dépenses, votre épargne et vos dettes avec vos prévisions. Suivez votre patrimoine net et votre taux d’épargne mois par mois.</p>
+        </div>
+        <a class="shot" href="../assets/fr/dashboard.png"><img src="../assets/fr/dashboard.png" width="1920" height="1080" loading="lazy" alt="Le tableau de bord, avec les totaux de l’année, le patrimoine net, le taux d’épargne et les gains des placements"></a>
+      </article>
+      <article>
+        <div>
+          <h2>Suivez vos placements</h2>
+          <p>Saisissez de temps en temps la valeur actuelle d’un placement. Carbonado affiche le montant investi et le gain, au total et par mois.</p>
+        </div>
+        <a class="shot" href="../assets/fr/investments.png"><img src="../assets/fr/investments.png" width="1920" height="1080" loading="lazy" alt="La performance d’un placement, avec sa valeur, le montant investi et le gain de chaque mois"></a>
+      </article>
+      <article>
+        <div>
+          <h2>Posez des questions sur votre budget</h2>
+          <p>Le chat IA est facultatif. Utilisez le fournisseur de votre choix, ou un modèle sur votre propre ordinateur. Il peut lire votre budget, mais pas le modifier. Ses réponses peuvent être fausses : vérifiez-les dans l’application.</p>
+        </div>
+        <a class="shot" href="../assets/fr/ai-chat.png"><img src="../assets/fr/ai-chat.png" width="1920" height="1080" loading="lazy" alt="Le chat IA, avec des questions sur les dépenses de l’année et les réponses"></a>
+      </article>
+    </section>
+
+    <section class="private band">
+      <h2>Votre budget reste à vous</h2>
+      <p>Il n’y a ni compte Carbonado, ni serveur Carbonado. L’application ne contient ni publicité, ni outil de mesure d’audience. Lisez la <a href="https://github.com/rodrigoth/carbonado/blob/master/PRIVACY.md" hreflang="en">politique de confidentialité (en anglais)</a>.</p>
+      <ul class="points">
+        <li><h3>Chiffré sur votre appareil</h3><p>Un mot de passe déverrouille la base de données. Un code de récupération permet de réinitialiser un mot de passe perdu. Si vous perdez les deux, personne ne peut récupérer vos données.</p></li>
+        <li><h3>Synchronisation où vous voulez</h3><p>Utilisez plusieurs appareils avec Koofr, votre propre NAS ou un autre serveur WebDAV. Le serveur ne peut pas lire votre budget.</p></li>
+        <li><h3>Sauvegarde en un seul fichier</h3><p>Enregistrez toutes vos données dans un fichier chiffré, et restaurez-les sur un nouvel appareil.</p></li>
+        <li><h3>L’IA seulement si vous l’ajoutez</h3><p>Sans fournisseur, aucune donnée de votre budget n’est envoyée. Avec un fournisseur, il reçoit vos questions et les données nécessaires aux réponses.</p></li>
+      </ul>
+    </section>
+
+    <section class="band">
+      <h2>Également inclus</h2>
+      <ul class="points">
+        <li><h3>Import CSV</h3><p>Importez le fichier de votre banque. Les réglages sont enregistrés pour chaque compte.</p></li>
+        <li><h3>Rapprochement</h3><p>Comparez chaque compte avec le solde de votre relevé bancaire.</p></li>
+        <li><h3>Historique complet</h3><p>Retrouvez chaque modification de vos comptes, catégories, prévisions et opérations.</p></li>
+        <li><h3>Ligne de commande</h3><p>Travaillez sur le même budget depuis un terminal, avec des scripts ou des agents IA. Lisez le <a href="https://github.com/rodrigoth/carbonado/blob/master/docs/carbonado_cli_user_guide.md" hreflang="en">guide de la CLI (en anglais)</a>.</p></li>
+        <li><h3>Six devises</h3><p>Euro, réal brésilien, dollar américain, livre sterling, franc suisse ou dollar canadien.</p></li>
+        <li><h3>Trois langues</h3><p>Anglais, français et portugais du Brésil.</p></li>
+      </ul>
+    </section>
+
+    <section class="download tour band">
+      <div>
+        <h2>Installer Carbonado Budget</h2>
+        <ul class="points">
+          <li><h3>Windows</h3><p>Installez l’application depuis le Microsoft Store.</p><a class="button primary" href="https://apps.microsoft.com/detail/9PN0HQQRMJTG?hl=fr"><svg aria-hidden="true"><use href="#microsoft"/></svg>Ouvrir le Microsoft Store</a></li>
+          <li><h3>Linux</h3><p>Un paquet deb pour Ubuntu 22.04, Debian 12 ou plus récent, sur PC 64 bits (amd64).</p><a class="button" href="https://github.com/rodrigoth/carbonado/releases/latest"><svg aria-hidden="true"><use href="#linux"/></svg>Télécharger le paquet deb</a></li>
+        </ul>
+        <p class="demo">Vous hésitez ? Choisissez <strong>Essayer la démo</strong> sur l’écran de connexion. Elle ouvre 18 mois de données d’exemple, sans mot de passe.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="band">
+    <nav aria-label="Liens">
+      <a href="https://github.com/rodrigoth/carbonado/blob/master/PRIVACY.md" hreflang="en">Politique de confidentialité</a>
+      <a href="https://github.com/rodrigoth/carbonado">Code source</a>
+      <a href="https://github.com/rodrigoth/carbonado/issues">Signaler un problème</a>
+      <a href="https://github.com/rodrigoth/carbonado/blob/master/LICENSE" hreflang="en">Licence</a>
+    </nav>
+    <p>Carbonado est un outil de suivi budgétaire personnel. Il ne fournit pas de conseils financiers, comptables ou fiscaux. Les captures d’écran montrent des données d’exemple.</p>
+  </footer>
+</body>
+</html>

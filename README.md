@@ -2,6 +2,8 @@
 
 A personal budget tool to plan each month and compare it with what you really spend.
 
+Website: [carbonadobudget.org](https://carbonadobudget.org)
+
 <a href="https://apps.microsoft.com/detail/9PN0HQQRMJTG">
   <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft">
 </a>
@@ -218,6 +220,7 @@ carbonado/
  ├── assets/logo/                   # SVG source of the logo
  ├── docs/                          # User and developer documentation
  ├── packaging/linux/               # Linux menu entry
+ ├── site/                          # Website, in English, French and Brazilian Portuguese
  ├── snap/                          # Snap package definition
  └── tool/                          # Workspace tooling scripts
 ```
