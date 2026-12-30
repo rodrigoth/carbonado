@@ -10,11 +10,13 @@ Website: [carbonadobudget.org](https://carbonadobudget.org)
 
 ## What is Carbonado Budget
 
-Carbonado Budget is based on the envelope method.
+The main idea of Carbonado Budget is to plan your months ahead. It is inspired by the envelope method.
 
-Unlike zero-based budgeting, Carbonado does not ask you to assign every cent of your income before the month starts. You plan an amount for each category and compare it with what you really spend. The balance at the end of the month, positive or negative, is carried over to the next month.
+Before a month starts, you estimate your income and split it between categories, such as food, rent and savings. You then have a good idea of how much money you will have at the end of the month. No more feeling bad about spending money: you planned for it.
 
-Categories do not have their own balance. Each month works as a single envelope: only the total balance of the month is carried over, and each category starts again from zero the next month.
+Unlike zero-based budgeting, Carbonado does not ask you to assign every cent of your income. During the month, you compare each planned amount with what you really spend. At the end, whatever is left, positive or negative, moves to the next month as one total, and every category starts fresh.
+
+You can also settle the balance yourself before the month ends. I prefer this: I send what is left to my savings account, or take from it what is missing. The choice is yours.
 
 ## Features
 
@@ -40,11 +42,11 @@ Sync, AI chat, passwords, recovery codes and agent tokens are not available in t
 
 ## How it works
 
-1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. Investments are tracked but do not affect the budget. A transfer to or from an investment can have a category, and then counts in the budget.
+1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. The value of an investment does not affect the budget, but a transfer to or from it does. The transfer counts on its category or, without one, on the line of the investment.
 2. **Set a closing day if needed.** Any account can have a closing day. Transactions dated after the closing day count for the next month. Use it for credit cards.
 3. **Create categories.** Each category has one of four types: income, debt (like loan repayments), expense or saving. Archive a category that you no longer use: it keeps its history and shows only in the months where it has a planned or real amount. Restore it to use it again.
 4. **Plan each month.** Set a planned amount for each category. Plans are only targets and do not move money.
-5. **Record transactions.** Type them by hand or import a CSV file from your bank. The import settings are saved per account. Transactions without a category, like transfers between current accounts, do not change the budget.
+5. **Record transactions.** Type them by hand or import a CSV file from your bank. The import settings are saved per account. Transfers between current accounts have no category and do not change the budget.
 6. **Compare planned and real.** For each category, Carbonado shows the planned amount, the real amount and what remains. A yearly view shows the same figures month by month.
 7. **Carry over the leftover.** The leftover is what stays from the month after the real income and spending:
 
