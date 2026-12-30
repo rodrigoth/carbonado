@@ -60,9 +60,11 @@ class _FormDialogState extends State<FormDialog> {
 
     return AlertDialog(
       title: Text(widget.title),
+      contentPadding: ViewSettings.dialogContentPadding,
       content: SizedBox(
-        width: widget.width,
+        width: widget.width + ViewSettings.scrollbarGutter,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

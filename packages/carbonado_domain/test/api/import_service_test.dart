@@ -154,11 +154,16 @@ void main() {
 
   group('sample', () {
     test('returns the first non blank lines split by the delimiter', () {
-      final lines = [for (var index = 0; index < 8; index++) 'a$index;b$index'].join('\n\n');
+      final lines = [for (var index = 0; index < 12; index++) 'a$index;b$index'].join('\n\n');
       final sample = service.sample(Uint8List.fromList(utf8.encode(lines)), delimiter: ';').data!;
 
       expect(sample, hasLength(ImportService.sampleLineCount));
-      expect(sample.first, ['a0', 'b0']);
+      expect(sample.first.cells, ['a0', 'b0']);
+      expect(sample[1].index, 2);
+      expect(service.sample(Uint8List.fromList(utf8.encode(lines)), delimiter: ';', firstLine: 4).data!.first.cells, [
+        'a2',
+        'b2',
+      ]);
     });
 
     test('rejects a bad delimiter, an unknown encoding and unreadable bytes', () {
@@ -167,9 +172,7 @@ void main() {
       expect(service.sample(latin, delimiter: '').message, ImportStrings.delimiterInvalid);
       expect(service.sample(latin, delimiter: ';', encoding: 'ascii').code, OpErrorCode.invalidValue);
       expect(service.sample(latin, delimiter: ';').message, ImportStrings.fileUnreadable);
-      expect(service.sample(latin, delimiter: ';', encoding: 'latin1').data, [
-        ['Café', '1'],
-      ]);
+      expect(service.sample(latin, delimiter: ';', encoding: 'latin1').data!.single.cells, ['Café', '1']);
     });
   });
 

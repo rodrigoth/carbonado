@@ -973,43 +973,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nav_import => 'Importer un fichier';
 
   @override
-  String get field_delimiter => 'Séparateur de colonnes';
+  String get field_delimiter => 'Les colonnes sont séparées par';
 
   @override
-  String get field_encoding => 'Encodage';
-
-  @override
-  String get field_skipLines => 'Lignes d’en-tête à ignorer';
-
-  @override
-  String get field_dateColumn => 'Colonne de la date';
-
-  @override
-  String get field_dateFormat => 'Format de date';
-
-  @override
-  String get field_dateFormatHint => 'Ex. dd/MM/yyyy';
-
-  @override
-  String get field_amountColumn => 'Colonne du montant';
-
-  @override
-  String get field_amountColumnHint => 'Négatif pour une sortie d’argent';
-
-  @override
-  String get field_decimalSeparator => 'Séparateur décimal';
-
-  @override
-  String get field_invertSign => 'Inverser les montants';
-
-  @override
-  String get field_payeeColumns => 'Colonnes du bénéficiaire';
-
-  @override
-  String get field_notesColumns => 'Colonnes des notes';
-
-  @override
-  String get field_columnsHint => 'Ex. 2,3';
+  String get field_encoding => 'Lettres accentuées';
 
   @override
   String get field_transferAccount => 'Compte de virement';
@@ -1037,11 +1004,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String import_profileTitle(String account) {
-    return 'Correspondance des colonnes de $account';
+    return 'Que contient le fichier de $account ?';
   }
-
-  @override
-  String get import_profileSaved => 'Correspondance des colonnes enregistrée.';
 
   @override
   String get import_stage => 'Importer un CSV';
@@ -1153,16 +1117,87 @@ class AppLocalizationsFr extends AppLocalizations {
   String get import_noTransfer => 'Pas un virement';
 
   @override
-  String get import_noSample => 'Importez un fichier pour voir ses premières lignes ici.';
+  String get import_noSample => 'Ce fichier est vide.';
 
   @override
-  String get import_dateColumnRequired => 'Indiquez la colonne de la date.';
+  String get import_dateColumnRequired => 'Choisissez la colonne qui contient la date.';
 
   @override
-  String get import_encodingUtf8 => 'UTF-8';
+  String get import_encodingUtf8 => 'Standard (UTF-8)';
 
   @override
-  String get import_encodingLatin1 => 'Latin-1';
+  String get import_encodingLatin1 => 'Anciens fichiers (Latin-1)';
+
+  @override
+  String get field_numberFormat => 'Les nombres s’écrivent comme';
+
+  @override
+  String get import_profileIntro => 'Voici seulement les premières lignes de votre fichier, à titre d’exemple. Si une colonne est incorrecte, changez le menu au-dessus.';
+
+  @override
+  String import_previewExample(int shown, int count) {
+    return 'Exemple avec les $shown premières opérations sur $count. Les $count seront importées.';
+  }
+
+  @override
+  String import_importCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importer les $count opérations',
+      one: 'Importer 1 opération',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_columnIgnored => 'Ignorer';
+
+  @override
+  String get import_sectionCheck => 'Ce qui sera importé';
+
+  @override
+  String import_dateQuestion(String date) {
+    return 'Quel jour est le $date ?';
+  }
+
+  @override
+  String get import_swapSigns => 'Inverser les entrées et les sorties d’argent';
+
+  @override
+  String import_dateMeaning(String date) {
+    return '$date signifie';
+  }
+
+  @override
+  String get import_noSignQuestion => 'Ce fichier n’indique pas si l’argent est sorti ou entré. Ces montants sont :';
+
+  @override
+  String get import_moneyOut => 'Sortie d’argent';
+
+  @override
+  String get import_moneyIn => 'Entrée d’argent';
+
+  @override
+  String get import_fileOptions => 'Quelque chose semble incorrect ?';
+
+  @override
+  String get import_detectAgain => 'Détecter à nouveau';
+
+  @override
+  String get import_delimiterSemicolon => 'Point-virgule ( ; )';
+
+  @override
+  String get import_delimiterComma => 'Virgule ( , )';
+
+  @override
+  String get import_delimiterTab => 'Tabulation';
+
+  @override
+  String get import_delimiterBar => 'Barre ( | )';
+
+  @override
+  String get import_noReadableLine => 'Aucune ligne ne peut être lue ainsi. Vérifiez les colonnes de la date et du montant.';
 
   @override
   String get import_csvFiles => 'Fichiers CSV';
@@ -1193,13 +1228,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get import_sectionFile => 'Fichier';
-
-  @override
-  String get import_sectionColumns => 'Colonnes';
-
-  @override
-  String get import_amountColumnRequired => 'Indiquez la colonne du montant.';
+  String get import_amountColumnRequired => 'Choisissez la colonne qui contient le montant.';
 
   @override
   String get import_possibleDuplicate => 'Doublon possible';

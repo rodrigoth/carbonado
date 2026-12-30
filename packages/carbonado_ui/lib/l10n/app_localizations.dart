@@ -1783,80 +1783,14 @@ abstract class AppLocalizations {
   /// No description provided for @field_delimiter.
   ///
   /// In en, this message translates to:
-  /// **'Delimiter'**
+  /// **'Columns are separated by'**
   String get field_delimiter;
 
   /// No description provided for @field_encoding.
   ///
   /// In en, this message translates to:
-  /// **'Encoding'**
+  /// **'Accented letters'**
   String get field_encoding;
-
-  /// No description provided for @field_skipLines.
-  ///
-  /// In en, this message translates to:
-  /// **'Header lines to skip'**
-  String get field_skipLines;
-
-  /// No description provided for @field_dateColumn.
-  ///
-  /// In en, this message translates to:
-  /// **'Date column'**
-  String get field_dateColumn;
-
-  /// No description provided for @field_dateFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Date format'**
-  String get field_dateFormat;
-
-  /// No description provided for @field_dateFormatHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Like dd/MM/yyyy'**
-  String get field_dateFormatHint;
-
-  /// No description provided for @field_amountColumn.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount column'**
-  String get field_amountColumn;
-
-  /// No description provided for @field_amountColumnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Negative is money out'**
-  String get field_amountColumnHint;
-
-  /// No description provided for @field_decimalSeparator.
-  ///
-  /// In en, this message translates to:
-  /// **'Decimal separator'**
-  String get field_decimalSeparator;
-
-  /// No description provided for @field_invertSign.
-  ///
-  /// In en, this message translates to:
-  /// **'Invert amounts'**
-  String get field_invertSign;
-
-  /// No description provided for @field_payeeColumns.
-  ///
-  /// In en, this message translates to:
-  /// **'Payee columns'**
-  String get field_payeeColumns;
-
-  /// No description provided for @field_notesColumns.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes columns'**
-  String get field_notesColumns;
-
-  /// No description provided for @field_columnsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Like 2,3'**
-  String get field_columnsHint;
 
   /// No description provided for @field_transferAccount.
   ///
@@ -1909,14 +1843,8 @@ abstract class AppLocalizations {
   /// No description provided for @import_profileTitle.
   ///
   /// In en, this message translates to:
-  /// **'Column mapping of {account}'**
+  /// **'What is in the file of {account}?'**
   String import_profileTitle(String account);
-
-  /// No description provided for @import_profileSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Column mapping saved.'**
-  String get import_profileSaved;
 
   /// No description provided for @import_stage.
   ///
@@ -2047,26 +1975,140 @@ abstract class AppLocalizations {
   /// No description provided for @import_noSample.
   ///
   /// In en, this message translates to:
-  /// **'Import a file to see its first lines here.'**
+  /// **'This file is empty.'**
   String get import_noSample;
 
   /// No description provided for @import_dateColumnRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter the date column.'**
+  /// **'Choose the column that has the date.'**
   String get import_dateColumnRequired;
 
   /// No description provided for @import_encodingUtf8.
   ///
   /// In en, this message translates to:
-  /// **'UTF-8'**
+  /// **'Standard (UTF-8)'**
   String get import_encodingUtf8;
 
   /// No description provided for @import_encodingLatin1.
   ///
   /// In en, this message translates to:
-  /// **'Latin-1'**
+  /// **'Older files (Latin-1)'**
   String get import_encodingLatin1;
+
+  /// No description provided for @field_numberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers are written like'**
+  String get field_numberFormat;
+
+  /// No description provided for @import_profileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'These are only the first lines of your file, as an example. If a column is wrong, change the menu above it.'**
+  String get import_profileIntro;
+
+  /// No description provided for @import_previewExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example with the first {shown} of {count} transactions. All {count} will be imported.'**
+  String import_previewExample(int shown, int count);
+
+  /// No description provided for @import_importCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 transaction} other{Import all {count} transactions}}'**
+  String import_importCount(int count);
+
+  /// No description provided for @import_columnIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get import_columnIgnored;
+
+  /// No description provided for @import_sectionCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'How it will be imported'**
+  String get import_sectionCheck;
+
+  /// No description provided for @import_dateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day is {date}?'**
+  String import_dateQuestion(String date);
+
+  /// No description provided for @import_swapSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap money in and money out'**
+  String get import_swapSigns;
+
+  /// No description provided for @import_dateMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} means'**
+  String import_dateMeaning(String date);
+
+  /// No description provided for @import_noSignQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say if the money went out or came in. These amounts are:'**
+  String get import_noSignQuestion;
+
+  /// No description provided for @import_moneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get import_moneyOut;
+
+  /// No description provided for @import_moneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get import_moneyIn;
+
+  /// No description provided for @import_fileOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Does something look wrong?'**
+  String get import_fileOptions;
+
+  /// No description provided for @import_detectAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect again'**
+  String get import_detectAgain;
+
+  /// No description provided for @import_delimiterSemicolon.
+  ///
+  /// In en, this message translates to:
+  /// **'Semicolon ( ; )'**
+  String get import_delimiterSemicolon;
+
+  /// No description provided for @import_delimiterComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma ( , )'**
+  String get import_delimiterComma;
+
+  /// No description provided for @import_delimiterTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get import_delimiterTab;
+
+  /// No description provided for @import_delimiterBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar ( | )'**
+  String get import_delimiterBar;
+
+  /// No description provided for @import_noReadableLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No line can be read this way. Check the date and amount columns.'**
+  String get import_noReadableLine;
 
   /// No description provided for @import_csvFiles.
   ///
@@ -2104,22 +2146,10 @@ abstract class AppLocalizations {
   /// **'Discarded {count} rows.'**
   String import_discardedAll(int count);
 
-  /// No description provided for @import_sectionFile.
-  ///
-  /// In en, this message translates to:
-  /// **'File'**
-  String get import_sectionFile;
-
-  /// No description provided for @import_sectionColumns.
-  ///
-  /// In en, this message translates to:
-  /// **'Columns'**
-  String get import_sectionColumns;
-
   /// No description provided for @import_amountColumnRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter the amount column.'**
+  /// **'Choose the column that has the amount.'**
   String get import_amountColumnRequired;
 
   /// No description provided for @import_possibleDuplicate.

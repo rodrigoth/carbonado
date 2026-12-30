@@ -8,6 +8,7 @@ import 'package:carbonado_domain/api/import_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
+import 'package:carbonado_domain/dto/import_mapping.dart';
 import 'package:carbonado_domain/dto/import_preview.dart';
 import 'package:carbonado_domain/dto/import_profile.dart';
 import 'package:carbonado_domain/dto/staged_transaction.dart';
@@ -138,10 +139,18 @@ class ImportController extends ChangeNotifier {
     _lastFile = bytes;
   }
 
-  ImportFileFormat detectFormat(Uint8List bytes) => _importService.detectFormat(bytes);
+  ImportMapping detectMapping(Uint8List bytes, {String? delimiter, int? dateColumn, int? amountColumn}) =>
+      _importService.detectMapping(bytes, delimiter: delimiter, dateColumn: dateColumn, amountColumn: amountColumn);
 
-  OpResult<List<List<String>>> sample(Uint8List bytes, {required String delimiter, required ImportEncoding encoding}) =>
-      _importService.sample(bytes, delimiter: delimiter, encoding: encoding.name);
+  OpResult<ImportPreview> previewWith(ImportProfile profile, Uint8List bytes) =>
+      _importService.previewWith(profile, bytes);
+
+  OpResult<List<ImportSampleLine>> sample(
+    Uint8List bytes, {
+    required String delimiter,
+    required ImportEncoding encoding,
+    required int firstLine,
+  }) => _importService.sample(bytes, delimiter: delimiter, encoding: encoding.name, firstLine: firstLine);
 
   OpResult<ImportProfile> saveProfile(
     Account account, {

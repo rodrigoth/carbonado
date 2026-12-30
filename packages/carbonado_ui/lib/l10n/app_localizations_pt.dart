@@ -973,43 +973,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nav_import => 'Importar arquivo';
 
   @override
-  String get field_delimiter => 'Separador de colunas';
+  String get field_delimiter => 'As colunas são separadas por';
 
   @override
-  String get field_encoding => 'Codificação';
-
-  @override
-  String get field_skipLines => 'Linhas de cabeçalho a ignorar';
-
-  @override
-  String get field_dateColumn => 'Coluna da data';
-
-  @override
-  String get field_dateFormat => 'Formato de data';
-
-  @override
-  String get field_dateFormatHint => 'Ex.: dd/MM/yyyy';
-
-  @override
-  String get field_amountColumn => 'Coluna do valor';
-
-  @override
-  String get field_amountColumnHint => 'Negativo é saída de dinheiro';
-
-  @override
-  String get field_decimalSeparator => 'Separador decimal';
-
-  @override
-  String get field_invertSign => 'Inverter os valores';
-
-  @override
-  String get field_payeeColumns => 'Colunas do beneficiário';
-
-  @override
-  String get field_notesColumns => 'Colunas das notas';
-
-  @override
-  String get field_columnsHint => 'Ex.: 2,3';
+  String get field_encoding => 'Letras com acento';
 
   @override
   String get field_transferAccount => 'Conta de transferência';
@@ -1037,11 +1004,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String import_profileTitle(String account) {
-    return 'Correspondência de colunas de $account';
+    return 'O que há no arquivo de $account?';
   }
-
-  @override
-  String get import_profileSaved => 'Correspondência de colunas salva.';
 
   @override
   String get import_stage => 'Importar CSV';
@@ -1153,16 +1117,87 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_noTransfer => 'Não é uma transferência';
 
   @override
-  String get import_noSample => 'Importe um arquivo para ver as primeiras linhas aqui.';
+  String get import_noSample => 'Este arquivo está vazio.';
 
   @override
-  String get import_dateColumnRequired => 'Informe a coluna da data.';
+  String get import_dateColumnRequired => 'Escolha a coluna que tem a data.';
 
   @override
-  String get import_encodingUtf8 => 'UTF-8';
+  String get import_encodingUtf8 => 'Padrão (UTF-8)';
 
   @override
-  String get import_encodingLatin1 => 'Latin-1';
+  String get import_encodingLatin1 => 'Arquivos antigos (Latin-1)';
+
+  @override
+  String get field_numberFormat => 'Os números são escritos como';
+
+  @override
+  String get import_profileIntro => 'Estas são apenas as primeiras linhas do seu arquivo, como exemplo. Se uma coluna estiver errada, mude o menu acima dela.';
+
+  @override
+  String import_previewExample(int shown, int count) {
+    return 'Exemplo com as primeiras $shown de $count transações. Todas as $count serão importadas.';
+  }
+
+  @override
+  String import_importCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importar todas as $count transações',
+      one: 'Importar 1 transação',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get import_columnIgnored => 'Ignorar';
+
+  @override
+  String get import_sectionCheck => 'Como será importado';
+
+  @override
+  String import_dateQuestion(String date) {
+    return 'Que dia é $date?';
+  }
+
+  @override
+  String get import_swapSigns => 'Trocar entradas e saídas';
+
+  @override
+  String import_dateMeaning(String date) {
+    return '$date significa';
+  }
+
+  @override
+  String get import_noSignQuestion => 'Este arquivo não diz se o dinheiro saiu ou entrou. Estes valores são:';
+
+  @override
+  String get import_moneyOut => 'Saída';
+
+  @override
+  String get import_moneyIn => 'Entrada';
+
+  @override
+  String get import_fileOptions => 'Algo parece errado?';
+
+  @override
+  String get import_detectAgain => 'Detectar novamente';
+
+  @override
+  String get import_delimiterSemicolon => 'Ponto e vírgula ( ; )';
+
+  @override
+  String get import_delimiterComma => 'Vírgula ( , )';
+
+  @override
+  String get import_delimiterTab => 'Tabulação';
+
+  @override
+  String get import_delimiterBar => 'Barra ( | )';
+
+  @override
+  String get import_noReadableLine => 'Nenhuma linha pode ser lida assim. Confira as colunas da data e do valor.';
 
   @override
   String get import_csvFiles => 'Arquivos CSV';
@@ -1199,13 +1234,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get import_sectionFile => 'Arquivo';
-
-  @override
-  String get import_sectionColumns => 'Colunas';
-
-  @override
-  String get import_amountColumnRequired => 'Informe a coluna do valor.';
+  String get import_amountColumnRequired => 'Escolha a coluna que tem o valor.';
 
   @override
   String get import_possibleDuplicate => 'Possível duplicata';

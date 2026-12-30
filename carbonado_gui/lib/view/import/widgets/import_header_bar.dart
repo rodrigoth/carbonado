@@ -82,19 +82,9 @@ class ImportHeaderBar extends StatelessWidget {
 
   Future<void> _onImportPressed(BuildContext context, Account account) async {
     final controller = context.read<ImportController>();
-    final loc = AppLocalizations.of(context)!;
-    final file = await openFile(
-      acceptedTypeGroups: [
-        XTypeGroup(label: loc.import_csvFiles, extensions: _csvExtensions),
-        XTypeGroup(label: loc.import_allFiles),
-      ],
-    );
-    if (file == null) return;
+    final bytes = await _pickFile(context);
+    if (bytes == null || !context.mounted) return;
 
-    final bytes = await file.readAsBytes();
-    if (!context.mounted) return;
-
-    controller.useFile(bytes);
     if (controller.profile == null) {
       final saved = await _showProfileDialog(context, account, bytes);
       if (saved == null || !context.mounted) return;
@@ -104,29 +94,36 @@ class ImportHeaderBar extends StatelessWidget {
   }
 
   Future<void> _onProfilePressed(BuildContext context, Account account) async {
-    final loc = AppLocalizations.of(context)!;
-    final bytes = context.read<ImportController>().lastFile;
+    final bytes = context.read<ImportController>().lastFile ?? await _pickFile(context);
+    if (bytes == null || !context.mounted) return;
+
     final saved = await _showProfileDialog(context, account, bytes);
     if (saved == null || !context.mounted) return;
-    if (bytes == null) {
-      showOpResult(context, saved, successMessage: loc.import_profileSaved);
-      return;
-    }
 
     _stage(context, account, bytes);
   }
 
-  Future<OpResult<Object?>?> _showProfileDialog(BuildContext context, Account account, Uint8List? bytes) {
+  Future<Uint8List?> _pickFile(BuildContext context) async {
+    final controller = context.read<ImportController>();
     final loc = AppLocalizations.of(context)!;
+    final file = await openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(label: loc.import_csvFiles, extensions: _csvExtensions),
+        XTypeGroup(label: loc.import_allFiles),
+      ],
+    );
+    if (file == null) return null;
 
+    final bytes = await file.readAsBytes();
+    controller.useFile(bytes);
+
+    return bytes;
+  }
+
+  Future<OpResult<Object?>?> _showProfileDialog(BuildContext context, Account account, Uint8List bytes) {
     return showDialog<OpResult<Object?>>(
       context: context,
-      builder: (_) => ImportProfileDialog(
-        controller: context.read<ImportController>(),
-        account: account,
-        bytes: bytes,
-        submitLabel: bytes == null ? loc.common_save : loc.import_saveAndImport,
-      ),
+      builder: (_) => ImportProfileDialog(controller: context.read<ImportController>(), account: account, bytes: bytes),
     );
   }
 

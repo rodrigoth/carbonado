@@ -544,19 +544,8 @@
     }
   },
   "nav_import": "Import file",
-  "field_delimiter": "Delimiter",
-  "field_encoding": "Encoding",
-  "field_skipLines": "Header lines to skip",
-  "field_dateColumn": "Date column",
-  "field_dateFormat": "Date format",
-  "field_dateFormatHint": "Like dd/MM/yyyy",
-  "field_amountColumn": "Amount column",
-  "field_amountColumnHint": "Negative is money out",
-  "field_decimalSeparator": "Decimal separator",
-  "field_invertSign": "Invert amounts",
-  "field_payeeColumns": "Payee columns",
-  "field_notesColumns": "Notes columns",
-  "field_columnsHint": "Like 2,3",
+  "field_delimiter": "Columns are separated by",
+  "field_encoding": "Accented letters",
   "field_transferAccount": "Transfer account",
   "column_date": "Date",
   "column_payee": "Description",
@@ -565,13 +554,12 @@
   "column_duplicates": "Duplicates",
   "import_selectAccount": "Select account",
   "import_profile": "Column mapping",
-  "import_profileTitle": "Column mapping of {account}",
+  "import_profileTitle": "What is in the file of {account}?",
   "@import_profileTitle": {
     "placeholders": {
       "account": {"type": "String"}
     }
   },
-  "import_profileSaved": "Column mapping saved.",
   "import_stage": "Import CSV",
   "import_noAccount": "Create an account first.",
   "import_empty": "No staged rows. Import a CSV file.",
@@ -630,10 +618,50 @@
   },
   "import_noCategory": "No category",
   "import_noTransfer": "Not a transfer",
-  "import_noSample": "Import a file to see its first lines here.",
-  "import_dateColumnRequired": "Enter the date column.",
-  "import_encodingUtf8": "UTF-8",
-  "import_encodingLatin1": "Latin-1",
+  "import_noSample": "This file is empty.",
+  "import_dateColumnRequired": "Choose the column that has the date.",
+  "import_encodingUtf8": "Standard (UTF-8)",
+  "import_encodingLatin1": "Older files (Latin-1)",
+  "field_numberFormat": "Numbers are written like",
+  "import_profileIntro": "These are only the first lines of your file, as an example. If a column is wrong, change the menu above it.",
+  "import_previewExample": "Example with the first {shown} of {count} transactions. All {count} will be imported.",
+  "@import_previewExample": {
+    "placeholders": {
+      "shown": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "import_importCount": "{count, plural, =1{Import 1 transaction} other{Import all {count} transactions}}",
+  "@import_importCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "import_columnIgnored": "Ignore",
+  "import_sectionCheck": "How it will be imported",
+  "import_dateQuestion": "Which day is {date}?",
+  "@import_dateQuestion": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "import_swapSigns": "Swap money in and money out",
+  "import_dateMeaning": "{date} means",
+  "@import_dateMeaning": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "import_noSignQuestion": "This file does not say if the money went out or came in. These amounts are:",
+  "import_moneyOut": "Money out",
+  "import_moneyIn": "Money in",
+  "import_fileOptions": "Does something look wrong?",
+  "import_detectAgain": "Detect again",
+  "import_delimiterSemicolon": "Semicolon ( ; )",
+  "import_delimiterComma": "Comma ( , )",
+  "import_delimiterTab": "Tab",
+  "import_delimiterBar": "Bar ( | )",
+  "import_noReadableLine": "No line can be read this way. Check the date and amount columns.",
   "import_csvFiles": "CSV files",
   "import_allFiles": "All files",
   "import_saveAndImport": "Save and import",
@@ -651,9 +679,7 @@
       "count": {"type": "int"}
     }
   },
-  "import_sectionFile": "File",
-  "import_sectionColumns": "Columns",
-  "import_amountColumnRequired": "Enter the amount column.",
+  "import_amountColumnRequired": "Choose the column that has the amount.",
   "import_possibleDuplicate": "Possible duplicate",
   "import_duplicateOf": "{date} {payee}",
   "@import_duplicateOf": {

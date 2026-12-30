@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:carbonado_domain/api/import_detector.dart';
 import 'package:carbonado_domain/api/import_parser.dart';
 import 'package:carbonado_domain/api/import_suggester.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
+import 'package:carbonado_domain/dto/import_mapping.dart';
 import 'package:carbonado_domain/dto/import_preview.dart';
 import 'package:carbonado_domain/dto/import_profile.dart';
 import 'package:carbonado_domain/dto/staged_transaction.dart';
@@ -27,8 +29,9 @@ import 'package:carbonado_platform/logger/log_service.dart';
 class ImportService {
   static const int matchWindowDays = 3;
   static const int matchWindowMs = matchWindowDays * Duration.millisecondsPerDay;
-  static const int sampleLineCount = 5;
-  static const List<String> delimiterCandidates = [';', ',', '|'];
+  static const int sampleLineCount = 6;
+  static const int formatLineCount = 50;
+  static const List<String> delimiterCandidates = [';', ',', '\t', '|'];
 
   final LocalStore _store;
   final LogService _log;
@@ -110,7 +113,7 @@ class ImportService {
   ImportFileFormat detectFormat(Uint8List bytes) {
     final utf8Text = ImportParser.decode(bytes, ImportEncoding.utf8);
     final text = utf8Text ?? latin1.decode(bytes);
-    final lines = const LineSplitter().convert(text).where((line) => line.trim().isNotEmpty).take(sampleLineCount);
+    final lines = const LineSplitter().convert(text).where((line) => line.trim().isNotEmpty).take(formatLineCount);
     int count(String delimiter) => lines.fold(0, (sum, line) => sum + delimiter.allMatches(line).length);
     final delimiter = delimiterCandidates.reduce(
       (best, candidate) => count(candidate) > count(best) ? candidate : best,
@@ -121,8 +124,20 @@ class ImportService {
     );
   }
 
-  OpResult<List<List<String>>> sample(Uint8List bytes, {required String delimiter, String encoding = 'utf8'}) {
-    final delimiterFailure = _checkDelimiter<List<List<String>>>(delimiter);
+  ImportMapping detectMapping(Uint8List bytes, {String? delimiter, int? dateColumn, int? amountColumn}) {
+    final detected = detectFormat(bytes);
+    final format = ImportFileFormat(delimiter: delimiter ?? detected.delimiter, encoding: detected.encoding);
+    final records = Csv.parse(ImportParser.decode(bytes, format.encoding)!, format.delimiter);
+    return ImportDetector(records).detect(format, dateColumn: dateColumn, amountColumn: amountColumn);
+  }
+
+  OpResult<List<ImportSampleLine>> sample(
+    Uint8List bytes, {
+    required String delimiter,
+    String encoding = 'utf8',
+    int firstLine = 0,
+  }) {
+    final delimiterFailure = _checkDelimiter<List<ImportSampleLine>>(delimiter);
     if (delimiterFailure != null) {
       return delimiterFailure;
     }
@@ -134,10 +149,12 @@ class ImportService {
     if (text == null) {
       return _unreadable(parsedEncoding);
     }
-    return OpResult.okData([
-      for (final record in Csv.parse(text, delimiter).where((record) => !record.isBlank).take(sampleLineCount))
-        record.cells,
-    ]);
+    final records = Csv.parse(text, delimiter);
+    final lines = [
+      for (var index = firstLine; index < records.length; index++)
+        if (!records[index].isBlank) ImportSampleLine(index: index, cells: records[index].cells),
+    ];
+    return OpResult.okData(lines.take(sampleLineCount).toList());
   }
 
   // ---------------------------------------------------------------------------
@@ -146,6 +163,11 @@ class ImportService {
 
   OpResult<ImportPreview> preview(String accountId, Uint8List bytes) =>
       _withFile(accountId, bytes, (_, preview) => OpResult.okData(preview));
+
+  OpResult<ImportPreview> previewWith(ImportProfile profile, Uint8List bytes) {
+    final text = ImportParser.decode(bytes, profile.encoding);
+    return text == null ? _unreadable(profile.encoding) : OpResult.okData(_parse(profile, text));
+  }
 
   OpResult<ImportStageResult> stage(String accountId, Uint8List bytes) =>
       _withFile(accountId, bytes, (account, preview) {
@@ -364,8 +386,11 @@ class ImportService {
     if (text == null) {
       return _unreadable(profile.encoding);
     }
-    return action(account, ImportParser(profile, DatePattern.tryParse(profile.dateFormat)!).parse(text));
+    return action(account, _parse(profile, text));
   }
+
+  ImportPreview _parse(ImportProfile profile, String text) =>
+      ImportParser(profile, DatePattern.tryParse(profile.dateFormat)!).parse(text);
 
   OpResult<T> _withRow<T>(String id, OpResult<T> Function(StagedTransaction row) action) => resolveIdPrefix(
     _log,
