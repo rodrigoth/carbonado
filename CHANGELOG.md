@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.8.1] - 2026-12-31
 
 - Import CSV files with separate **Money out** and **Money in** columns. The app finds them when each line fills only one.
 - Import the fees of a CSV file: choose **Money out** for the fee column, next to the **Amount** column.

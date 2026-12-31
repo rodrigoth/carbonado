@@ -5,17 +5,11 @@ A personal budget tool to plan each month and compare it with what you really sp
 Website: [carbonadobudget.org](https://carbonadobudget.org)
 
 <a href="https://apps.microsoft.com/detail/9PN0HQQRMJTG">
-  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" height="56" alt="Get it from Microsoft">
 </a>
 <a href="https://snapcraft.io/carbonado-budget">
-  <img src="https://snapcraft.io/en/dark/install.svg" width="200" alt="Get it from the Snap Store">
+  <img src="https://snapcraft.io/en/dark/install.svg" height="56" alt="Get it from the Snap Store">
 </a>
-
-On Linux, you can also install the snap from a terminal:
-
-```bash
-sudo snap install carbonado-budget
-```
 
 ## What is Carbonado Budget
 
