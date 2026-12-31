@@ -50,7 +50,9 @@ class ImportService {
     required String delimiter,
     required int dateColumn,
     required String dateFormat,
-    required int amountColumn,
+    int? amountColumn,
+    int? moneyOutColumn,
+    int? moneyInColumn,
     String encoding = 'utf8',
     int skipLines = 1,
     String decimalSeparator = ImportProfile.commaSeparator,
@@ -79,7 +81,11 @@ class ImportService {
     if (skipLines < 0) {
       return _invalid(ImportStrings.skipLinesInvalid, 'Import profile rejected: skip lines $skipLines');
     }
-    final columns = [dateColumn, amountColumn, ...payeeColumns, ...notesColumns];
+    final amountColumns = [?amountColumn, ?moneyOutColumn, ?moneyInColumn];
+    if (amountColumns.isEmpty) {
+      return _invalid(ImportStrings.amountColumnRequired, 'Import profile rejected: no amount column');
+    }
+    final columns = [dateColumn, ...amountColumns, ...payeeColumns, ...notesColumns];
     if (columns.any((column) => column < 1)) {
       return _invalid(ImportStrings.columnInvalid, 'Import profile rejected: columns $columns');
     }
@@ -99,6 +105,8 @@ class ImportService {
       dateColumn: dateColumn,
       dateFormat: format,
       amountColumn: amountColumn,
+      moneyOutColumn: moneyOutColumn,
+      moneyInColumn: moneyInColumn,
       decimalSeparator: decimalSeparator,
       invertSign: invertSign,
       payeeColumns: payeeColumns,
@@ -152,7 +160,8 @@ class ImportService {
     final records = Csv.parse(text, delimiter);
     final lines = [
       for (var index = firstLine; index < records.length; index++)
-        if (!records[index].isBlank) ImportSampleLine(index: index, cells: records[index].cells),
+        if (!records[index].isBlank)
+          ImportSampleLine(index: index, lineNumber: records[index].lineNumber, cells: records[index].cells),
     ];
     return OpResult.okData(lines.take(sampleLineCount).toList());
   }

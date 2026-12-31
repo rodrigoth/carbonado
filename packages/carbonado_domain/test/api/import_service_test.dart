@@ -96,6 +96,24 @@ void main() {
       expect(profile.notesColumns, isEmpty);
     });
 
+    test('save stores the money columns and needs at least one amount column', () {
+      OpResult<ImportProfile> save({int? moneyOutColumn, int? moneyInColumn}) => service.saveProfile(
+        accountId: checking,
+        delimiter: ';',
+        dateColumn: 1,
+        dateFormat: 'dd/MM/yyyy',
+        moneyOutColumn: moneyOutColumn,
+        moneyInColumn: moneyInColumn,
+      );
+
+      expect(save().message, ImportStrings.amountColumnRequired);
+      expect(service.profile(checking), isNull);
+      expect(save(moneyOutColumn: 3, moneyInColumn: 4).ok, isTrue);
+      expect(service.profile(checking)!.amountColumn, isNull);
+      expect(service.profile(checking)!.moneyOutColumn, 3);
+      expect(service.profile(checking)!.moneyInColumn, 4);
+    });
+
     test('each account has its own mapping', () {
       saveProfile();
 

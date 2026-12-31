@@ -88,7 +88,9 @@ void main() {
       '27/11/2026;Electricity;80,00;',
     ]);
 
-    expect(mapping.amountColumn, 3);
+    expect(mapping.amountColumn, isNull);
+    expect(mapping.moneyOutColumn, 3);
+    expect(mapping.moneyInColumn, 4);
     expect(mapping.skipLines, 1);
   });
 
@@ -100,7 +102,34 @@ void main() {
       '27/11/2026;Electricity;80,00;;5875,00',
     ]);
 
+    expect(mapping.amountColumn, isNull);
+    expect(mapping.moneyOutColumn, 3);
+    expect(mapping.moneyInColumn, 4);
+    expect(mapping.invertSign, isFalse);
+  });
+
+  test('a fee column next to a signed amount is not money in', () {
+    final mapping = detect(delimiter: ',', [
+      'Date,Description,Amount,Fee,Balance',
+      '2026-11-25,Market,-20.00,0.00,80.00',
+      '2026-11-26,Subscription,0.00,15.00,65.00',
+    ]);
+
     expect(mapping.amountColumn, 3);
-    expect(mapping.invertSign, isTrue);
+    expect(mapping.moneyOutColumn, isNull);
+    expect(mapping.moneyInColumn, isNull);
+  });
+
+  test('cheque numbers and references are not money out and money in', () {
+    final mapping = detect([
+      'Date;Description;Amount;Cheque;Reference',
+      '25/11/2026;Plumber;-120,00;1234567;',
+      '26/11/2026;Market;-45,20;;884512',
+      '27/11/2026;Salary;2500,00;;884730',
+    ]);
+
+    expect(mapping.amountColumn, 3);
+    expect(mapping.moneyOutColumn, isNull);
+    expect(mapping.moneyInColumn, isNull);
   });
 }

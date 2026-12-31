@@ -283,6 +283,7 @@ class ImportStrings {
   static String get profileNotFound => DomainStrings.current.importProfileNotFound;
   static String get delimiterInvalid => DomainStrings.current.importDelimiterInvalid;
   static String get skipLinesInvalid => DomainStrings.current.importSkipLinesInvalid;
+  static String get amountColumnRequired => DomainStrings.current.importAmountColumnRequired;
   static String get columnInvalid => DomainStrings.current.importColumnInvalid;
   static String get fileUnreadable => DomainStrings.current.importFileUnreadable;
   static String get amountZero => DomainStrings.current.importAmountZero;

@@ -14,6 +14,8 @@ class ImportMapping {
   final List<String> dateChoices;
   final String? dateExample;
   final int? amountColumn;
+  final int? moneyOutColumn;
+  final int? moneyInColumn;
   final String? decimalSeparator;
   final bool invertSign;
   final int? payeeColumn;
@@ -29,6 +31,8 @@ class ImportMapping {
     required this.dateChoices,
     required this.dateExample,
     required this.amountColumn,
+    required this.moneyOutColumn,
+    required this.moneyInColumn,
     required this.decimalSeparator,
     required this.invertSign,
     required this.payeeColumn,
@@ -42,7 +46,8 @@ class ImportMapping {
 
 class ImportSampleLine {
   final int index;
+  final int lineNumber;
   final List<String> cells;
 
-  const ImportSampleLine({required this.index, required this.cells});
+  const ImportSampleLine({required this.index, required this.lineNumber, required this.cells});
 }

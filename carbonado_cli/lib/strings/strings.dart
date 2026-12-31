@@ -433,12 +433,14 @@ class CliStrings {
   static const paramDateColumn = 'Date column number, from 1';
   static const paramDateFormat = 'Date format, like dd/MM/yyyy';
   static const paramAmountColumn = 'Amount column number. Negative is money out';
+  static const paramMoneyOutColumn = 'Money out column number, like a debit or a fee';
+  static const paramMoneyInColumn = 'Money in column number, like a credit';
   static const paramPayeeColumns = 'Payee column numbers, like 2,3';
   static const paramNotesColumns = 'Notes column numbers, like 4';
   static const paramDecimalSeparator = 'Decimal separator. Default ,';
   static const paramEncoding = 'File encoding. Default utf8';
   static const paramSkipLines = 'Header lines to skip. Default 1';
-  static const paramInvertSign = 'Invert amounts. Default false';
+  static const paramInvertSign = 'Invert the amount column. Default false';
   static const paramTransferAccount = 'Other account of a transfer';
 
   // ---------------------------------------------------------------------------

@@ -132,6 +132,16 @@ void main() {
       expect(profile.skipLines, 0);
     });
 
+    test('saves money out and money in without an amount', () async {
+      await message('/accounts/create Checking 2026-10-01');
+      await message('/import/profile Checking ";" 1 dd/MM/yyyy --money-out 3 --money-in 4');
+
+      final profile = store.importProfiles.getAll().single;
+      expect(profile.amountColumn, isNull);
+      expect(profile.moneyOutColumn, 3);
+      expect(profile.moneyInColumn, 4);
+    });
+
     test('passes the domain error for a bad date format', () async {
       await message('/accounts/create Checking 2026-10-01');
 

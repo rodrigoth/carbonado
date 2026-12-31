@@ -140,4 +140,39 @@ void main() {
     expect(database.db.userVersion, AppDatabase.schemaVersion);
     expect(database.db.select('SELECT asset_split FROM ${Tables.accounts}').single['asset_split'], '');
   });
+
+  test('a version 4 database is upgraded and its column mappings are kept', () {
+    const schemaVersion4 = 4;
+    AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.importProfiles} DROP COLUMN money_out_column')
+      ..db.execute('ALTER TABLE ${Tables.importProfiles} DROP COLUMN money_in_column')
+      ..db.execute(
+        'INSERT INTO ${Tables.importProfiles} (id, delimiter, encoding, skip_lines, date_column, date_format, '
+        'amount_column, decimal_separator, invert_sign, payee_columns, notes_columns, deleted) '
+        "VALUES ('acc_1', ';', 'latin1', 2, 1, 'dd/MM/yyyy', 3, ',', 1, '2,5', '4', 0)",
+      )
+      ..db.userVersion = schemaVersion4
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(database.db.select('SELECT * FROM ${Tables.importProfiles}').single, {
+      'id': 'acc_1',
+      'delimiter': ';',
+      'encoding': 'latin1',
+      'skip_lines': 2,
+      'date_column': 1,
+      'date_format': 'dd/MM/yyyy',
+      'amount_column': 3,
+      'money_out_column': null,
+      'money_in_column': null,
+      'decimal_separator': ',',
+      'invert_sign': 1,
+      'payee_columns': '2,5',
+      'notes_columns': '4',
+      'deleted': 0,
+    });
+  });
 }

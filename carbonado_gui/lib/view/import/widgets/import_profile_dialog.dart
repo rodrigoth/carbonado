@@ -20,7 +20,17 @@ import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_ui/widgets/dropdown_widget.dart';
 import 'package:carbonado_gui/view/import/import_controller.dart';
 
-enum _ColumnRole { date, amount, payee, notes, ignored }
+enum _ColumnRole {
+  date,
+  amount,
+  moneyOut,
+  moneyIn,
+  payee,
+  notes,
+  ignored;
+
+  bool get isMoney => this == amount || this == moneyOut || this == moneyIn;
+}
 
 class ImportProfileDialog extends StatefulWidget {
   final ImportController controller;
@@ -35,6 +45,7 @@ class ImportProfileDialog extends StatefulWidget {
 
 class _ImportProfileDialogState extends State<ImportProfileDialog> {
   static const int _previewRowCount = 3;
+  static const String _contentSeparator = ' · ';
   static const ValueKey<String> _fileOptionsKey = ValueKey('fileOptions');
 
   late String _delimiter;
@@ -44,6 +55,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
   late bool _invertSign;
   int? _dateColumn;
   int? _amountColumn;
+  int? _moneyOutColumn;
+  int? _moneyInColumn;
   int? _payeeColumn;
   int? _notesColumn;
   String? _dateFormat;
@@ -74,7 +87,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
     final sampleError = _sampleError;
     final ambiguousDate = _ambiguousDate;
     final rows = _preview?.rows ?? const <ImportRow>[];
-    final skippedCount = _preview?.errors.length ?? 0;
+    final skipped = _preview?.errors ?? const <ImportLineError>[];
 
     return FormDialog(
       title: loc.import_profileTitle(widget.account.name),
@@ -83,6 +96,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
       width: ViewSettings.profileDialogWidth,
       children: [
         Text(loc.import_profileIntro),
+        if (skipped.isNotEmpty) FormError(loc.import_linesSkipped(skipped.length)),
         if (sampleError != null)
           FormError(sampleError)
         else if (_sample.isEmpty)
@@ -90,6 +104,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
         else
           _SampleTable(
             lines: _sample,
+            skipped: skipped,
             skipLines: _skipLines,
             roleOf: _roleOf,
             onRoleChanged: (column, role) => _update(() => _assignRole(column, role)),
@@ -103,7 +118,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
             onChanged: (format) => _update(() => _dateFormat = format),
           ),
         if (rows.isNotEmpty) ...[
-          if (!_hasMinusSigns)
+          if (_amountColumn != null && !_hasMinusSigns)
             _ChoiceField<bool>(
               label: loc.import_noSignQuestion,
               value: _invertSign,
@@ -115,7 +130,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
           if (rows.length > _previewRowCount) Text(loc.import_previewExample(_previewRowCount, rows.length)),
           _PreviewTable(rows: rows.take(_previewRowCount).toList(), dateOf: _longDate),
         ],
-        if (skippedCount > 0) FormError(loc.import_linesSkipped(skippedCount)),
+        if (skipped.isNotEmpty) _SkippedTable(lines: skipped, contentOf: _contentOf),
         ExpansionTile(
           key: _fileOptionsKey,
           title: Text(loc.import_fileOptions),
@@ -212,6 +227,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
     _invertSign = profile.invertSign;
     _dateColumn = profile.dateColumn;
     _amountColumn = profile.amountColumn;
+    _moneyOutColumn = profile.moneyOutColumn;
+    _moneyInColumn = profile.moneyInColumn;
     _payeeColumn = profile.payeeColumns.firstOrNull;
     _notesColumn = profile.notesColumns.firstOrNull;
     _useDates(_detected());
@@ -225,6 +242,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
     _skipLines = mapping.skipLines;
     _dateColumn = mapping.dateColumn;
     _amountColumn = mapping.amountColumn;
+    _moneyOutColumn = mapping.moneyOutColumn;
+    _moneyInColumn = mapping.moneyInColumn;
     _payeeColumn = mapping.payeeColumn;
     _notesColumn = mapping.notesColumn;
     _useDates(mapping);
@@ -254,6 +273,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
   _ColumnRole _roleOf(int column) {
     if (column == _dateColumn) return _ColumnRole.date;
     if (column == _amountColumn) return _ColumnRole.amount;
+    if (column == _moneyOutColumn) return _ColumnRole.moneyOut;
+    if (column == _moneyInColumn) return _ColumnRole.moneyIn;
     if (column == _payeeColumn) return _ColumnRole.payee;
     if (column == _notesColumn) return _ColumnRole.notes;
 
@@ -272,6 +293,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
       _dateExample = null;
     }
     if (column == _amountColumn) _amountColumn = null;
+    if (column == _moneyOutColumn) _moneyOutColumn = null;
+    if (column == _moneyInColumn) _moneyInColumn = null;
     if (column == _payeeColumn) _payeeColumn = null;
     if (column == _notesColumn) _notesColumn = null;
 
@@ -286,6 +309,10 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
         final mapping = _detected();
         _useAmounts(mapping);
         _skipLines = mapping.skipLines;
+      case _ColumnRole.moneyOut:
+        _moneyOutColumn = column;
+      case _ColumnRole.moneyIn:
+        _moneyInColumn = column;
       case _ColumnRole.payee:
         _payeeColumn = column;
       case _ColumnRole.notes:
@@ -306,14 +333,15 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
     _sampleError = sample.message;
     final draft = _draft;
     _preview = draft == null ? null : widget.controller.previewWith(draft, widget.bytes).data;
-    _hasMinusSigns = _preview?.rows.any((row) => (row.amountCents < 0) != _invertSign) ?? false;
+    _hasMinusSigns = _amountColumn != null && !_detected().invertSign;
   }
+
+  bool get _hasMoneyColumn => _amountColumn != null || _moneyOutColumn != null || _moneyInColumn != null;
 
   ImportProfile? get _draft {
     final dateColumn = _dateColumn;
     final dateFormat = _dateFormat;
-    final amountColumn = _amountColumn;
-    if (dateColumn == null || dateFormat == null || amountColumn == null) return null;
+    if (dateColumn == null || dateFormat == null || !_hasMoneyColumn) return null;
 
     return ImportProfile(
       accountId: widget.account.id,
@@ -322,7 +350,9 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
       skipLines: _skipLines,
       dateColumn: dateColumn,
       dateFormat: dateFormat,
-      amountColumn: amountColumn,
+      amountColumn: _amountColumn,
+      moneyOutColumn: _moneyOutColumn,
+      moneyInColumn: _moneyInColumn,
       decimalSeparator: _decimalSeparator,
       invertSign: _invertSign,
       payeeColumns: [?_payeeColumn],
@@ -333,7 +363,7 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
   OpResult<Object?> _submit() {
     final loc = AppLocalizations.of(context)!;
     if (_dateColumn == null) return invalidForm(loc.import_dateColumnRequired);
-    if (_amountColumn == null) return invalidForm(loc.import_amountColumnRequired);
+    if (!_hasMoneyColumn) return invalidForm(loc.import_amountColumnRequired);
 
     final draft = _draft;
     if (draft == null || (_preview?.rows ?? const []).isEmpty) return invalidForm(loc.import_noReadableLine);
@@ -346,6 +376,8 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
       dateColumn: draft.dateColumn,
       dateFormat: draft.dateFormat,
       amountColumn: draft.amountColumn,
+      moneyOutColumn: draft.moneyOutColumn,
+      moneyInColumn: draft.moneyInColumn,
       decimalSeparator: draft.decimalSeparator,
       invertSign: draft.invertSign,
       payeeColumns: draft.payeeColumns,
@@ -356,6 +388,11 @@ class _ImportProfileDialogState extends State<ImportProfileDialog> {
   // ---------------------------------------------------------------------------
   // Labels
   // ---------------------------------------------------------------------------
+
+  String _contentOf(ImportLineError line) => [
+    for (final (index, cell) in line.cells.indexed)
+      if (_roleOf(index + 1) != _ColumnRole.ignored && cell.trim().isNotEmpty) cell.trim(),
+  ].join(_contentSeparator);
 
   String _longDate(int ms) => DateFormat.yMMMMd().format(DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
 
@@ -513,21 +550,121 @@ class _PreviewTable extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Lines that are not imported and the reason
+// ---------------------------------------------------------------------------
+
+class _SkippedTable extends StatefulWidget {
+  final List<ImportLineError> lines;
+  final String Function(ImportLineError line) contentOf;
+
+  const _SkippedTable({required this.lines, required this.contentOf});
+
+  @override
+  State<_SkippedTable> createState() => _SkippedTableState();
+}
+
+class _SkippedTableState extends State<_SkippedTable> {
+  static const int _visibleRowCount = 5;
+
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
+    return Column(
+      children: [
+        _SkippedRow(
+          line: loc.column_line,
+          content: loc.column_content,
+          reason: loc.column_reason,
+          style: TextStyle(
+            fontSize: ViewSettings.tableHeaderFontSize,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(
+          height: min(widget.lines.length, _visibleRowCount) * ViewSettings.skippedRowHeight,
+          child: Scrollbar(
+            controller: _scrollController,
+            thumbVisibility: true,
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: EdgeInsets.zero,
+              itemExtent: ViewSettings.skippedRowHeight,
+              itemCount: widget.lines.length,
+              itemBuilder: (context, index) => _SkippedRow(
+                line: widget.lines[index].lineNumber.toString(),
+                content: widget.contentOf(widget.lines[index]),
+                reason: widget.lines[index].message,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SkippedRow extends StatelessWidget {
+  final String line;
+  final String content;
+  final String reason;
+  final TextStyle? style;
+
+  const _SkippedRow({required this.line, required this.content, required this.reason, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
+      child: Row(
+        spacing: ViewSettings.tableCellGap,
+        children: [
+          SizedBox(
+            width: ViewSettings.skippedLineWidth,
+            child: TableText(line, style: style),
+          ),
+          Expanded(child: TableText(content, style: style)),
+          Expanded(child: TableText(reason, style: style)),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // First lines of the file with the meaning of each column
 // ---------------------------------------------------------------------------
 
 class _SampleTable extends StatefulWidget {
   final List<ImportSampleLine> lines;
+  final List<ImportLineError> skipped;
   final int skipLines;
   final _ColumnRole Function(int column) roleOf;
   final void Function(int column, _ColumnRole role) onRoleChanged;
-  const _SampleTable({required this.lines, required this.skipLines, required this.roleOf, required this.onRoleChanged});
+
+  const _SampleTable({
+    required this.lines,
+    required this.skipped,
+    required this.skipLines,
+    required this.roleOf,
+    required this.onRoleChanged,
+  });
 
   @override
   State<_SampleTable> createState() => _SampleTableState();
 }
 
 class _SampleTableState extends State<_SampleTable> {
+  static const int _skippedRowCount = 3;
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -539,7 +676,16 @@ class _SampleTableState extends State<_SampleTable> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final columnCount = widget.lines.fold(0, (count, line) => max(count, line.cells.length));
+    final shownNumbers = {for (final line in widget.lines) line.lineNumber};
+    final skippedNumbers = {for (final line in widget.skipped) line.lineNumber};
+    final otherSkipped = widget.skipped
+        .where((line) => !shownNumbers.contains(line.lineNumber))
+        .take(_skippedRowCount)
+        .toList();
+    final columnCount = [
+      for (final line in widget.lines) line.cells.length,
+      for (final line in otherSkipped) line.cells.length,
+    ].fold(0, max);
 
     return Container(
       decoration: BoxDecoration(
@@ -559,26 +705,38 @@ class _SampleTableState extends State<_SampleTable> {
               constraints: BoxConstraints(minWidth: constraints.maxWidth),
               child: Table(
                 defaultColumnWidth: const IntrinsicColumnWidth(),
-                columnWidths: {columnCount - 1: const IntrinsicColumnWidth(flex: 1)},
+                columnWidths: {columnCount: const IntrinsicColumnWidth(flex: 1)},
                 border: TableBorder(horizontalInside: BorderSide(color: cs.outlineVariant)),
                 children: [
                   TableRow(
                     decoration: BoxDecoration(color: cs.surfaceContainerHigh),
                     children: [
+                      _SampleCell(
+                        text: AppLocalizations.of(context)!.column_line,
+                        role: _ColumnRole.ignored,
+                        isTitle: true,
+                      ),
                       for (var column = 1; column <= columnCount; column++)
                         _RoleCell(role: widget.roleOf(column), onChanged: (role) => widget.onRoleChanged(column, role)),
                     ],
                   ),
                   for (final line in widget.lines)
-                    TableRow(
-                      children: [
-                        for (var index = 0; index < columnCount; index++)
-                          _SampleCell(
-                            text: index < line.cells.length ? line.cells[index].trim() : '',
-                            role: widget.roleOf(index + 1),
-                            isTitle: line.index < widget.skipLines,
-                          ),
-                      ],
+                    _buildRow(
+                      cs,
+                      columnCount,
+                      lineNumber: line.lineNumber,
+                      cells: line.cells,
+                      isTitle: line.index < widget.skipLines,
+                      isSkipped: skippedNumbers.contains(line.lineNumber),
+                    ),
+                  for (final line in otherSkipped)
+                    _buildRow(
+                      cs,
+                      columnCount,
+                      lineNumber: line.lineNumber,
+                      cells: line.cells,
+                      isTitle: false,
+                      isSkipped: true,
                     ),
                 ],
               ),
@@ -588,6 +746,27 @@ class _SampleTableState extends State<_SampleTable> {
       ),
     );
   }
+
+  TableRow _buildRow(
+    ColorScheme cs,
+    int columnCount, {
+    required int lineNumber,
+    required List<String> cells,
+    required bool isTitle,
+    required bool isSkipped,
+  }) => TableRow(
+    decoration: isSkipped ? BoxDecoration(color: cs.errorContainer) : null,
+    children: [
+      _SampleCell(text: lineNumber.toString(), role: _ColumnRole.ignored, isTitle: isTitle, isSkipped: isSkipped),
+      for (var index = 0; index < columnCount; index++)
+        _SampleCell(
+          text: index < cells.length ? cells[index].trim() : '',
+          role: widget.roleOf(index + 1),
+          isTitle: isTitle,
+          isSkipped: isSkipped,
+        ),
+    ],
+  );
 }
 
 class _RoleCell extends StatelessWidget {
@@ -603,7 +782,7 @@ class _RoleCell extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(ViewSettings.sampleCellPadding),
       child: Align(
-        alignment: role == _ColumnRole.amount ? Alignment.centerRight : Alignment.centerLeft,
+        alignment: role.isMoney ? Alignment.centerRight : Alignment.centerLeft,
         child: SizedBox(
           width: ViewSettings.sampleRoleWidth,
           child: DropdownWidget<_ColumnRole>(
@@ -621,6 +800,8 @@ class _RoleCell extends StatelessWidget {
   String _label(AppLocalizations loc, _ColumnRole role) => switch (role) {
     _ColumnRole.date => loc.column_date,
     _ColumnRole.amount => loc.column_amount,
+    _ColumnRole.moneyOut => loc.import_moneyOut,
+    _ColumnRole.moneyIn => loc.import_moneyIn,
     _ColumnRole.payee => loc.column_payee,
     _ColumnRole.notes => loc.column_notes,
     _ColumnRole.ignored => loc.import_columnIgnored,
@@ -631,13 +812,15 @@ class _SampleCell extends StatelessWidget {
   final String text;
   final _ColumnRole role;
   final bool isTitle;
-  const _SampleCell({required this.text, required this.role, required this.isTitle});
+  final bool isSkipped;
+
+  const _SampleCell({required this.text, required this.role, required this.isTitle, this.isSkipped = false});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final used = role != _ColumnRole.ignored;
-    final highlighted = used && !isTitle;
+    final highlighted = used && !isTitle && !isSkipped;
     return Container(
       color: highlighted ? cs.primaryContainer.withValues(alpha: ViewSettings.sampleRoleAlpha) : null,
       padding: const EdgeInsets.symmetric(
@@ -647,13 +830,17 @@ class _SampleCell extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: ViewSettings.sampleCellMaxWidth),
       child: Text(
         text,
-        textAlign: role == _ColumnRole.amount ? TextAlign.end : TextAlign.start,
+        textAlign: role.isMoney ? TextAlign.end : TextAlign.start,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: ViewSettings.tableHeaderFontSize,
           fontWeight: isTitle ? FontWeight.w600 : null,
-          color: highlighted ? cs.onSurface : cs.onSurfaceVariant,
+          color: isSkipped
+              ? cs.onErrorContainer
+              : highlighted
+              ? cs.onSurface
+              : cs.onSurfaceVariant,
         ),
       ),
     );

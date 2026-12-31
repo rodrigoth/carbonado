@@ -1035,6 +1035,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get field_transferAccount => 'Compte de virement';
 
   @override
+  String get column_line => 'Ligne';
+
+  @override
+  String get column_content => 'Contenu';
+
+  @override
+  String get column_reason => 'Motif';
+
+  @override
   String get column_date => 'Date';
 
   @override
@@ -1120,8 +1129,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count lignes n’ont pas pu être lues.',
-      one: '1 ligne n’a pas pu être lue.',
+      other: '$count lignes ne sont pas importées.',
+      one: '1 ligne n’est pas importée.',
     );
     return '$_temp0';
   }
@@ -1281,7 +1290,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get import_amountColumnRequired => 'Choisissez la colonne qui contient le montant.';
+  String get import_amountColumnRequired => 'Choisissez au moins une colonne : montant, sortie ou entrée d’argent.';
 
   @override
   String get import_possibleDuplicate => 'Doublon possible';

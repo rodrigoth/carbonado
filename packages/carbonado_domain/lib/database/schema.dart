@@ -158,3 +158,37 @@ final List<String> schemaV3 = ['ALTER TABLE ${Tables.categories} ADD COLUMN arch
 // ---------------------------------------------------------------------------
 
 final List<String> schemaV4 = ["ALTER TABLE ${Tables.accounts} ADD COLUMN asset_split TEXT NOT NULL DEFAULT ''"];
+
+// ---------------------------------------------------------------------------
+// Schema version 5
+// ---------------------------------------------------------------------------
+
+const String _importProfilesV1 = 'import_profiles_v1';
+const String _importProfileColumnsV1 =
+    'id, delimiter, encoding, skip_lines, date_column, date_format, amount_column, decimal_separator, invert_sign, '
+    'payee_columns, notes_columns, deleted';
+
+final List<String> schemaV5 = [
+  'ALTER TABLE ${Tables.importProfiles} RENAME TO $_importProfilesV1',
+  '''
+  CREATE TABLE ${Tables.importProfiles} (
+    id TEXT PRIMARY KEY,
+    delimiter TEXT NOT NULL,
+    encoding TEXT NOT NULL,
+    skip_lines INTEGER NOT NULL,
+    date_column INTEGER NOT NULL,
+    date_format TEXT NOT NULL,
+    amount_column INTEGER,
+    money_out_column INTEGER,
+    money_in_column INTEGER,
+    decimal_separator TEXT NOT NULL,
+    invert_sign INTEGER NOT NULL,
+    payee_columns TEXT NOT NULL,
+    notes_columns TEXT NOT NULL,
+    deleted INTEGER NOT NULL
+  )
+  ''',
+  'INSERT INTO ${Tables.importProfiles} ($_importProfileColumnsV1) '
+      'SELECT $_importProfileColumnsV1 FROM $_importProfilesV1',
+  'DROP TABLE $_importProfilesV1',
+];

@@ -51,7 +51,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
           const CommandParam.text(name: 'delimiter', description: CliStrings.paramDelimiter),
           const CommandParam.integer(name: 'date-column', description: CliStrings.paramDateColumn),
           const CommandParam.text(name: 'date-format', description: CliStrings.paramDateFormat),
-          const CommandParam.integer(name: 'amount', description: CliStrings.paramAmountColumn),
+          const CommandParam.integer(name: 'amount', description: CliStrings.paramAmountColumn, isRequired: false),
           const CommandParam.integerList(name: 'payee', description: CliStrings.paramPayeeColumns, isRequired: false),
           const CommandParam.integerList(name: 'notes', description: CliStrings.paramNotesColumns, isRequired: false),
           const CommandParam.choice(
@@ -68,6 +68,8 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
           ),
           const CommandParam.integer(name: 'skip', description: CliStrings.paramSkipLines, isRequired: false),
           const CommandParam.boolean(name: 'invert', description: CliStrings.paramInvertSign, isRequired: false),
+          const CommandParam.integer(name: 'money-out', description: CliStrings.paramMoneyOutColumn, isRequired: false),
+          const CommandParam.integer(name: 'money-in', description: CliStrings.paramMoneyInColumn, isRequired: false),
         ],
         handler: (args, context) async {
           final found = lookup.account(args.text('account'));
@@ -80,7 +82,9 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
             delimiter: args.text('delimiter'),
             dateColumn: args.integer('date-column'),
             dateFormat: args.text('date-format'),
-            amountColumn: args.integer('amount'),
+            amountColumn: args.optionalInteger('amount'),
+            moneyOutColumn: args.optionalInteger('money-out'),
+            moneyInColumn: args.optionalInteger('money-in'),
             payeeColumns: args.optionalIntegerList('payee') ?? const [],
             notesColumns: args.optionalIntegerList('notes') ?? const [],
             decimalSeparator: args.optionalText('decimal') ?? ImportProfile.commaSeparator,

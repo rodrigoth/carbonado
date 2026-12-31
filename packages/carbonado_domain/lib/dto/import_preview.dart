@@ -33,8 +33,15 @@ class ImportLineError {
   final String message;
   final ImportLineErrorKind kind;
   final String value;
+  final List<String> cells;
 
-  const ImportLineError({required this.lineNumber, required this.message, required this.kind, required this.value});
+  const ImportLineError({
+    required this.lineNumber,
+    required this.message,
+    required this.kind,
+    required this.value,
+    required this.cells,
+  });
 }
 
 // ---------------------------------------------------------------------------

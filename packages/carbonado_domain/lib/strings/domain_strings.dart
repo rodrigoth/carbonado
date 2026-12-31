@@ -120,6 +120,7 @@ abstract class DomainStrings {
   String get importProfileNotFound;
   String get importDelimiterInvalid;
   String get importSkipLinesInvalid;
+  String get importAmountColumnRequired;
   String get importColumnInvalid;
   String get importFileUnreadable;
   String get importAmountZero;

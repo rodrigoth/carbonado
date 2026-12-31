@@ -439,6 +439,9 @@ class DomainStringsPt implements DomainStrings {
   String get importSkipLinesInvalid => 'O número de linhas a ignorar não pode ser negativo.';
 
   @override
+  String get importAmountColumnRequired => 'Escolha pelo menos uma coluna: valor, saída ou entrada de dinheiro.';
+
+  @override
   String get importColumnInvalid => 'Os números das colunas começam em 1.';
 
   @override
@@ -625,6 +628,8 @@ class DomainStringsPt implements DomainStrings {
     'date_column': 'coluna da data',
     'date_format': 'formato de data',
     'amount_column': 'coluna do valor',
+    'money_out_column': 'coluna das saídas de dinheiro',
+    'money_in_column': 'coluna das entradas de dinheiro',
     'decimal_separator': 'separador decimal',
     'invert_sign': 'inverter os valores',
     'payee_columns': 'colunas do beneficiário',

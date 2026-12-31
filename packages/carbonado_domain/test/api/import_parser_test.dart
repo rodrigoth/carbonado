@@ -22,6 +22,9 @@ void main() {
     bool invertSign = false,
     List<int> payeeColumns = const [2],
     List<int> notesColumns = const [],
+    int? amountColumn = 3,
+    int? moneyOutColumn,
+    int? moneyInColumn,
   }) => ImportProfile(
     accountId: accountId,
     delimiter: delimiter,
@@ -29,7 +32,9 @@ void main() {
     skipLines: skipLines,
     dateColumn: 1,
     dateFormat: dateFormat,
-    amountColumn: 3,
+    amountColumn: amountColumn,
+    moneyOutColumn: moneyOutColumn,
+    moneyInColumn: moneyInColumn,
     decimalSeparator: decimalSeparator,
     invertSign: invertSign,
     payeeColumns: payeeColumns,
@@ -114,6 +119,28 @@ void main() {
     });
   });
 
+  group('money columns', () {
+    test('a fee is subtracted from the amount', () {
+      expect(
+        amounts(
+          '05/11/2026;Subscription;0,00;15,00\n05/11/2026;Market;-20,00;1,00\n05/11/2026;Bistro;-8,00;0,00',
+          profile(moneyOutColumn: 4),
+        ),
+        [-1500, -2100, -800],
+      );
+    });
+
+    test('money out is negative and money in is positive, with or without a minus sign', () {
+      expect(
+        amounts(
+          '05/11/2026;Market;45,20;\n05/11/2026;Power;-80,00;\n05/11/2026;Salary;;2.500,00',
+          profile(amountColumn: null, moneyOutColumn: 3, moneyInColumn: 4),
+        ),
+        [-4520, -8000, 250000],
+      );
+    });
+  });
+
   group('line errors', () {
     test('reports bad dates, bad amounts, zero amounts and missing columns and keeps the good rows', () {
       final preview = parse(
@@ -146,6 +173,7 @@ void main() {
         ],
       );
       expect([for (final error in preview.errors) error.value], ['31/02/2026', 'abc', '', '3']);
+      expect(preview.errors.first.cells, ['31/02/2026', 'A', '-1']);
     });
   });
 

@@ -1888,6 +1888,24 @@ abstract class AppLocalizations {
   /// **'Transfer account'**
   String get field_transferAccount;
 
+  /// No description provided for @column_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get column_line;
+
+  /// No description provided for @column_content.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get column_content;
+
+  /// No description provided for @column_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get column_reason;
+
   /// No description provided for @column_date.
   ///
   /// In en, this message translates to:
@@ -1981,7 +1999,7 @@ abstract class AppLocalizations {
   /// No description provided for @import_linesSkipped.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 line could not be read.} other{{count} lines could not be read.}}'**
+  /// **'{count, plural, =1{1 line is not imported.} other{{count} lines are not imported.}}'**
   String import_linesSkipped(int count);
 
   /// No description provided for @import_link.
@@ -2239,7 +2257,7 @@ abstract class AppLocalizations {
   /// No description provided for @import_amountColumnRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose the column that has the amount.'**
+  /// **'Choose at least one column: amount, money out or money in.'**
   String get import_amountColumnRequired;
 
   /// No description provided for @import_possibleDuplicate.

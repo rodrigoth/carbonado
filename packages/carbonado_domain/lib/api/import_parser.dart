@@ -57,6 +57,7 @@ class ImportParser {
             message: failure.message,
             kind: failure.kind,
             value: failure.value,
+            cells: record.cells,
           ),
         );
       }
@@ -88,7 +89,25 @@ class ImportParser {
   }
 
   int _amount(CsvRecord record) {
-    final text = _cell(record, profile.amountColumn);
+    final amount = _cents(record, profile.amountColumn);
+    final moneyOut = _cents(record, profile.moneyOutColumn);
+    final moneyIn = _cents(record, profile.moneyInColumn);
+    if (amount == null && moneyOut == null && moneyIn == null) {
+      throw _LineFailure(ImportStrings.lineAmountInvalid(''), ImportLineErrorKind.amount, '');
+    }
+    final signedAmount = profile.invertSign ? -(amount ?? 0) : amount ?? 0;
+    final total = signedAmount + (moneyIn ?? 0).abs() - (moneyOut ?? 0).abs();
+    if (total == 0) {
+      throw _LineFailure(ImportStrings.amountZero, ImportLineErrorKind.amountZero, '');
+    }
+    return total;
+  }
+
+  int? _cents(CsvRecord record, int? column) {
+    final text = column == null ? '' : _cell(record, column);
+    if (text.isEmpty) {
+      return null;
+    }
     final cleaned = text.replaceAll(_amountNoise, '');
     final negative = cleaned.startsWith(_minus) || cleaned.endsWith(_minus);
     final thousands = profile.decimalSeparator == ImportProfile.commaSeparator
@@ -98,10 +117,7 @@ class ImportParser {
     if (cents == null) {
       throw _LineFailure(ImportStrings.lineAmountInvalid(text), ImportLineErrorKind.amount, text);
     }
-    if (cents == 0) {
-      throw _LineFailure(ImportStrings.amountZero, ImportLineErrorKind.amountZero, '');
-    }
-    return negative != profile.invertSign ? -cents : cents;
+    return negative ? -cents : cents;
   }
 
   String _joined(CsvRecord record, List<int> columns) => [

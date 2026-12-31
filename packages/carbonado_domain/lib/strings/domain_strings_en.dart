@@ -428,6 +428,9 @@ class DomainStringsEn implements DomainStrings {
   String get importSkipLinesInvalid => 'The lines to skip cannot be negative.';
 
   @override
+  String get importAmountColumnRequired => 'Choose at least one column: amount, money out or money in.';
+
+  @override
   String get importColumnInvalid => 'Column numbers start at 1.';
 
   @override
@@ -609,6 +612,8 @@ class DomainStringsEn implements DomainStrings {
     'date_column': 'date column',
     'date_format': 'date format',
     'amount_column': 'amount column',
+    'money_out_column': 'money out column',
+    'money_in_column': 'money in column',
     'decimal_separator': 'decimal separator',
     'invert_sign': 'invert sign',
     'payee_columns': 'payee columns',

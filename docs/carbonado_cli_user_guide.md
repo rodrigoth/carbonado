@@ -343,7 +343,7 @@ CSV files from banks and cards first go through a staging area. Post each row wi
 
 | Command | What it does |
 | ------- | ------------ |
-| `import/profile <account> <delimiter> <date-column> <date-format> <amount> [--payee] [--notes] [--decimal] [--encoding] [--skip] [--invert]` | Sets the column mapping of the CSV files of the account. Columns start at 1. In the amount column, negative is money out. `--decimal` is `,` or `.`, by default `,`. `--encoding` is `utf8` or `latin1`, by default `utf8`. `--skip` is the number of header lines, by default 1. `--invert true` inverts the amounts, for files where money out is positive. |
+| `import/profile <account> <delimiter> <date-column> <date-format> [amount] [--payee] [--notes] [--decimal] [--encoding] [--skip] [--invert] [--money-out] [--money-in]` | Sets the column mapping of the CSV files of the account. Columns start at 1. In the amount column, negative is money out. `--money-out` is a debit or fee column and `--money-in` is a credit column. They can replace the amount column or be added to it. At least one of the three is needed. `--decimal` is `,` or `.`, by default `,`. `--encoding` is `utf8` or `latin1`, by default `utf8`. `--skip` is the number of header lines, by default 1. `--invert true` inverts the amount column, for files where money out is positive. |
 | `import/preview <account> <file>` | Shows how the file is read, with the unreadable lines. Nothing is staged. |
 | `import/stage <account> <file>` | Adds the rows of the file to the staging area. Rows already imported or linked are added and marked. Rows already staged are read again with the current profile. |
 | `import/list [account]` | Lists the staged rows with their category and possible duplicates. |

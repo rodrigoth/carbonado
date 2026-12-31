@@ -30,7 +30,9 @@ class ImportProfile {
   final int skipLines;
   final int dateColumn;
   final String dateFormat;
-  final int amountColumn;
+  final int? amountColumn;
+  final int? moneyOutColumn;
+  final int? moneyInColumn;
   final String decimalSeparator;
   final bool invertSign;
   final List<int> payeeColumns;
@@ -43,7 +45,9 @@ class ImportProfile {
     required this.skipLines,
     required this.dateColumn,
     required this.dateFormat,
-    required this.amountColumn,
+    this.amountColumn,
+    this.moneyOutColumn,
+    this.moneyInColumn,
     required this.decimalSeparator,
     required this.invertSign,
     required this.payeeColumns,

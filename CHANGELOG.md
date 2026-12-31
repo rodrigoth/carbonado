@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- Import CSV files with separate **Money out** and **Money in** columns. The app finds them when each line fills only one.
+- Import the fees of a CSV file: choose **Money out** for the fee column, next to the **Amount** column.
+- The **Column mapping** window lists the lines that are not imported, with their number and the reason, and shows them in red in the file preview.
+- `import/profile` accepts `--money-out` and `--money-in`.
+- The database has a new version. Update the app on all your devices.
+
 ## [1.8.0] - 2026-12-31
 
 - Choose the asset classes of each investment, such as stocks, bonds, real estate, savings accounts or cash. An investment can have several classes, with one amount per class.

@@ -41,13 +41,15 @@ class ImportDetector {
     final dateVotes = date == null ? const <String, int>{} : _dateVotes(date);
     final dateFormats = _bestFormats(dateVotes);
     final dateExample = date == null ? null : _dateExample(date, dateVotes.keys);
-    final amount = amountColumn ?? _amountColumn(date);
+    final money = amountColumn == null && date != null ? _moneyColumns(date) : null;
+    final amount = money == null ? amountColumn ?? _amountColumn(date) : null;
+    final amounts = [?amount, ?money?.moneyOut, ?money?.moneyIn];
     final firstRow = date == null ? -1 : _records.indexWhere((record) => _hasDate(record, date));
     final rows = [
       for (final record in _records)
-        if (_isTransaction(record, date, amount)) record,
+        if (_isTransaction(record, date, amounts)) record,
     ];
-    final texts = _textColumns(rows, {date, amount});
+    final texts = _textColumns(rows, {date, ...amounts});
 
     return ImportMapping(
       delimiter: format.delimiter,
@@ -59,8 +61,10 @@ class ImportDetector {
       dateChoices: dateExample == null ? const [] : _readings(dateExample, dateVotes.keys).values.toList(),
       dateExample: dateExample,
       amountColumn: amount,
-      decimalSeparator: amount == null ? null : _decimalSeparator(amount),
-      invertSign: rows.isNotEmpty && rows.every((row) => !_cell(row, amount!).contains(_minus)),
+      moneyOutColumn: money?.moneyOut,
+      moneyInColumn: money?.moneyIn,
+      decimalSeparator: _decimalSeparator(amounts),
+      invertSign: amount != null && rows.isNotEmpty && !_hasMinus(rows, amount),
       payeeColumn: texts.firstOrNull,
       notesColumn: texts.elementAtOrNull(1),
     );
@@ -166,8 +170,38 @@ class ImportDetector {
     return hasDecimals ? _decimalScore : amounts.length;
   });
 
-  String? _decimalSeparator(int column) {
-    final matches = [for (final record in _records) ?_amountMatch(_cell(record, column))];
+  _MoneyColumns? _moneyColumns(int dateColumn) {
+    final rows = _records.where((record) => _hasDate(record, dateColumn)).toList();
+    final columns = [
+      for (var column = 1; column <= _columnCount; column++)
+        if (column != dateColumn && _isPartlyFilledAmount(rows, column)) column,
+    ];
+    for (final first in columns) {
+      for (final second in columns.where((column) => column > first)) {
+        if (rows.every((row) => _cell(row, first).isEmpty != _cell(row, second).isEmpty)) {
+          return _hasMinus(rows, second) && !_hasMinus(rows, first)
+              ? _MoneyColumns(moneyOut: second, moneyIn: first)
+              : _MoneyColumns(moneyOut: first, moneyIn: second);
+        }
+      }
+    }
+    return null;
+  }
+
+  static bool _isPartlyFilledAmount(List<CsvRecord> rows, int column) {
+    final cells = rows.map((row) => _cell(row, column)).where((cell) => cell.isNotEmpty).toList();
+    final amounts = cells.map(_amountMatch).nonNulls.toList();
+    final hasDecimals = amounts.any((match) => match.group(2) != null);
+    return hasDecimals && amounts.length == cells.length && cells.length < rows.length;
+  }
+
+  static bool _hasMinus(List<CsvRecord> rows, int column) => rows.any((row) => _cell(row, column).contains(_minus));
+
+  String? _decimalSeparator(List<int> columns) {
+    final matches = [
+      for (final record in _records)
+        for (final column in columns) ?_amountMatch(_cell(record, column)),
+    ];
     final decimal = matches.map((match) => match.group(2)).nonNulls.firstOrNull;
     if (decimal != null) {
       return decimal;
@@ -205,11 +239,10 @@ class ImportDetector {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  bool _isTransaction(CsvRecord record, int? dateColumn, int? amountColumn) =>
+  bool _isTransaction(CsvRecord record, int? dateColumn, List<int> amountColumns) =>
       dateColumn != null &&
-      amountColumn != null &&
       _hasDate(record, dateColumn) &&
-      _amountMatch(_cell(record, amountColumn)) != null;
+      amountColumns.any((column) => _amountMatch(_cell(record, column)) != null);
 
   bool _hasDate(CsvRecord record, int dateColumn) => _readableFormats(_cell(record, dateColumn)).isNotEmpty;
 
@@ -228,4 +261,11 @@ class ImportDetector {
 
   static String _cell(CsvRecord record, int column) =>
       column > record.cells.length ? '' : record.cells[column - 1].trim();
+}
+
+class _MoneyColumns {
+  final int moneyOut;
+  final int moneyIn;
+
+  const _MoneyColumns({required this.moneyOut, required this.moneyIn});
 }

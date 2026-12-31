@@ -45,6 +45,8 @@ class ViewSettings {
   static const double sampleTextInset = 18;
   static const double sampleRoleWidth = 128;
   static const double sampleRoleAlpha = .35;
+  static const double skippedLineWidth = 48;
+  static const double skippedRowHeight = 30;
   static const double stagedDateWidth = 100;
   static const double stagedAmountWidth = 120;
   static const double stagedDuplicateWidth = 150;

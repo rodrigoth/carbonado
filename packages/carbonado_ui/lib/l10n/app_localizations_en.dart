@@ -1035,6 +1035,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get field_transferAccount => 'Transfer account';
 
   @override
+  String get column_line => 'Line';
+
+  @override
+  String get column_content => 'Content';
+
+  @override
+  String get column_reason => 'Reason';
+
+  @override
   String get column_date => 'Date';
 
   @override
@@ -1108,8 +1117,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count lines could not be read.',
-      one: '1 line could not be read.',
+      other: '$count lines are not imported.',
+      one: '1 line is not imported.',
     );
     return '$_temp0';
   }
@@ -1263,7 +1272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get import_amountColumnRequired => 'Choose the column that has the amount.';
+  String get import_amountColumnRequired => 'Choose at least one column: amount, money out or money in.';
 
   @override
   String get import_possibleDuplicate => 'Possible duplicate';

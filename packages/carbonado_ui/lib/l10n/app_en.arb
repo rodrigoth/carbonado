@@ -580,6 +580,9 @@
   "field_delimiter": "Columns are separated by",
   "field_encoding": "Accented letters",
   "field_transferAccount": "Transfer account",
+  "column_line": "Line",
+  "column_content": "Content",
+  "column_reason": "Reason",
   "column_date": "Date",
   "column_payee": "Description",
   "column_notes": "Notes",
@@ -620,7 +623,7 @@
       "count": {"type": "int"}
     }
   },
-  "import_linesSkipped": "{count, plural, =1{1 line could not be read.} other{{count} lines could not be read.}}",
+  "import_linesSkipped": "{count, plural, =1{1 line is not imported.} other{{count} lines are not imported.}}",
   "@import_linesSkipped": {
     "placeholders": {
       "count": {"type": "int"}
@@ -712,7 +715,7 @@
       "count": {"type": "int"}
     }
   },
-  "import_amountColumnRequired": "Choose the column that has the amount.",
+  "import_amountColumnRequired": "Choose at least one column: amount, money out or money in.",
   "import_possibleDuplicate": "Possible duplicate",
   "import_duplicateOf": "{date} {payee}",
   "@import_duplicateOf": {
