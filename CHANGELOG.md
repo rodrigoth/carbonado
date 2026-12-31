@@ -1,12 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [1.8.0] - 2026-12-31
 
 - Choose the asset classes of each investment, such as stocks, bonds, real estate, savings accounts or cash. An investment can have several classes, with one amount per class.
 - The **Dashboard** and `accounts/allocation` show the amount and the percent of each class, across all investments.
 - Reconcile an investment with one amount per class, or with only the total to keep the last split.
 - The **Dashboard** shows the budget first, then the net worth and the investments.
 - The reconcile dialog shows the current balance, and the statement, the account and their difference when they do not match.
+- The **Import file** page finds the columns, the separator, the date format and the number format of a CSV file. To correct a column, use the menu above it.
+- When a date can be read in more than one way, the app asks which day it means.
+- The **Column mapping** window shows how the transactions will be imported, and how many.
 - The database has a new version. Update the app on all your devices.
 
 ## [1.7.0] - 2026-12-29
