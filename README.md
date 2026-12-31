@@ -7,6 +7,15 @@ Website: [carbonadobudget.org](https://carbonadobudget.org)
 <a href="https://apps.microsoft.com/detail/9PN0HQQRMJTG">
   <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft">
 </a>
+<a href="https://snapcraft.io/carbonado-budget">
+  <img src="https://snapcraft.io/en/dark/install.svg" width="200" alt="Get it from the Snap Store">
+</a>
+
+On Linux, you can also install the snap from a terminal:
+
+```bash
+sudo snap install carbonado-budget
+```
 
 ## What is Carbonado Budget
 
@@ -32,7 +41,7 @@ You can also settle the balance yourself before the month ends. I prefer this: I
 - A currency for the budget: euro, Brazilian real, US dollar, pound sterling, Swiss franc or Canadian dollar.
 - An optional AI chat, with the provider of your choice or a local model, to ask questions about your budget. It cannot change anything.
 - Agent tokens for AI agents and scripts, whose changes are marked in the history.
-- Runs on Windows, installed from the Microsoft Store, and on Linux, from a deb package or a snap.
+- Runs on Windows, installed from the Microsoft Store, and on Linux, installed from the Snap Store or a deb package.
 
 ## Try the demo
 
@@ -195,6 +204,8 @@ sha256sum -c carbonado_<version>_amd64.deb.sha256
 ```
 
 ### Snap package
+
+To install the published version, run `sudo snap install carbonado-budget`.
 
 `snapcraft` builds `dist/carbonado-budget_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
 
