@@ -196,14 +196,14 @@ sha256sum -c carbonado_<version>_amd64.deb.sha256
 
 ### Snap package
 
-`snapcraft` builds `dist/carbonado_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
+`snapcraft` builds `dist/carbonado-budget_<version>_amd64.snap` with the GUI and the CLI. Only committed changes are included.
 
 1. Run `sudo snap install snapcraft --classic` once.
 2. Run `mkdir -p dist && snapcraft pack --output dist`. Snapcraft downloads Flutter and builds in a container. Before you build a newer version, run `snapcraft clean carbonado`.
-3. Run `sudo snap install --dangerous ./dist/carbonado_<version>_amd64.snap` to install or update Carbonado.
-4. Start **Carbonado Budget** from the applications menu, or `carbonado.cli` in a terminal.
+3. Run `sudo snap install --dangerous ./dist/carbonado-budget_<version>_amd64.snap` to install or update Carbonado.
+4. Start **Carbonado Budget** from the applications menu, or `carbonado-budget.cli` in a terminal.
 
-The installed app keeps its data in `~/snap/carbonado/common/carbonado/carbonado`. Updates keep it. Removing the snap deletes it.
+The installed app keeps its data in `~/snap/carbonado-budget/common/carbonado/carbonado`. Updates keep it. Removing the snap deletes it.
 
 The snap does not see the data of the deb package. Use sync to move it.
 

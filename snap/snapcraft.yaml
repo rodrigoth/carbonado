@@ -1,22 +1,23 @@
-name: carbonado
+name: carbonado-budget
 title: Carbonado Budget
 adopt-info: carbonado
-summary: Personal budget
+summary: Fast, private envelope budgeting. Optional sync and AI. Free, open source.
 description: |
-  Plan each month and compare it with what you really spend.
+  Fast, private budget planner and expense tracker based on envelope budgeting. Sync between your computers and connect your own AI provider to ask questions about your budget, both optional. Free and open source: no ads, no subscription, no sign-up.
 
-  - Monthly and yearly views of planned and real amounts.
-  - CSV import and account reconciliation.
-  - An encrypted database on your computer, unlocked by a password.
-  - Optional encrypted sync between your devices through your own WebDAV server.
-  - An optional AI chat, with the provider of your choice or a local model.
-  - The `carbonado.cli` command, with the same data as the desktop app.
+  Just curious? Try the demo with sample data, no password needed.
 
-  Carbonado has no cryptocurrency, no bank connection and no payments.
-
-  Data leaves your computer only if you set up sync or the AI chat. Sync sends encrypted data to your server. The AI chat sends your questions and the budget data needed for the answers to the provider you choose.
+  - PLAN each month and compare it with what you really spend. What is left moves to the next month.
+  - IMPORT your bank's CSV files. Possible duplicates are marked, and categories can be suggested.
+  - TRACK bank accounts, cash, credit cards and investments in one place.
+  - FOLLOW your year, your net worth, your savings rate, your investment gains and asset classes.
+  - PROTECT your data: encrypted on your computer, with no Carbonado server.
+  - SYNC, if you want, through Koofr (free plan), a Synology NAS or another WebDAV server. Data is encrypted before it is sent.
+  - BACK UP everything in one encrypted file. Restore it on a new computer with your password or recovery code.
+  - ASK your own AI: "Which categories go over my plan most often?"
+  - AUTOMATE with the included command line, `carbonado-budget.cli`.
 license: GPL-3.0-or-later
-website: https://github.com/rodrigoth/carbonado
+website: https://carbonadobudget.org
 source-code: https://github.com/rodrigoth/carbonado
 issues: https://github.com/rodrigoth/carbonado/issues
 contact: https://github.com/rodrigoth/carbonado/issues
@@ -32,7 +33,7 @@ environment:
   CARBONADO_DATA_HOME: $SNAP_USER_COMMON
 
 apps:
-  carbonado:
+  carbonado-budget:
     command: usr/lib/carbonado/carbonado
     desktop: usr/share/applications/org.carbonadobudget.carbonado.desktop
     extensions: [gnome]

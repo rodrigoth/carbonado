@@ -96,7 +96,7 @@ carbonado_domain -> carbonado_platform
 
 ## Local database (`app.db`)
 
-- Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`, or `~/snap/carbonado/common` in the snap.
+- Path: `%APPDATA%\carbonado\carbonado\app.db` for release builds, `%APPDATA%\carbonado\carbonado-dev\app.db` for debug builds. On Linux, `~/.local/share` replaces `%APPDATA%`, or `~/snap/carbonado-budget/common` in the snap.
 - Encrypted with the master key (SQLite3 Multiple Ciphers, ChaCha20-Poly1305), selected by the `hooks` user define in the root `pubspec.yaml`.
 - `LoginService` opens `LocalStore` after the unlock and closes it at logout. Meanwhile, it holds an exclusive lock on `app.db.lock`. A second login from the GUI or the CLI is refused with `VaultStrings.databaseInUse`.
 - Demo: `LoginService.openDemo` opens an in-memory `LocalStore` filled by `DemoData`. It uses no file and no key. `LoginService.isDemo` hides sync, AI, passwords, recovery codes and agent tokens in the GUI and the CLI.
