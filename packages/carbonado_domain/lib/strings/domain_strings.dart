@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings_en.dart';
 
@@ -24,6 +25,14 @@ abstract class DomainStrings {
   String accountClosingDayInvalid(int min, int max);
   String accountNameTooLong(int maxLength);
   String accountNoteTooLong(int maxLength);
+  String get assetUnclassified;
+  String get assetInvestmentsOnly;
+  String get assetAmountNegative;
+  String get assetTotalZero;
+  String assetClassName(AssetClass assetClass);
+  String assetUnknownClass(String value, List<String> validValues);
+  String assetDuplicateClass(String name);
+  String assetTotalMismatch(String total, String balance);
   String get transactionNotFound;
   String get transactionAmountZero;
   String get transactionTransferAmountNotPositive;

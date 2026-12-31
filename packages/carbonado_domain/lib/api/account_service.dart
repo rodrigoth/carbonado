@@ -1,7 +1,10 @@
+import 'package:carbonado_domain/api/asset_split_parser.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/account_performance.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
+import 'package:carbonado_domain/dto/asset_allocation.dart';
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/investment_gains.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
@@ -10,6 +13,7 @@ import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/id_generator.dart';
+import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_platform/logger/log_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -111,6 +115,32 @@ class AccountService {
             if (!account.onBudget) _gainsOf(account, gainsYear),
         ],
       ),
+    );
+  }
+
+  AssetAllocation assetAllocation() {
+    final totals = <AssetClass?, int>{};
+    void add(AssetClass? assetClass, int cents) => totals[assetClass] = (totals[assetClass] ?? 0) + cents;
+
+    for (final account in list()) {
+      final cents = account.onBudget ? 0 : balanceCents(account);
+      if (cents <= 0) continue;
+      if (account.assetSplit.isUnclassified) add(null, cents);
+      for (final share in account.assetSplit.allocate(cents)) {
+        add(share.assetClass, share.cents);
+      }
+    }
+    final classified = [
+      for (final assetClass in AssetClass.values)
+        if (totals[assetClass] case final cents? when cents > 0)
+          AssetAllocationLine(assetClass: assetClass, cents: cents),
+    ]..sort((a, b) => b.cents.compareTo(a.cents));
+
+    return AssetAllocation(
+      lines: [
+        ...classified,
+        if (totals[null] case final cents?) AssetAllocationLine(assetClass: null, cents: cents),
+      ],
     );
   }
 
@@ -224,9 +254,42 @@ class AccountService {
       startDate: account.startDate,
       closingDay: closingDay,
       reconciledThrough: account.reconciledThrough,
+      assetSplit: account.assetSplit,
       deleted: account.deleted,
     );
     return runWrite(_log, 'Account closing day $id', () => _store.accounts.save(updated));
+  }
+
+  OpResult<Account> setAssetClasses(String id, List<String> assetClasses) {
+    final account = _active(id);
+    if (account == null) {
+      return _notFound(id);
+    }
+    if (account.onBudget) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AssetStrings.investmentsOnly,
+        detail: 'Asset classes rejected: account $id is on budget',
+      );
+    }
+    final parsed = AssetSplitParser(_log).parseClasses(assetClasses);
+    final split = parsed.data;
+    if (split == null) {
+      return parsed.map((_) => account);
+    }
+    final balance = balanceCents(account);
+    if (split.isMixed && split.totalCents != balance) {
+      return _invalid(
+        AssetStrings.totalMismatch(Money.formatCurrency(split.totalCents), Money.formatCurrency(balance)),
+        'Asset classes of $id rejected: total ${split.totalCents}, balance $balance',
+      );
+    }
+    return runWrite(
+      _log,
+      'Account asset classes $id',
+      () => _store.accounts.save(account.copyWith(assetSplit: split.normalized)),
+    );
   }
 
   OpResult<void> delete(String id) {

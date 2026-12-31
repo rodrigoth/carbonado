@@ -1,6 +1,9 @@
 import 'package:carbonado_domain/dto/ai/ai_provider.dart';
+import 'package:carbonado_domain/dto/asset_class.dart';
+import 'package:carbonado_domain/dto/asset_split.dart';
 import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
+import 'package:carbonado_domain/util/money.dart';
 
 // ---------------------------------------------------------------------------
 // Command contract strings
@@ -61,6 +64,33 @@ class AccountStrings {
   static String closingDayInvalid(int min, int max) => DomainStrings.current.accountClosingDayInvalid(min, max);
   static String nameTooLong(int maxLength) => DomainStrings.current.accountNameTooLong(maxLength);
   static String noteTooLong(int maxLength) => DomainStrings.current.accountNoteTooLong(maxLength);
+}
+
+// ---------------------------------------------------------------------------
+// Asset class strings
+// ---------------------------------------------------------------------------
+
+class AssetStrings {
+  static const String _listSeparator = ', ';
+
+  static String get unclassified => DomainStrings.current.assetUnclassified;
+  static String get investmentsOnly => DomainStrings.current.assetInvestmentsOnly;
+  static String get amountNegative => DomainStrings.current.assetAmountNegative;
+  static String get totalZero => DomainStrings.current.assetTotalZero;
+  static String nameOf(AssetClass? assetClass) =>
+      assetClass == null ? unclassified : DomainStrings.current.assetClassName(assetClass);
+  static String unknownClass(String value, List<String> validValues) =>
+      DomainStrings.current.assetUnknownClass(value, validValues);
+  static String duplicateClass(AssetClass assetClass) =>
+      DomainStrings.current.assetDuplicateClass(nameOf(assetClass));
+  static String totalMismatch(String total, String balance) =>
+      DomainStrings.current.assetTotalMismatch(total, balance);
+  static String describe(List<AssetAmount> amounts) => switch (amounts) {
+    [final amount] => nameOf(amount.assetClass),
+    _ => [
+      for (final amount in amounts) '${nameOf(amount.assetClass)} ${Money.formatCurrency(amount.cents)}',
+    ].join(_listSeparator),
+  };
 }
 
 // ---------------------------------------------------------------------------

@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:carbonado_domain/api/asset_split_parser.dart';
 import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
+import 'package:carbonado_domain/dto/asset_split.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/reconciliation_result.dart';
 import 'package:carbonado_domain/entities/account.dart';
@@ -28,6 +30,70 @@ class ReconciliationService {
     required int statementBalanceCents,
     required String statementDate,
     bool adjust = false,
+  }) => _reconcile(
+    accountId: accountId,
+    statementBalanceCents: statementBalanceCents,
+    statementDate: statementDate,
+    adjust: adjust,
+  );
+
+  OpResult<ReconciliationResult> reconcileClasses({
+    required String accountId,
+    required List<String> assetAmounts,
+    required String statementDate,
+    bool adjust = false,
+  }) {
+    final parsed = AssetSplitParser(_log).parseAmounts(assetAmounts);
+    final split = parsed.data;
+    if (split == null) {
+      return OpResult.fail(
+        code: parsed.code ?? OpErrorCode.invalidValue,
+        message: parsed.message ?? AssetStrings.totalZero,
+      );
+    }
+    return _reconcile(
+      accountId: accountId,
+      statementBalanceCents: split.totalCents,
+      statementDate: statementDate,
+      adjust: adjust,
+      assetSplit: split.normalized,
+    );
+  }
+
+  OpResult<Transaction> unlock(String transactionId) {
+    final transaction = _store.transactions.getById(transactionId);
+    if (transaction == null || transaction.deleted) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notFound,
+        message: TransactionStrings.notFound,
+        detail: 'Unlock rejected: transaction $transactionId not found or deleted',
+      );
+    }
+    final pairId = transaction.transferTransactionId;
+    final pair = pairId == null ? null : _store.transactions.getById(pairId);
+    return runWrite(
+      _log,
+      'Unlock $transactionId',
+      () => _store.database.transaction(() {
+        if (pair != null) {
+          _store.transactions.save(pair.copyWith(isReconciled: false));
+        }
+        return _store.transactions.save(transaction.copyWith(isReconciled: false));
+      }),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  OpResult<ReconciliationResult> _reconcile({
+    required String accountId,
+    required int statementBalanceCents,
+    required String statementDate,
+    required bool adjust,
+    AssetSplit? assetSplit,
   }) {
     final account = _store.accounts.getById(accountId);
     if (account == null || account.deleted) {
@@ -36,6 +102,14 @@ class ReconciliationService {
         code: OpErrorCode.notFound,
         message: AccountStrings.notFound,
         detail: 'Reconcile rejected: account $accountId not found or deleted',
+      );
+    }
+    if (assetSplit != null && account.onBudget) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AssetStrings.investmentsOnly,
+        detail: 'Reconcile by class rejected: account $accountId is on budget',
       );
     }
     final dateMs = DayDate.parseToMs(statementDate);
@@ -77,7 +151,9 @@ class ReconciliationService {
           _store.transactions.save(_adjustment(account, differenceCents, dateMs));
         }
         final through = max(account.reconciledThrough ?? dateMs, dateMs);
-        _store.accounts.save(account.copyWith(reconciledThrough: through));
+        _store.accounts.save(
+          account.copyWith(reconciledThrough: through, assetSplit: through == dateMs ? assetSplit : null),
+        );
         return ReconciliationResult(
           statementBalanceCents: statementBalanceCents,
           accountBalanceCents: balanceCents,
@@ -87,34 +163,6 @@ class ReconciliationService {
       }),
     );
   }
-
-  OpResult<Transaction> unlock(String transactionId) {
-    final transaction = _store.transactions.getById(transactionId);
-    if (transaction == null || transaction.deleted) {
-      return failWithLog(
-        _log,
-        code: OpErrorCode.notFound,
-        message: TransactionStrings.notFound,
-        detail: 'Unlock rejected: transaction $transactionId not found or deleted',
-      );
-    }
-    final pairId = transaction.transferTransactionId;
-    final pair = pairId == null ? null : _store.transactions.getById(pairId);
-    return runWrite(
-      _log,
-      'Unlock $transactionId',
-      () => _store.database.transaction(() {
-        if (pair != null) {
-          _store.transactions.save(pair.copyWith(isReconciled: false));
-        }
-        return _store.transactions.save(transaction.copyWith(isReconciled: false));
-      }),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------
 
   Transaction _adjustment(Account account, int amountCents, int dateMs) {
     final month = BudgetMonth.forDate(dateMs, closingDay: account.closingDay);

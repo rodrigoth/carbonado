@@ -1,6 +1,7 @@
 import 'package:test/test.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/dto/asset_split.dart';
 import 'package:carbonado_domain/dto/row_ref.dart';
 import 'package:carbonado_domain/entities/account.dart';
 import 'package:carbonado_domain/entities/category.dart';
@@ -67,6 +68,49 @@ void main() {
       expect(received, contains(const RowRef(table: Tables.accounts, rowId: 'acc_1')));
       expect(laptop.accounts.getById('acc_1')!.name, 'Checking');
       expect(laptop.accounts.getById('acc_1')!.initialBalanceCents, 100000);
+    });
+
+    test('the asset classes and their amounts arrive', () {
+      const split = 'guaranteed-funds:600000,stocks:400000';
+      pc.accounts.save(checking.copyWith(assetSplit: AssetSplit.decode(split)));
+
+      send(pc, laptop);
+
+      expect(laptop.accounts.getById(checking.id)!.assetSplit.encode(), split);
+    });
+
+    test('the newest asset split wins whole on both devices', () async {
+      const newest = 'stocks:300000,cash:700000';
+      pc.accounts.save(checking.copyWith(assetSplit: AssetSplit.decode('stocks:1')));
+      send(pc, laptop);
+      pc.accounts.save(checking.copyWith(assetSplit: AssetSplit.decode('stocks:500000,bonds:500000')));
+      await later();
+      laptop.accounts.save(checking.copyWith(assetSplit: AssetSplit.decode(newest)));
+
+      send(pc, laptop);
+      send(laptop, pc);
+
+      expect(pc.accounts.getById(checking.id)!.assetSplit.encode(), newest);
+      expect(laptop.accounts.getById(checking.id)!.assetSplit.encode(), newest);
+    });
+
+    test('an account from version 3 of the database arrives unclassified and survives a rebuild', () {
+      final block = foreignBlock(
+        deviceId: 'old_device',
+        index: 1,
+        ts: 1,
+        changes: [
+          for (final change in accountInsert('PEA'))
+            if (change.column != 'asset_split') change,
+        ],
+      );
+
+      laptop.blocks.receive([block]);
+      expect(laptop.accounts.getById(checking.id)!.assetSplit.isUnclassified, isTrue);
+
+      final before = rowsOf(laptop);
+      laptop.blocks.rebuild();
+      expect(rowsOf(laptop), before);
     });
 
     test('an account from version 1.0.0 arrives shown in the budget and survives a rebuild', () {

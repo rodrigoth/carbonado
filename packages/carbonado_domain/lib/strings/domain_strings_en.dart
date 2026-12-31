@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
@@ -64,6 +65,45 @@ class DomainStringsEn implements DomainStrings {
 
   @override
   String accountNoteTooLong(int maxLength) => 'The account note can have up to $maxLength characters.';
+
+  // ---------------------------------------------------------------------------
+  // Asset class
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get assetUnclassified => 'Unclassified';
+
+  @override
+  String get assetInvestmentsOnly => 'Only investments have asset classes.';
+
+  @override
+  String get assetAmountNegative => 'The amount of an asset class cannot be negative.';
+
+  @override
+  String get assetTotalZero => 'The total of the asset classes must be above zero.';
+
+  @override
+  String assetClassName(AssetClass assetClass) => switch (assetClass) {
+    AssetClass.stocks => 'Stocks',
+    AssetClass.bonds => 'Bonds',
+    AssetClass.realEstate => 'Real estate',
+    AssetClass.crypto => 'Crypto',
+    AssetClass.guaranteedFunds => 'Guaranteed funds',
+    AssetClass.savings => 'Savings accounts',
+    AssetClass.cash => 'Cash',
+    AssetClass.other => 'Other',
+  };
+
+  @override
+  String assetUnknownClass(String value, List<String> validValues) =>
+      'Asset class "$value" is not one of ${validValues.join(', ')}.';
+
+  @override
+  String assetDuplicateClass(String name) => 'The asset class $name is given more than once.';
+
+  @override
+  String assetTotalMismatch(String total, String balance) =>
+      'The asset classes total $total, but the balance of the account is $balance.';
 
   // ---------------------------------------------------------------------------
   // Transaction
@@ -559,6 +599,7 @@ class DomainStringsEn implements DomainStrings {
     'start_date': 'start date',
     'closing_day': 'closing day',
     'reconciled_through': 'reconciled through',
+    'asset_split': 'asset classes',
     'icon_code': 'icon',
     'color_value': 'colour',
     'note': 'note',

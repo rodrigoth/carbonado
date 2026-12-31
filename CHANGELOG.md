@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- Choose the asset classes of each investment, such as stocks, bonds, real estate, savings accounts or cash. An investment can have several classes, with one amount per class.
+- The **Dashboard** and `accounts/allocation` show the amount and the percent of each class, across all investments.
+- Reconcile an investment with one amount per class, or with only the total to keep the last split.
+- The **Dashboard** shows the budget first, then the net worth and the investments.
+- The reconcile dialog shows the current balance, and the statement, the account and their difference when they do not match.
+- The database has a new version. Update the app on all your devices.
+
 ## [1.7.0] - 2026-12-29
 
 - Save a backup of your data in one encrypted file, from **Settings**, the status bar or with `backup/save`. The next backups update the same file.

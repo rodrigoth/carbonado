@@ -166,6 +166,23 @@ class AccountsController extends ChangeNotifier {
     ),
   );
 
+  OpResult<ReconciliationResult> reconcileClasses(
+    Account account, {
+    required List<String> assetAmounts,
+    required String statementDate,
+    required bool adjust,
+  }) => _reloadAfter(
+    _reconciliationService.reconcileClasses(
+      accountId: account.id,
+      assetAmounts: assetAmounts,
+      statementDate: statementDate,
+      adjust: adjust,
+    ),
+  );
+
+  OpResult<Account> setAssetClasses(Account account, List<String> assetClasses) =>
+      _reloadAfter(_accountService.setAssetClasses(account.id, assetClasses));
+
   bool _matches(Account account) =>
       _query.isEmpty || account.name.toLowerCase().contains(_query) || account.note.toLowerCase().contains(_query);
 

@@ -189,6 +189,8 @@
   "column_month": "Month",
   "column_over": "Over",
   "column_progress": "Progress",
+  "column_assetClass": "Asset class",
+  "column_share": "Share",
   "column_when": "When",
   "column_who": "Who",
   "column_what": "What",
@@ -310,14 +312,17 @@
       "name": {"type": "String"}
     }
   },
-  "accounts_reconcileMismatch": "The balances do not match. Statement {statement}, account {account}, difference {difference}. Fix the transactions or add an adjustment.",
-  "@accounts_reconcileMismatch": {
+  "accounts_reconcileCurrent": "Currently {amount}",
+  "@accounts_reconcileCurrent": {
     "placeholders": {
-      "statement": {"type": "String"},
-      "account": {"type": "String"},
-      "difference": {"type": "String"}
+      "amount": {"type": "String"}
     }
   },
+  "accounts_reconcileStatement": "Statement",
+  "accounts_reconcileAccount": "Account",
+  "accounts_reconcileDifference": "Difference",
+  "accounts_reconcileMismatch": "The balances do not match. Fix the transactions or add an adjustment.",
+  "accounts_reconcileGain": "The difference counts as a gain or a loss. Record the missing transfers first, or add an adjustment.",
   "accounts_addAdjustment": "Add adjustment",
   "accounts_reconciled": "{name} reconciled. Transactions locked: {count}.",
   "@accounts_reconciled": {
@@ -334,6 +339,34 @@
       "amount": {"type": "String"}
     }
   },
+  "accounts_assetClasses": "Asset classes",
+  "accounts_assetClassesTitle": "Asset classes of {name}",
+  "@accounts_assetClassesTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "accounts_assetClassesHint": "Choose one or more classes.",
+  "accounts_assetClassesBalance": "Balance: {balance}",
+  "@accounts_assetClassesBalance": {
+    "placeholders": {
+      "balance": {"type": "String"}
+    }
+  },
+  "accounts_assetClassesLeft": "Left to assign: {amount}",
+  "@accounts_assetClassesLeft": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "accounts_assetClassesOver": "Over the balance: {amount}",
+  "@accounts_assetClassesOver": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "accounts_assetClassesMatch": "The amounts match the balance.",
+  "accounts_amountPerClass": "One amount per class",
   "accounts_performance": "Performance",
   "accounts_performanceTitle": "Performance of {name}",
   "@accounts_performanceTitle": {
@@ -738,6 +771,8 @@
   "dashboard_overBudget": "Over budget",
   "dashboard_noOverBudget": "No category is over budget.",
   "dashboard_investmentGains": "Investment gains",
+  "dashboard_assetAllocation": "Investments by asset class",
+  "dashboard_noAllocation": "No investment has a balance.",
   "dashboard_netWorth": "Net worth",
   "dashboard_netWorthLegend": "Total balance at the end of each month",
   "dashboard_attention": "Needs attention",

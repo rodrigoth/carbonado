@@ -2,6 +2,7 @@ import 'package:carbonado_domain/api/op_helpers.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/core/change_source.dart';
 import 'package:carbonado_domain/database/schema.dart';
+import 'package:carbonado_domain/dto/asset_split.dart';
 import 'package:carbonado_domain/dto/change_entry.dart';
 import 'package:carbonado_domain/dto/history_line.dart';
 import 'package:carbonado_domain/entities/category.dart';
@@ -56,6 +57,7 @@ class HistoryService {
   static const String _categoryColumn = 'category_id';
   static const String _deletedColumn = 'deleted';
   static const String _categoryTypeColumn = 'type';
+  static const String _assetSplitColumn = 'asset_split';
   static const String _flagTrue = '1';
   static const String _detailSeparator = ' · ';
   static const String _wordSeparator = '_';
@@ -129,6 +131,9 @@ class HistoryService {
     if (column == _categoryTypeColumn) {
       final type = CategoryType.values[int.parse(value)].name;
       return HistoryStrings.categoryTypes[type] ?? type;
+    }
+    if (column == _assetSplitColumn) {
+      return AssetStrings.describe(AssetSplit.decode(value).amounts);
     }
     if (column.endsWith(_centsSuffix)) {
       return Money.formatCurrency(int.parse(value));

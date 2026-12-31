@@ -465,6 +465,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get column_progress => 'Progression';
 
   @override
+  String get column_assetClass => 'Classe d’actifs';
+
+  @override
+  String get column_share => 'Part';
+
+  @override
   String get column_when => 'Quand';
 
   @override
@@ -670,9 +676,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String accounts_reconcileMismatch(String statement, String account, String difference) {
-    return 'Les soldes ne correspondent pas. Relevé $statement, compte $account, écart $difference. Corrigez les opérations ou ajoutez un ajustement.';
+  String accounts_reconcileCurrent(String amount) {
+    return 'Actuellement $amount';
   }
+
+  @override
+  String get accounts_reconcileStatement => 'Relevé';
+
+  @override
+  String get accounts_reconcileAccount => 'Compte';
+
+  @override
+  String get accounts_reconcileDifference => 'Écart';
+
+  @override
+  String get accounts_reconcileMismatch => 'Les soldes ne correspondent pas. Corrigez les opérations ou ajoutez un ajustement.';
+
+  @override
+  String get accounts_reconcileGain => 'L’écart compte comme un gain ou une perte. Enregistrez d’abord les virements manquants, ou ajoutez un ajustement.';
 
   @override
   String get accounts_addAdjustment => 'Ajouter un ajustement';
@@ -686,6 +707,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String accounts_reconciledAdjusted(String name, int count, String amount) {
     return '$name rapproché. Opérations verrouillées : $count. Ajustement ajouté : $amount.';
   }
+
+  @override
+  String get accounts_assetClasses => 'Classes d’actifs';
+
+  @override
+  String accounts_assetClassesTitle(String name) {
+    return 'Classes d’actifs de $name';
+  }
+
+  @override
+  String get accounts_assetClassesHint => 'Choisissez une ou plusieurs classes.';
+
+  @override
+  String accounts_assetClassesBalance(String balance) {
+    return 'Solde : $balance';
+  }
+
+  @override
+  String accounts_assetClassesLeft(String amount) {
+    return 'Reste à répartir : $amount';
+  }
+
+  @override
+  String accounts_assetClassesOver(String amount) {
+    return 'Au-dessus du solde : $amount';
+  }
+
+  @override
+  String get accounts_assetClassesMatch => 'Les montants correspondent au solde.';
+
+  @override
+  String get accounts_amountPerClass => 'Un montant par classe';
 
   @override
   String get accounts_performance => 'Performance';
@@ -1335,6 +1388,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_investmentGains => 'Gains des placements';
+
+  @override
+  String get dashboard_assetAllocation => 'Placements par classe d’actifs';
+
+  @override
+  String get dashboard_noAllocation => 'Aucun placement n’a de solde.';
 
   @override
   String get dashboard_netWorth => 'Patrimoine net';

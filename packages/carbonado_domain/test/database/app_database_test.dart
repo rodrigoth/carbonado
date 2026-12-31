@@ -89,6 +89,7 @@ void main() {
     AppDatabase.open(key: testKey, path: path)
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN show_in_budget')
       ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
       ..db.execute(
         'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
         "color_value, on_budget) VALUES ('acc_1', 'PEA', '', 0, 0, 0, 0, 0, 0)",
@@ -107,6 +108,7 @@ void main() {
     const schemaVersion2 = 2;
     AppDatabase.open(key: testKey, path: path)
       ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
       ..db.execute(
         'INSERT INTO ${Tables.categories} (id, name, icon_code, color_value, note, is_recurrent, is_system, type, '
         "deleted) VALUES ('cat_1', 'Rent', 0, 0, '', 0, 0, 0, 0)",
@@ -119,5 +121,23 @@ void main() {
 
     expect(database.db.userVersion, AppDatabase.schemaVersion);
     expect(database.db.select('SELECT archived FROM ${Tables.categories}').single['archived'], 0);
+  });
+
+  test('a version 3 database is upgraded and its accounts are unclassified', () {
+    const schemaVersion3 = 3;
+    AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
+      ..db.execute(
+        'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
+        "color_value, on_budget) VALUES ('acc_1', 'PEA', '', 0, 0, 0, 0, 0, 0)",
+      )
+      ..db.userVersion = schemaVersion3
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(database.db.select('SELECT asset_split FROM ${Tables.accounts}').single['asset_split'], '');
   });
 }

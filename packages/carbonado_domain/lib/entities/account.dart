@@ -1,3 +1,5 @@
+import 'package:carbonado_domain/dto/asset_split.dart';
+
 // ---------------------------------------------------------------------------
 // Account entity
 // ---------------------------------------------------------------------------
@@ -19,6 +21,7 @@ class Account {
   final int startDate;
   final int? closingDay;
   final int? reconciledThrough;
+  final AssetSplit assetSplit;
   final bool deleted;
 
   const Account({
@@ -33,6 +36,7 @@ class Account {
     required this.startDate,
     this.closingDay,
     this.reconciledThrough,
+    this.assetSplit = AssetSplit.unclassified,
     this.deleted = false,
   });
 
@@ -54,6 +58,7 @@ class Account {
     'start_date': startDate,
     'closing_day': closingDay,
     'reconciled_through': reconciledThrough,
+    'asset_split': assetSplit.encode(),
     'deleted': deleted ? 1 : 0,
   };
 
@@ -69,6 +74,7 @@ class Account {
     startDate: (json['start_date'] as num).toInt(),
     closingDay: (json['closing_day'] as num?)?.toInt(),
     reconciledThrough: (json['reconciled_through'] as num?)?.toInt(),
+    assetSplit: AssetSplit.decode(json['asset_split'] as String? ?? ''),
     deleted: ((json['deleted'] as num?)?.toInt() ?? 0) == 1,
   );
 
@@ -84,6 +90,7 @@ class Account {
     int? startDate,
     int? closingDay,
     int? reconciledThrough,
+    AssetSplit? assetSplit,
     bool? deleted,
   }) => Account(
     id: id ?? this.id,
@@ -97,6 +104,7 @@ class Account {
     startDate: startDate ?? this.startDate,
     closingDay: closingDay ?? this.closingDay,
     reconciledThrough: reconciledThrough ?? this.reconciledThrough,
+    assetSplit: assetSplit ?? this.assetSplit,
     deleted: deleted ?? this.deleted,
   );
 }

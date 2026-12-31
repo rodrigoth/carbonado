@@ -80,6 +80,9 @@ class CliStrings {
   static const columnValue = 'Value';
   static const columnPutIn = 'Money put in';
   static const columnGain = 'Gain';
+  static const columnAssetClass = 'Asset class';
+  static const columnAssetClasses = 'Asset classes';
+  static const columnShare = 'Share';
   static const columnTransfers = 'Transfers';
   static const gainPercentLabel = 'Gain percent';
   static const onBudgetLabel = 'on';
@@ -281,6 +284,9 @@ class CliStrings {
   static const accountsUpdateDescription = 'Change the name or initial balance of an account';
   static const accountsClosingDayDescription = 'Set or clear the closing day of an account';
   static const accountsReconcileDescription = 'Compare an account with a statement and lock its transactions';
+  static const accountsReconcileClassesDescription = 'Reconcile an investment with one amount per asset class';
+  static const accountsSetClassesDescription = 'Set or clear the asset classes of an investment';
+  static const accountsAllocationDescription = 'Show the investments by asset class';
   static const accountsDeleteDescription = 'Delete an account';
   static const accountsNetWorthDescription = 'Show the current net worth, current accounts and investments';
   static const accountsNetWorthYearDescription = 'Show the net worth at the end of each month of a year';
@@ -393,6 +399,11 @@ class CliStrings {
   static const paramStatementBalance = 'Statement balance, like 1898.60';
   static const paramStatementDate = 'Statement date, YYYY-MM-DD';
   static const paramAdjust = 'Add an adjustment for any difference. Default false';
+  static String paramAssetAmounts(List<String> codes) =>
+      'Amount of each class, such as stocks:9500.00,cash:500.00. Classes: ${codes.join(', ')}';
+  static String paramAssetClasses(List<String> codes) =>
+      'One class, or an amount per class such as stocks:9500.00,cash:500.00. Empty clears it. '
+      'Classes: ${codes.join(', ')}';
   static const paramInvestment = 'Investment account name';
   static const paramCategory = 'Category name';
   static const paramPlanLine = 'Category or investment account name';

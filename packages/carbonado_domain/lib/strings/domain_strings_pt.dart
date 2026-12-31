@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
@@ -64,6 +65,45 @@ class DomainStringsPt implements DomainStrings {
 
   @override
   String accountNoteTooLong(int maxLength) => 'A nota da conta pode ter até $maxLength caracteres.';
+
+  // ---------------------------------------------------------------------------
+  // Asset class
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get assetUnclassified => 'Sem classe';
+
+  @override
+  String get assetInvestmentsOnly => 'Somente os investimentos têm classes de ativos.';
+
+  @override
+  String get assetAmountNegative => 'O valor de uma classe de ativos não pode ser negativo.';
+
+  @override
+  String get assetTotalZero => 'O total das classes de ativos deve ser maior que zero.';
+
+  @override
+  String assetClassName(AssetClass assetClass) => switch (assetClass) {
+    AssetClass.stocks => 'Ações',
+    AssetClass.bonds => 'Títulos',
+    AssetClass.realEstate => 'Imóveis',
+    AssetClass.crypto => 'Cripto',
+    AssetClass.guaranteedFunds => 'Fundos garantidos',
+    AssetClass.savings => 'Poupança',
+    AssetClass.cash => 'Caixa',
+    AssetClass.other => 'Outros',
+  };
+
+  @override
+  String assetUnknownClass(String value, List<String> validValues) =>
+      'A classe de ativos “$value” não é uma destas: ${validValues.join(', ')}.';
+
+  @override
+  String assetDuplicateClass(String name) => 'A classe de ativos $name foi informada mais de uma vez.';
+
+  @override
+  String assetTotalMismatch(String total, String balance) =>
+      'O total das classes de ativos é $total, mas o saldo da conta é $balance.';
 
   // ---------------------------------------------------------------------------
   // Transaction
@@ -575,6 +615,7 @@ class DomainStringsPt implements DomainStrings {
     'start_date': 'data de início',
     'closing_day': 'dia de fechamento',
     'reconciled_through': 'conciliada até',
+    'asset_split': 'classes de ativos',
     'icon_code': 'ícone',
     'color_value': 'cor',
     'note': 'nota',

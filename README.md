@@ -71,6 +71,12 @@ Sync, AI chat, passwords, recovery codes and agent tokens are not available in t
    - Record the transfers before the reconciliation. A missing transfer counts as a gain or a loss.
    - The percent is the gain divided by the money put in. It is not an annual return.
 
+   To see how your investments are split, choose the **Asset classes** of each one in the **Accounts** page, such as stocks, bonds, real estate, savings accounts or cash. If an account has several classes, for example stocks and money that is not invested, enter one amount per class. The **Dashboard** shows the amount and the percent of each class.
+
+   - Reconcile an investment with one amount per class, or with only the total to keep the last split.
+   - Transfers between two reconciliations follow the last split.
+   - An investment with a zero or negative balance is not in the allocation.
+
 ## Several devices
 
 You can use the same budget on several devices. The devices sync through an online folder that all of them can reach. Open **Sync** and choose where to keep the data:

@@ -152,3 +152,9 @@ final List<String> schemaV2 = ['ALTER TABLE ${Tables.accounts} ADD COLUMN show_i
 // ---------------------------------------------------------------------------
 
 final List<String> schemaV3 = ['ALTER TABLE ${Tables.categories} ADD COLUMN archived INTEGER NOT NULL DEFAULT 0'];
+
+// ---------------------------------------------------------------------------
+// Schema version 4
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV4 = ["ALTER TABLE ${Tables.accounts} ADD COLUMN asset_split TEXT NOT NULL DEFAULT ''"];

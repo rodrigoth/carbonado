@@ -1,3 +1,4 @@
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/strings/demo_text.dart';
 import 'package:carbonado_domain/strings/domain_strings.dart';
 
@@ -65,6 +66,45 @@ class DomainStringsFr implements DomainStrings {
 
   @override
   String accountNoteTooLong(int maxLength) => 'La note du compte peut contenir jusqu’à $maxLength caractères.';
+
+  // ---------------------------------------------------------------------------
+  // Asset class
+  // ---------------------------------------------------------------------------
+
+  @override
+  String get assetUnclassified => 'Non classé';
+
+  @override
+  String get assetInvestmentsOnly => 'Seuls les placements ont des classes d’actifs.';
+
+  @override
+  String get assetAmountNegative => 'Le montant d’une classe d’actifs ne peut pas être négatif.';
+
+  @override
+  String get assetTotalZero => 'Le total des classes d’actifs doit être supérieur à zéro.';
+
+  @override
+  String assetClassName(AssetClass assetClass) => switch (assetClass) {
+    AssetClass.stocks => 'Actions',
+    AssetClass.bonds => 'Obligations',
+    AssetClass.realEstate => 'Immobilier',
+    AssetClass.crypto => 'Crypto',
+    AssetClass.guaranteedFunds => 'Fonds euros',
+    AssetClass.savings => 'Livrets et épargne',
+    AssetClass.cash => 'Liquidités',
+    AssetClass.other => 'Autre',
+  };
+
+  @override
+  String assetUnknownClass(String value, List<String> validValues) =>
+      'La classe d’actifs « $value » ne fait pas partie de ${validValues.join(', ')}.';
+
+  @override
+  String assetDuplicateClass(String name) => 'La classe d’actifs $name est indiquée plusieurs fois.';
+
+  @override
+  String assetTotalMismatch(String total, String balance) =>
+      'Le total des classes d’actifs est de $total, mais le solde du compte est de $balance.';
 
   // ---------------------------------------------------------------------------
   // Transaction
@@ -564,6 +604,7 @@ class DomainStringsFr implements DomainStrings {
     'start_date': 'date de début',
     'closing_day': 'jour de clôture',
     'reconciled_through': 'rapproché jusqu’au',
+    'asset_split': 'classes d’actifs',
     'icon_code': 'icône',
     'color_value': 'couleur',
     'note': 'note',

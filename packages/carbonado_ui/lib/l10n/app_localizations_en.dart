@@ -465,6 +465,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get column_progress => 'Progress';
 
   @override
+  String get column_assetClass => 'Asset class';
+
+  @override
+  String get column_share => 'Share';
+
+  @override
   String get column_when => 'When';
 
   @override
@@ -670,9 +676,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String accounts_reconcileMismatch(String statement, String account, String difference) {
-    return 'The balances do not match. Statement $statement, account $account, difference $difference. Fix the transactions or add an adjustment.';
+  String accounts_reconcileCurrent(String amount) {
+    return 'Currently $amount';
   }
+
+  @override
+  String get accounts_reconcileStatement => 'Statement';
+
+  @override
+  String get accounts_reconcileAccount => 'Account';
+
+  @override
+  String get accounts_reconcileDifference => 'Difference';
+
+  @override
+  String get accounts_reconcileMismatch => 'The balances do not match. Fix the transactions or add an adjustment.';
+
+  @override
+  String get accounts_reconcileGain => 'The difference counts as a gain or a loss. Record the missing transfers first, or add an adjustment.';
 
   @override
   String get accounts_addAdjustment => 'Add adjustment';
@@ -686,6 +707,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String accounts_reconciledAdjusted(String name, int count, String amount) {
     return '$name reconciled. Transactions locked: $count. Adjustment added: $amount.';
   }
+
+  @override
+  String get accounts_assetClasses => 'Asset classes';
+
+  @override
+  String accounts_assetClassesTitle(String name) {
+    return 'Asset classes of $name';
+  }
+
+  @override
+  String get accounts_assetClassesHint => 'Choose one or more classes.';
+
+  @override
+  String accounts_assetClassesBalance(String balance) {
+    return 'Balance: $balance';
+  }
+
+  @override
+  String accounts_assetClassesLeft(String amount) {
+    return 'Left to assign: $amount';
+  }
+
+  @override
+  String accounts_assetClassesOver(String amount) {
+    return 'Over the balance: $amount';
+  }
+
+  @override
+  String get accounts_assetClassesMatch => 'The amounts match the balance.';
+
+  @override
+  String get accounts_amountPerClass => 'One amount per class';
 
   @override
   String get accounts_performance => 'Performance';
@@ -1317,6 +1370,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_investmentGains => 'Investment gains';
+
+  @override
+  String get dashboard_assetAllocation => 'Investments by asset class';
+
+  @override
+  String get dashboard_noAllocation => 'No investment has a balance.';
 
   @override
   String get dashboard_netWorth => 'Net worth';

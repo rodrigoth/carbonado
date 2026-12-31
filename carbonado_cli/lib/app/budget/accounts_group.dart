@@ -10,10 +10,13 @@ import 'package:carbonado_domain/command/command_output.dart';
 import 'package:carbonado_domain/command/command_param.dart';
 import 'package:carbonado_domain/dto/account_performance.dart';
 import 'package:carbonado_domain/dto/account_stats.dart';
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/investment_gains.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
+import 'package:carbonado_domain/dto/reconciliation_result.dart';
 import 'package:carbonado_domain/entities/account.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_domain/util/day_date.dart';
 import 'package:carbonado_domain/util/money.dart';
 
@@ -22,6 +25,7 @@ import 'package:carbonado_domain/util/money.dart';
 // ---------------------------------------------------------------------------
 
 const _noteParam = CommandParam.text(name: 'note', description: CliStrings.paramAccountNote, isRequired: false);
+const _classesName = 'classes';
 const _showInBudgetName = 'show-in-budget';
 const _showInBudgetParam = CommandParam.boolean(
   name: _showInBudgetName,
@@ -68,6 +72,7 @@ CommandGroup buildAccountsGroup({
                 CliStrings.columnLastImported,
                 CliStrings.columnUnreconciled,
                 CliStrings.columnClosingDay,
+                CliStrings.columnAssetClasses,
               ],
               rows: [
                 for (final account in accounts.list())
@@ -190,26 +195,74 @@ CommandGroup buildAccountsGroup({
             statementDate: date,
             adjust: args.optionalBoolean('adjust') ?? false,
           );
-          final summary = result.data;
-          if (summary == null) {
-            return failureOf(result);
+          return _reconciliationResult(result, account, date);
+        },
+      ),
+      CommandDescriptor(
+        id: 'reconcile-classes',
+        description: CliStrings.accountsReconcileClassesDescription,
+        params: [
+          investmentParam,
+          CommandParam.textList(name: 'amounts', description: CliStrings.paramAssetAmounts(AssetClass.codes)),
+          const CommandParam.text(name: 'date', description: CliStrings.paramStatementDate),
+          const CommandParam.boolean(name: 'adjust', description: CliStrings.paramAdjust, isRequired: false),
+        ],
+        handler: (args, context) async {
+          final found = lookup.investment(args.text('investment'));
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
           }
-          if (!summary.isReconciled) {
-            return OpResult.fail(
-              code: OpErrorCode.notAllowed,
-              message: CliStrings.reconcileMismatch(
-                Money.formatCurrency(summary.statementBalanceCents),
-                Money.formatCurrency(summary.accountBalanceCents),
-                Money.formatCurrency(summary.differenceCents),
-              ),
-            );
+          final date = args.text('date');
+          final result = reconciliation.reconcileClasses(
+            accountId: account.id,
+            assetAmounts: args.textList('amounts'),
+            statementDate: date,
+            adjust: args.optionalBoolean('adjust') ?? false,
+          );
+          return _reconciliationResult(result, account, date);
+        },
+      ),
+      CommandDescriptor(
+        id: 'set-classes',
+        description: CliStrings.accountsSetClassesDescription,
+        params: [
+          investmentParam,
+          CommandParam.textList(
+            name: _classesName,
+            description: CliStrings.paramAssetClasses(AssetClass.codes),
+            isRequired: false,
+          ),
+        ],
+        handler: (args, context) async {
+          final found = lookup.investment(args.text('investment'));
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
           }
-          final reconciled = CliStrings.accountReconciled(account.name, date, summary.lockedCount);
+          final classes = args.has(_classesName) ? args.textList(_classesName) : const <String>[];
+          return dataResult(
+            accounts.setAssetClasses(account.id, classes),
+            (updated) => CliStrings.accountUpdated(updated.name),
+          );
+        },
+      ),
+      CommandDescriptor(
+        id: 'allocation',
+        description: CliStrings.accountsAllocationDescription,
+        handler: (args, context) async {
+          final allocation = accounts.assetAllocation();
           return OpResult.okData(
-            MessageOutput(
-              summary.adjustmentCents == 0
-                  ? reconciled
-                  : '$reconciled ${CliStrings.adjustmentAdded(Money.formatCurrency(summary.adjustmentCents))}',
+            TableOutput(
+              columns: const [CliStrings.columnAssetClass, CliStrings.columnAmount, CliStrings.columnShare],
+              rows: [
+                for (final line in allocation.lines)
+                  CommandTableRow([
+                    AssetStrings.nameOf(line.assetClass),
+                    Money.formatCurrency(line.cents),
+                    Money.formatPercent(allocation.rateOf(line)),
+                  ]),
+              ],
             ),
           );
         },
@@ -358,6 +411,35 @@ CommandGroup buildAccountsGroup({
 }
 
 // ---------------------------------------------------------------------------
+// Reconciliation
+// ---------------------------------------------------------------------------
+
+OpResult<CommandOutput> _reconciliationResult(OpResult<ReconciliationResult> result, Account account, String date) {
+  final summary = result.data;
+  if (summary == null) {
+    return failureOf(result);
+  }
+  if (!summary.isReconciled) {
+    return OpResult.fail(
+      code: OpErrorCode.notAllowed,
+      message: CliStrings.reconcileMismatch(
+        Money.formatCurrency(summary.statementBalanceCents),
+        Money.formatCurrency(summary.accountBalanceCents),
+        Money.formatCurrency(summary.differenceCents),
+      ),
+    );
+  }
+  final reconciled = CliStrings.accountReconciled(account.name, date, summary.lockedCount);
+  return OpResult.okData(
+    MessageOutput(
+      summary.adjustmentCents == 0
+          ? reconciled
+          : '$reconciled ${CliStrings.adjustmentAdded(Money.formatCurrency(summary.adjustmentCents))}',
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Rows
 // ---------------------------------------------------------------------------
 
@@ -376,6 +458,7 @@ CommandTableRow _accountRow(Account account, AccountStats stats) {
     lastImported == null ? '' : DayDate.format(lastImported),
     stats.unreconciledCount.toString(),
     account.closingDay?.toString() ?? '',
+    AssetStrings.describe(account.assetSplit.allocate(stats.balanceCents)),
   ]);
 }
 

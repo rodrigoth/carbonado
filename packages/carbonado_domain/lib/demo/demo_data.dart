@@ -6,6 +6,7 @@ import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/plan_service.dart';
 import 'package:carbonado_domain/api/reconciliation_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
+import 'package:carbonado_domain/dto/asset_class.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -136,6 +137,9 @@ class DemoData {
     _savings = _createAccount(DemoText.savings, 500000, 0xf336, 0xFF43A047, onBudget: false);
     _stocks = _createAccount(DemoText.stocks, 1000000, 0xe67f, 0xFF8E24AA, onBudget: false);
     _crypto = _createAccount(DemoText.crypto, 150000, 0xf06bc, 0xFFFB8C00, onBudget: false);
+    _done(_accounts.setAssetClasses(_savings, [AssetClass.savings.code]));
+    _done(_accounts.setAssetClasses(_stocks, [AssetClass.stocks.code]));
+    _done(_accounts.setAssetClasses(_crypto, [AssetClass.crypto.code]));
   }
 
   String _createAccount(

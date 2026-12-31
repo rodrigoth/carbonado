@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:carbonado_domain/dto/year_overview.dart';
 import 'package:carbonado_ui/view/common/view_settings.dart';
 import 'package:carbonado_gui/view/dashboard/dashboard_controller.dart';
+import 'package:carbonado_gui/view/dashboard/widgets/asset_allocation_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/attention_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/expense_categories_section.dart';
 import 'package:carbonado_gui/view/dashboard/widgets/investment_gains_section.dart';
@@ -51,8 +52,6 @@ class DashboardContent extends StatelessWidget {
   List<Widget> _buildSections(YearOverview overview, {required bool compact, required bool hasInvestments}) {
     return [
       YearTotalsSection(overview: overview),
-      const NetWorthSection(),
-      if (hasInvestments) const InvestmentGainsSection(),
       _buildPair(
         const MonthlyTrendSection(),
         const SavingsRateSection(),
@@ -71,6 +70,7 @@ class DashboardContent extends StatelessWidget {
         1,
         compact: compact,
       ),
+      ..._buildWealthSections(hasInvestments: hasInvestments),
     ];
   }
 
@@ -83,11 +83,15 @@ class DashboardContent extends StatelessWidget {
         ViewSettings.savingsFlex,
       ),
       _buildChartPair(),
-      if (hasInvestments) const InvestmentGainsSection(),
-      const MonthlyTrendSection(),
       _buildEqualPair(const ExpenseCategoriesSection(), const OverBudgetSection(), 1, 1),
+      ..._buildWealthSections(hasInvestments: hasInvestments),
     ];
   }
+
+  List<Widget> _buildWealthSections({required bool hasInvestments}) => [
+    const NetWorthSection(),
+    if (hasInvestments) ...const [InvestmentGainsSection(), AssetAllocationSection()],
+  ];
 
   Widget _buildEqualPair(Widget first, Widget second, int firstFlex, int secondFlex) {
     return IntrinsicHeight(
@@ -112,7 +116,7 @@ class DashboardContent extends StatelessWidget {
       children: const [
         TableRow(
           children: [
-            NetWorthSection(),
+            MonthlyTrendSection(),
             SizedBox.shrink(),
             TableCell(verticalAlignment: TableCellVerticalAlignment.fill, child: SavingsRateSection(fill: true)),
           ],

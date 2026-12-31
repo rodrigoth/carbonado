@@ -7,6 +7,7 @@ import 'package:carbonado_domain/util/money.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/view/accounts/accounts_controller.dart';
 import 'package:carbonado_gui/view/accounts/widgets/account_form_dialog.dart';
+import 'package:carbonado_gui/view/accounts/widgets/asset_classes_dialog.dart';
 import 'package:carbonado_gui/view/accounts/widgets/performance_dialog.dart';
 import 'package:carbonado_gui/view/accounts/widgets/reconcile_dialog.dart';
 import 'package:carbonado_ui/view/common/account_appearance.dart';
@@ -130,12 +131,18 @@ class _AccountTileState extends State<_AccountTile> {
               const Spacer(),
               if (_hovering)
                 RowActions([
-                  if (!account.onBudget)
+                  if (!account.onBudget) ...[
                     RowAction(
                       icon: Icons.show_chart,
                       tooltip: loc.accounts_performance,
                       onPressed: _onPerformancePressed,
                     ),
+                    RowAction(
+                      icon: Icons.pie_chart_outline,
+                      tooltip: loc.accounts_assetClasses,
+                      onPressed: _onAssetClassesPressed,
+                    ),
+                  ],
                   RowAction(
                     icon: Icons.fact_check_outlined,
                     tooltip: loc.accounts_reconcile,
@@ -238,6 +245,14 @@ class _AccountTileState extends State<_AccountTile> {
     showDialog<void>(
       context: context,
       builder: (_) => PerformanceDialog(accountName: account.name, performance: performance),
+    );
+  }
+
+  void _onAssetClassesPressed() {
+    showFormDialog(
+      context,
+      dialog: AssetClassesDialog(controller: context.read<AccountsController>(), account: widget.account),
+      successMessage: AppLocalizations.of(context)!.accounts_updated,
     );
   }
 

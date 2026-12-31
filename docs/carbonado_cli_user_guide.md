@@ -138,12 +138,15 @@ Optional parameters are shown `[in brackets]`. Pass them by position or by name,
 | `accounts/update <account> [--name] [--balance] [--note] [--show-in-budget]` | Changes the name, the initial balance, the note or whether it shows in the budget. |
 | `accounts/set-closing-day <account> [closing-day]`                        | Sets the closing day of a credit card. Without a day, it is cleared.   |
 | `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compares the account with a statement. See Reconciliation.             |
+| `accounts/reconcile-classes <investment> <amounts> <date> [--adjust]`     | Reconciles an investment with one amount per asset class.              |
 | `accounts/delete <account>`                                               | Deletes an account. An account with transactions cannot be deleted.    |
 | `accounts/net-worth`                                                      | Shows the current net worth of current accounts and investments.       |
 | `accounts/net-worth-year <year>`                                          | Shows the net worth at the end of each month of a year.                |
 | `accounts/investment-gains <year>`                                        | Shows the gain of each investment per month of a year, and the total. |
 | `accounts/performance <investment>`                                       | Shows the value, the money put in and the gain of an investment.       |
 | `accounts/performance-months <investment>`                                | Shows the transfers, the gain, the money put in and the value of an investment per month. |
+| `accounts/set-classes <investment> [classes]`                             | Sets the asset classes of an investment. Without a class, they are cleared. |
+| `accounts/allocation`                                                     | Shows the amount and the percent of each asset class, across all investments. |
 
 ```text
 carbonado> accounts/create Checking 2026-10-01 1000.00
@@ -154,8 +157,8 @@ carbonado> accounts/create Savings 2026-10-01 500 false
 Account Savings created.
 carbonado> accounts/list
 
-Name      Budget  Initial balance  Balance    Start       Note  Transactions  Last used  Unreconciled  Closing day
---------  ------  ---------------  ---------  ----------  ----  ------------  ---------  ------------  -----------
+Name      Budget  Initial balance  Balance    Start       Note  Transactions  Last used  Unreconciled  Closing day  Asset classes
+--------  ------  ---------------  ---------  ----------  ----  ------------  ---------  ------------  -----------  -------------
 Checking  on      €1,000.00        €1,000.00  2026-10-01        0                        0
 Visa      on      €0.00            €0.00      2026-10-01        0                        0             23
 Savings   off     €500.00          €500.00    2026-10-01        0                        0
@@ -177,6 +180,27 @@ Month    Transfers  Gain    Money put in  Value
 -------  ---------  ------  ------------  -------
 2026-10  €0.00      €0.00   €500.00       €500.00
 2026-11  €200.00    €14.00  €700.00       €714.00
+```
+
+Asset classes of the investments:
+
+- The classes are `stocks`, `bonds`, `real-estate`, `crypto`, `guaranteed-funds`, `savings`, `cash` and `other`. `savings` is for savings accounts. `guaranteed-funds` is for funds with a guaranteed capital. `cash` is for money that is not invested.
+- With one class, the whole balance counts in it. With several classes, give one amount per class. The amounts must total the balance.
+- `accounts/reconcile-classes` adds up the amounts and saves the new split. `accounts/reconcile` keeps the last split. A statement dated before the last one does not change the split.
+- Transfers and other transactions follow the last split.
+- An investment without a class is `Unclassified`. An investment with a zero or negative balance is not in the allocation.
+
+```text
+carbonado> accounts/set-classes Brokerage stocks:9500,cash:500
+Account Brokerage updated.
+carbonado> accounts/reconcile-classes Brokerage stocks:9900,cash:600 2026-10-31 --adjust true
+Account Brokerage reconciled through 2026-10-31. Transactions locked: 0. Adjustment added: €500.00.
+carbonado> accounts/allocation
+
+Asset class  Amount     Share
+-----------  ---------  -----
+Stocks       €9,900.00  94.3%
+Cash         €600.00    5.7%
 ```
 
 ### Categories

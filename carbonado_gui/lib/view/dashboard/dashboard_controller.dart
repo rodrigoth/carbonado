@@ -4,6 +4,7 @@ import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/budget_service.dart';
 import 'package:carbonado_domain/api/category_service.dart';
 import 'package:carbonado_domain/api/import_service.dart';
+import 'package:carbonado_domain/dto/asset_allocation.dart';
 import 'package:carbonado_domain/dto/budget_month.dart';
 import 'package:carbonado_domain/dto/investment_gains.dart';
 import 'package:carbonado_domain/dto/net_worth.dart';
@@ -48,6 +49,7 @@ class DashboardController extends ChangeNotifier {
   NetWorth _netWorth = const NetWorth(onBudgetCents: 0, offBudgetCents: 0);
   List<MonthNetWorth> _monthEndNetWorth = const [];
   InvestmentGains _investmentGains = const InvestmentGains(accounts: []);
+  AssetAllocation _assetAllocation = const AssetAllocation(lines: []);
   Map<String, Category> _categories = const {};
   List<UnreconciledAccount> _unreconciled = const [];
   int _stagedCount = 0;
@@ -66,6 +68,8 @@ class DashboardController extends ChangeNotifier {
   NetWorth get netWorth => _netWorth;
 
   InvestmentGains get investmentGains => _investmentGains;
+
+  AssetAllocation get assetAllocation => _assetAllocation;
 
   List<UnreconciledAccount> get unreconciled => _unreconciled;
 
@@ -180,6 +184,7 @@ class DashboardController extends ChangeNotifier {
     _monthEndNetWorth =
         _accountService.monthEndNetWorth('$_year').data ?? const [];
     _investmentGains = _accountService.investmentGains('$_year').data ?? const InvestmentGains(accounts: []);
+    _assetAllocation = _accountService.assetAllocation();
     _categories = {
       for (final category in _categoryService.listUserCategories())
         category.id: category,

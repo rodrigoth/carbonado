@@ -970,6 +970,18 @@ abstract class AppLocalizations {
   /// **'Progress'**
   String get column_progress;
 
+  /// No description provided for @column_assetClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset class'**
+  String get column_assetClass;
+
+  /// No description provided for @column_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get column_share;
+
   /// No description provided for @column_when.
   ///
   /// In en, this message translates to:
@@ -1318,11 +1330,41 @@ abstract class AppLocalizations {
   /// **'Reconcile {name}'**
   String accounts_reconcileTitle(String name);
 
+  /// No description provided for @accounts_reconcileCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently {amount}'**
+  String accounts_reconcileCurrent(String amount);
+
+  /// No description provided for @accounts_reconcileStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get accounts_reconcileStatement;
+
+  /// No description provided for @accounts_reconcileAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accounts_reconcileAccount;
+
+  /// No description provided for @accounts_reconcileDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get accounts_reconcileDifference;
+
   /// No description provided for @accounts_reconcileMismatch.
   ///
   /// In en, this message translates to:
-  /// **'The balances do not match. Statement {statement}, account {account}, difference {difference}. Fix the transactions or add an adjustment.'**
-  String accounts_reconcileMismatch(String statement, String account, String difference);
+  /// **'The balances do not match. Fix the transactions or add an adjustment.'**
+  String get accounts_reconcileMismatch;
+
+  /// No description provided for @accounts_reconcileGain.
+  ///
+  /// In en, this message translates to:
+  /// **'The difference counts as a gain or a loss. Record the missing transfers first, or add an adjustment.'**
+  String get accounts_reconcileGain;
 
   /// No description provided for @accounts_addAdjustment.
   ///
@@ -1341,6 +1383,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} reconciled. Transactions locked: {count}. Adjustment added: {amount}.'**
   String accounts_reconciledAdjusted(String name, int count, String amount);
+
+  /// No description provided for @accounts_assetClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset classes'**
+  String get accounts_assetClasses;
+
+  /// No description provided for @accounts_assetClassesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset classes of {name}'**
+  String accounts_assetClassesTitle(String name);
+
+  /// No description provided for @accounts_assetClassesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one or more classes.'**
+  String get accounts_assetClassesHint;
+
+  /// No description provided for @accounts_assetClassesBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {balance}'**
+  String accounts_assetClassesBalance(String balance);
+
+  /// No description provided for @accounts_assetClassesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to assign: {amount}'**
+  String accounts_assetClassesLeft(String amount);
+
+  /// No description provided for @accounts_assetClassesOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the balance: {amount}'**
+  String accounts_assetClassesOver(String amount);
+
+  /// No description provided for @accounts_assetClassesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The amounts match the balance.'**
+  String get accounts_assetClassesMatch;
+
+  /// No description provided for @accounts_amountPerClass.
+  ///
+  /// In en, this message translates to:
+  /// **'One amount per class'**
+  String get accounts_amountPerClass;
 
   /// No description provided for @accounts_performance.
   ///
@@ -2313,6 +2403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Investment gains'**
   String get dashboard_investmentGains;
+
+  /// No description provided for @dashboard_assetAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Investments by asset class'**
+  String get dashboard_assetAllocation;
+
+  /// No description provided for @dashboard_noAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No investment has a balance.'**
+  String get dashboard_noAllocation;
 
   /// No description provided for @dashboard_netWorth.
   ///

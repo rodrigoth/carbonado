@@ -103,9 +103,9 @@ void main() {
       await message('/accounts/create Visa 2026-10-01 --closing-day 23');
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '€1,200.50', '€1,200.50', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Savings', CliStrings.offBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', ''],
-        ['Visa', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '23'],
+        ['Checking', CliStrings.onBudgetLabel, '€1,200.50', '€1,200.50', '2026-10-01', '', '0', '', '', '0', '', ''],
+        ['Savings', CliStrings.offBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', ''],
+        ['Visa', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '23', ''],
       ]);
     });
 
@@ -136,8 +136,8 @@ void main() {
       );
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '€0.00', '-€15.00', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', ''],
-        ['Savings', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', ''],
+        ['Checking', CliStrings.onBudgetLabel, '€0.00', '-€15.00', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', '', ''],
+        ['Savings', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', ''],
       ]);
     });
 
@@ -176,10 +176,32 @@ void main() {
       await message('/accounts/create Visa 2026-10-01');
 
       await message('/accounts/set-closing-day Visa 23');
-      expect((await rows('/accounts/list')).single.last, '23');
+      expect(store.accounts.getAll().single.closingDay, 23);
 
       await message('/accounts/set-closing-day Visa');
-      expect((await rows('/accounts/list')).single.last, '');
+      expect(store.accounts.getAll().single.closingDay, isNull);
+    });
+
+    test('set-classes, reconcile-classes and allocation', () async {
+      await message('/accounts/create PEA 2026-10-01 10000 false');
+      expect(await message('/accounts/set-classes PEA stocks:9500,cash:500'), CliStrings.accountUpdated('PEA'));
+      expect((await rows('/accounts/list')).single.last, 'Stocks €9,500.00, Cash €500.00');
+
+      await expectFailure(
+        '/accounts/reconcile-classes PEA stocks:9900,cash:600 2026-10-31',
+        CommandRunStatus.preconditionFailed,
+        CliStrings.reconcileMismatch('€10,500.00', '€10,000.00', '€500.00'),
+      );
+      await message('/accounts/reconcile-classes PEA stocks:9900,cash:600 2026-10-31 --adjust true');
+      expect(await rows('/accounts/allocation'), [
+        ['Stocks', '€9,900.00', '94.3%'],
+        ['Cash', '€600.00', '5.7%'],
+      ]);
+
+      await message('/accounts/set-classes PEA');
+      expect(await rows('/accounts/allocation'), [
+        [AssetStrings.unclassified, '€10,500.00', '100.0%'],
+      ]);
     });
 
     test('an unknown account name is a usage error', () async {

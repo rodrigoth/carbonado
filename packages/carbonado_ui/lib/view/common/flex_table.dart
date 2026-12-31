@@ -19,8 +19,10 @@ class FlexColumn {
 class FlexTableRow {
   final List<Widget> cells;
   final VoidCallback? onTap;
+  final ValueChanged<bool>? onHover;
+  final bool highlighted;
 
-  const FlexTableRow(this.cells, {this.onTap});
+  const FlexTableRow(this.cells, {this.onTap, this.onHover, this.highlighted = false});
 }
 
 // ---------------------------------------------------------------------------
@@ -100,7 +102,12 @@ class _FlexTableState extends State<FlexTable> {
     );
   }
 
-  Widget _buildRow(FlexTableRow row) => _HoverRow(onTap: row.onTap, child: _buildCells(row.cells));
+  Widget _buildRow(FlexTableRow row) => _HoverRow(
+    onTap: row.onTap,
+    onHover: row.onHover,
+    highlighted: row.highlighted,
+    child: _buildCells(row.cells),
+  );
 
   Widget _buildCell(FlexColumn column, Widget child, {required bool isLast}) {
     final cell = Padding(
@@ -153,8 +160,10 @@ class _HeaderText extends StatelessWidget {
 class _HoverRow extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
+  final ValueChanged<bool>? onHover;
+  final bool highlighted;
 
-  const _HoverRow({required this.child, required this.onTap});
+  const _HoverRow({required this.child, required this.onTap, required this.onHover, required this.highlighted});
 
   @override
   State<_HoverRow> createState() => _HoverRowState();
@@ -169,20 +178,25 @@ class _HoverRowState extends State<_HoverRow> {
 
     return MouseRegion(
       cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
+      onEnter: (_) => _onHover(true),
+      onExit: (_) => _onHover(false),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _hovering ? Theme.of(context).colorScheme.surfaceContainerLow : null,
+            color: _hovering || widget.highlighted ? Theme.of(context).colorScheme.surfaceContainerLow : null,
             borderRadius: BorderRadius.circular(ViewSettings.tableRowRadius),
           ),
           child: widget.child,
         ),
       ),
     );
+  }
+
+  void _onHover(bool hovering) {
+    setState(() => _hovering = hovering);
+    widget.onHover?.call(hovering);
   }
 }
 
