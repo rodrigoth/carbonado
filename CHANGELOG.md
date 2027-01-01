@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The tooltip of the **Net worth** chart is no longer cut off in January.
+
 ## [1.8.2] - 2027-01-01
 
 - The app is the same as 1.8.1. This version brings it to the Microsoft Store and the Snap Store.

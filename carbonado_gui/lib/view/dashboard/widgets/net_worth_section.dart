@@ -69,6 +69,7 @@ class NetWorthSection extends StatelessWidget {
                 titlesData: monthTitlesData(context, controller.year),
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
+                    fitInsideHorizontally: true,
                     getTooltipColor: (_) => cs.inverseSurface,
                     getTooltipItems: (spots) => [
                       for (final spot in spots)
