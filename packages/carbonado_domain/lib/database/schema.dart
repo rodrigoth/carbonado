@@ -192,3 +192,9 @@ final List<String> schemaV5 = [
       'SELECT $_importProfileColumnsV1 FROM $_importProfilesV1',
   'DROP TABLE $_importProfilesV1',
 ];
+
+// ---------------------------------------------------------------------------
+// Schema version 6
+// ---------------------------------------------------------------------------
+
+final List<String> schemaV6 = ['ALTER TABLE ${Tables.accounts} ADD COLUMN archived INTEGER NOT NULL DEFAULT 0'];

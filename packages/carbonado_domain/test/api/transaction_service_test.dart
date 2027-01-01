@@ -5,6 +5,7 @@ import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/entities/transaction.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
 // ---------------------------------------------------------------------------
@@ -280,6 +281,44 @@ void main() {
     test('rejects a category on an off-budget transaction', () {
       final offBudget = service.create(accountId: savings, amountCents: 100, date: '2026-10-05').data!;
       expect(service.update(offBudget.id, categoryId: groceries).code, OpErrorCode.invalidValue);
+    });
+  });
+
+  group('archived account', () {
+    late AccountService accounts;
+
+    setUp(() => accounts = AccountService(store, log));
+
+    OpResult<List<Transaction>> transfer(String from, String to) =>
+        service.createTransfer(fromAccountId: from, toAccountId: to, amountCents: 100, date: '2026-10-05');
+
+    test('rejects new transactions and transfers until it is restored', () {
+      accounts.archive(card);
+      OpErrorCode? create() =>
+          service.create(accountId: card, amountCents: -100, date: '2026-10-05', categoryId: groceries).code;
+
+      expect(create(), OpErrorCode.notAllowed);
+      expect(transfer(card, checking).code, OpErrorCode.notAllowed);
+      expect(transfer(checking, card).code, OpErrorCode.notAllowed);
+
+      accounts.restore(card);
+      expect(create(), isNull);
+    });
+
+    test('keeps its balance but allows other changes', () {
+      final spent = service
+          .create(accountId: card, amountCents: -100, date: '2026-10-05', categoryId: groceries)
+          .data!
+          .id;
+      final incoming = transfer(checking, card).data!.first.id;
+      accounts.archive(card);
+
+      for (final id in [spent, incoming]) {
+        expect(service.update(id, amountCents: -200).message, AccountStrings.archivedBalanceLocked);
+        expect(service.delete(id).message, AccountStrings.archivedBalanceLocked);
+      }
+      expect(service.update(spent, amountCents: -100, notes: 'Shop', categoryId: saving).data!.notes, 'Shop');
+      expect(accounts.balanceCents(store.accounts.getById(card)!), 0);
     });
   });
 

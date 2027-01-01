@@ -53,6 +53,20 @@ void main() {
       transactions.listByAccount(accountId).singleWhere((transaction) => transaction.isSystem);
 
   group('reconcile', () {
+    test('rejects an archived account', () {
+      accounts.archive(card);
+
+      final result = service.reconcile(
+        accountId: card,
+        statementBalanceCents: 100,
+        statementDate: statementDate,
+        adjust: true,
+      );
+
+      expect(result.code, OpErrorCode.notAllowed);
+      expect(transactions.listByAccount(card), isEmpty);
+    });
+
     test('a matching balance locks transactions up to the statement date', () {
       final older = spend(checking, 1000, '2026-10-15');
       final onDate = spend(checking, 2000, statementDate);

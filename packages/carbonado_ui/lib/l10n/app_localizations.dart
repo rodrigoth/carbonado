@@ -1300,6 +1300,30 @@ abstract class AppLocalizations {
   /// **'Delete account \"{name}\"?'**
   String accounts_deleteConfirm(String name);
 
+  /// No description provided for @accounts_archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive account'**
+  String get accounts_archive;
+
+  /// No description provided for @accounts_archiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive account \"{name}\"? Its planned amounts after this month are removed.'**
+  String accounts_archiveConfirm(String name);
+
+  /// No description provided for @accounts_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore account'**
+  String get accounts_restore;
+
+  /// No description provided for @accounts_archivedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get accounts_archivedSection;
+
   /// No description provided for @accounts_created.
   ///
   /// In en, this message translates to:
@@ -1311,6 +1335,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account updated.'**
   String get accounts_updated;
+
+  /// No description provided for @accounts_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Account archived.'**
+  String get accounts_archived;
+
+  /// No description provided for @accounts_restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Account restored.'**
+  String get accounts_restored;
 
   /// No description provided for @accounts_deleted.
   ///
@@ -3393,6 +3429,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The database has a new version. Update the app on all your devices.'**
   String get whatsNew_newDatabase;
+
+  /// No description provided for @whatsNew_v190ArchiveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.'**
+  String get whatsNew_v190ArchiveAccount;
 
   /// No description provided for @whatsNew_v182Stores.
   ///

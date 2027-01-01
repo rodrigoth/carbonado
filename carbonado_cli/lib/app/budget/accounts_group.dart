@@ -43,6 +43,11 @@ CommandGroup buildAccountsGroup({
     description: CliStrings.paramAccount,
     valuesProvider: lookup.accountNames,
   );
+  final unarchivedAccountParam = CommandParam.choice(
+    name: 'account',
+    description: CliStrings.paramAccount,
+    valuesProvider: lookup.unarchivedAccountNames,
+  );
   final investmentParam = CommandParam.choice(
     name: 'investment',
     description: CliStrings.paramInvestment,
@@ -73,6 +78,7 @@ CommandGroup buildAccountsGroup({
                 CliStrings.columnUnreconciled,
                 CliStrings.columnClosingDay,
                 CliStrings.columnAssetClasses,
+                CliStrings.columnArchived,
               ],
               rows: [
                 for (final account in accounts.list())
@@ -172,13 +178,13 @@ CommandGroup buildAccountsGroup({
         id: 'reconcile',
         description: CliStrings.accountsReconcileDescription,
         params: [
-          accountParam,
+          unarchivedAccountParam,
           const CommandParam.text(name: 'balance', description: CliStrings.paramStatementBalance),
           const CommandParam.text(name: 'date', description: CliStrings.paramStatementDate),
           const CommandParam.boolean(name: 'adjust', description: CliStrings.paramAdjust, isRequired: false),
         ],
         handler: (args, context) async {
-          final found = lookup.account(args.text('account'));
+          final found = lookup.account(args.text('account'), archived: false);
           final account = found.data;
           if (account == null) {
             return failureOf(found);
@@ -202,7 +208,11 @@ CommandGroup buildAccountsGroup({
         id: 'reconcile-classes',
         description: CliStrings.accountsReconcileClassesDescription,
         params: [
-          investmentParam,
+          CommandParam.choice(
+            name: 'investment',
+            description: CliStrings.paramInvestment,
+            valuesProvider: lookup.unarchivedInvestmentNames,
+          ),
           CommandParam.textList(name: 'amounts', description: CliStrings.paramAssetAmounts(AssetClass.codes)),
           const CommandParam.text(name: 'date', description: CliStrings.paramStatementDate),
           const CommandParam.boolean(name: 'adjust', description: CliStrings.paramAdjust, isRequired: false),
@@ -265,6 +275,39 @@ CommandGroup buildAccountsGroup({
               ],
             ),
           );
+        },
+      ),
+      CommandDescriptor(
+        id: 'archive',
+        description: CliStrings.accountsArchiveDescription,
+        params: [unarchivedAccountParam],
+        destructiveWhen: (_) => true,
+        handler: (args, context) async {
+          final found = lookup.account(args.text('account'), archived: false);
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
+          }
+          return dataResult(accounts.archive(account.id), (archived) => CliStrings.accountArchived(archived.name));
+        },
+      ),
+      CommandDescriptor(
+        id: 'restore',
+        description: CliStrings.accountsRestoreDescription,
+        params: [
+          CommandParam.choice(
+            name: 'account',
+            description: CliStrings.paramAccount,
+            valuesProvider: lookup.archivedAccountNames,
+          ),
+        ],
+        handler: (args, context) async {
+          final found = lookup.account(args.text('account'), archived: true);
+          final account = found.data;
+          if (account == null) {
+            return failureOf(found);
+          }
+          return dataResult(accounts.restore(account.id), (restored) => CliStrings.accountRestored(restored.name));
         },
       ),
       CommandDescriptor(
@@ -459,6 +502,7 @@ CommandTableRow _accountRow(Account account, AccountStats stats) {
     stats.unreconciledCount.toString(),
     account.closingDay?.toString() ?? '',
     AssetStrings.describe(account.assetSplit.allocate(stats.balanceCents)),
+    account.archived ? CliStrings.yesLabel : '',
   ]);
 }
 

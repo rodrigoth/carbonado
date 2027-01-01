@@ -19,8 +19,20 @@ final class BudgetLookup {
 
   List<String> accountNames() => [for (final account in accounts.list()) account.name];
 
+  List<String> unarchivedAccountNames() => [for (final account in accounts.listUnarchived()) account.name];
+
+  List<String> archivedAccountNames() => [
+    for (final account in accounts.list())
+      if (account.archived) account.name,
+  ];
+
   List<String> investmentNames() => [
     for (final account in accounts.list())
+      if (!account.onBudget) account.name,
+  ];
+
+  List<String> unarchivedInvestmentNames() => [
+    for (final account in accounts.listUnarchived())
       if (!account.onBudget) account.name,
   ];
 
@@ -37,7 +49,7 @@ final class BudgetLookup {
 
   List<String> planLineNames() => [
     ...unarchivedCategoryNames(),
-    for (final account in accounts.list())
+    for (final account in accounts.listUnarchived())
       if (!account.onBudget && account.showInBudget) account.name,
   ];
 
@@ -45,11 +57,15 @@ final class BudgetLookup {
 
   Map<String, String> categoryNamesById() => {for (final category in categories.list()) category.id: category.name};
 
-  OpResult<Account> account(String name) => _single(
-    accounts.list().where((account) => account.name == name).toList(),
-    CliStrings.accountNotFound(name),
-    CliStrings.accountAmbiguous(name),
-  );
+  OpResult<Account> account(String name, {bool? archived}) {
+    final named = accounts.list().where((account) => account.name == name);
+    final wanted = archived ?? named.every((account) => account.archived);
+    return _single(
+      named.where((account) => account.archived == wanted).toList(),
+      CliStrings.accountNotFound(name),
+      CliStrings.accountAmbiguous(name),
+    );
+  }
 
   OpResult<Account> investment(String name) => _single(
     accounts.list().where((account) => !account.onBudget && account.name == name).toList(),
@@ -71,7 +87,7 @@ final class BudgetLookup {
     [
       for (final category in categories.list())
         if (!category.archived && category.name == name) category.id,
-      for (final account in accounts.list())
+      for (final account in accounts.listUnarchived())
         if (!account.onBudget && account.showInBudget && account.name == name) account.id,
     ],
     CliStrings.planLineNotFound(name),

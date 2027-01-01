@@ -52,7 +52,19 @@ class DomainStringsPt implements DomainStrings {
   String get accountInUse => 'A conta tem transações e não pode ser excluída.';
 
   @override
-  String get accountNameDuplicate => 'Já existe uma conta ativa com este nome neste tipo de conta.';
+  String get accountArchived => 'A conta está arquivada. Restaure-a para usá-la novamente.';
+
+  @override
+  String get accountArchiveBalanceNotZero => 'Somente uma conta com saldo 0 pode ser arquivada.';
+
+  @override
+  String get accountArchiveStagedRows => 'A conta tem transações importadas para revisar. Lance-as ou descarte-as primeiro.';
+
+  @override
+  String get accountArchivedBalanceLocked => 'Isso altera o saldo de uma conta arquivada. Restaure a conta primeiro.';
+
+  @override
+  String get accountNameDuplicate => 'Já existe uma conta ativa ou arquivada com este nome neste tipo de conta.';
 
   @override
   String get accountPerformanceInvestmentsOnly => 'Somente os investimentos têm desempenho.';

@@ -659,10 +659,30 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get accounts_archive => 'Arquivar conta';
+
+  @override
+  String accounts_archiveConfirm(String name) {
+    return 'Arquivar a conta “$name”? Os valores previstos depois deste mês serão removidos.';
+  }
+
+  @override
+  String get accounts_restore => 'Restaurar conta';
+
+  @override
+  String get accounts_archivedSection => 'Arquivadas';
+
+  @override
   String get accounts_created => 'Conta criada.';
 
   @override
   String get accounts_updated => 'Conta atualizada.';
+
+  @override
+  String get accounts_archived => 'Conta arquivada.';
+
+  @override
+  String get accounts_restored => 'Conta restaurada.';
 
   @override
   String get accounts_deleted => 'Conta excluída.';
@@ -1927,6 +1947,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNew_newDatabase => 'O banco de dados tem uma nova versão. Atualize o aplicativo em todos os seus dispositivos.';
+
+  @override
+  String get whatsNew_v190ArchiveAccount => 'Arquive uma conta que você não usa mais, quando o saldo dela for 0. O histórico é mantido e você pode restaurá-la depois.';
 
   @override
   String get whatsNew_v182Stores => 'O aplicativo agora está na Microsoft Store e na Snap Store.';

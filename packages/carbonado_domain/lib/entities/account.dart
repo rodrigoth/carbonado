@@ -22,6 +22,7 @@ class Account {
   final int? closingDay;
   final int? reconciledThrough;
   final AssetSplit assetSplit;
+  final bool archived;
   final bool deleted;
 
   const Account({
@@ -37,6 +38,7 @@ class Account {
     this.closingDay,
     this.reconciledThrough,
     this.assetSplit = AssetSplit.unclassified,
+    this.archived = false,
     this.deleted = false,
   });
 
@@ -59,6 +61,7 @@ class Account {
     'closing_day': closingDay,
     'reconciled_through': reconciledThrough,
     'asset_split': assetSplit.encode(),
+    'archived': archived ? 1 : 0,
     'deleted': deleted ? 1 : 0,
   };
 
@@ -75,6 +78,7 @@ class Account {
     closingDay: (json['closing_day'] as num?)?.toInt(),
     reconciledThrough: (json['reconciled_through'] as num?)?.toInt(),
     assetSplit: AssetSplit.decode(json['asset_split'] as String? ?? ''),
+    archived: ((json['archived'] as num?)?.toInt() ?? 0) == 1,
     deleted: ((json['deleted'] as num?)?.toInt() ?? 0) == 1,
   );
 
@@ -91,6 +95,7 @@ class Account {
     int? closingDay,
     int? reconciledThrough,
     AssetSplit? assetSplit,
+    bool? archived,
     bool? deleted,
   }) => Account(
     id: id ?? this.id,
@@ -105,6 +110,7 @@ class Account {
     closingDay: closingDay ?? this.closingDay,
     reconciledThrough: reconciledThrough ?? this.reconciledThrough,
     assetSplit: assetSplit ?? this.assetSplit,
+    archived: archived ?? this.archived,
     deleted: deleted ?? this.deleted,
   );
 }

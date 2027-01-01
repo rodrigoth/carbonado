@@ -51,7 +51,7 @@ class ImportController extends ChangeNotifier {
 
   List<Account> get onBudgetAccounts => [
     for (final account in _accounts)
-      if (account.onBudget) account,
+      if (account.onBudget && !account.archived) account,
   ];
 
   Account? get selectedAccount => _accountById(_selectedAccountId);
@@ -85,7 +85,7 @@ class ImportController extends ChangeNotifier {
 
   List<Account> get transferChoices => [
     for (final account in _accounts)
-      if (account.id != _selectedAccountId) account,
+      if (account.id != _selectedAccountId && !account.archived) account,
   ];
 
   // ---------------------------------------------------------------------------
@@ -109,8 +109,8 @@ class ImportController extends ChangeNotifier {
 
     _accounts = _accountService.list()..sort((a, b) => _compareNames(a.name, b.name));
     _categories = _categoryService.listUserCategories()..sort((a, b) => _compareNames(a.name, b.name));
-    if (selectedAccount?.onBudget != true) {
-      final choices = onBudgetAccounts;
+    final choices = onBudgetAccounts;
+    if (!choices.contains(selectedAccount)) {
       _selectedAccountId = choices.isEmpty ? null : choices.first.id;
     }
     final accountId = _selectedAccountId;

@@ -45,7 +45,7 @@ Sync, AI chat, passwords, recovery codes and agent tokens are not available in t
 
 ## How it works
 
-1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. The value of an investment does not affect the budget, but a transfer to or from it does. The transfer counts on its category or, without one, on the line of the investment.
+1. **Add your accounts.** Each account, for example a bank account, cash or a credit card, has an initial balance. Current accounts count in your budget. The value of an investment does not affect the budget, but a transfer to or from it does. The transfer counts on its category or, without one, on the line of the investment. Archive an account that you no longer use, when its balance is 0: it keeps its history and is no longer offered for new transactions. Restore it to use it again.
 2. **Set a closing day if needed.** Any account can have a closing day. Transactions dated after the closing day count for the next month. Use it for credit cards.
 3. **Create categories.** Each category has one of four types: income, debt (like loan repayments), expense or saving. Archive a category that you no longer use: it keeps its history and shows only in the months where it has a planned or real amount. Restore it to use it again.
 4. **Plan each month.** Set a planned amount for each category. Plans are only targets and do not move money.

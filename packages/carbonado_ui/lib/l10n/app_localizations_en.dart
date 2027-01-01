@@ -659,10 +659,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accounts_archive => 'Archive account';
+
+  @override
+  String accounts_archiveConfirm(String name) {
+    return 'Archive account \"$name\"? Its planned amounts after this month are removed.';
+  }
+
+  @override
+  String get accounts_restore => 'Restore account';
+
+  @override
+  String get accounts_archivedSection => 'Archived';
+
+  @override
   String get accounts_created => 'Account created.';
 
   @override
   String get accounts_updated => 'Account updated.';
+
+  @override
+  String get accounts_archived => 'Account archived.';
+
+  @override
+  String get accounts_restored => 'Account restored.';
 
   @override
   String get accounts_deleted => 'Account deleted.';
@@ -1903,6 +1923,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNew_newDatabase => 'The database has a new version. Update the app on all your devices.';
+
+  @override
+  String get whatsNew_v190ArchiveAccount => 'Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.';
 
   @override
   String get whatsNew_v182Stores => 'The app is now in the Microsoft Store and the Snap Store.';

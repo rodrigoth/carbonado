@@ -51,7 +51,8 @@ class BudgetService {
             realCents: _realFor(category.type, real[category.id] ?? 0),
           ),
       for (final account in _savingAccounts())
-        if (account.showInBudget || saved.containsKey(account.id))
+        if ((account.showInBudget && (!account.archived || (planned[account.id] ?? 0) != 0)) ||
+            saved.containsKey(account.id))
           CategoryLine(
             categoryId: account.id,
             name: account.name,
@@ -118,7 +119,9 @@ class BudgetService {
             ],
           ),
       for (final account in _savingAccounts())
-        if (account.showInBudget || real.containsKey(account.id))
+        if ((account.showInBudget &&
+                (!account.archived || (planned[account.id]?.values.any((cents) => cents != 0) ?? false))) ||
+            real.containsKey(account.id))
           YearCategoryLine(
             categoryId: account.id,
             name: account.name,

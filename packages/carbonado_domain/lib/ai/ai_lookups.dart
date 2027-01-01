@@ -182,6 +182,7 @@ class AiLookups {
           'name': account.name,
           'balance': _units(_accounts.balanceCents(account)),
           'on_budget': account.onBudget,
+          'archived': account.archived,
         },
     ],
   };

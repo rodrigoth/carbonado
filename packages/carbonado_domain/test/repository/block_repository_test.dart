@@ -171,6 +171,18 @@ void main() {
       expect(laptop.categories.getById(rent.id)!.archived, isFalse);
     });
 
+    test('the archived state of an account arrives, and so does the restore', () {
+      pc.accounts
+        ..save(checking)
+        ..save(checking.copyWith(archived: true));
+      send(pc, laptop);
+      expect(laptop.accounts.getById(checking.id)!.archived, isTrue);
+
+      pc.accounts.save(checking);
+      send(pc, laptop);
+      expect(laptop.accounts.getById(checking.id)!.archived, isFalse);
+    });
+
     test('a category from an older version arrives not archived and survives a rebuild', () {
       const rent = Category(id: 'cat_1', name: 'Rent', type: CategoryType.expense);
       final values = rent.toJson()

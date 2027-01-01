@@ -8,6 +8,7 @@ import 'package:carbonado_domain/dto/net_worth.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/entities/category_period.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
+import 'package:carbonado_domain/strings/strings.dart';
 import 'package:carbonado_platform/logger/log_service_null.dart';
 
 // ---------------------------------------------------------------------------
@@ -78,6 +79,70 @@ void main() {
       expect(accounts.delete(id).ok, isTrue);
       expect(accounts.list(), isEmpty);
       expect(accounts.delete(id).code, OpErrorCode.notFound);
+    });
+  });
+
+  group('AccountService archive', () {
+    late String id;
+
+    setUp(() => id = accounts.create(name: 'PEA', startDate: '2026-10-01', onBudget: false, note: 'Old').data!.id);
+
+    test('archives an account with a zero balance and restores the same account', () {
+      transactions
+        ..create(accountId: id, amountCents: 500, date: '2026-10-05')
+        ..create(accountId: id, amountCents: -500, date: '2026-10-06');
+
+      expect(accounts.archive(id).data!.archived, isTrue);
+      expect(accounts.listUnarchived(), isEmpty);
+      expect(accounts.list().single.id, id);
+      expect(accounts.setClosingDay(id, 15).data!.archived, isTrue);
+
+      final restored = accounts.restore(id).data!;
+      expect([restored.id, restored.name, restored.note, restored.archived], [id, 'PEA', 'Old', false]);
+      expect(transactions.listByAccount(id), hasLength(2));
+      expect(accounts.archive(id).data!.archived, isTrue);
+    });
+
+    test('rejects a balance other than zero and an unknown account', () {
+      transactions.create(accountId: id, amountCents: 500, date: '2026-10-05');
+
+      final result = accounts.archive(id);
+      expect([result.code, result.message], [OpErrorCode.notAllowed, AccountStrings.archiveBalanceNotZero]);
+      expect(store.accounts.getById(id)!.archived, isFalse);
+      expect(accounts.archive('missing').code, OpErrorCode.notFound);
+      expect(accounts.restore('missing').code, OpErrorCode.notFound);
+    });
+
+    test('removes only the plans after the current month', () {
+      final now = DateTime.now();
+      final current = BudgetMonth(year: now.year, month: now.month);
+      for (final month in [current.previous(), current, current.next()]) {
+        store.categoryPeriods.save(
+          CategoryPeriod(id: '$month', categoryId: id, month: month.month, year: month.year, plannedCents: 5000),
+        );
+      }
+
+      accounts.archive(id);
+
+      expect(store.categoryPeriods.getAll().map((period) => period.id), ['${current.previous()}', '$current']);
+    });
+
+    test('keeps the initial balance and accepts other changes', () {
+      accounts.archive(id);
+
+      expect(accounts.update(id, initialBalanceCents: 100).message, AccountStrings.archivedBalanceLocked);
+      expect(accounts.update(id, name: 'Old PEA', initialBalanceCents: 0).data!.name, 'Old PEA');
+    });
+
+    test('keeps the net worth history and the years with gains', () {
+      transactions
+        ..create(accountId: id, amountCents: 500, date: '2026-10-05')
+        ..create(accountId: id, amountCents: -500, date: '2026-11-05');
+      accounts.archive(id);
+
+      expect(accounts.monthEndNetWorth('2026').data![9].netWorth.offBudgetCents, 500);
+      expect(accounts.investmentGains('2026').data!.accounts.single.accountName, 'PEA');
+      expect(accounts.investmentGains('2027').data!.accounts, isEmpty);
     });
   });
 

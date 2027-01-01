@@ -106,8 +106,8 @@ void main() {
     expect(
       read('accounts')['accounts'],
       unorderedEquals([
-        {'name': 'Visa', 'balance': 64.5, 'on_budget': true},
-        {'name': 'Savings', 'balance': 20, 'on_budget': false},
+        {'name': 'Visa', 'balance': 64.5, 'on_budget': true, 'archived': false},
+        {'name': 'Savings', 'balance': 20, 'on_budget': false, 'archived': false},
       ]),
     );
   });

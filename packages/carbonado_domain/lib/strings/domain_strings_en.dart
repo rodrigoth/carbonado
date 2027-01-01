@@ -52,7 +52,19 @@ class DomainStringsEn implements DomainStrings {
   String get accountInUse => 'The account has transactions and cannot be deleted.';
 
   @override
-  String get accountNameDuplicate => 'An active account with this name already exists in this account type.';
+  String get accountArchived => 'The account is archived. Restore it to use it again.';
+
+  @override
+  String get accountArchiveBalanceNotZero => 'Only an account with a balance of 0 can be archived.';
+
+  @override
+  String get accountArchiveStagedRows => 'The account has imported transactions to review. Post or discard them first.';
+
+  @override
+  String get accountArchivedBalanceLocked => 'This changes the balance of an archived account. Restore the account first.';
+
+  @override
+  String get accountNameDuplicate => 'An active or archived account with this name already exists in this account type.';
 
   @override
   String get accountPerformanceInvestmentsOnly => 'Performance is available only for investments.';

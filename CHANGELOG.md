@@ -5,6 +5,9 @@
 - The new **What's new** page shows the main changes of each version. After an update, a dot marks it in the menu until you open it.
 - A click on the version number opens the **What's new** page.
 - The tooltip of the **Net worth** chart is no longer cut off in January.
+- Archive an account that you no longer use, and restore it later, in the **Accounts** page or with `accounts/archive` and `accounts/restore`. Its balance must be 0. It keeps its transactions, and past budgets and net worth do not change. Archiving removes its planned amounts after the current month.
+- `accounts/list` has an **Archived** column.
+- The database has a new version. Update the app on all your devices.
 
 ## [1.8.2] - 2027-01-01
 

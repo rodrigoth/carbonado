@@ -338,6 +338,17 @@ void main() {
     });
   });
 
+  test('an archived account cannot import, and staged rows prevent archiving', () {
+    final accounts = AccountService(store, log);
+    final id = stageOne('05/11/2026;Market;-12,50;');
+    expect(accounts.archive(checking).code, OpErrorCode.objectInUse);
+
+    service.discard(id);
+    expect(accounts.archive(checking).ok, isTrue);
+    expect(saveProfile().code, OpErrorCode.notAllowed);
+    expect(service.stage(checking, file('05/11/2026;Market;-12,50;\n')).code, OpErrorCode.notAllowed);
+  });
+
   // ---------------------------------------------------------------------------
   // Possible duplicates
   // ---------------------------------------------------------------------------
@@ -674,6 +685,25 @@ void main() {
       expect(service.list().single.suggestion?.transferAccountId, savings);
       expect(service.postSuggested().data, 1);
       expect(transactions.listByAccount(savings).last.amountCents, 7000);
+    });
+
+    test('never suggest a transfer to an archived account', () {
+      enable();
+      final old = AccountService(store, log);
+      transactions
+        ..createTransfer(
+          fromAccountId: checking,
+          toAccountId: savings,
+          amountCents: 5000,
+          date: '2026-11-05',
+          payee: 'VIREMENT LIVRET',
+        )
+        ..create(accountId: savings, amountCents: -5000, date: '2026-11-06', categoryId: groceries, payee: 'Shop');
+      expect(old.archive(savings).ok, isTrue);
+      saveProfile();
+      service.stage(checking, file('05/12/2026;VIREMENT LIVRET;-70,00;\n'));
+
+      expect(service.list().single.suggestion, isNull);
     });
 
     test('post a transfer once when both sides are staged', () {

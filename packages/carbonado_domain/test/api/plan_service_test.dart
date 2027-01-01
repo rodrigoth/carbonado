@@ -92,6 +92,14 @@ void main() {
       expect(month.single.plannedCents, 20000);
     });
 
+    test('rejects an archived account until it is restored', () {
+      store.accounts.save(savings.copyWith(archived: true));
+      expect(plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 1).code, OpErrorCode.notAllowed);
+
+      store.accounts.save(savings);
+      expect(plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 1).ok, isTrue);
+    });
+
     test('rejects an on-budget account', () {
       expect(plans.setPlanned(categoryId: checking.id, month: '2026-11', amountCents: 1).code, OpErrorCode.notFound);
     });
@@ -134,6 +142,13 @@ void main() {
 
       expect(copied.map((plan) => plan.categoryId), [savings.id]);
       expect(plans.listMonth(december).single.plannedCents, 20000);
+    });
+
+    test('skips archived accounts', () {
+      plans.setPlanned(categoryId: savings.id, month: '2026-11', amountCents: 20000);
+      store.accounts.save(savings.copyWith(archived: true));
+
+      expect(plans.copyRecurrent(from: '2026-11', to: '2026-12').data, isEmpty);
     });
 
     test('skips off-budget accounts hidden from the budget', () {

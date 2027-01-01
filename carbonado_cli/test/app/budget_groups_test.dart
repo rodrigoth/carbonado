@@ -103,9 +103,9 @@ void main() {
       await message('/accounts/create Visa 2026-10-01 --closing-day 23');
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '€1,200.50', '€1,200.50', '2026-10-01', '', '0', '', '', '0', '', ''],
-        ['Savings', CliStrings.offBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', ''],
-        ['Visa', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '23', ''],
+        ['Checking', CliStrings.onBudgetLabel, '€1,200.50', '€1,200.50', '2026-10-01', '', '0', '', '', '0', '', '', ''],
+        ['Savings', CliStrings.offBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', '', ''],
+        ['Visa', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '23', '', ''],
       ]);
     });
 
@@ -136,8 +136,8 @@ void main() {
       );
 
       expect(await rows('/accounts/list'), [
-        ['Checking', CliStrings.onBudgetLabel, '€0.00', '-€15.00', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', '', ''],
-        ['Savings', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', ''],
+        ['Checking', CliStrings.onBudgetLabel, '€0.00', '-€15.00', '2026-10-01', '', '2', '2026-10-20', '2026-10-15', '2', '', '', ''],
+        ['Savings', CliStrings.onBudgetLabel, '€0.00', '€0.00', '2026-10-01', '', '0', '', '', '0', '', '', ''],
       ]);
     });
 
@@ -185,7 +185,7 @@ void main() {
     test('set-classes, reconcile-classes and allocation', () async {
       await message('/accounts/create PEA 2026-10-01 10000 false');
       expect(await message('/accounts/set-classes PEA stocks:9500,cash:500'), CliStrings.accountUpdated('PEA'));
-      expect((await rows('/accounts/list')).single.last, 'Stocks €9,500.00, Cash €500.00');
+      expect((await rows('/accounts/list')).single[11], 'Stocks €9,500.00, Cash €500.00');
 
       await expectFailure(
         '/accounts/reconcile-classes PEA stocks:9900,cash:600 2026-10-31',
@@ -219,6 +219,46 @@ void main() {
         CommandRunStatus.failed,
         CliStrings.accountAmbiguous('Cash'),
       );
+    });
+
+    test('an archived account is no longer a choice until it is restored', () async {
+      await createSampleSetup();
+
+      await expectFailure(
+        '/accounts/archive Checking',
+        CommandRunStatus.preconditionFailed,
+        AccountStrings.archiveBalanceNotZero,
+      );
+      expect(await message('/accounts/archive Visa'), CliStrings.accountArchived('Visa'));
+      expect({for (final row in await rows('/accounts/list')) row.first: row.last}, {
+        'Checking': '',
+        'Savings': '',
+        'Visa': CliStrings.yesLabel,
+      });
+      for (final line in [
+        '/transactions/create Visa -10 2026-11-05 Groceries',
+        '/transactions/transfer Checking Visa 10 2026-11-05',
+        '/accounts/reconcile Visa 0 2026-11-30',
+        '/accounts/archive Visa',
+      ]) {
+        expect((await run(line)).status, CommandRunStatus.usageError, reason: line);
+      }
+      expect(await rows('/transactions/list Visa'), isEmpty);
+
+      expect(await message('/accounts/restore Visa'), CliStrings.accountRestored('Visa'));
+      await message('/transactions/create Visa -10 2026-11-05 Groceries');
+    });
+
+    test('an archived account does not hide an investment with the same name', () async {
+      await message('/accounts/create Livret 2026-10-01');
+      await message('/accounts/archive Livret');
+      await message('/accounts/create Livret 2026-10-01 --on-budget false');
+
+      await message('/transactions/create Livret 10 2026-11-05');
+      expect(store.accounts.getById(onlyTransaction().accountId)!.archived, isFalse);
+
+      expect(await message('/accounts/restore Livret'), CliStrings.accountRestored('Livret'));
+      expect(store.accounts.getAll().map((account) => account.archived), everyElement(isFalse));
     });
 
     test('delete removes an unused account and keeps one with transactions', () async {

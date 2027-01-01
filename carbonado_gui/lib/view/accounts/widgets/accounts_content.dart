@@ -33,10 +33,14 @@ class AccountsContent extends StatelessWidget {
         child: SingleChildScrollView(
           controller: controller.scrollController,
           padding: const EdgeInsets.only(right: ViewSettings.scrollbarGutter),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ViewSettings.categorySectionGap,
-            children: [_BudgetSection(onBudget: true), _BudgetSection(onBudget: false)],
+            children: [
+              const _BudgetSection(onBudget: true),
+              const _BudgetSection(onBudget: false),
+              if (controller.archived.isNotEmpty) const _ArchivedSection(),
+            ],
           ),
         ),
       ),
@@ -87,6 +91,28 @@ class _BudgetSection extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
+// Archived section
+// ---------------------------------------------------------------------------
+
+class _ArchivedSection extends StatelessWidget {
+  const _ArchivedSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final accounts = context.watch<AccountsController>().archived;
+
+    return TileSection(
+      tileWidth: ViewSettings.accountTileWidth,
+      icon: Icons.archive_outlined,
+      title: loc.accounts_sectionTitle(loc.accounts_archivedSection, accounts.length),
+      trailing: '',
+      tiles: [for (final account in accounts) _AccountTile(account)],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Account tile
 // ---------------------------------------------------------------------------
 
@@ -131,24 +157,37 @@ class _AccountTileState extends State<_AccountTile> {
               const Spacer(),
               if (_hovering)
                 RowActions([
-                  if (!account.onBudget) ...[
+                  if (!account.onBudget)
                     RowAction(
                       icon: Icons.show_chart,
                       tooltip: loc.accounts_performance,
                       onPressed: _onPerformancePressed,
                     ),
+                  if (!account.onBudget && !account.archived)
                     RowAction(
                       icon: Icons.pie_chart_outline,
                       tooltip: loc.accounts_assetClasses,
                       onPressed: _onAssetClassesPressed,
                     ),
-                  ],
-                  RowAction(
-                    icon: Icons.fact_check_outlined,
-                    tooltip: loc.accounts_reconcile,
-                    onPressed: _onReconcilePressed,
-                  ),
+                  if (!account.archived)
+                    RowAction(
+                      icon: Icons.fact_check_outlined,
+                      tooltip: loc.accounts_reconcile,
+                      onPressed: _onReconcilePressed,
+                    ),
                   RowAction(icon: Icons.edit_outlined, tooltip: loc.accounts_edit, onPressed: _onEditPressed),
+                  if (account.archived)
+                    RowAction(
+                      icon: Icons.unarchive_outlined,
+                      tooltip: loc.accounts_restore,
+                      onPressed: _onRestorePressed,
+                    )
+                  else
+                    RowAction(
+                      icon: Icons.archive_outlined,
+                      tooltip: loc.accounts_archive,
+                      onPressed: _onArchivePressed,
+                    ),
                   RowAction(icon: Icons.delete_outline, tooltip: loc.common_delete, onPressed: _onDeletePressed),
                 ])
               else if (closingDay != null)
@@ -282,6 +321,28 @@ class _AccountTileState extends State<_AccountTile> {
             Money.formatCurrency(result.adjustmentCents),
           );
     SnackWidget.show(context, message);
+  }
+
+  Future<void> _onArchivePressed() async {
+    final controller = context.read<AccountsController>();
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: loc.accounts_archive,
+      message: loc.accounts_archiveConfirm(widget.account.name),
+      confirmLabel: loc.common_archive,
+    );
+    if (!mounted || !confirmed) return;
+
+    showOpResult(context, controller.archive(widget.account), successMessage: loc.accounts_archived);
+  }
+
+  void _onRestorePressed() {
+    showOpResult(
+      context,
+      context.read<AccountsController>().restore(widget.account),
+      successMessage: AppLocalizations.of(context)!.accounts_restored,
+    );
   }
 
   Future<void> _onDeletePressed() async {

@@ -30,7 +30,7 @@ CommandGroup buildTransactionsGroup({
   required BudgetLookup lookup,
 }) {
   CommandParam accountParam(String name, String description) =>
-      CommandParam.choice(name: name, description: description, valuesProvider: lookup.accountNames);
+      CommandParam.choice(name: name, description: description, valuesProvider: lookup.unarchivedAccountNames);
 
   final categoryParam = CommandParam.choice(
     name: 'category',
@@ -46,7 +46,13 @@ CommandGroup buildTransactionsGroup({
       CommandDescriptor(
         id: 'list',
         description: CliStrings.transactionsListDescription,
-        params: [accountParam('account', CliStrings.paramAccount)],
+        params: [
+          CommandParam.choice(
+            name: 'account',
+            description: CliStrings.paramAccount,
+            valuesProvider: lookup.accountNames,
+          ),
+        ],
         handler: (args, context) async {
           final found = lookup.account(args.text('account'));
           final account = found.data;
@@ -97,7 +103,7 @@ CommandGroup buildTransactionsGroup({
           _monthParam,
         ],
         handler: (args, context) async {
-          final found = lookup.account(args.text('account'));
+          final found = lookup.account(args.text('account'), archived: false);
           final account = found.data;
           if (account == null) {
             return failureOf(found);
@@ -137,12 +143,12 @@ CommandGroup buildTransactionsGroup({
           _monthParam,
         ],
         handler: (args, context) async {
-          final foundFrom = lookup.account(args.text('from'));
+          final foundFrom = lookup.account(args.text('from'), archived: false);
           final from = foundFrom.data;
           if (from == null) {
             return failureOf(foundFrom);
           }
-          final foundTo = lookup.account(args.text('to'));
+          final foundTo = lookup.account(args.text('to'), archived: false);
           final to = foundTo.data;
           if (to == null) {
             return failureOf(foundTo);

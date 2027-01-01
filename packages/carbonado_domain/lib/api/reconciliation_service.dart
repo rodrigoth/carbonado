@@ -104,6 +104,14 @@ class ReconciliationService {
         detail: 'Reconcile rejected: account $accountId not found or deleted',
       );
     }
+    if (account.archived) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AccountStrings.archived,
+        detail: 'Reconcile rejected: account $accountId archived',
+      );
+    }
     if (assetSplit != null && account.onBudget) {
       return failWithLog(
         _log,

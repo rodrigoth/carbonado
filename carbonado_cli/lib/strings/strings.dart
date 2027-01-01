@@ -99,6 +99,8 @@ class CliStrings {
   static String totalLabel(String type) => 'Total $type';
   static String accountCreated(String name) => 'Account $name created.';
   static String accountUpdated(String name) => 'Account $name updated.';
+  static String accountArchived(String name) => 'Account $name archived.';
+  static String accountRestored(String name) => 'Account $name restored.';
   static String accountDeleted(String name) => 'Account $name deleted.';
   static String accountNotFound(String name) => 'No account named $name.';
   static String accountAmbiguous(String name) => 'More than one account is named $name.';
@@ -287,6 +289,8 @@ class CliStrings {
   static const accountsReconcileClassesDescription = 'Reconcile an investment with one amount per asset class';
   static const accountsSetClassesDescription = 'Set or clear the asset classes of an investment';
   static const accountsAllocationDescription = 'Show the investments by asset class';
+  static const accountsArchiveDescription = 'Archive an account with a balance of 0 and remove its plans after the current month';
+  static const accountsRestoreDescription = 'Restore an archived account';
   static const accountsDeleteDescription = 'Delete an account';
   static const accountsNetWorthDescription = 'Show the current net worth, current accounts and investments';
   static const accountsNetWorthYearDescription = 'Show the net worth at the end of each month of a year';

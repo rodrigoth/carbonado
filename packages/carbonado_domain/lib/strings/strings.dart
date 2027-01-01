@@ -59,6 +59,10 @@ class AccountStrings {
   static String get nameEmpty => DomainStrings.current.accountNameEmpty;
   static String get notFound => DomainStrings.current.accountNotFound;
   static String get inUse => DomainStrings.current.accountInUse;
+  static String get archived => DomainStrings.current.accountArchived;
+  static String get archiveBalanceNotZero => DomainStrings.current.accountArchiveBalanceNotZero;
+  static String get archiveStagedRows => DomainStrings.current.accountArchiveStagedRows;
+  static String get archivedBalanceLocked => DomainStrings.current.accountArchivedBalanceLocked;
   static String get nameDuplicate => DomainStrings.current.accountNameDuplicate;
   static String get performanceInvestmentsOnly => DomainStrings.current.accountPerformanceInvestmentsOnly;
   static String closingDayInvalid(int min, int max) => DomainStrings.current.accountClosingDayInvalid(min, max);

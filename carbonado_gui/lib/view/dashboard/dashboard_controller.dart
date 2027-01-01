@@ -224,7 +224,7 @@ class DashboardController extends ChangeNotifier {
 
   List<UnreconciledAccount> _unreconciledAccounts() {
     final accounts = {
-      for (final account in _accountService.list()) account.id: account,
+      for (final account in _accountService.listUnarchived()) account.id: account,
     };
 
     return [

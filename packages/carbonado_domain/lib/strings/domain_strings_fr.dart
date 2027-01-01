@@ -53,7 +53,19 @@ class DomainStringsFr implements DomainStrings {
   String get accountInUse => 'Le compte contient des opérations et ne peut pas être supprimé.';
 
   @override
-  String get accountNameDuplicate => 'Un compte actif avec ce nom existe déjà dans ce type de compte.';
+  String get accountArchived => 'Le compte est archivé. Restaurez-le pour l’utiliser à nouveau.';
+
+  @override
+  String get accountArchiveBalanceNotZero => 'Seul un compte dont le solde est de 0 peut être archivé.';
+
+  @override
+  String get accountArchiveStagedRows => 'Le compte a des opérations importées à vérifier. Enregistrez-les ou ignorez-les d’abord.';
+
+  @override
+  String get accountArchivedBalanceLocked => 'Cette action modifie le solde d’un compte archivé. Restaurez d’abord le compte.';
+
+  @override
+  String get accountNameDuplicate => 'Un compte actif ou archivé avec ce nom existe déjà dans ce type de compte.';
 
   @override
   String get accountPerformanceInvestmentsOnly => 'Seuls les placements ont une performance.';
@@ -624,7 +636,7 @@ class DomainStringsFr implements DomainStrings {
     'payee_columns': 'colonnes du bénéficiaire',
     'notes_columns': 'colonnes des notes',
     'is_recurrent': 'récurrente',
-    'archived': 'archivée',
+    'archived': 'archivé(e)',
     'type': 'type',
     'category_id': 'catégorie',
     'planned_cents': 'prévu',

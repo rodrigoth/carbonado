@@ -437,4 +437,19 @@ void main() {
       expect(budget.year('2027').data!.lines.map((line) => line.categoryId), contains(rent));
     });
   });
+
+  test('an archived investment shows only in the months and years with a planned or real amount', () {
+    PlanService(store, log).setPlanned(categoryId: savings, month: '2026-12', amountCents: 100);
+    transactions.createTransfer(fromAccountId: checking, toAccountId: savings, amountCents: 700, date: '2026-10-26');
+    final before = budget.month('2026-10').data!;
+    store.accounts.save(store.accounts.getById(savings)!.copyWith(archived: true));
+    Iterable<String> idsOf(String month) => budget.month(month).data!.lines.map((line) => line.categoryId);
+
+    expect(line(budget.month('2026-10').data!, savings).realCents, 700);
+    expect(budget.month('2026-10').data!.leftoverCents, before.leftoverCents);
+    expect(idsOf('2026-11'), isNot(contains(savings)));
+    expect(line(budget.month('2026-12').data!, savings).plannedCents, 100);
+    expect(yearLine(budget.year('2026').data!, savings).plannedCents, 100);
+    expect(budget.year('2027').data!.lines.map((line) => line.categoryId), isNot(contains(savings)));
+  });
 }

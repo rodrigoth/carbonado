@@ -66,7 +66,16 @@ class TransactionsController extends ChangeNotifier {
 
   List<Account> get accounts => _accounts;
 
-  List<Account?> get accountChoices => [null, ..._accounts];
+  List<Account> get unarchivedAccounts => [
+    for (final account in _accounts)
+      if (!account.archived) account,
+  ];
+
+  List<Account?> get accountChoices => [
+    null,
+    for (final account in _accounts)
+      if (!account.archived || account.id == _selectedAccountId) account,
+  ];
 
   List<Category> categoryChoices(String? currentId) => [
     for (final category in _categories)
@@ -160,7 +169,7 @@ class TransactionsController extends ChangeNotifier {
     _accounts = _accountService.list()..sort(_compareAccounts);
     _categories = _categoryService.list()..sort((a, b) => _compareNames(a.name, b.name));
     if (!_allAccounts && selectedAccount == null) {
-      _selectedAccountId = _accounts.isEmpty ? null : _accounts.first.id;
+      _selectedAccountId = unarchivedAccounts.firstOrNull?.id;
     }
     final accountId = _selectedAccountId;
     final transactions = accountId == null ? _transactionService.list() : _transactionService.listByAccount(accountId);

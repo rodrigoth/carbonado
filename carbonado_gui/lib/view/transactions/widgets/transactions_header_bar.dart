@@ -27,6 +27,7 @@ class TransactionsHeaderBar extends StatelessWidget {
     final controller = context.watch<TransactionsController>();
     final loc = AppLocalizations.of(context)!;
     final account = controller.selectedAccount;
+    final canAdd = account != null && !account.archived;
 
     return PageHeaderBar(
       icon: PageIcons.transactions,
@@ -112,7 +113,7 @@ class TransactionsHeaderBar extends StatelessWidget {
           icon: Icons.add,
           tooltip: loc.transactions_add,
           buttonWidth: ViewSettings.iconButtonWidth,
-          onPressed: account == null
+          onPressed: !canAdd
               ? null
               : () => showFormDialog(
                   context,
@@ -124,7 +125,7 @@ class TransactionsHeaderBar extends StatelessWidget {
           icon: Icons.swap_horiz,
           tooltip: loc.transactions_addTransfer,
           buttonWidth: ViewSettings.iconButtonWidth,
-          onPressed: account == null || controller.accounts.length < _minAccountsForTransfer
+          onPressed: !canAdd || controller.unarchivedAccounts.length < _minAccountsForTransfer
               ? null
               : () => showFormDialog(
                   context,

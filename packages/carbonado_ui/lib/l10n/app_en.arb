@@ -302,8 +302,19 @@
       "name": {"type": "String"}
     }
   },
+  "accounts_archive": "Archive account",
+  "accounts_archiveConfirm": "Archive account \"{name}\"? Its planned amounts after this month are removed.",
+  "@accounts_archiveConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "accounts_restore": "Restore account",
+  "accounts_archivedSection": "Archived",
   "accounts_created": "Account created.",
   "accounts_updated": "Account updated.",
+  "accounts_archived": "Account archived.",
+  "accounts_restored": "Account restored.",
   "accounts_deleted": "Account deleted.",
   "accounts_reconcile": "Reconcile",
   "accounts_reconcileTitle": "Reconcile {name}",
@@ -1130,6 +1141,7 @@
   "sync_rebuildDone": "Local database rebuilt.",
   "nav_whatsNew": "What's new",
   "whatsNew_newDatabase": "The database has a new version. Update the app on all your devices.",
+  "whatsNew_v190ArchiveAccount": "Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.",
   "whatsNew_v182Stores": "The app is now in the Microsoft Store and the Snap Store.",
   "whatsNew_v181MoneyColumns": "Import CSV files with separate Money out and Money in columns.",
   "whatsNew_v181Fees": "Import the fees of a CSV file: choose Money out for the fee column, next to the Amount column.",

@@ -31,6 +31,8 @@ class AccountService {
 
   List<Account> list() => _store.accounts.getAll();
 
+  List<Account> listUnarchived() => list().where((account) => !account.archived).toList();
+
   int balanceCents(Account account) => account.initialBalanceCents + _store.transactions.sumByAccount(account.id);
 
   List<AccountStats> stats() {
@@ -112,7 +114,8 @@ class AccountService {
       InvestmentGains(
         accounts: [
           for (final account in list())
-            if (!account.onBudget) _gainsOf(account, gainsYear),
+            if (!account.onBudget)
+              if (_gainsOf(account, gainsYear) case final gains when !account.archived || gains.hasGains) gains,
         ],
       ),
     );
@@ -218,6 +221,14 @@ class AccountService {
     if (trimmedNote != null && trimmedNote.length > Account.noteMaxLength) {
       return _noteTooLong('Account update $id rejected: note has ${trimmedNote.length} chars');
     }
+    if (account.archived && initialBalanceCents != null && initialBalanceCents != account.initialBalanceCents) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AccountStrings.archivedBalanceLocked,
+        detail: 'Account update $id rejected: initial balance of an archived account',
+      );
+    }
     return runWrite(
       _log,
       'Account update $id',
@@ -255,6 +266,7 @@ class AccountService {
       closingDay: closingDay,
       reconciledThrough: account.reconciledThrough,
       assetSplit: account.assetSplit,
+      archived: account.archived,
       deleted: account.deleted,
     );
     return runWrite(_log, 'Account closing day $id', () => _store.accounts.save(updated));
@@ -290,6 +302,53 @@ class AccountService {
       'Account asset classes $id',
       () => _store.accounts.save(account.copyWith(assetSplit: split.normalized)),
     );
+  }
+
+  OpResult<Account> archive(String id) {
+    final account = _active(id);
+    if (account == null) {
+      return _notFound(id);
+    }
+    final balance = balanceCents(account);
+    if (balance != 0) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notAllowed,
+        message: AccountStrings.archiveBalanceNotZero,
+        detail: 'Account archive $id rejected: balance $balance',
+      );
+    }
+    if (_store.stagedTransactions.list(accountId: id).isNotEmpty) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.objectInUse,
+        message: AccountStrings.archiveStagedRows,
+        detail: 'Account archive $id rejected: staged transactions',
+      );
+    }
+    final now = DateTime.now();
+    final laterPeriods = _store.categoryPeriods.query(
+      'deleted = 0 AND category_id = ? AND year * ${BudgetMonth.monthsInYear} + month > ?',
+      [id, BudgetMonth(year: now.year, month: now.month).sortKey],
+    );
+    return runWrite(
+      _log,
+      'Account archive $id with ${laterPeriods.length} later periods',
+      () => _store.database.transaction(() {
+        for (final period in laterPeriods) {
+          _store.categoryPeriods.softDelete(period.id);
+        }
+        return _store.accounts.save(account.copyWith(archived: true));
+      }),
+    );
+  }
+
+  OpResult<Account> restore(String id) {
+    final account = _active(id);
+    if (account == null) {
+      return _notFound(id);
+    }
+    return runWrite(_log, 'Account restore $id', () => _store.accounts.save(account.copyWith(archived: false)));
   }
 
   OpResult<void> delete(String id) {

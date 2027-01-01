@@ -35,7 +35,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
   CommandParam accountParam({bool isRequired = true}) => CommandParam.choice(
     name: 'account',
     description: CliStrings.paramAccount,
-    valuesProvider: lookup.accountNames,
+    valuesProvider: lookup.unarchivedAccountNames,
     isRequired: isRequired,
   );
 
@@ -72,7 +72,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
           const CommandParam.integer(name: 'money-in', description: CliStrings.paramMoneyInColumn, isRequired: false),
         ],
         handler: (args, context) async {
-          final found = lookup.account(args.text('account'));
+          final found = lookup.account(args.text('account'), archived: false);
           final account = found.data;
           if (account == null) {
             return failureOf(found);
@@ -100,7 +100,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         description: CliStrings.importPreviewDescription,
         params: [accountParam(), _fileParam],
         handler: (args, context) async {
-          final found = lookup.account(args.text('account'));
+          final found = lookup.account(args.text('account'), archived: false);
           final account = found.data;
           if (account == null) {
             return failureOf(found);
@@ -123,7 +123,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         description: CliStrings.importStageDescription,
         params: [accountParam(), _fileParam],
         handler: (args, context) async {
-          final found = lookup.account(args.text('account'));
+          final found = lookup.account(args.text('account'), archived: false);
           final account = found.data;
           if (account == null) {
             return failureOf(found);
@@ -142,7 +142,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         params: [accountParam(isRequired: false)],
         handler: (args, context) async {
           final name = args.optionalText('account');
-          final found = name == null ? null : lookup.account(name);
+          final found = name == null ? null : lookup.account(name, archived: false);
           if (found != null && !found.ok) {
             return failureOf(found);
           }
@@ -190,7 +190,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
           CommandParam.choice(
             name: 'transfer',
             description: CliStrings.paramTransferAccount,
-            valuesProvider: lookup.accountNames,
+            valuesProvider: lookup.unarchivedAccountNames,
             isRequired: false,
           ),
           _notesParam,
@@ -203,7 +203,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
             return failureOf(category);
           }
           final transferName = args.optionalText('transfer');
-          final transfer = transferName == null ? null : lookup.account(transferName);
+          final transfer = transferName == null ? null : lookup.account(transferName, archived: false);
           if (transfer != null && !transfer.ok) {
             return failureOf(transfer);
           }
@@ -223,7 +223,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         params: [accountParam(isRequired: false)],
         handler: (args, context) async {
           final name = args.optionalText('account');
-          final found = name == null ? null : lookup.account(name);
+          final found = name == null ? null : lookup.account(name, archived: false);
           if (found != null && !found.ok) {
             return failureOf(found);
           }
@@ -259,7 +259,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         destructiveWhen: (_) => true,
         handler: (args, context) async {
           final name = args.optionalText('account');
-          final found = name == null ? null : lookup.account(name);
+          final found = name == null ? null : lookup.account(name, archived: false);
           if (found != null && !found.ok) {
             return failureOf(found);
           }
@@ -273,7 +273,7 @@ CommandGroup buildImportGroup({required ImportService imports, required BudgetLo
         destructiveWhen: (_) => true,
         handler: (args, context) async {
           final name = args.optionalText('account');
-          final found = name == null ? null : lookup.account(name);
+          final found = name == null ? null : lookup.account(name, archived: false);
           if (found != null && !found.ok) {
             return failureOf(found);
           }

@@ -10,6 +10,8 @@ class AccountGains {
 
   int centsAt(int month) => monthCents[month - 1];
 
+  bool get hasGains => monthCents.any((cents) => cents != 0);
+
   int get totalCents => monthCents.fold(0, (sum, cents) => sum + cents);
 }
 

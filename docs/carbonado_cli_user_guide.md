@@ -94,7 +94,7 @@ If the current folder has a command with the same name as a built-in command, th
 - Arguments can be passed by position or by option name.
 - Put values that contain spaces in quotes.
 - Pass `?` instead of a value to list the possible choices, without running the command.
-- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/delete`, `categories/archive`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
+- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/archive`, `accounts/delete`, `categories/archive`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
 - Results are shown in tables. A message or an error is a `Result` row in a table with `Field` and `Value`. The examples below show the messages on a single short line.
 
 ---
@@ -140,6 +140,8 @@ Optional parameters are shown `[in brackets]`. Pass them by position or by name,
 | `accounts/reconcile <account> <balance> <date> [--adjust]`                | Compares the account with a statement. See Reconciliation.             |
 | `accounts/reconcile-classes <investment> <amounts> <date> [--adjust]`     | Reconciles an investment with one amount per asset class.              |
 | `accounts/delete <account>`                                               | Deletes an account. An account with transactions cannot be deleted.    |
+| `accounts/archive <account>`                                              | Archives an account with a balance of 0 and removes its plans after the current month. |
+| `accounts/restore <account>`                                              | Restores an archived account. Its removed plans do not come back.      |
 | `accounts/net-worth`                                                      | Shows the current net worth of current accounts and investments.       |
 | `accounts/net-worth-year <year>`                                          | Shows the net worth at the end of each month of a year.                |
 | `accounts/investment-gains <year>`                                        | Shows the gain of each investment per month of a year, and the total. |
@@ -157,14 +159,16 @@ carbonado> accounts/create Savings 2026-10-01 500 false
 Account Savings created.
 carbonado> accounts/list
 
-Name      Budget  Initial balance  Balance    Start       Note  Transactions  Last used  Unreconciled  Closing day  Asset classes
---------  ------  ---------------  ---------  ----------  ----  ------------  ---------  ------------  -----------  -------------
+Name      Budget  Initial balance  Balance    Start       Note  Transactions  Last used  Unreconciled  Closing day  Asset classes  Archived
+--------  ------  ---------------  ---------  ----------  ----  ------------  ---------  ------------  -----------  -------------  --------
 Checking  on      €1,000.00        €1,000.00  2026-10-01        0                        0
 Visa      on      €0.00            €0.00      2026-10-01        0                        0             23
 Savings   off     €500.00          €500.00    2026-10-01        0                        0
 ```
 
 Each investment is a saving line of the budget. `--show-in-budget false` hides it.
+
+An archived account cannot be used for new transactions, transfers, imports, plans and reconciliations until it is restored. It keeps its transactions and its name, so a new account of the same type cannot use that name. A change that modifies its balance is refused. An archived investment shows in the budget only in the months and years where it has a planned or real amount. Post or discard the staged rows of an account before you archive it.
 
 Performance of an investment:
 

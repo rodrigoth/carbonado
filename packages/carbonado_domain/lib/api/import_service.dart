@@ -64,6 +64,9 @@ class ImportService {
     if (account == null) {
       return _accountNotFound(accountId);
     }
+    if (account.archived) {
+      return _accountArchived(accountId);
+    }
     final delimiterFailure = _checkDelimiter<ImportProfile>(delimiter);
     if (delimiterFailure != null) {
       return delimiterFailure;
@@ -255,7 +258,7 @@ class ImportService {
       final transferAccountId = transaction.transferAccountId;
       return (categoryId != null || transferAccountId != null) &&
           (categoryId == null || categoryIds.contains(categoryId)) &&
-          (transferAccountId == null || accounts.containsKey(transferAccountId)) &&
+          (transferAccountId == null || !(accounts[transferAccountId]?.archived ?? true)) &&
           transferAccountId != accountId &&
           accounts[transaction.accountId]?.onBudget == accounts[accountId]?.onBudget;
     }
@@ -382,6 +385,9 @@ class ImportService {
     if (account == null) {
       return _accountNotFound(accountId);
     }
+    if (account.archived) {
+      return _accountArchived(accountId);
+    }
     final profile = _store.importProfiles.getByAccount(account.id);
     if (profile == null) {
       return failWithLog(
@@ -502,6 +508,13 @@ class ImportService {
 
   OpResult<T> _invalid<T>(String message, String detail) =>
       failWithLog(_log, code: OpErrorCode.invalidValue, message: message, detail: detail);
+
+  OpResult<T> _accountArchived<T>(String id) => failWithLog(
+    _log,
+    code: OpErrorCode.notAllowed,
+    message: AccountStrings.archived,
+    detail: 'Import rejected: account $id archived',
+  );
 
   OpResult<T> _accountNotFound<T>(String id) => failWithLog(
     _log,

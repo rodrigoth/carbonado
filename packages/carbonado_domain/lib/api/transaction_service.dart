@@ -41,6 +41,9 @@ class TransactionService {
     if (account == null) {
       return _accountNotFound(accountId);
     }
+    if (account.archived) {
+      return _accountArchived(accountId);
+    }
     if (amountCents == 0) {
       return _invalid(TransactionStrings.amountZero, 'Transaction create rejected: zero amount');
     }
@@ -100,9 +103,15 @@ class TransactionService {
     if (from == null) {
       return _accountNotFound(fromAccountId);
     }
+    if (from.archived) {
+      return _accountArchived(fromAccountId);
+    }
     final to = _activeAccount(toAccountId);
     if (to == null) {
       return _accountNotFound(toAccountId);
+    }
+    if (to.archived) {
+      return _accountArchived(toAccountId);
     }
     if (amountCents <= 0) {
       return _invalid(TransactionStrings.transferAmountNotPositive, 'Transfer rejected: amount $amountCents');
@@ -191,6 +200,9 @@ class TransactionService {
 
     final account = _store.accounts.getById(transaction.accountId)!;
     final pairAccount = pair == null ? null : _store.accounts.getById(pair.accountId)!;
+    if (changesAmount && (account.archived || (pairAccount?.archived ?? false))) {
+      return _archivedBalanceLocked(id);
+    }
     if (categoryId != null) {
       final allowed = pairAccount == null ? account.onBudget : account.onBudget != pairAccount.onBudget;
       final categoryFailure = _checkCategory<Transaction>(
@@ -242,6 +254,9 @@ class TransactionService {
       return _locked(id);
     }
     final pair = _pairOf(transaction);
+    if (_isInArchivedAccount(transaction) || (pair != null && _isInArchivedAccount(pair))) {
+      return _archivedBalanceLocked(id);
+    }
     return runWrite(
       _log,
       'Transaction delete $id',
@@ -309,6 +324,8 @@ class TransactionService {
     return account == null || account.deleted ? null : account;
   }
 
+  bool _isInArchivedAccount(Transaction transaction) => _store.accounts.getById(transaction.accountId)!.archived;
+
   Transaction? _activeTransaction(String id) {
     final transaction = _store.transactions.getById(id);
     return transaction == null || transaction.deleted ? null : transaction;
@@ -337,6 +354,20 @@ class TransactionService {
     code: OpErrorCode.notFound,
     message: AccountStrings.notFound,
     detail: 'Transaction rejected: account $id not found or deleted',
+  );
+
+  OpResult<T> _accountArchived<T>(String id) => failWithLog(
+    _log,
+    code: OpErrorCode.notAllowed,
+    message: AccountStrings.archived,
+    detail: 'Transaction rejected: account $id archived',
+  );
+
+  OpResult<T> _archivedBalanceLocked<T>(String id) => failWithLog(
+    _log,
+    code: OpErrorCode.notAllowed,
+    message: AccountStrings.archivedBalanceLocked,
+    detail: 'Transaction $id rejected: changes the balance of an archived account',
   );
 
   OpResult<T> _transactionNotFound<T>(String id) => failWithLog(

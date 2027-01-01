@@ -251,7 +251,9 @@ class _TypeSection extends StatelessWidget {
               _PlannedField(
                 key: ValueKey('${controller.month}:${line.categoryId}'),
                 line: line,
-                enabled: !(controller.categoryOf(line)?.archived ?? false),
+                enabled:
+                    !(controller.categoryOf(line)?.archived ?? false) &&
+                    !(controller.accountOf(line)?.archived ?? false),
               ),
               MoneyText(line.realCents),
               MoneyText(line.remainingCents, bold: isExpense && line.remainingCents < 0, colorNegative: isExpense),

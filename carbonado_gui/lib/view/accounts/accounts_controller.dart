@@ -44,7 +44,13 @@ class AccountsController extends ChangeNotifier {
   AccountSort get sort => _sort;
 
   List<Account> ofBudget({required bool onBudget}) =>
-      _accounts.where((account) => account.onBudget == onBudget && _matches(account)).toList()..sort(_compare);
+      _accounts
+          .where((account) => account.onBudget == onBudget && !account.archived && _matches(account))
+          .toList()
+        ..sort(_compare);
+
+  List<Account> get archived =>
+      _accounts.where((account) => account.archived && _matches(account)).toList()..sort(_compare);
 
   AccountStats statsOf(Account account) =>
       _stats[account.id] ?? AccountStats(accountId: account.id, balanceCents: account.initialBalanceCents);
@@ -149,6 +155,10 @@ class AccountsController extends ChangeNotifier {
 
     return _reloadAfter(_accountService.setClosingDay(account.id, closingDay));
   }
+
+  OpResult<Account> archive(Account account) => _reloadAfter(_accountService.archive(account.id));
+
+  OpResult<Account> restore(Account account) => _reloadAfter(_accountService.restore(account.id));
 
   OpResult<void> delete(Account account) => _reloadAfter(_accountService.delete(account.id));
 

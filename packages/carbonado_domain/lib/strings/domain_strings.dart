@@ -20,6 +20,10 @@ abstract class DomainStrings {
   String get accountNameEmpty;
   String get accountNotFound;
   String get accountInUse;
+  String get accountArchived;
+  String get accountArchiveBalanceNotZero;
+  String get accountArchiveStagedRows;
+  String get accountArchivedBalanceLocked;
   String get accountNameDuplicate;
   String get accountPerformanceInvestmentsOnly;
   String accountClosingDayInvalid(int min, int max);

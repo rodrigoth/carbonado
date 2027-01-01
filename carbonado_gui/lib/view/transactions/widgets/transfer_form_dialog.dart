@@ -27,7 +27,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
   final TextEditingController _notesController = TextEditingController();
   final TextEditingController _monthController = TextEditingController();
   late Account _from = widget.from;
-  late Account _to = widget.controller.accounts.firstWhere((account) => account != widget.from);
+  late Account _to = widget.controller.unarchivedAccounts.firstWhere((account) => account != widget.from);
   Category? _category;
 
   bool get _allowsCategory => _from.onBudget != _to.onBudget;
@@ -45,7 +45,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final accounts = widget.controller.accounts;
+    final accounts = widget.controller.unarchivedAccounts;
 
     return FormDialog(
       title: loc.transactions_addTransfer,

@@ -87,6 +87,7 @@ void main() {
   test('a version 1 database is upgraded and its accounts are shown in the budget', () {
     const schemaVersion1 = 1;
     AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN show_in_budget')
       ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
@@ -107,6 +108,7 @@ void main() {
   test('a version 2 database is upgraded and its categories are not archived', () {
     const schemaVersion2 = 2;
     AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.categories} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
       ..db.execute(
@@ -126,6 +128,7 @@ void main() {
   test('a version 3 database is upgraded and its accounts are unclassified', () {
     const schemaVersion3 = 3;
     AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN asset_split')
       ..db.execute(
         'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
@@ -144,6 +147,7 @@ void main() {
   test('a version 4 database is upgraded and its column mappings are kept', () {
     const schemaVersion4 = 4;
     AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN archived')
       ..db.execute('ALTER TABLE ${Tables.importProfiles} DROP COLUMN money_out_column')
       ..db.execute('ALTER TABLE ${Tables.importProfiles} DROP COLUMN money_in_column')
       ..db.execute(
@@ -174,5 +178,23 @@ void main() {
       'notes_columns': '4',
       'deleted': 0,
     });
+  });
+
+  test('a version 5 database is upgraded and its accounts are not archived', () {
+    const schemaVersion5 = 5;
+    AppDatabase.open(key: testKey, path: path)
+      ..db.execute('ALTER TABLE ${Tables.accounts} DROP COLUMN archived')
+      ..db.execute(
+        'INSERT INTO ${Tables.accounts} (id, name, note, initial_balance_cents, start_date, deleted, icon_code, '
+        "color_value, on_budget) VALUES ('acc_1', 'PEA', '', 0, 0, 0, 0, 0, 0)",
+      )
+      ..db.userVersion = schemaVersion5
+      ..close();
+
+    final database = AppDatabase.open(key: testKey, path: path);
+    addTearDown(database.close);
+
+    expect(database.db.userVersion, AppDatabase.schemaVersion);
+    expect(database.db.select('SELECT archived FROM ${Tables.accounts}').single['archived'], 0);
   });
 }
