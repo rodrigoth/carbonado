@@ -1127,5 +1127,16 @@
     }
   },
   "sync_rebuildConfirm": "Replace",
-  "sync_rebuildDone": "Local database rebuilt."
+  "sync_rebuildDone": "Local database rebuilt.",
+  "nav_whatsNew": "What's new",
+  "whatsNew_newDatabase": "The database has a new version. Update the app on all your devices.",
+  "whatsNew_v182Stores": "The app is now in the Microsoft Store and the Snap Store.",
+  "whatsNew_v181MoneyColumns": "Import CSV files with separate Money out and Money in columns.",
+  "whatsNew_v181Fees": "Import the fees of a CSV file: choose Money out for the fee column, next to the Amount column.",
+  "whatsNew_v181SkippedLines": "The Column mapping window lists the lines that are not imported, with the reason.",
+  "whatsNew_v180AssetClasses": "Choose the asset classes of each investment, such as stocks, bonds or real estate.",
+  "whatsNew_v180Dashboard": "The Dashboard shows the amount and the percent of each asset class.",
+  "whatsNew_v180ImportDetection": "The Import file page finds the columns, the date format and the number format of a CSV file.",
+  "whatsNew_v180ImportPreview": "The Column mapping window shows how the transactions will be imported, and how many.",
+  "whatsNew_v180Reconcile": "When you reconcile an account, the app shows the difference between the statement and the account."
 }

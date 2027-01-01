@@ -1921,4 +1921,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_rebuildDone => 'Banco de dados local reconstruído.';
+
+  @override
+  String get nav_whatsNew => 'Novidades';
+
+  @override
+  String get whatsNew_newDatabase => 'O banco de dados tem uma nova versão. Atualize o aplicativo em todos os seus dispositivos.';
+
+  @override
+  String get whatsNew_v182Stores => 'O aplicativo agora está na Microsoft Store e na Snap Store.';
+
+  @override
+  String get whatsNew_v181MoneyColumns => 'Importe arquivos CSV com colunas Saída e Entrada separadas.';
+
+  @override
+  String get whatsNew_v181Fees => 'Importe as tarifas de um arquivo CSV: escolha Saída para a coluna de tarifas, ao lado da coluna Valor.';
+
+  @override
+  String get whatsNew_v181SkippedLines => 'A janela Correspondência mostra as linhas que não são importadas, com o motivo.';
+
+  @override
+  String get whatsNew_v180AssetClasses => 'Escolha as classes de ativos de cada investimento, como ações, títulos ou imóveis.';
+
+  @override
+  String get whatsNew_v180Dashboard => 'O painel mostra o valor e a porcentagem de cada classe de ativos.';
+
+  @override
+  String get whatsNew_v180ImportDetection => 'A página Importar arquivo encontra as colunas, o formato das datas e o formato dos números de um arquivo CSV.';
+
+  @override
+  String get whatsNew_v180ImportPreview => 'A janela Correspondência mostra como as transações serão importadas, e quantas.';
+
+  @override
+  String get whatsNew_v180Reconcile => 'Ao conciliar uma conta, o aplicativo mostra a diferença entre o extrato e a conta.';
 }

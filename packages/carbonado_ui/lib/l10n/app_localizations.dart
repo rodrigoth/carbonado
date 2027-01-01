@@ -3381,6 +3381,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local database rebuilt.'**
   String get sync_rebuildDone;
+
+  /// No description provided for @nav_whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get nav_whatsNew;
+
+  /// No description provided for @whatsNew_newDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'The database has a new version. Update the app on all your devices.'**
+  String get whatsNew_newDatabase;
+
+  /// No description provided for @whatsNew_v182Stores.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is now in the Microsoft Store and the Snap Store.'**
+  String get whatsNew_v182Stores;
+
+  /// No description provided for @whatsNew_v181MoneyColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV files with separate Money out and Money in columns.'**
+  String get whatsNew_v181MoneyColumns;
+
+  /// No description provided for @whatsNew_v181Fees.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the fees of a CSV file: choose Money out for the fee column, next to the Amount column.'**
+  String get whatsNew_v181Fees;
+
+  /// No description provided for @whatsNew_v181SkippedLines.
+  ///
+  /// In en, this message translates to:
+  /// **'The Column mapping window lists the lines that are not imported, with the reason.'**
+  String get whatsNew_v181SkippedLines;
+
+  /// No description provided for @whatsNew_v180AssetClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the asset classes of each investment, such as stocks, bonds or real estate.'**
+  String get whatsNew_v180AssetClasses;
+
+  /// No description provided for @whatsNew_v180Dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The Dashboard shows the amount and the percent of each asset class.'**
+  String get whatsNew_v180Dashboard;
+
+  /// No description provided for @whatsNew_v180ImportDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'The Import file page finds the columns, the date format and the number format of a CSV file.'**
+  String get whatsNew_v180ImportDetection;
+
+  /// No description provided for @whatsNew_v180ImportPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'The Column mapping window shows how the transactions will be imported, and how many.'**
+  String get whatsNew_v180ImportPreview;
+
+  /// No description provided for @whatsNew_v180Reconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'When you reconcile an account, the app shows the difference between the statement and the account.'**
+  String get whatsNew_v180Reconcile;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,6 +12,7 @@ import 'package:carbonado_gui/view/import/import_view.dart';
 import 'package:carbonado_gui/view/settings/settings_view.dart';
 import 'package:carbonado_gui/view/sync/sync_view.dart';
 import 'package:carbonado_gui/view/transactions/transactions_view.dart';
+import 'package:carbonado_gui/view/whats_new/whats_new_view.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,7 @@ class ShellPageFactory {
   static const String historyPageId = 'history';
   static const String syncPageId = 'sync';
   static const String settingsPageId = 'settings';
+  static const String whatsNewPageId = 'whats-new';
 
   final PageNavController navController;
 
@@ -138,6 +140,14 @@ class ShellPageFactory {
         order: 70,
         category: loc.nav_groupApp,
         builder: (_) => const SettingsView(),
+      ),
+      AppPage(
+        id: whatsNewPageId,
+        label: loc.nav_whatsNew,
+        icon: PageIcons.whatsNew,
+        order: 80,
+        category: loc.nav_groupApp,
+        builder: (_) => const WhatsNewView(),
       ),
     ];
   }

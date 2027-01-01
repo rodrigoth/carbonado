@@ -15,4 +15,5 @@ class PageIcons {
   static const IconData history = Icons.history;
   static const IconData sync = Icons.sync;
   static const IconData settings = Icons.settings_outlined;
+  static const IconData whatsNew = Icons.new_releases_outlined;
 }

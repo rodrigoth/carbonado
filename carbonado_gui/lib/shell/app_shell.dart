@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:carbonado_domain/api/whats_new_service.dart';
 import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
 import 'package:carbonado_gui/navigation/app_page.dart';
@@ -36,6 +37,7 @@ class _AppShellState extends State<AppShell> {
   // ---------------------------------------------------------------------------
 
   final LoginService _loginService = GetIt.instance<LoginService>();
+  final WhatsNewService _whatsNew = GetIt.instance<WhatsNewService>();
   late final ShellPageFactory _shellPageFactory;
 
   // ---------------------------------------------------------------------------
@@ -56,6 +58,7 @@ class _AppShellState extends State<AppShell> {
     _shellPageFactory = ShellPageFactory(navController: widget.navController, isDemo: _loginService.isDemo);
 
     widget.navController.pageId.value = null;
+    widget.navController.pageId.addListener(_onPageChanged);
     if (_loginService.isNewUser) WidgetsBinding.instance.addPostFrameCallback((_) => _showFirstLaunch());
   }
 
@@ -70,6 +73,12 @@ class _AppShellState extends State<AppShell> {
     _rebuildPages();
   }
 
+  @override
+  void dispose() {
+    widget.navController.pageId.removeListener(_onPageChanged);
+    super.dispose();
+  }
+
   // ---------------------------------------------------------------------------
   // Build
   // ---------------------------------------------------------------------------
@@ -77,7 +86,6 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final menu = _buildMenu();
 
     return Scaffold(
       appBar: PreferredSize(
@@ -90,7 +98,7 @@ class _AppShellState extends State<AppShell> {
             valueListenable: widget.navController.pageId,
             builder: (context, _, _) {
               return AppSidebar(
-                items: menu,
+                items: _buildMenu(),
                 selectedIndex: _selectedIndex(),
                 onTap: (i) => widget.navController.goTo(_pages[i].id),
               );
@@ -162,7 +170,19 @@ class _AppShellState extends State<AppShell> {
   // ---------------------------------------------------------------------------
 
   List<MenuItem> _buildMenu() {
-    return _pages.map((page) => MenuItem(icon: page.icon, label: page.label, category: page.category)).toList();
+    return [
+      for (final page in _pages)
+        MenuItem(
+          icon: page.icon,
+          label: page.label,
+          category: page.category,
+          hasDot: page.id == ShellPageFactory.whatsNewPageId && _whatsNew.hasUnseenChanges,
+        ),
+    ];
+  }
+
+  void _onPageChanged() {
+    if (widget.navController.pageId.value == ShellPageFactory.whatsNewPageId) _whatsNew.markSeen();
   }
 
   int _selectedIndex() {
@@ -249,7 +269,10 @@ class _StatusBar extends StatelessWidget {
             SyncStatusChip(navController: navController),
           ],
           const SizedBox(width: 12),
-          _versionText(context),
+          InkWell(
+            onTap: () => navController.goTo(ShellPageFactory.whatsNewPageId),
+            child: _versionText(context),
+          ),
         ],
       ),
     );

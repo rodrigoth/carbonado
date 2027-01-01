@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The new **What's new** page shows the main changes of each version. After an update, a dot marks it in the menu until you open it.
+- A click on the version number opens the **What's new** page.
 - The tooltip of the **Net worth** chart is no longer cut off in January.
 
 ## [1.8.2] - 2027-01-01

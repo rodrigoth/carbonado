@@ -55,6 +55,7 @@ class AppSidebar extends StatelessWidget {
                   label: item.item.label,
                   selected: item.index == selectedIndex,
                   compact: compact,
+                  hasDot: item.item.hasDot,
                   onTap: () => onTap(item.index),
                 ),
               );
@@ -153,6 +154,7 @@ class SidebarTile extends StatefulWidget {
   final String label;
   final bool selected;
   final bool compact;
+  final bool hasDot;
   final VoidCallback onTap;
 
   const SidebarTile({
@@ -162,6 +164,7 @@ class SidebarTile extends StatefulWidget {
     required this.selected,
     required this.onTap,
     this.compact = false,
+    this.hasDot = false,
   });
 
   @override
@@ -192,7 +195,11 @@ class _SidebarTileState extends State<SidebarTile> {
     final iconColor = selected ? cs.primary : cs.onSurfaceVariant;
     final textColor = selected ? cs.onSurface : cs.onSurfaceVariant;
 
-    final icon = Icon(widget.icon, size: 20, color: iconColor);
+    final icon = Badge(
+      isLabelVisible: widget.hasDot,
+      backgroundColor: cs.primary,
+      child: Icon(widget.icon, size: 20, color: iconColor),
+    );
 
     return MouseRegion(
       onEnter: (_) => _setHover(true),

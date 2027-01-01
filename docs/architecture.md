@@ -23,6 +23,7 @@ root/
 - **Installation:** user rights only. The data is in the user data folder.
 - **Sync:** manual, from the sync button of the GUI or a CLI command. In the GUI, the first sync starts when the device connects or joins.
 - **Language:** the GUI is in English, French or Brazilian Portuguese (`AppLanguage`). `LanguageService` saves the choice in the `language` file next to `app.db`, so the login screen can read it. Without a choice, it uses the system language, or English. The CLI is always in English.
+- **What's new:** the GUI page lists the changes of each version (`releaseNotesList`). Each release adds its texts there and in the `.arb` files. `WhatsNewService` saves the last version seen in the `whats_new` file next to `app.db`. The menu shows a dot when it is not the current version. An installation without data starts without the dot.
 - **Amounts:** one currency for the whole budget (`AppCurrency`, euro by default). `SettingsService` saves its code in `budget_settings`, so it is synced. A change does not convert the amounts. `Money` uses the format of the language: `€1,234.56`, `1 234,56 €` or `€ 1.234,56`. The CLI uses the English format.
 - **Dates:** `YYYY-MM-DD` in every language, in the GUI and the CLI. Titles written in words follow the language.
 
@@ -30,7 +31,7 @@ root/
 
 ### carbonado_gui
 
-`lib/main.dart`. The login, the navigation shell and one page per module: `dashboard`, `budget`, `transactions`, `ai_chat`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`.
+`lib/main.dart`. The login, the navigation shell and one page per module: `dashboard`, `budget`, `transactions`, `ai_chat`, `import`, `accounts`, `categories`, `sync`, `history`, `settings`, `whats_new`.
 
 Each module is in `lib/view/<module>/`:
 
@@ -53,7 +54,7 @@ widgets/*_dialog.dart             Forms of the module
 ### carbonado_domain
 
 - `ai/`: model list and chat client for OpenAI-compatible providers, and the read-only lookups the model can request (`AiLookups`).
-- `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `BackupService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
+- `api/`: services for the GUI and the CLI (`AccountService`, `CategoryService`, `TransactionService`, `ReconciliationService`, `PlanService`, `BudgetService`, `HistoryService`, `ImportService`, `SettingsService`, `LanguageService`, `WhatsNewService`, `AgentTokenService`, `VaultService`, `WebDavAccountService`, `BackupService`, `RebuildService`, `AiModelService`, `AiSettingsService`, `AiChatService`) and the `OpResult` result type.
 - `auth/`: login with a password or an agent token (`LoginService`).
 - `vault/`: key slots that lock the master key, and block encryption.
 - `command/`: typed descriptors of the command tree, argument binding, access checks and output models. Used by the CLI.

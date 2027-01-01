@@ -547,5 +547,16 @@
   "sync_rebuildTitle": "Remplacer la base de données locale ?",
   "sync_rebuildMessage": "{count, plural, =1{1 valeur de la base de données locale diffère des modifications enregistrées.} other{{count} valeurs de la base de données locale diffèrent des modifications enregistrées.}} Remplacer applique les valeurs des modifications.",
   "sync_rebuildConfirm": "Remplacer",
-  "sync_rebuildDone": "Base de données locale reconstruite."
+  "sync_rebuildDone": "Base de données locale reconstruite.",
+  "nav_whatsNew": "Nouveautés",
+  "whatsNew_newDatabase": "La base de données a une nouvelle version. Mettez à jour l’application sur tous vos appareils.",
+  "whatsNew_v182Stores": "L’application est maintenant disponible dans le Microsoft Store et le Snap Store.",
+  "whatsNew_v181MoneyColumns": "Importez des fichiers CSV avec des colonnes Sortie d’argent et Entrée d’argent séparées.",
+  "whatsNew_v181Fees": "Importez les frais d’un fichier CSV : choisissez Sortie d’argent pour la colonne des frais, à côté de la colonne Montant.",
+  "whatsNew_v181SkippedLines": "La fenêtre Colonnes affiche les lignes qui ne sont pas importées, avec la raison.",
+  "whatsNew_v180AssetClasses": "Choisissez les classes d’actifs de chaque placement, comme les actions, les obligations ou l’immobilier.",
+  "whatsNew_v180Dashboard": "Le tableau de bord affiche le montant et le pourcentage de chaque classe d’actifs.",
+  "whatsNew_v180ImportDetection": "La page Importer un fichier trouve les colonnes, le format des dates et le format des nombres d’un fichier CSV.",
+  "whatsNew_v180ImportPreview": "La fenêtre Colonnes montre comment les opérations seront importées, et combien.",
+  "whatsNew_v180Reconcile": "Quand vous rapprochez un compte, l’application affiche l’écart entre le relevé et le compte."
 }

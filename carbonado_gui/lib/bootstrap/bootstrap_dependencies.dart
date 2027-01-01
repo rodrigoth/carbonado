@@ -19,6 +19,7 @@ import 'package:carbonado_domain/api/settings_service.dart';
 import 'package:carbonado_domain/api/transaction_service.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
+import 'package:carbonado_domain/api/whats_new_service.dart';
 import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_domain/core/domain_config.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
@@ -37,13 +38,15 @@ const String _sessionScope = 'session';
 Future<void> setupDependencies(DomainConfig config, LogService logService) async {
   final vault = VaultService(logService);
   final accounts = WebDavAccountService(vault, logService);
+  final login = LoginService(vault, accounts, logService);
   getIt
     ..registerSingleton<DomainConfig>(config)
     ..registerSingleton<LanguageService>(LanguageService(logService))
     ..registerSingleton<VaultService>(vault)
     ..registerSingleton<WebDavAccountService>(accounts)
     ..registerSingleton<AgentTokenService>(AgentTokenService(vault, logService))
-    ..registerSingleton<LoginService>(LoginService(vault, accounts, logService));
+    ..registerSingleton<LoginService>(login)
+    ..registerSingleton<WhatsNewService>(WhatsNewService(logService, isNewInstallation: !login.hasData));
 }
 
 SettingsService openSessionDependencies(LocalStore store) {

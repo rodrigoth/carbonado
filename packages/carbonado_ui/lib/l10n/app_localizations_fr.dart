@@ -1915,4 +1915,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sync_rebuildDone => 'Base de données locale reconstruite.';
+
+  @override
+  String get nav_whatsNew => 'Nouveautés';
+
+  @override
+  String get whatsNew_newDatabase => 'La base de données a une nouvelle version. Mettez à jour l’application sur tous vos appareils.';
+
+  @override
+  String get whatsNew_v182Stores => 'L’application est maintenant disponible dans le Microsoft Store et le Snap Store.';
+
+  @override
+  String get whatsNew_v181MoneyColumns => 'Importez des fichiers CSV avec des colonnes Sortie d’argent et Entrée d’argent séparées.';
+
+  @override
+  String get whatsNew_v181Fees => 'Importez les frais d’un fichier CSV : choisissez Sortie d’argent pour la colonne des frais, à côté de la colonne Montant.';
+
+  @override
+  String get whatsNew_v181SkippedLines => 'La fenêtre Colonnes affiche les lignes qui ne sont pas importées, avec la raison.';
+
+  @override
+  String get whatsNew_v180AssetClasses => 'Choisissez les classes d’actifs de chaque placement, comme les actions, les obligations ou l’immobilier.';
+
+  @override
+  String get whatsNew_v180Dashboard => 'Le tableau de bord affiche le montant et le pourcentage de chaque classe d’actifs.';
+
+  @override
+  String get whatsNew_v180ImportDetection => 'La page Importer un fichier trouve les colonnes, le format des dates et le format des nombres d’un fichier CSV.';
+
+  @override
+  String get whatsNew_v180ImportPreview => 'La fenêtre Colonnes montre comment les opérations seront importées, et combien.';
+
+  @override
+  String get whatsNew_v180Reconcile => 'Quand vous rapprochez un compte, l’application affiche l’écart entre le relevé et le compte.';
 }
