@@ -993,6 +993,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get history_empty => 'Nenhuma alteração ainda.';
 
   @override
+  String get history_discardTooltip => 'Descartar esta alteração e as mais recentes';
+
+  @override
+  String history_discardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Descartar $count alterações?',
+      one: 'Descartar 1 alteração?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get history_discardMessage => 'Esta alteração e todas as mais recentes serão perdidas. Esta ação não pode ser desfeita.';
+
+  @override
+  String get history_discardHidden => 'Algumas delas não aparecem na lista.';
+
+  @override
+  String get history_discardImported => 'As transações descartadas que vieram de um arquivo precisam ser importadas de novo.';
+
+  @override
+  String get history_discardConfirm => 'Descartar';
+
+  @override
+  String history_discardDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alterações descartadas.',
+      one: '1 alteração descartada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String history_itemTitle(String item) {
     return 'Alterações de $item';
   }
@@ -1950,6 +1987,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNew_v190ArchiveAccount => 'Arquive uma conta que você não usa mais, quando o saldo dela for 0. O histórico é mantido e você pode restaurá-la depois.';
+
+  @override
+  String get whatsNew_v190DiscardChanges => 'Descarte suas últimas alterações, antes de sincronizá-las, na página Histórico.';
 
   @override
   String get whatsNew_v182Stores => 'O aplicativo agora está na Microsoft Store e na Snap Store.';

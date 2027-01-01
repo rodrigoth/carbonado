@@ -993,6 +993,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get history_empty => 'Aucune modification pour l’instant.';
 
   @override
+  String get history_discardTooltip => 'Abandonner cette modification et les plus récentes';
+
+  @override
+  String history_discardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abandonner $count modifications ?',
+      one: 'Abandonner 1 modification ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get history_discardMessage => 'Cette modification et toutes les plus récentes seront perdues. Cette action est irréversible.';
+
+  @override
+  String get history_discardHidden => 'Certaines ne sont pas affichées dans la liste.';
+
+  @override
+  String get history_discardImported => 'Les opérations abandonnées qui viennent d’un fichier devront être importées à nouveau.';
+
+  @override
+  String get history_discardConfirm => 'Abandonner';
+
+  @override
+  String history_discardDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications abandonnées.',
+      one: '1 modification abandonnée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String history_itemTitle(String item) {
     return 'Modifications de $item';
   }
@@ -1944,6 +1981,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNew_v190ArchiveAccount => 'Archivez un compte que vous n’utilisez plus, quand son solde est de 0. Son historique est conservé et vous pouvez le restaurer plus tard.';
+
+  @override
+  String get whatsNew_v190DiscardChanges => 'Abandonnez vos dernières modifications, avant leur synchronisation, dans la page Historique.';
 
   @override
   String get whatsNew_v182Stores => 'L’application est maintenant disponible dans le Microsoft Store et le Snap Store.';

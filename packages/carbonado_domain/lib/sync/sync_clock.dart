@@ -13,8 +13,10 @@ class SyncClock {
 
   SyncClock(this._database);
 
+  int get newestMs =>
+      _database.db.select('SELECT COALESCE(MAX(ts), 0) AS ts FROM ${Tables.blocks}').first['ts'] as int;
+
   int next() {
-    final newestMs = _database.db.select('SELECT COALESCE(MAX(ts), 0) AS ts FROM ${Tables.blocks}').first['ts'] as int;
     _lastMs = [DateTime.now().millisecondsSinceEpoch, _lastMs + 1, newestMs + 1].reduce(max);
     return _lastMs;
   }

@@ -110,7 +110,11 @@ class BackupService extends PlatformNotifier {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  String get _state => ['${_store.blocks.count}', ..._vault.keyFileMacs.toList()..sort()].join(',');
+  String get _state => [
+    '${_store.blocks.count}',
+    ?_store.blocks.last(_store.deviceId)?.hash,
+    ..._vault.keyFileMacs.toList()..sort(),
+  ].join(',');
 
   void _mark({required String? ms, required String? state, required String? path}) {
     _store

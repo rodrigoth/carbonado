@@ -260,6 +260,13 @@ class DomainStringsEn implements DomainStrings {
   @override
   String historyItemAmbiguous(String id) => '"$id" matches more than one item. Type more characters.';
 
+  @override
+  String get historyNothingToDiscard => 'There are no changes since you logged in.';
+
+  @override
+  String historyNotDiscardable(int change) =>
+      'Change $change is not in the list of changes that are not synced.';
+
   // ---------------------------------------------------------------------------
   // Storage
   // ---------------------------------------------------------------------------

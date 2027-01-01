@@ -36,6 +36,7 @@ class LocalStore {
   final ImportProfileRepository importProfiles;
   final StagedTransactionRepository stagedTransactions;
   final BudgetSettingRepository budgetSettings;
+  int _sessionStartMs = 0;
 
   LocalStore._(this.database, this.blocks, this._blockWriter)
     : history = HistoryRepository(database: database),
@@ -47,6 +48,7 @@ class LocalStore {
       stagedTransactions = StagedTransactionRepository(database: database),
       budgetSettings = BudgetSettingRepository(database: database, blockWriter: _blockWriter) {
     categories.ensureSystemEnvelope();
+    startSession();
   }
 
   factory LocalStore.open({required Uint8List key, String? path, ChangeSource source = ChangeSource.user}) =>
@@ -66,6 +68,10 @@ class LocalStore {
   }
 
   String get deviceId => _blockWriter.deviceId;
+
+  int get sessionStartMs => _sessionStartMs;
+
+  void startSession() => _sessionStartMs = _blockWriter.clock.newestMs;
 
   void close() => database.close();
 
@@ -95,6 +101,13 @@ class LocalStore {
     _blockWriter.deviceId = to;
     return moved;
   }
+
+  void discardFrom(int index) => database.transaction(() {
+    blocks
+      ..deleteFrom(deviceId, index)
+      ..rebuild();
+    stagedTransactions.deleteWithoutAccount();
+  });
 
   // ---------------------------------------------------------------------------
   // Device ID

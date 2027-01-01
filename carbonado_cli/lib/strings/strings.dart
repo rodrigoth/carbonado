@@ -219,6 +219,13 @@ class CliStrings {
   static const historyGroupDescription = 'Changes made by you and by agents';
   static const historyListDescription = 'List the latest changes, newest first';
   static const historyItemDescription = 'List every change of one item, oldest first';
+  static const historyUnsentDescription = 'List the changes of this device that are not synced, newest first';
+  static const historyDiscardDescription = 'Discard the changes that are not synced, from one change to the newest';
+  static const historyAgentRefused = 'Agent sessions cannot discard changes.';
+  static String historyDiscarded(int count) => count == 1 ? '1 change discarded.' : '$count changes discarded.';
+  static const columnChange = 'Change';
+  static const paramDiscardFrom =
+      'Number of the oldest change to discard, as shown by history/unsent. Default: the first one since the login';
   static const paramSource = 'Who made the change';
   static const paramTable = 'Kind of item';
   static const paramLimit = 'Number of changes to show. Default 50';

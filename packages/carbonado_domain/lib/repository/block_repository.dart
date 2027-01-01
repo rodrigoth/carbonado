@@ -90,6 +90,9 @@ class BlockRepository {
           ).first['rows']
           as int;
 
+  void deleteFrom(String deviceId, int index) =>
+      database.db.execute('DELETE FROM ${Tables.blocks} WHERE device_id = ? AND idx >= ?', [deviceId, index]);
+
   // ---------------------------------------------------------------------------
   // Receive
   // ---------------------------------------------------------------------------

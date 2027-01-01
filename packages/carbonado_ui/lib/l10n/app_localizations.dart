@@ -1816,6 +1816,48 @@ abstract class AppLocalizations {
   /// **'No changes yet.'**
   String get history_empty;
 
+  /// No description provided for @history_discardTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change and the newer ones'**
+  String get history_discardTooltip;
+
+  /// No description provided for @history_discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Discard 1 change?} other{Discard {count} changes?}}'**
+  String history_discardTitle(int count);
+
+  /// No description provided for @history_discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This change and all the newer ones will be lost. This cannot be undone.'**
+  String get history_discardMessage;
+
+  /// No description provided for @history_discardHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of them are not shown in the list.'**
+  String get history_discardHidden;
+
+  /// No description provided for @history_discardImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Discarded transactions that came from a file must be imported again.'**
+  String get history_discardImported;
+
+  /// No description provided for @history_discardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get history_discardConfirm;
+
+  /// No description provided for @history_discardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change discarded.} other{{count} changes discarded.}}'**
+  String history_discardDone(int count);
+
   /// No description provided for @history_itemTitle.
   ///
   /// In en, this message translates to:
@@ -3435,6 +3477,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.'**
   String get whatsNew_v190ArchiveAccount;
+
+  /// No description provided for @whatsNew_v190DiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your latest changes, before they are synced, in the History page.'**
+  String get whatsNew_v190DiscardChanges;
 
   /// No description provided for @whatsNew_v182Stores.
   ///

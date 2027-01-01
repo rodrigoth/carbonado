@@ -993,6 +993,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get history_empty => 'No changes yet.';
 
   @override
+  String get history_discardTooltip => 'Discard this change and the newer ones';
+
+  @override
+  String history_discardTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Discard $count changes?',
+      one: 'Discard 1 change?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get history_discardMessage => 'This change and all the newer ones will be lost. This cannot be undone.';
+
+  @override
+  String get history_discardHidden => 'Some of them are not shown in the list.';
+
+  @override
+  String get history_discardImported => 'Discarded transactions that came from a file must be imported again.';
+
+  @override
+  String get history_discardConfirm => 'Discard';
+
+  @override
+  String history_discardDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes discarded.',
+      one: '1 change discarded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String history_itemTitle(String item) {
     return 'Changes of $item';
   }
@@ -1926,6 +1963,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNew_v190ArchiveAccount => 'Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.';
+
+  @override
+  String get whatsNew_v190DiscardChanges => 'Discard your latest changes, before they are synced, in the History page.';
 
   @override
   String get whatsNew_v182Stores => 'The app is now in the Microsoft Store and the Snap Store.';

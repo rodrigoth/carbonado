@@ -25,11 +25,20 @@ class HistoryRepository {
 
   const HistoryRepository({required this.database});
 
-  List<ChangeEntry> query({ChangeSource? source, String? table, String? rowId, int? limit}) {
+  List<ChangeEntry> query({
+    ChangeSource? source,
+    String? table,
+    String? rowId,
+    String? deviceId,
+    int? afterIndex,
+    int? limit,
+  }) {
     final conditions = [
       if (source != null) 'author = ?',
       if (table != null) 'table_name = ?',
       if (rowId != null) 'row_id = ?',
+      if (deviceId != null) 'device_id = ?',
+      if (afterIndex != null) 'idx > ?',
     ];
     final saves = limit == null
         ? ''
@@ -41,7 +50,7 @@ class HistoryRepository {
     final rows = database.db.select(
       '$_historyQuery${conditions.map((condition) => ' AND $condition').join()}) '
       'SELECT * FROM shown $saves ORDER BY $order',
-      [?source?.name, ?table, ?rowId, ?limit],
+      [?source?.name, ?table, ?rowId, ?deviceId, ?afterIndex, ?limit],
     );
     return [for (final row in rows) _entry(row)];
   }

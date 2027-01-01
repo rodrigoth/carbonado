@@ -75,6 +75,8 @@ abstract class DomainStrings {
   String historyLimitInvalid(int min);
   String historyItemNotFound(String id);
   String historyItemAmbiguous(String id);
+  String get historyNothingToDiscard;
+  String historyNotDiscardable(int change);
   String get storageWriteFailed;
   String get backupSaveFailed;
   String get backupDataExists;

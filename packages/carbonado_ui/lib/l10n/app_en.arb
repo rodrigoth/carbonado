@@ -516,6 +516,15 @@
   "history_tablePlans": "Plan",
   "history_tableTransactions": "Transaction",
   "history_empty": "No changes yet.",
+  "history_discardTooltip": "Discard this change and the newer ones",
+  "history_discardTitle": "{count, plural, =1{Discard 1 change?} other{Discard {count} changes?}}",
+  "@history_discardTitle": {"placeholders": {"count": {"type": "int"}}},
+  "history_discardMessage": "This change and all the newer ones will be lost. This cannot be undone.",
+  "history_discardHidden": "Some of them are not shown in the list.",
+  "history_discardImported": "Discarded transactions that came from a file must be imported again.",
+  "history_discardConfirm": "Discard",
+  "history_discardDone": "{count, plural, =1{1 change discarded.} other{{count} changes discarded.}}",
+  "@history_discardDone": {"placeholders": {"count": {"type": "int"}}},
   "history_itemTitle": "Changes of {item}",
   "@history_itemTitle": {
     "placeholders": {
@@ -1142,6 +1151,7 @@
   "nav_whatsNew": "What's new",
   "whatsNew_newDatabase": "The database has a new version. Update the app on all your devices.",
   "whatsNew_v190ArchiveAccount": "Archive an account that you no longer use, when its balance is 0. Its history stays, and you can restore it later.",
+  "whatsNew_v190DiscardChanges": "Discard your latest changes, before they are synced, in the History page.",
   "whatsNew_v182Stores": "The app is now in the Microsoft Store and the Snap Store.",
   "whatsNew_v181MoneyColumns": "Import CSV files with separate Money out and Money in columns.",
   "whatsNew_v181Fees": "Import the fees of a CSV file: choose Money out for the fee column, next to the Amount column.",

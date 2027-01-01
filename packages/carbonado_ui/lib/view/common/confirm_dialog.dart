@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_ui/l10n/app_localizations.dart';
+import 'package:carbonado_ui/view/common/view_settings.dart';
 
 // ---------------------------------------------------------------------------
 // Confirmation dialog
@@ -16,7 +17,10 @@ Future<bool> showConfirmDialog(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),
-      content: Text(message),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: ViewSettings.dialogWidth),
+        child: Text(message),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(loc.common_cancel)),
         FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(confirmLabel)),

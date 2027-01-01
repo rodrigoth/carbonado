@@ -61,7 +61,7 @@ widgets/*_dialog.dart             Forms of the module
 - `core/`: domain configuration and constants.
 - `database/`: SQLite schema and connection (`AppDatabase`).
 - `demo/`: sample data of the demo (`DemoData`).
-- `dto/`: typed service results (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`, `AssetSplit`, `AssetAllocation`).
+- `dto/`: typed service results (`BudgetMonth`, `MonthSummary`, `ReconciliationResult`, `SyncReport`, `HistoryLine`, `UnsentChanges`, `ImportProfile`, `ImportPreview`, `StagedTransaction`, `YearOverview`, `NetWorth`, `AssetSplit`, `AssetAllocation`).
 - `entities/`: synced domain entities.
 - `repository/`: SQLite repositories, the block writer and the `LocalStore` entry point.
 - `strings/`: texts shown to the user in English, French and Brazilian Portuguese, also used by the history descriptions.
@@ -112,7 +112,7 @@ carbonado_domain -> carbonado_platform
   - `accounts.archived` (`0`/`1`) hides an account from the choices, and an investment from the months and years where it has no planned or real amount. The balance of an archived account stays 0.
   - `deleted` (`0`/`1`) is a soft delete marker.
   - `transactions.import_fingerprint` is the SHA-256 of the source CSV line. It is synced, so a file imported on two devices is detected.
-- **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data, kept forever.
+- **`blocks`:** one row per block of each device: hash, device ID, index, parent hash, timestamp, author (`user`/`agent`), upload flag for own blocks, and `content`. Blocks are the history and the sync data. Only a discard deletes them.
 - **Local tables:** `local_meta` (device ID, auto log off, key files sent, last backup) and `staged_transactions` (imported rows until they are posted, linked or discarded; discarded rows are deleted and are never in a block).
 - **Schema version:** `PRAGMA user_version`, currently 6. `AppDatabase` runs the missing migrations in order and refuses a higher version without touching the file.
 - **Writes:** each SQLite transaction that changes the domain tables adds a block in the same transaction. Its timestamp comes from `SyncClock`, always later than any timestamp seen by the device.
@@ -152,7 +152,7 @@ A slot encrypts the master key with a secret: password, recovery code or agent t
 - `app.db` and the key slots are already encrypted. The backup adds no encryption.
 - The WebDAV account is not in the file.
 - The file is written with a temporary name, then renamed. A failed backup keeps the existing file.
-- **Status (`BackupService.status`):** `local_meta` keeps the date and the path of the last backup, and the number of blocks and the signatures of the key files at that time. A missing file, a new block or a changed key file means that the data is not backed up.
+- **Status (`BackupService.status`):** `local_meta` keeps the date and the path of the last backup, and the number of blocks, the hash of the last own block and the signatures of the key files at that time. A missing file, a new block or a changed key file means that the data is not backed up.
 - **One file:** the next backups replace the same file. The GUI and `backup/save` ask for a path only without a backup or if the file is missing. **Settings** and `backup/save <file>` choose another file. Shown in the status bar (`BackupStatusChip`) and by `backup/status`.
 - **Verify (`BackupService.verify`):** reads the file of the last backup, checks its key files with the master key of the session and opens a temporary copy of its database (`app.db.verify`). It does not ask for the password.
 - **Restore (`LoginService.restore`):** only without `app.db` and without a password. Opens a key slot of the file with the password or the recovery code, checks the database in `app.db.restore`, then renames it to `app.db` and writes the key files. A refused file changes nothing. With the recovery code, the user stays logged out and chooses a new password with the usual recovery.
@@ -217,4 +217,5 @@ Counters: **pending changes** (not sent yet), **received changes** (in the last 
 - **Repair storage:** uploads each block of `blocks` missing on the server, from any device (packed blocks count as present), encrypted again with the same hash. Writes a head when the server has none or a lower one. A repair from a complete device fills a new server.
 - **Full check:** downloads and checks each block. Uploads again the damaged blocks this device has, and writes a damaged pack again when it has the whole folder.
 - **Rebuild local database:** rebuilds the domain tables from the content of the blocks, shows the differences and replaces the tables after confirmation.
+- **Discard changes (`HistoryService.discard`):** deletes the last blocks of this device that are not sent, from a chosen block, and rebuilds the domain tables from the other blocks. Without a chosen block, it starts at the first block since `LocalStore` was opened. Staged rows of an account that no longer exists are deleted. Agent sessions cannot discard changes.
 - **Lost local database:** join again with a password or an agent token.

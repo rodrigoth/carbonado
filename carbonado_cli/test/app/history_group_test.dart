@@ -5,7 +5,9 @@ import 'package:carbonado_cli/app/command_runner.dart';
 import 'package:carbonado_cli/app/history/history_group.dart';
 import 'package:carbonado_cli/console/command_line_parser.dart';
 import 'package:carbonado_cli/console/command_line_tokenizer.dart';
+import 'package:carbonado_cli/strings/strings.dart';
 import 'package:carbonado_domain/api/history_service.dart';
+import 'package:carbonado_domain/auth/login_service.dart';
 import 'package:carbonado_domain/command/command_context.dart';
 import 'package:carbonado_domain/command/command_descriptor.dart';
 import 'package:carbonado_domain/command/command_gates.dart';
@@ -24,9 +26,13 @@ final class _Access implements CommandAccess {
   bool get hasOpenConfig => true;
 }
 
-final class _Yes implements CommandConfirmation {
+final class _Answer implements CommandConfirmation {
+  final bool confirmed;
+
+  const _Answer({required this.confirmed});
+
   @override
-  Future<bool> confirm(CommandDescriptor command) async => true;
+  Future<bool> confirm(CommandDescriptor command) async => confirmed;
 }
 
 final class _Unused implements CommandProgress, CommandFiles {
@@ -34,6 +40,15 @@ final class _Unused implements CommandProgress, CommandFiles {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
+final class _Login implements LoginService {
+  @override
+  bool isAgent = false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+}
+
+const _changeColumn = 0;
 const _sourceColumn = 1;
 const _idColumn = 2;
 const _whatColumn = 3;
@@ -41,16 +56,18 @@ const _whatColumn = 3;
 void main() {
   late LocalStore store;
   late CommandRunner runner;
+  late _Login login;
 
   void open(ChangeSource source) {
     store = LocalStore.inMemory(source: source);
     const log = NullLogService();
     final unused = _Unused();
+    login = _Login();
     runner = CommandRunner(
       registry: CommandRegistry.build(
         core: [
           ...buildBudgetGroups(store: store, log: log),
-          buildHistoryGroup(history: HistoryService(store, log)),
+          buildHistoryGroup(history: HistoryService(store, log), login: login),
         ],
       ),
       access: _Access(),
@@ -61,9 +78,9 @@ void main() {
 
   tearDown(() => store.close());
 
-  Future<CommandRunResult> run(String line) {
+  Future<CommandRunResult> run(String line, {bool confirmed = true}) {
     final command = parseCommandLine(tokenizeCommandLine(line).data!).data!;
-    return runner.run(CommandPath.root.resolve(command.target), command.arguments, _Yes());
+    return runner.run(CommandPath.root.resolve(command.target), command.arguments, _Answer(confirmed: confirmed));
   }
 
   Future<List<List<String>>> rows(String line) async {
@@ -159,6 +176,49 @@ void main() {
     final newest = (await rows('/history/list --limit 1')).single;
 
     expect(newest[_whatColumn], 'Changed transaction of 2026-11-05: category: Groceries → Dining');
+  });
+
+  test('discard removes the changes since the login', () async {
+    open(ChangeSource.user);
+    await run('/accounts/create Checking 2026-10-01');
+    store.startSession();
+    await run('/accounts/update Checking --name Mistake');
+
+    final result = await run('/history/discard');
+
+    expect((result.output! as MessageOutput).text, CliStrings.historyDiscarded(1));
+    expect(store.accounts.getAll().single.name, 'Checking');
+  });
+
+  test('discard accepts a number shown by unsent', () async {
+    open(ChangeSource.user);
+    await run('/accounts/create Checking 2026-10-01');
+    await run('/accounts/update Checking --name First');
+    await run('/accounts/update First --name Second');
+    final change = (await rows('/history/unsent')).first[_changeColumn];
+
+    expect((await run('/history/discard --from $change')).status, CommandRunStatus.ok);
+
+    expect(store.accounts.getAll().single.name, 'First');
+  });
+
+  test('a discard that is not confirmed changes nothing', () async {
+    open(ChangeSource.user);
+    await run('/accounts/create Checking 2026-10-01');
+
+    final result = await run('/history/discard', confirmed: false);
+
+    expect(result.status, isNot(CommandRunStatus.ok));
+    expect(store.accounts.getAll(), hasLength(1));
+  });
+
+  test('an agent cannot discard', () async {
+    open(ChangeSource.agent);
+    await run('/accounts/create Checking 2026-10-01');
+    login.isAgent = true;
+
+    expect((await run('/history/discard')).message, CliStrings.historyAgentRefused);
+    expect(store.accounts.getAll(), hasLength(1));
   });
 
   test('an unknown source is a usage error', () async {

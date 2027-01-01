@@ -180,6 +180,8 @@ class HistoryStrings {
   static String limitInvalid(int min) => DomainStrings.current.historyLimitInvalid(min);
   static String itemNotFound(String id) => DomainStrings.current.historyItemNotFound(id);
   static String itemAmbiguous(String id) => DomainStrings.current.historyItemAmbiguous(id);
+  static String get nothingToDiscard => DomainStrings.current.historyNothingToDiscard;
+  static String notDiscardable(int change) => DomainStrings.current.historyNotDiscardable(change);
   static Map<String, String> get fieldLabels => DomainStrings.current.historyFieldLabels;
   static Map<String, String> get categoryTypes => DomainStrings.current.historyCategoryTypes;
   static Map<String, String> get settingNames => DomainStrings.current.historySettingNames;

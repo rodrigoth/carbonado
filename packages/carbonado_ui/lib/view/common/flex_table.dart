@@ -21,8 +21,9 @@ class FlexTableRow {
   final VoidCallback? onTap;
   final ValueChanged<bool>? onHover;
   final bool highlighted;
+  final Color? color;
 
-  const FlexTableRow(this.cells, {this.onTap, this.onHover, this.highlighted = false});
+  const FlexTableRow(this.cells, {this.onTap, this.onHover, this.highlighted = false, this.color});
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +107,7 @@ class _FlexTableState extends State<FlexTable> {
     onTap: row.onTap,
     onHover: row.onHover,
     highlighted: row.highlighted,
+    color: row.color,
     child: _buildCells(row.cells),
   );
 
@@ -162,8 +164,15 @@ class _HoverRow extends StatefulWidget {
   final VoidCallback? onTap;
   final ValueChanged<bool>? onHover;
   final bool highlighted;
+  final Color? color;
 
-  const _HoverRow({required this.child, required this.onTap, required this.onHover, required this.highlighted});
+  const _HoverRow({
+    required this.child,
+    required this.onTap,
+    required this.onHover,
+    required this.highlighted,
+    required this.color,
+  });
 
   @override
   State<_HoverRow> createState() => _HoverRowState();
@@ -185,7 +194,9 @@ class _HoverRowState extends State<_HoverRow> {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _hovering || widget.highlighted ? Theme.of(context).colorScheme.surfaceContainerLow : null,
+            color:
+                widget.color ??
+                (_hovering || widget.highlighted ? Theme.of(context).colorScheme.surfaceContainerLow : null),
             borderRadius: BorderRadius.circular(ViewSettings.tableRowRadius),
           ),
           child: widget.child,

@@ -262,6 +262,13 @@ class DomainStringsFr implements DomainStrings {
   String historyItemAmbiguous(String id) =>
       '« $id » correspond à plusieurs éléments. Saisissez davantage de caractères.';
 
+  @override
+  String get historyNothingToDiscard => 'Aucune modification depuis votre connexion.';
+
+  @override
+  String historyNotDiscardable(int change) =>
+      'La modification $change n’est pas dans la liste des modifications non synchronisées.';
+
   // ---------------------------------------------------------------------------
   // Storage
   // ---------------------------------------------------------------------------

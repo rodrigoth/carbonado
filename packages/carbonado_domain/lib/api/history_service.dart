@@ -5,6 +5,7 @@ import 'package:carbonado_domain/database/schema.dart';
 import 'package:carbonado_domain/dto/asset_split.dart';
 import 'package:carbonado_domain/dto/change_entry.dart';
 import 'package:carbonado_domain/dto/history_line.dart';
+import 'package:carbonado_domain/dto/unsent_changes.dart';
 import 'package:carbonado_domain/entities/category.dart';
 import 'package:carbonado_domain/repository/local_store.dart';
 import 'package:carbonado_domain/strings/strings.dart';
@@ -103,16 +104,55 @@ class HistoryService {
   }
 
   // ---------------------------------------------------------------------------
+  // Changes that are not sent
+  // ---------------------------------------------------------------------------
+
+  OpResult<UnsentChanges> unsent() {
+    final entries = _store.history.query(
+      deviceId: _store.deviceId,
+      afterIndex: _store.blocks.lastUploadedIndex(_store.deviceId),
+    );
+    final lines = _lines(entries).where((line) => line.canDiscard).toList();
+    return OpResult.okData(
+      UnsentChanges(
+        lines: lines,
+        sessionStartIndex: lines.where((line) => line.changedMs > _store.sessionStartMs).lastOrNull?.blockIndex,
+      ),
+    );
+  }
+
+  OpResult<int> discard({int? from}) {
+    final changes = unsent().data!;
+    final index = from ?? changes.sessionStartIndex;
+    if (index == null) {
+      return failWithLog(
+        _log,
+        code: OpErrorCode.notFound,
+        message: HistoryStrings.nothingToDiscard,
+        detail: 'Discard rejected: no change since the session started',
+      );
+    }
+    if (!changes.lines.any((line) => line.blockIndex == index)) {
+      return _invalid(HistoryStrings.notDiscardable(index), 'Discard rejected: $index is not an unsent block');
+    }
+    return runWrite(_log, 'Discard from block $index', () {
+      _store.discardFrom(index);
+      return changes.countFrom(index);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Readable lines
   // ---------------------------------------------------------------------------
 
   List<HistoryLine> _lines(List<ChangeEntry> entries) {
+    final lastUploaded = _store.blocks.lastUploadedIndex(_store.deviceId);
     final result = <HistoryLine>[];
     var index = 0;
     while (index < entries.length) {
       final first = entries[index];
       final save = entries.skip(index).takeWhile((other) => _sameSave(first, other)).toList();
-      result.add(_line(save));
+      result.add(_line(save, lastUploaded));
       index += save.length;
     }
     return result;
@@ -168,7 +208,7 @@ class HistoryService {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  HistoryLine _line(List<ChangeEntry> fields) {
+  HistoryLine _line(List<ChangeEntry> fields, int lastUploaded) {
     final first = fields.first;
     final item = _itemName(first.table, first.rowId);
     final deleted = fields.where((field) => field.column == _deletedColumn).firstOrNull;
@@ -185,6 +225,11 @@ class HistoryService {
     ];
     return HistoryLine(
       changedMs: first.changedMs,
+      blockIndex: first.blockIndex,
+      canDiscard:
+          first.deviceId == _store.deviceId &&
+          first.blockIndex > lastUploaded &&
+          first.rowId != Category.systemEnvelopeId,
       source: first.source,
       rowId: first.rowId,
       item: item,

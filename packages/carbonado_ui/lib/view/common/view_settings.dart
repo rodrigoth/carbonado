@@ -51,6 +51,9 @@ class ViewSettings {
   static const double stagedAmountWidth = 120;
   static const double stagedDuplicateWidth = 150;
   static const double stagedActionsWidth = 88;
+  static const double historyActionsWidth = 32;
+  static const double unsyncedRowAlpha = 0.35;
+  static const double discardedRowAlpha = 0.45;
   static const int stagedPayeeFlex = 3;
   static const int stagedSuggestionFlex = 2;
   static const double detailDialogWidth = 1400;

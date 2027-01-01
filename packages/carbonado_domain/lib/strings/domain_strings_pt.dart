@@ -259,6 +259,13 @@ class DomainStringsPt implements DomainStrings {
   @override
   String historyItemAmbiguous(String id) => '“$id” corresponde a mais de um item. Digite mais caracteres.';
 
+  @override
+  String get historyNothingToDiscard => 'Nenhuma alteração desde que você entrou.';
+
+  @override
+  String historyNotDiscardable(int change) =>
+      'A alteração $change não está na lista de alterações não sincronizadas.';
+
   // ---------------------------------------------------------------------------
   // Storage
   // ---------------------------------------------------------------------------

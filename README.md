@@ -26,7 +26,7 @@ You can also settle the balance yourself before the month ends. I prefer this: I
 - Monthly and yearly views of planned and real amounts.
 - CSV import with settings saved per account.
 - Account reconciliation with the balance of a bank statement.
-- A history of every change to accounts, categories, plans, transactions and settings.
+- A history of every change to accounts, categories, plans, transactions and settings. The latest changes can be discarded before they are synced.
 - An encrypted local database, unlocked by a password. A recovery code can reset a lost password.
 - A backup of your data in one encrypted file, from **Settings**, the status bar or with `backup/save`. The status bar shows if there are changes that are not backed up, or if the last backup file is missing. **Verify** or `backup/verify` checks the file. Restore it on a device without data, from the login screen or with `--restore`.
 - Optional sync between devices through a WebDAV server: your own NAS or an online provider. The data is encrypted, and the server cannot read it.
@@ -141,7 +141,7 @@ AI agents and scripts can work on your budget through the CLI.
 - Create an agent token in the GUI or in the CLI. The token is shown only once.
 - The agent passes the token with `--token-file <file>` or the `CARBONADO_TOKEN` environment variable. No password is needed.
 - Changes made with a token are recorded as agent changes in the history, so you can see what an agent did.
-- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, change its providers, key, model or limits, or change the sync account.
+- Agent sessions cannot change the password, make a recovery code, manage tokens, ask questions to the AI chat, change its providers, key, model or limits, change the sync account or discard changes.
 - You can revoke a token at any time.
 - Tokens reach your other devices through sync. Sync both devices before using a new token on another device, and after revoking one.
 

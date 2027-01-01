@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 import 'package:carbonado_domain/api/account_service.dart';
 import 'package:carbonado_domain/api/agent_token_service.dart';
+import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
 import 'package:carbonado_domain/api/webdav_account_service.dart';
@@ -253,6 +254,16 @@ void main() {
         ..openDemo();
 
       expect(AccountService(login.store!, const NullLogService()).list(), hasLength(count));
+    });
+
+    test('discarding the changes of the session keeps the sample data', () {
+      login.openDemo();
+      final accounts = AccountService(login.store!, const NullLogService());
+      final count = accounts.list().length;
+      accounts.create(name: 'Mine', startDate: '2026-01-01');
+
+      expect(HistoryService(login.store!, const NullLogService()).discard().data, 1);
+      expect(accounts.list(), hasLength(count));
     });
 
     test('a login that ends after the demo opened does not open the user data', () async {

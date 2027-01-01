@@ -94,7 +94,7 @@ If the current folder has a command with the same name as a built-in command, th
 - Arguments can be passed by position or by option name.
 - Put values that contain spaces in quotes.
 - Pass `?` instead of a value to list the possible choices, without running the command.
-- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/archive`, `accounts/delete`, `categories/archive`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `sync/remove-account` and `sync/rebuild`.
+- Destructive commands ask for confirmation (`[y/N]`). Pass `--yes` to skip it. They are: `accounts/archive`, `accounts/delete`, `categories/archive`, `categories/delete`, `transactions/delete`, `import/discard`, `import/discard-all`, `import/discard-duplicates`, `history/discard`, `sync/remove-account` and `sync/rebuild`.
 - Results are shown in tables. A message or an error is a `Result` row in a table with `Field` and `Value`. The examples below show the messages on a single short line.
 
 ---
@@ -110,7 +110,7 @@ If the current folder has a command with the same name as a built-in command, th
 | `tokens/list`           | Lists the agent tokens.                                                                   |
 | `tokens/revoke <id>`    | Revokes an agent token.                                                                   |
 
-Agent sessions cannot use the `tokens` commands, `backup/save`, `sync/account`, `sync/remove-account`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
+Agent sessions cannot use the `tokens` commands, `backup/save`, `history/discard`, `sync/account`, `sync/remove-account`, `session/password`, `session/recovery-code`, `ai/ask`, `ai/provider`, `ai/add-provider`, `ai/edit-provider`, `ai/remove-provider`, `ai/key`, `ai/remove-key`, `ai/use` or `ai/limit`.
 
 ---
 
@@ -488,18 +488,22 @@ Syncs the data with your other devices through a WebDAV server. With an `http://
 
 ## 7. History
 
-Carbonado keeps every change forever: when, who, the item, the field, and the value before and after. Use it to see what an agent changed.
+Carbonado keeps every change: when, who, the item, the field, and the value before and after. Only the changes that you discard before a sync are removed. Use it to see what an agent changed.
 
 | Command                                        | What it does                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------- |
 | `history/list [--source] [--table] [--limit]`  | Lists the latest saves, from newest to oldest. 50 by default.       |
 | `history/item <id>`                            | Lists all changes of an item, from oldest to newest.                |
+| `history/unsent`                               | Lists the changes of this device that are not synced, with their number. |
+| `history/discard [--from]`                     | Discards a change and all the newer ones. Asks for confirmation.    |
 
 - `--source` is `user` or `agent`.
 - `--table` is `accounts`, `import_profiles`, `categories`, `category_periods`, `transactions` or `budget_settings`.
 - One line per saved item. `Added` lists its fields. `Changed` lists the changed fields, before → after.
 - The `Id` column shows the first 8 characters of the item ID. `history/item` accepts this start or the full ID.
 - Accounts and categories are shown by name, and dates as you type them.
+- `history/discard` without `--from` discards the changes since the login. `--from` takes a number of the `Change` column of `history/unsent`.
+- Discarded changes disappear from the history and cannot be restored. Changes that are already synced cannot be discarded. Import the discarded transactions of a file again.
 
 ### Run an agent
 

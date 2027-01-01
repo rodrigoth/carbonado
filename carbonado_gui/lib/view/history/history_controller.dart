@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/dto/history_line.dart';
+import 'package:carbonado_gui/shell/sync_status_controller.dart';
 import 'package:carbonado_ui/controller/page_nav_controller.dart';
 
 class HistoryController extends ChangeNotifier {
@@ -17,6 +18,7 @@ class HistoryController extends ChangeNotifier {
   final String pageId;
   final PageNavController pageNavController;
   final HistoryService _historyService = GetIt.instance<HistoryService>();
+  final SyncStatusController _syncStatus = GetIt.instance<SyncStatusController>();
 
   // ---------------------------------------------------------------------------
   // State
@@ -48,12 +50,14 @@ class HistoryController extends ChangeNotifier {
   void init() {
     reload();
     pageNavController.pageId.addListener(_onPageShow);
+    _syncStatus.addListener(_onSyncStatusChanged);
   }
 
   @override
   void dispose() {
     _disposed = true;
     pageNavController.pageId.removeListener(_onPageShow);
+    _syncStatus.removeListener(_onSyncStatusChanged);
     super.dispose();
   }
 
@@ -74,6 +78,10 @@ class HistoryController extends ChangeNotifier {
     WidgetsBinding.instance.addPostFrameCallback((_) => reload());
   }
 
+  void _onSyncStatusChanged() {
+    if (!_syncStatus.running) reload();
+  }
+
   // ---------------------------------------------------------------------------
   // Actions
   // ---------------------------------------------------------------------------
@@ -89,4 +97,16 @@ class HistoryController extends ChangeNotifier {
   }
 
   OpResult<List<HistoryLine>> itemLines(String rowId) => _historyService.item(rowId);
+
+  int discardCount(HistoryLine line) => _historyService.unsent().data?.countFrom(line.blockIndex) ?? 0;
+
+  int shownDiscardCount(HistoryLine line) =>
+      _lines.where((other) => other.canDiscard && other.blockIndex >= line.blockIndex).length;
+
+  Future<OpResult<int>> discard(HistoryLine line) async {
+    final result = _historyService.discard(from: line.blockIndex);
+    reload();
+    await _syncStatus.refresh();
+    return result;
+  }
 }

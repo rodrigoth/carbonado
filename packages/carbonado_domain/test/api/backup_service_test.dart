@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:carbonado_domain/api/backup_service.dart';
+import 'package:carbonado_domain/api/history_service.dart';
 import 'package:carbonado_domain/api/op_result.dart';
 import 'package:carbonado_domain/api/vault_service.dart';
 import 'package:carbonado_domain/database/app_database.dart';
@@ -92,6 +93,30 @@ void main() {
     expect((await backups.status()).hasChanges, isFalse);
 
     store.accounts.save(checking.copyWith(name: 'Main'));
+    expect((await backups.status()).hasChanges, isTrue);
+  });
+
+  test('by default, a discard after a new login keeps the changes of the earlier sessions', () async {
+    store.close();
+    final key = (await vault.unlock(testPassword)).data!;
+    store = LocalStore.open(key: key, path: pathOf(AppDatabase.fileName));
+    final history = HistoryService(store, const NullLogService());
+
+    expect(history.unsent().data!.sessionStartIndex, isNull);
+    store.accounts.save(checking.copyWith(id: 'acc_2', name: 'Mistake'));
+
+    expect(history.discard().data, 1);
+    expect(store.accounts.getAll().single.id, checking.id);
+  });
+
+  test('a new change after a discard is a change', () async {
+    final history = HistoryService(store, const NullLogService());
+    store.accounts.save(checking.copyWith(name: 'Mistake'));
+    backups.save(pathOf('one.backup'));
+
+    history.discard(from: history.unsent().data!.lines.first.blockIndex);
+    store.accounts.save(checking.copyWith(name: 'Main'));
+
     expect((await backups.status()).hasChanges, isTrue);
   });
 

@@ -7,6 +7,7 @@
 - The tooltip of the **Net worth** chart is no longer cut off in January.
 - Archive an account that you no longer use, and restore it later, in the **Accounts** page or with `accounts/archive` and `accounts/restore`. Its balance must be 0. It keeps its transactions, and past budgets and net worth do not change. Archiving removes its planned amounts after the current month.
 - `accounts/list` has an **Archived** column.
+- Discard your latest changes before they are synced. The **History** page highlights them, and the icon of a change discards it and all the newer ones. In the CLI, use `history/unsent` and `history/discard`, which discards the changes since the login by default.
 - The database has a new version. Update the app on all your devices.
 
 ## [1.8.2] - 2027-01-01

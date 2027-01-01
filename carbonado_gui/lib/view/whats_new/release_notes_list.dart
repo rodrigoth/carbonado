@@ -6,7 +6,11 @@ import 'package:carbonado_ui/l10n/app_localizations.dart';
 // ---------------------------------------------------------------------------
 
 List<ReleaseNotes> releaseNotesList(AppLocalizations loc) => [
-  ReleaseNotes(version: '1.9.0', changes: [loc.whatsNew_v190ArchiveAccount], hasNewDatabase: true),
+  ReleaseNotes(
+    version: '1.9.0',
+    changes: [loc.whatsNew_v190ArchiveAccount, loc.whatsNew_v190DiscardChanges],
+    hasNewDatabase: true,
+  ),
   ReleaseNotes(version: '1.8.2', changes: [loc.whatsNew_v182Stores]),
   ReleaseNotes(
     version: '1.8.1',

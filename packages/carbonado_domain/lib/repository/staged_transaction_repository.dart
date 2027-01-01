@@ -63,6 +63,10 @@ class StagedTransactionRepository {
     return database.db.updatedRows;
   }
 
+  void deleteWithoutAccount() => database.db.execute(
+    'DELETE FROM ${Tables.stagedTransactions} WHERE account_id NOT IN (SELECT id FROM ${Tables.accounts})',
+  );
+
   void delete(String id) {
     database.db.execute('DELETE FROM ${Tables.stagedTransactions} WHERE id = ?', [id]);
   }

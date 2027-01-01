@@ -81,7 +81,7 @@ ShellSession openShellSession(LocalStore store) {
     extra: [
       ...buildBudgetGroups(store: store, log: logService),
       buildSettingsGroup(settings: settings),
-      buildHistoryGroup(history: HistoryService(store, logService)),
+      buildHistoryGroup(history: HistoryService(store, logService), login: login),
       if (!login.isDemo) ...[
         buildAiGroup(
           models: aiModels,

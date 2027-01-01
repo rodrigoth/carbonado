@@ -138,6 +138,7 @@ class LoginService extends PlatformNotifier {
 
     final store = LocalStore.inMemory(source: _source);
     DemoData(store).fill();
+    store.startSession();
     _store = store;
     _demo = true;
     _log.info('Demo opened');
