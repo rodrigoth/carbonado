@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.8.2] - 2027-01-01
+
+- The app is the same as 1.8.1. This version brings it to the Microsoft Store and the Snap Store.
+
 ## [1.8.1] - 2026-12-31
 
 - Import CSV files with separate **Money out** and **Money in** columns. The app finds them when each line fills only one.
