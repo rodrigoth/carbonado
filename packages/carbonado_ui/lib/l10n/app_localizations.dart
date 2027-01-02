@@ -535,8 +535,14 @@ abstract class AppLocalizations {
   /// No description provided for @aiChat_reportNotice.
   ///
   /// In en, this message translates to:
-  /// **'Opens a public page on GitHub. The answers come from the provider you chose, not from Carbonado. Leave out private data.'**
+  /// **'Opens the contact page of Carbonado. The answers come from the provider you chose, not from Carbonado. Leave out private data.'**
   String get aiChat_reportNotice;
+
+  /// No description provided for @aiChat_reportUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'https://carbonadobudget.org/contact/'**
+  String get aiChat_reportUrl;
 
   /// No description provided for @changePassword_title.
   ///

@@ -19,8 +19,8 @@ description: |
 license: GPL-3.0-or-later
 website: https://carbonadobudget.org
 source-code: https://github.com/rodrigoth/carbonado
-issues: https://github.com/rodrigoth/carbonado/issues
-contact: https://github.com/rodrigoth/carbonado/issues
+issues: https://carbonadobudget.org/contact/
+contact: https://carbonadobudget.org/contact/
 icon: usr/share/icons/hicolor/scalable/apps/org.carbonadobudget.carbonado.svg
 
 base: core24

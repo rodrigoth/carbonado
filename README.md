@@ -129,7 +129,7 @@ Ask questions about your budget, for example "How much did I spend on groceries 
 - **Data not sent:** your notes, the change history, the staged imports and your password.
 - **Conversation:** it is not saved. It disappears with a new conversation, at logout or when the app closes.
 - **API key:** it is saved in the encrypted database of the device and is not synced. A new URL removes the key.
-- **Report:** **Report inappropriate content** opens a public issue form on GitHub. Nothing is filled in or sent for you.
+- **Report:** **Report inappropriate content** opens the [contact page](https://carbonadobudget.org/contact/). Nothing is filled in or sent for you.
 - **Cost:** the provider can bill each question. The limits in **Settings** reduce the cost of a question.
 
 Without a provider and a model, no budget data is sent.
@@ -284,11 +284,11 @@ Depends on `carbonado_domain`. Used by `carbonado_gui`.
 
 ---
 
-## Issues and contributions
+## Feedback and contributions
 
-Report bugs and ideas in the [GitHub Issues](https://github.com/rodrigoth/carbonado/issues).
+Send bugs and ideas to [feedback@carbonadobudget.org](mailto:feedback@carbonadobudget.org). Do not include private data.
 
-The project does not accept pull requests or other contributions.
+Carbonado is open source, but not open to contributions. The GitHub repository is a read-only mirror.
 
 ---
 

@@ -315,8 +315,6 @@ class _QuestionForm extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _ReportLink extends StatelessWidget {
-  static final Uri _reportUrl = Uri.parse('https://github.com/rodrigoth/carbonado/issues/new?template=ai_answer.yml');
-
   const _ReportLink();
 
   @override
@@ -327,7 +325,7 @@ class _ReportLink extends StatelessWidget {
       spacing: ViewSettings.titleGap,
       children: [
         TextButton.icon(
-          onPressed: () => launchUrl(_reportUrl),
+          onPressed: () => launchUrl(Uri.parse(loc.aiChat_reportUrl)),
           icon: const Icon(Icons.flag_outlined, size: AiChatContent.reportIconSize),
           label: Text(loc.aiChat_report, style: const TextStyle(fontSize: ViewSettings.labelFontSize)),
         ),

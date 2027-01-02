@@ -242,7 +242,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChat_report => 'Report inappropriate content';
 
   @override
-  String get aiChat_reportNotice => 'Opens a public page on GitHub. The answers come from the provider you chose, not from Carbonado. Leave out private data.';
+  String get aiChat_reportNotice => 'Opens the contact page of Carbonado. The answers come from the provider you chose, not from Carbonado. Leave out private data.';
+
+  @override
+  String get aiChat_reportUrl => 'https://carbonadobudget.org/contact/';
 
   @override
   String get changePassword_title => 'Change password';

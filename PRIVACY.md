@@ -1,14 +1,14 @@
 # Privacy policy
 
-Last updated: 2026-12-29
+Last updated: 2027-01-02
 
 Carbonado Budget is a personal budget app. This policy covers the GUI and the CLI.
 
 ## Summary
 
-- The authors of Carbonado do not receive your data. There is no Carbonado account or server.
+- The authors of Carbonado do not receive your data, except what you send them by email. There is no Carbonado account or server.
 - The app has no ads, no analytics and no crash reports.
-- Your data leaves your device only if you use sync, the AI chat or a report on GitHub, or if you give an AI agent or a script access.
+- Your data leaves your device only if you use sync, the AI chat or email to contact the authors, or if you give an AI agent or a script access.
 
 ## Data on your device
 
@@ -58,9 +58,10 @@ The provider can also see your IP address. Its privacy policy applies, and Carbo
 
 An AI agent or a script can read and change your budget with an agent token that you create. It can see the address of your sync server, but not your user name or password. You can revoke a token at any time. Carbonado does not control what the agent or the script does with the data.
 
-## Reports on GitHub
+## Contact by email
 
-**Report inappropriate content** opens a page on GitHub in your browser. Carbonado does not add any data to it. What you write there is public, and the privacy policy of GitHub applies.
+**Report inappropriate content** opens the contact page of Carbonado in your browser. Carbonado does not add any data to it.
+
 
 ## App stores
 
@@ -81,4 +82,4 @@ A new version of this policy is published on this page, with a new date.
 
 ## Contact
 
-Open an issue on [GitHub](https://github.com/rodrigoth/carbonado/issues). Issues are public: do not include private data.
+Write to [feedback@carbonadobudget.org](mailto:feedback@carbonadobudget.org). Do not include private budget data.

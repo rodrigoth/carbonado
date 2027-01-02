@@ -9,6 +9,7 @@
 - `accounts/list` has an **Archived** column.
 - Discard your latest changes before they are synced. The **History** page highlights them, and the icon of a change discards it and all the newer ones. In the CLI, use `history/unsent` and `history/discard`, which discards the changes since the login by default.
 - The database has a new version. Update the app on all your devices.
+- **Report inappropriate content** opens the new [contact page](https://carbonadobudget.org/contact/). Send problems and ideas by email.
 
 ## [1.8.2] - 2027-01-01
 
