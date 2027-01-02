@@ -3,22 +3,26 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.3
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          flutter-version: 3.50.3
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Read version
@@ -29,6 +33,7 @@ jobs:
           "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Check tag
+        if: github.ref_type == 'tag'
         shell: pwsh
         run: |
           $tag = '${{ github.ref_name }}'
@@ -54,23 +59,31 @@ jobs:
         working-directory: carbonado_cli
         run: dart test
 
-      - name: Build Windows app
+      - name: Build Store MSIX
         shell: pwsh
-        working-directory: carbonado_gui
-        run: flutter build windows --release
+        env:
+          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+        run: ./tool/build-store-msix.ps1
+
+      - name: Upload MSIX
+        uses: actions/upload-artifact@v7
+        with:
+          name: msix
+          path: dist/*.msix
+          if-no-files-found: error
 
   linux:
-    needs: build
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          flutter-version: 3.50.3
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Install build packages
@@ -84,12 +97,73 @@ jobs:
       - name: Build deb
         run: ./tool/build-deb.sh
 
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Write checksum
         working-directory: dist
         run: |
           deb="$(ls carbonado_*_amd64.deb)"
           sha256sum "$deb" > "$deb.sha256"
-          tag='${{ github.ref_name }}'
-          gh release create "$tag" "$deb" "$deb.sha256" --repo '${{ github.repository }}' --verify-tag --title "$tag" --generate-notes
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v7
+        with:
+          name: deb
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
+          if-no-files-found: error
+
+  snap:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build snap
+        id: build
+        uses: snapcore/action-build@3bdaa03e1ba6bf59a65f84a751d943d549a54e79
+
+      - name: Upload snap
+        uses: actions/upload-artifact@v7
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
+          if-no-files-found: error
+
+  publish-release:
+    if: github.ref_type == 'tag'
+    needs: [windows, linux, snap]
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Download deb
+        uses: actions/download-artifact@v8
+        with:
+          name: deb
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+
+  publish-snap:
+    if: github.ref_type == 'tag'
+    needs: [windows, linux, snap]
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - name: Download snap
+        uses: actions/download-artifact@v8
+        with:
+          name: snap
+          path: dist
+
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+
+      - name: Publish snap to the candidate channel
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: snapcraft upload --release=candidate dist/*.snap
